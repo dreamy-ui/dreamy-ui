@@ -146,7 +146,7 @@ You can disable the Button by using the `disabled` prop (or pass `focusableWhenD
 
 ### Loading State
 
-You can show the loading state of the Button by using the `isLoading` prop.
+You can show the loading state of the Button by using the `isLoading` prop. When `loadingText` is set, the Button keeps at least its default width (never shrinking below it) and expands automatically if `loadingText` is wider.
 
 <Wrapper>
 	<Button w="fit-content" isLoading variant="primary">Loading</Button>
@@ -178,7 +178,7 @@ You can show the loading state of the Button by using the `isLoading` prop.
 
 ### Success State
 
-Use the `isSuccess` prop to confirm a completed action. The Button switches to the success color, whatever its `variant` or `scheme`, and draws an animated check icon. The Button keeps its width and stays clickable. If `isLoading` and `isSuccess` are both set, the loading state is shown.
+Use the `isSuccess` prop to confirm a completed action. The Button switches to the success color, whatever its `variant` or `scheme`, and draws an animated check icon. The Button never shrinks below its default width (expanding if `successText` is wider) and stays clickable. If `isLoading` and `isSuccess` are both set, the loading state is shown.
 
 <Wrapper>
 	<Button w="fit-content" isSuccess variant="primary">Save</Button>
@@ -247,6 +247,87 @@ export function SuccessFlowButton() {
 ```
 
 The check animation follows the `motionVariants` and `reduceMotion` settings from `DreamyProvider`. You can override it with the `buttonSuccessIcon` motion variant. The visual state is not announced to screen readers by itself, so for important actions, also confirm the result with a toast or a live region.
+
+### Error State
+
+Use the `isError` prop to indicate a failed action. The Button switches to the error color, whatever its `variant` or `scheme`, and draws an animated cross icon. Like `isLoading` and `isSuccess`, it never shrinks below its default width (expanding if `errorText` is wider) and stays clickable. Precedence is `isLoading` > `isSuccess` > `isError`.
+
+<Wrapper>
+	<Button w="fit-content" isError variant="primary">Save</Button>
+</Wrapper>
+
+```tsx
+<Button isError variant="primary">Save</Button>
+```
+
+**With label**
+
+Use `errorText` to replace the label while the Button is in the error state. It also becomes the Button's accessible name.
+
+<Wrapper>
+	<Button w="fit-content" isError errorText="Failed" variant="outline">Save</Button>
+</Wrapper>
+
+```tsx
+<Button isError errorText="Failed" variant="outline">Save</Button>
+```
+
+**Custom icon**
+
+Use `errorIcon` to replace the default animated error icon.
+
+<Wrapper>
+	<Button w="fit-content" isError errorText="Dismissed" errorIcon={<IoClose />} variant="ghost">Publish</Button>
+</Wrapper>
+
+```tsx
+<Button isError errorText="Dismissed" errorIcon={<IoClose />} variant="ghost">Publish</Button>
+```
+
+**Loading to error**
+
+<Wrapper>
+	<ErrorFlowButton />
+</Wrapper>
+
+```tsx
+export function ErrorFlowButton() {
+    const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+
+    async function handleClick() {
+        setStatus("loading");
+        try {
+            await saveChanges();
+        } catch {
+            setStatus("error");
+            setTimeout(() => setStatus("idle"), 2000);
+        }
+    }
+
+    return (
+        <Button
+            errorText="Failed"
+            isError={status === "error"}
+            isLoading={status === "loading"}
+            loadingText="Saving"
+            onClick={handleClick}
+            variant="primary"
+        >
+            Save changes
+        </Button>
+    );
+}
+```
+
+**Width preservation**
+
+When `loadingText`, `successText`, or `errorText` is shorter than the default label, the Button retains its default width instead of shrinking. When the status text is longer, the Button expands to fit it.
+
+<Wrapper>
+	<StatusWidthButton />
+</Wrapper>
+
+The error icon animation follows the `motionVariants` and `reduceMotion` settings from `DreamyProvider`. You can override it with the `buttonErrorIcon` motion variant. The visual state is not announced to screen readers by itself, so for important errors, also inform users with a toast or a live region.
 
 ### Disable ripple
 
@@ -355,3 +436,146 @@ export const button = defineRecipe({
             transitionProperty: "background-color, color, border-color, fill, scale",
 			...
 ```
+
+### Event Details
+
+`onClick` receives `(event, details)` where `details.source` indicates how the press happened (`"mouse"`, `"keyboard"`, `"touch"`, `"pen"`, `"virtual"`, `"programmatic"`, `"agent"`).
+
+<Wrapper>
+	<BasicLoggedButton />
+</Wrapper>
+
+```tsx
+<Button onClick={(_event, details) => console.log(`Pressed (${details.source})`)}>
+	Press me
+</Button>
+```
+
+### Pending Async Action & Pending Content
+
+Return a Promise from `onClick` to keep the button pending (`aria-busy="true"`, `aria-disabled="true"`, `data-pending`) until it settles. It keeps focus, ignores repeated presses, and announces `pendingAnnouncement` (default `"Loading"`) after 1 second. Mark child elements with `data-show="idle"` or `data-show="pending"` to swap visuals cleanly without renaming the button.
+
+<Wrapper>
+	<PendingButton />
+</Wrapper>
+
+```tsx
+<Button
+	onClick={() => new Promise((resolve) => setTimeout(resolve, 1500))}
+	pendingAnnouncement="Downloading"
+	variant="outline"
+>
+	<LuArrowDownToLine data-show="idle" aria-hidden="true" />
+	<Spinner data-show="pending" size="sm" aria-hidden="true" />
+	Download
+</Button>
+```
+
+### Handling Errors & State Children
+
+`children`, `className`, `style`, and `render` can read `ButtonState` (`{ disabled, pending, error }`). If the Promise returned by `onClick` rejects, `state.error` holds the error until the next press.
+
+<Wrapper>
+	<ErrorHandlingButton />
+</Wrapper>
+
+```tsx
+<Button
+	variant="primary"
+	onClick={async () => {
+		await wait(900);
+		throw new Error("Couldn't save");
+	}}
+>
+	{(state) => (state.pending ? "Saving…" : state.error ? "Try Again" : "Save Changes")}
+</Button>
+```
+
+### Focusable When Disabled
+
+Add `focusableWhenDisabled` when keyboard users should still be able to focus a disabled button (using `aria-disabled="true"` instead of the native `disabled` attribute). Pair it with `aria-describedby` to explain why the action is unavailable.
+
+<Wrapper>
+	<FocusableDisabledButton />
+</Wrapper>
+
+```tsx
+<Button
+	disabled={!ready}
+	focusableWhenDisabled
+	aria-describedby={hintId}
+	onClick={() => publish(title)}
+>
+	Publish
+</Button>
+```
+
+### Disabled Fieldset
+
+A surrounding `<fieldset disabled>` automatically disables nested buttons and applies `data-disabled`.
+
+<Wrapper>
+	<DisabledFieldsetButton />
+</Wrapper>
+
+```tsx
+<fieldset disabled>
+	<Button variant="primary">Inside Disabled Fieldset</Button>
+</fieldset>
+```
+
+### Forms
+
+Set `type="submit"` to submit a form or `type="reset"` to restore default values (`type="button"` is the default).
+
+<Wrapper>
+	<FormButtons />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+	<Field.Root>
+		<Field.Label>Email</Field.Label>
+		<Input name="email" type="email" defaultValue="ada@example.com" />
+	</Field.Root>
+	<Button type="submit" variant="primary">Subscribe</Button>
+	<Button type="reset" variant="outline">Reset</Button>
+</form>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="button"]`:
+  - `data-pending`: Present while a Promise returned from `onClick` is settling (`cursor: wait`).
+  - `data-disabled`: Present when disabled (via `disabled` or a parent `<fieldset disabled>`).
+  - `data-loading`: Present when `isLoading` is true.
+  - `data-success`: Present when `isSuccess` is true (and `isLoading` is false).
+  - `data-error`: Present when `isError` is true (and `isLoading` and `isSuccess` are false).
+  - `[data-show="idle"]` / `[data-show="pending"]`: Automatically toggled via `data-pending`.
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `onClick` | `(event, details: ButtonActionDetails) => unknown` | Click handler; returning a Promise activates pending state |
+| `disabled` | `boolean` | Disables presses (and removes from tab order unless `focusableWhenDisabled`) |
+| `focusableWhenDisabled` | `boolean` | Uses `aria-disabled="true"` so disabled buttons stay focusable |
+| `type` | `"button" \| "submit" \| "reset"` | Native button form behavior (default `"button"`) |
+| `pendingAnnouncement` | `string` | Live-region message announced after 1s pending (default `"Loading"`, `""` silences) |
+| `render` | `RenderProp<ButtonState>` | Custom element or render function (e.g. `<a href="..." />`) |
+| `children` | `ReactNode \| ((state: ButtonState) => ReactNode)` | Static content or function of `{ disabled, pending, error }` |
+| `isLoading`, `loadingText`, `spinner`, `spinnerPlacement` | Dreamy loading props | Controlled loading UI |
+| `isSuccess`, `successText`, `successIcon` | Dreamy success props | Animated success feedback state |
+| `isError`, `errorText`, `errorIcon` | Dreamy error props | Animated error feedback state |
+| `leftIcon`, `rightIcon`, `disableRipple` | Dreamy UI props | Decorative icons and ripple opt-out |
+| `variant`, `size`, `scheme` | Recipe variants | Visual variant, size (`xs`–`2xl`), and color scheme |
+| `debug` | `boolean` | Logs state transitions in development builds |
+
+## Accessibility & Keyboard
+
+Give every button a visible text label, or `aria-label` for icon-only buttons. While pending, UI SDK sets `aria-busy="true"` and `aria-disabled="true"` while keeping focus intact.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move focus to/from the button (includes `focusableWhenDisabled` buttons) |
+| `Enter` / `Space` | Activate the button (or `Enter` for link-rendered buttons) |

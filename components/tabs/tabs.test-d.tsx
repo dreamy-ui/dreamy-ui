@@ -1,7 +1,20 @@
 import type { ChangeDetails } from "@ui-sdk/core";
 import type { TabsValueChangeReason } from "@ui-sdk/react/tabs";
 import { assertType } from "vitest";
-import type { TabListProps, TabPanelProps, TabPanelsProps, TabProps, TabsProps } from "./index";
+import type {
+    TabListProps,
+    TabPanelProps,
+    TabPanelsProps,
+    TabProps,
+    TabsChangeOptions,
+    TabsController,
+    TabsDirection,
+    TabsOrientation,
+    TabsPanelState,
+    TabsProps,
+    TabsState,
+    TabsTabState
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -83,3 +96,22 @@ assertType<TabProps>({
     children: "Tab",
     disabled: false
 });
+
+assertType<TabProps>({
+    children: (state: TabsTabState) => (state.selected ? "Selected" : "Idle"),
+    render: (props, state) => <a {...props} data-selected={state.selected} />
+});
+
+assertType<TabPanelProps>({
+    children: (state: TabsPanelState) => (state.selected ? "Active" : "Hidden"),
+    render: (props, state) => <section {...props} data-selected={state.selected} />
+});
+
+assertType<TabsProps>({
+    controller: {} as TabsController,
+    orientation: {} as TabsOrientation,
+    children: (state: TabsState) => (state.direction ? null : null)
+});
+
+type _TabsExtras = TabsChangeOptions | TabsDirection;
+void (undefined as unknown as _TabsExtras);

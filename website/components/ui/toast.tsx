@@ -12,17 +12,35 @@ import {
 import {
     Toast as UiSdkToast,
     ToastAction as UiSdkToastAction,
+    type ToastActionData,
+    type ToastActionDetails,
+    type ToastActionProps,
+    type ToastButtonState,
+    type ToastCancel,
     ToastClose as UiSdkToastClose,
+    type ToastCloseProps,
+    type ToastData,
     ToastDescription as UiSdkToastDescription,
+    type ToastDismissDetails,
+    type ToastDismissReason,
+    type ToastItem,
+    type ToastOptions,
+    type ToastPauseReason,
     ToastRegion as UiSdkToastRegion,
+    type ToastRegionOptions,
+    type ToastRegionProps,
+    type ToastRegionState,
+    type ToastState,
     ToastTitle as UiSdkToastTitle,
+    type ToastType,
+    type Toaster,
     createToaster,
     toast as uiSdkToast
 } from "@ui-sdk/react/toast";
 import * as m from "motion/react-m";
 import type React from "react";
 import { cx } from "styled-system/css";
-import { toast as toastRecipe } from "styled-system/recipes";
+import { button, toast as toastRecipe } from "styled-system/recipes";
 import { StatusIcon } from "./alert";
 import { CloseButton } from "./close-button";
 import { Icon } from "./icon";
@@ -36,6 +54,26 @@ export {
     UiSdkToastTitle as ToastTitle,
     createToaster,
     uiSdkToast
+};
+export type {
+    ToastActionData,
+    ToastActionDetails,
+    ToastActionProps,
+    ToastButtonState,
+    ToastCancel,
+    ToastCloseProps,
+    ToastData,
+    ToastDismissDetails,
+    ToastDismissReason,
+    ToastItem,
+    ToastOptions,
+    ToastPauseReason,
+    ToastRegionOptions,
+    ToastRegionProps,
+    ToastRegionState,
+    ToastState,
+    ToastType,
+    Toaster
 };
 
 export interface ToastProps {
@@ -68,9 +106,8 @@ export function Toast({
         return (
             <m.li
                 {...(restPartProps as Record<string, unknown>)}
-                animate={leaving ? { opacity: 0, scale: 0.95 } : { opacity: 1, scale: 1 }}
-                initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
-                layout={reduceMotion ? false : "position"}
+                animate={leaving ? { opacity: 0 } : { opacity: 1 }}
+                initial={reduceMotion ? false : { opacity: 0 }}
                 onAnimationComplete={() => {
                     if (leaving) {
                         onExitAnimationComplete?.(toast.id);
@@ -147,6 +184,21 @@ export function Toast({
                 ) : null}
             </div>
             {toast.rightContent}
+            {toast.action ? (
+                <UiSdkToastAction
+                    className={button({ variant: "solid", size: "xs" })}
+                    data-part="action"
+                />
+            ) : null}
+            {toast.cancel ? (
+                <UiSdkToastClose
+                    action={toast.cancel.onCancel}
+                    className={button({ variant: "ghost", size: "xs" })}
+                    data-part="cancel"
+                >
+                    {toast.cancel.label}
+                </UiSdkToastClose>
+            ) : null}
             {toast.isClosable ? (
                 <UiSdkToastClose
                     data-part="close"

@@ -14,7 +14,7 @@ bunx dreamy add date-picker
 
 ## Usage
 
-Date Picker provides a calendar interface for selecting dates. It can be used with either an input field or a button trigger.
+Date Picker provides a calendar interface for selecting dates. It can be used with either an input field or a button trigger. For selecting a start and end date range, see [Date Range Picker](/docs/components/date-range-picker).
 
 Calendar keyboard interaction and grid semantics are provided by [UI SDK Calendar](https://ui-sdk.dev/docs/components/calendar). The popover shell uses Dreamy `Popover` for positioning and transitions. Day cells expose `role="gridcell"` with full-date accessible names (for example, `Thursday, January 15, 2026`).
 
@@ -26,10 +26,20 @@ The most common usage is with an input field that displays the selected date.
     <DatePicker.Root>
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </Wrapper>
@@ -38,10 +48,20 @@ The most common usage is with an input field that displays the selected date.
 <DatePicker.Root>
     <DatePicker.Input />
     <DatePicker.Content>
-        <DatePicker.Header />
-        <DatePicker.Control />
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Control>
+            <DatePicker.DateInput />
+            <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+        </DatePicker.Control>
         <DatePicker.Calendar />
-        <DatePicker.Footer />
+        <DatePicker.Footer>
+            <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+            <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+        </DatePicker.Footer>
     </DatePicker.Content>
 </DatePicker.Root>
 ```
@@ -54,7 +74,11 @@ Control visibility with `open`, `defaultOpen`, and `onOpenChange`, and configure
     <DatePicker.Root positioning={{ placement: "bottom-start" }}>
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
             <DatePicker.Calendar />
         </DatePicker.Content>
     </DatePicker.Root>
@@ -64,7 +88,11 @@ Control visibility with `open`, `defaultOpen`, and `onOpenChange`, and configure
 <DatePicker.Root positioning={{ placement: "bottom-start" }}>
     <DatePicker.Input />
     <DatePicker.Content>
-        <DatePicker.Header />
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
         <DatePicker.Calendar />
     </DatePicker.Content>
 </DatePicker.Root>
@@ -78,10 +106,20 @@ You can also use a button as the trigger instead of an input field.
     <DatePicker.Root>
         <DatePicker.Trigger>Select Date</DatePicker.Trigger>
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </Wrapper>
@@ -135,10 +173,20 @@ Set an initial date using the `defaultValue` prop.
     <DatePicker.Root defaultValue={new Date()}>
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </Wrapper>
@@ -166,10 +214,20 @@ Use `minDate` and `maxDate` to restrict selectable dates.
     >
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </Wrapper>
@@ -187,6 +245,215 @@ Use `minDate` and `maxDate` to restrict selectable dates.
         <DatePicker.Footer />
     </DatePicker.Content>
 </DatePicker.Root>
+```
+
+### Unavailable Dates
+
+Use `unavailable` to mark booked or blocked days using ISO dates, `{ from, to }`, `{ weekday: [0, 6] }`, `{ before }`, `{ after }`, or a predicate function. Unavailable days remain focusable for keyboard and screen reader discovery, exposing `aria-disabled` and `data-unavailable`.
+
+<Wrapper>
+    <UnavailableDatesPicker />
+</Wrapper>
+
+```tsx
+<DatePicker.Root
+    defaultMonth="2026-10"
+    minDate={new Date(2026, 9, 5)}
+    maxDate={new Date(2026, 10, 20)}
+    unavailable={[
+        "2026-10-08",
+        { from: "2026-10-20", to: "2026-10-23" },
+        { weekday: [0, 6] }
+    ]}
+>
+    <DatePicker.Input />
+    <DatePicker.Content>
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Calendar />
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Deselect
+
+Pass `deselectable` so clicking the currently selected date a second time clears it to `null`.
+
+<Wrapper>
+    <DatePicker.Root defaultValue={new Date(2026, 9, 16)} deselectable closeOnSelect={false}>
+        <DatePicker.Input />
+        <DatePicker.Content>
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Calendar />
+        </DatePicker.Content>
+    </DatePicker.Root>
+</Wrapper>
+
+```tsx
+<DatePicker.Root defaultValue={new Date(2026, 9, 16)} deselectable closeOnSelect={false}>
+    <DatePicker.Input />
+    <DatePicker.Content>
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Calendar />
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Two Months
+
+Set `months={2}` to show multiple months side by side, and `pageBy="page"` to advance by the full visible page.
+
+<Wrapper>
+    <TwoMonthsDatePicker />
+</Wrapper>
+
+```tsx
+<DatePicker.Root
+    defaultMonth="2026-10"
+    defaultValue={new Date(2026, 9, 16)}
+    monthFormat="short"
+    months={2}
+    pageBy="page"
+>
+    <DatePicker.Input />
+    <DatePicker.Content>
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Calendar />
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Month and Year Selects
+
+Compose `DatePicker.MonthSelect` and `DatePicker.YearSelect` directly inside `DatePicker.Header` for jumping quickly across months and years.
+
+<Wrapper>
+    <MonthYearSelectDatePicker />
+</Wrapper>
+
+```tsx
+<DatePicker.Root
+    defaultMonth="1990-06"
+    minDate={new Date(1920, 0, 1)}
+    maxDate={new Date(2026, 9, 16)}
+>
+    <DatePicker.Input placeholder="Select birthday" />
+    <DatePicker.Content>
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <HStack gap={1.5}>
+                <DatePicker.MonthSelect />
+                <DatePicker.YearSelect />
+            </HStack>
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Calendar />
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Presets and Clear
+
+Use `DatePicker.Preset` for quick date shortcuts (exposing `aria-pressed` and `data-selected`, and automatically disabled when outside `minDate`/`maxDate` or `unavailable`) and `DatePicker.Clear` to reset the value and focus the input.
+
+<Wrapper>
+    <DatePickerPresetsAndClear />
+</Wrapper>
+
+```tsx
+<DatePicker.Root defaultValue={new Date(2026, 9, 16)} today="2026-10-16">
+    <HStack gap={2}>
+        <DatePicker.Input />
+        <DatePicker.Clear aria-label="Clear date">
+            <LuX />
+        </DatePicker.Clear>
+    </HStack>
+    <DatePicker.Content>
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Calendar />
+        <HStack gap={2} px={4} pb={4}>
+            <DatePicker.Preset value={new Date(2026, 9, 16)}>Today</DatePicker.Preset>
+            <DatePicker.Preset value={new Date(2026, 9, 17)}>Tomorrow</DatePicker.Preset>
+            <DatePicker.Preset value={new Date(2026, 9, 23)}>Next Week</DatePicker.Preset>
+        </HStack>
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Custom Days
+
+Pass `renderDay` to `DatePicker.Calendar` to customize day cell content using UI SDK `CalendarDayState`.
+
+<Wrapper>
+    <CustomDaysDatePicker />
+</Wrapper>
+
+```tsx
+<DatePicker.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)}>
+    <DatePicker.Input />
+    <DatePicker.Content>
+        <DatePicker.Header />
+        <DatePicker.Calendar
+            renderDay={(state) => (
+                <VStack gap={0}>
+                    <Text fontSize="xs" lineHeight="1">{state.label}</Text>
+                    {!state.outside && !state.disabled && (
+                        <Text fontSize="2xs" lineHeight="1" opacity={0.75}>
+                            ${priceOf(state.date)}
+                        </Text>
+                    )}
+                </VStack>
+            )}
+        />
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Disabled and Read Only
+
+`disabled` prevents opening and selection, while `readOnly` lets users open and navigate the calendar without changing the selected value.
+
+<Wrapper>
+    <VStack gap={4} w="full">
+        <DatePicker.Root disabled defaultValue={new Date(2026, 9, 16)}>
+            <DatePicker.Input />
+            <DatePicker.Content>
+                <DatePicker.Header />
+                <DatePicker.Calendar />
+            </DatePicker.Content>
+        </DatePicker.Root>
+        <DatePicker.Root readOnly defaultValue={new Date(2026, 9, 16)}>
+            <DatePicker.Input />
+            <DatePicker.Content>
+                <DatePicker.Header />
+                <DatePicker.Calendar />
+            </DatePicker.Content>
+        </DatePicker.Root>
+    </VStack>
+</Wrapper>
+
+```tsx
+<DatePicker.Root disabled defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
+<DatePicker.Root readOnly defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
 ```
 
 ### Week Start
@@ -259,7 +526,11 @@ Customize the date format displayed in the input using the `dateFormat` prop. Th
 <DatePicker.Root dateFormat="DD/MM/YYYY">
     <DatePicker.Input />
     <DatePicker.Content>
-        <DatePicker.Header />
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
         <DatePicker.Calendar />
         <DatePicker.Footer />
     </DatePicker.Content>
@@ -274,10 +545,20 @@ Set a custom placeholder text for the input field.
     <DatePicker.Root placeholder="Choose your date">
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </Wrapper>
@@ -305,7 +586,11 @@ Set a custom placeholder text for the input field.
             endAddonProps={{ opacity: 0.7 }}
         />
         <DatePicker.Content>
-            <DatePicker.Header />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
             <DatePicker.Calendar />
         </DatePicker.Content>
     </DatePicker.Root>
@@ -318,31 +603,38 @@ Set a custom placeholder text for the input field.
         endAddonProps={{ opacity: 0.7 }}
     />
     <DatePicker.Content>
-        <DatePicker.Header />
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
         <DatePicker.Calendar />
     </DatePicker.Content>
 </DatePicker.Root>
 ```
 
-### Custom Header and Footer Child Props
+### Custom Header, Control, and Footer Parts
 
-Pass props to `DatePicker.Header` and `DatePicker.Footer` child parts to customize labels, variants, and styles while keeping the default structure.
+Compose and localize `DatePicker.Previous`, `DatePicker.Heading`, `DatePicker.Next`, `DatePicker.DateInput`, `DatePicker.TodayButton`, `DatePicker.CancelButton`, and `DatePicker.ApplyButton` directly inside their containers.
 
 <Wrapper>
     <DatePicker.Root>
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header
-                previousButtonProps={{ "aria-label": "Go to previous month", variant: "outline" }}
-                nextButtonProps={{ "aria-label": "Go to next month", variant: "outline" }}
-                titleProps={{ fontWeight: "semibold", color: "fg.default" }}
-            />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Go to previous month" variant="outline" />
+                <DatePicker.Heading fontWeight="semibold" color="fg.max" />
+                <DatePicker.Next aria-label="Go to next month" variant="outline" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Jump to today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer
-                cancelButtonProps={{ children: "Dismiss", variant: "ghost" }}
-                submitButtonProps={{ children: "Confirm Date", variant: "primary" }}
-            />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton variant="ghost">Dismiss</DatePicker.CancelButton>
+                <DatePicker.ApplyButton variant="primary">Confirm Date</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </Wrapper>
@@ -351,19 +643,78 @@ Pass props to `DatePicker.Header` and `DatePicker.Footer` child parts to customi
 <DatePicker.Root>
     <DatePicker.Input />
     <DatePicker.Content>
-        <DatePicker.Header
-            previousButtonProps={{ "aria-label": "Go to previous month", variant: "outline" }}
-            nextButtonProps={{ "aria-label": "Go to next month", variant: "outline" }}
-            titleProps={{ fontWeight: "semibold", color: "fg.default" }}
-        />
-        <DatePicker.Control />
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Go to previous month" variant="outline" />
+            <DatePicker.Heading fontWeight="semibold" color="fg.max" />
+            <DatePicker.Next aria-label="Go to next month" variant="outline" />
+        </DatePicker.Header>
+        <DatePicker.Control>
+            <DatePicker.DateInput />
+            <DatePicker.TodayButton>Jump to today</DatePicker.TodayButton>
+        </DatePicker.Control>
         <DatePicker.Calendar />
-        <DatePicker.Footer
-            cancelButtonProps={{ children: "Dismiss", variant: "ghost" }}
-            submitButtonProps={{ children: "Confirm Date", variant: "primary" }}
-        />
+        <DatePicker.Footer>
+            <DatePicker.CancelButton variant="ghost">Dismiss</DatePicker.CancelButton>
+            <DatePicker.ApplyButton variant="primary">Confirm Date</DatePicker.ApplyButton>
+        </DatePicker.Footer>
     </DatePicker.Content>
 </DatePicker.Root>
+```
+
+### Controller
+
+Drive the open calendar from anywhere with `DatePicker.createCalendarController()`.
+
+<Wrapper>
+    <DatePickerControllerDemo />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => DatePicker.createCalendarController());
+
+<DatePicker.Root
+    controller={controller}
+    defaultMonth="2026-10"
+    defaultValue={new Date(2026, 9, 16)}
+    onMonthChange={(month, details) => console.log(month, details.reason)}
+>
+    <DatePicker.Input />
+    <DatePicker.Content>
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
+        <DatePicker.Calendar />
+    </DatePicker.Content>
+</DatePicker.Root>
+```
+
+### Forms & Field
+
+Set `name`, `form`, and `required` on `DatePicker.Root` to submit an ISO date string (`YYYY-MM-DD`), enforce required validation, and restore `defaultValue` on form reset. Wrap with `Field.Root` to connect labels, hints, and validation states.
+
+<Wrapper>
+    <DatePickerFormDemo />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+    <Field.Root required>
+        <Field.Label>Due date</Field.Label>
+        <DatePicker.Root name="due" defaultValue={new Date(2026, 9, 16)}>
+            <HStack gap={2}>
+                <DatePicker.Input />
+                <DatePicker.Clear>Clear</DatePicker.Clear>
+            </HStack>
+            <DatePicker.Content>
+                <DatePicker.Header />
+                <DatePicker.Calendar />
+            </DatePicker.Content>
+        </DatePicker.Root>
+        <Field.Hint>Submits an ISO date string (YYYY-MM-DD).</Field.Hint>
+    </Field.Root>
+</form>
 ```
 
 ### AIO (All-in-One)
@@ -392,10 +743,8 @@ function DatePickerAIOExample() {
             onValueChange={setDate}
             onApply={handleApply}
             onCancel={handleCancel}
-            footerProps={{
-                cancelButtonProps: { children: "Cancel" },
-                submitButtonProps: { children: "Apply" }
-            }}
+            cancelButtonProps={{ children: "Cancel" }}
+            applyButtonProps={{ children: "Apply" }}
         />
     );
 }
@@ -444,31 +793,121 @@ Date Picker comes in three sizes: `sm`, `md`, and `lg`.
     <DatePicker.Root size="sm">
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 
     <DatePicker.Root size="md">
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 
     <DatePicker.Root size="lg">
         <DatePicker.Input />
         <DatePicker.Content>
-            <DatePicker.Header />
-            <DatePicker.Control />
+            <DatePicker.Header>
+                <DatePicker.Previous aria-label="Previous month" />
+                <DatePicker.Heading />
+                <DatePicker.Next aria-label="Next month" />
+            </DatePicker.Header>
+            <DatePicker.Control>
+                <DatePicker.DateInput />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+            </DatePicker.Control>
             <DatePicker.Calendar />
-            <DatePicker.Footer />
+            <DatePicker.Footer>
+                <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+            </DatePicker.Footer>
         </DatePicker.Content>
     </DatePicker.Root>
 </VStack>
 ```
+
+## Data Attributes
+
+| Selector | Attribute | Description |
+| --- | --- | --- |
+| `[data-slot="calendar"]` | `data-mode`, `data-disabled`, `data-readonly` | Selection mode, disabled, and read-only states |
+| `[data-slot="calendar-grid"]` | `data-disabled` | Present when calendar is disabled |
+| `[data-slot="calendar-day"]` | `data-value`, `data-selected`, `data-today`, `data-outside`, `data-disabled`, `data-unavailable` | Day ISO value and visual/interactive states |
+| `[data-slot="date-picker-clear"]` | `data-empty` | Present when no date is selected |
+| `[data-slot="date-picker-preset"]` | `data-selected` | Present when preset matches the selected date |
+
+## API Reference
+
+### DatePicker.Root
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` / `defaultValue` | `Date \| null` | Controlled or uncontrolled initial selected date |
+| `onValueChange` | `(date: Date \| null) => void` | Fires when the selected date changes |
+| `open` / `defaultOpen` | `boolean` | Controlled or uncontrolled popover open state |
+| `onOpenChange` / `onOpenChangeComplete` | `PopoverOpenChangeHandler` / `(open: boolean) => void` | Open state change and post-animation callbacks |
+| `closeOnSelect` | `boolean` | Close popover on selection (defaults to `true` without footer) |
+| `dismissible` / `onDismissAttempt` | `boolean` / `function` | Control and observe blocked Escape/outside dismissals |
+| `presentation` / `container` | `"popover" \| "sheet" \| "auto"` / `Element \| null` | Popup presentation mode and custom portal container |
+| `minDate` / `maxDate` | `Date` | Earliest and latest selectable dates |
+| `unavailable` | `DateMatchers` | Dates that stay focusable but cannot be selected |
+| `deselectable` | `boolean` | Allow pressing the selected date again to clear it |
+| `month` / `defaultMonth` | `ISOMonth` | Controlled or initial first displayed month (`"YYYY-MM"`) |
+| `onMonthChange` | `(month: ISOMonth, details) => void` | Fires before the visible month changes (`details.reason`, `details.cancel()`) |
+| `onFocusedChange` | `(date: string, details) => void` | Fires before day focus moves |
+| `months` / `pageBy` | `number` / `"month" \| "page"` | Number of side-by-side grids and paging step |
+| `locale` / `weekStartsOn` | `string` / `WeekStartsOn` | Locale formatting and first weekday (`1` default) |
+| `weekdayFormat` / `monthFormat` | `"narrow" \| "short" \| "long"` | Header and weekday label formatting |
+| `fixedWeeks` / `showOutsideDays` | `boolean` | Always render 6 weeks / show adjacent month days |
+| `today` / `timeZone` | `string` / `string` | Explicit today ISO date and IANA time zone |
+| `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interactive and form validation states |
+| `name` / `form` | `string` | Hidden ISO input name and external form id |
+| `dateFormat` / `placeholder` | `string` | dayjs input format (`"MMM D, YYYY"`) and input placeholder |
+| `controller` / `debug` | `CalendarController` / `boolean` | Imperative calendar controller and dev logging |
+| `size` | `"sm" \| "md" \| "lg"` | Component size preset |
+
+### Controller & Reasons
+
+`DatePicker.createCalendarController()` returns `{ getValue(), setValue(value, options?), getMonth(), setMonth(month, options?), previous(options?), next(options?), focus(date?) }`.
+- Value `details.reason`: `item-press`, `imperative`.
+- Month `details.reason`: `previous-press`, `next-press`, `list-navigation`, `item-press`, `select-change`, `imperative`.
+- Focus `details.reason`: `list-navigation`, `item-press`, `focus-in`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Date Picker Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/). Opening moves focus into the `role="grid"` calendar; `Escape` or picking a date returns focus to the trigger.
+
+| Key | Action |
+| --- | --- |
+| `Enter` / `Space` | Activate focused day or open from trigger |
+| `ArrowLeft` / `ArrowRight` | Move one day (reversed in RTL) |
+| `ArrowUp` / `ArrowDown` | Move one week |
+| `Home` / `End` | Start / end of current week |
+| `PageUp` / `PageDown` | Previous / next month (`Shift` for year) |
+| `Escape` | Close popover and return focus to trigger |

@@ -1,5 +1,16 @@
 import { assertType } from "vitest";
-import type { InputGroupProps, InputProps } from "./index";
+import type {
+    InputClearProps,
+    InputController,
+    InputGroupOptions,
+    InputGroupProps,
+    InputGroupState,
+    InputOptions,
+    InputProps,
+    InputState,
+    InputValueChangeReason
+} from "./index";
+import { createInputController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 
@@ -52,5 +63,14 @@ assertType<InputProps>({
     p: 2,
     m: 1,
     w: "full",
-    h: "auto"
+    h: "auto",
+    render: (props, _state: InputState) => <input {...props} />
 });
+
+const _controller: InputController = createInputController();
+assertType<InputValueChangeReason>("clear-press");
+assertType<InputOptions>({ debug: false });
+assertType<InputGroupOptions>({ debug: false });
+assertType<InputGroupState>({ filled: false, disabled: false, readOnly: false });
+assertType<InputClearProps>({ "aria-label": "Clear", color: "fg.medium" });
+void _controller;

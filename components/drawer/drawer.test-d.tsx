@@ -1,14 +1,27 @@
 import type { DialogOpenChangeDetails } from "@ui-sdk/react/dialog";
-import type { DrawerOpenChangeReason, SnapPoint } from "@ui-sdk/react/drawer";
-import { assertType } from "vitest";
 import type {
-    DrawerBodyProps,
-    DrawerCloseButtonProps,
-    DrawerContentProps,
-    DrawerFooterProps,
-    DrawerHeaderProps,
-    DrawerOverlayProps,
-    DrawerProps
+    DrawerContentState,
+    DrawerController,
+    DrawerOpenChangeReason,
+    SnapPoint
+} from "@ui-sdk/react/drawer";
+import { assertType } from "vitest";
+import {
+    type DrawerBodyProps,
+    type DrawerCloseButtonProps,
+    type DrawerCloseProps,
+    type DrawerContentProps,
+    type DrawerDescriptionProps,
+    type DrawerFooterProps,
+    type DrawerGrabberProps,
+    type DrawerHeaderProps,
+    type DrawerOutletProps,
+    type DrawerOverlayProps,
+    type DrawerProps,
+    type DrawerShortcutProps,
+    type DrawerTitleProps,
+    type DrawerTriggerProps,
+    createDrawerController
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -94,4 +107,48 @@ assertType<DrawerProps>({
     children: null,
     // @ts-expect-error scrollBehavior must be inside or outside
     scrollBehavior: "center"
+});
+
+type SharedFile = { name: string };
+const _drawerController = createDrawerController<SharedFile, "copy">();
+assertType<DrawerController<SharedFile, "copy">>(_drawerController);
+
+assertType<DrawerContentProps<SharedFile>>({
+    children: (state: DrawerContentState<SharedFile>) => state.payload?.name
+});
+
+assertType<DrawerTriggerProps>({
+    shortcut: "mod+k",
+    children: (state) => (state.open ? "Open" : "Closed")
+});
+
+assertType<DrawerCloseProps>({
+    value: "copy",
+    children: (state) => (state.pending ? "Copying" : "Copy")
+});
+
+assertType<DrawerGrabberProps>({
+    children: (state) => (state.canExpand ? "Expand" : "Collapse")
+});
+
+assertType<DrawerOverlayProps>({
+    children: (state) => (state.interactive ? null : null)
+});
+
+assertType<DrawerOutletProps>({
+    keyframes: { scale: [1, 0.94] },
+    children: (state) => (state.open ? "Open" : "Closed")
+});
+
+assertType<DrawerShortcutProps>({
+    shortcut: "mod+k",
+    children: (state) => state.text
+});
+
+assertType<DrawerTitleProps>({
+    render: <h3 />
+});
+
+assertType<DrawerDescriptionProps>({
+    render: <span />
 });

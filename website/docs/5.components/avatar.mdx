@@ -148,3 +148,118 @@ Using more Dreamy UI components, you can create a nice looking persona component
 	</Flex>
 </HStack>
 ```
+
+### Compound Composition & Fallback Delay
+
+You can also compose `Avatar` with `AvatarImage` and `AvatarFallback` directly. Set `delay` on `AvatarFallback` (or `delay` / `fallbackDelay` on `Avatar`) to wait before showing initials so fast or cached images do not flash the fallback.
+
+<Wrapper>
+	<FallbackDelayAvatar />
+</Wrapper>
+
+```tsx
+<Avatar>
+	<AvatarImage src="/olcia.webp" alt="Alexandra" />
+	<AvatarFallback delay={600}>AL</AvatarFallback>
+</Avatar>
+```
+
+### Image Attributes
+
+Pass standard `<img>` attributes like `srcSet`, `sizes`, `crossOrigin`, `referrerPolicy`, and `loading="lazy"` directly to `Avatar` or `AvatarImage`.
+
+```tsx
+<Avatar
+	src="/olcia.webp"
+	srcSet="/olcia.webp 1x, /olcia.webp 2x"
+	sizes="40px"
+	alt="Alexandra"
+	crossOrigin="anonymous"
+	referrerPolicy="no-referrer"
+	loading="lazy"
+/>
+```
+
+### Interactive Avatar
+
+Use `render={<button type="button" aria-label="..." />}` on `Avatar` when clicking an avatar performs an action, keeping an accessible name available regardless of image load state.
+
+<Wrapper>
+	<InteractiveAvatar />
+</Wrapper>
+
+```tsx
+<Avatar
+	onClick={openProfile}
+	render={<button type="button" aria-label="Open Alexandra's profile" />}
+>
+	<AvatarImage src="/olcia.webp" alt="" />
+	<AvatarFallback aria-hidden>AL</AvatarFallback>
+</Avatar>
+```
+
+### Loading Status
+
+`onLoadingStatusChange` receives `(status, details)` where `status` is `"idle" | "loading" | "loaded" | "error"` and `details.reason` is `"image-load" | "image-error" | "src-change"`.
+
+<Wrapper>
+	<LoadingStatusAvatar />
+</Wrapper>
+
+```tsx
+<Avatar
+	src={src}
+	name="Alexandra"
+	onLoadingStatusChange={(status, details) => console.log(status, details.reason)}
+/>
+```
+
+### Custom Fallback Rendering
+
+Pass a state function `(state: AvatarState) => ReactNode` to `Avatar`'s `fallback` prop or as `AvatarFallback` children to adapt fallback UI when an image fails to load.
+
+<Wrapper>
+	<CustomFallbackAvatar />
+</Wrapper>
+
+```tsx
+<Avatar>
+	<AvatarImage src={user.image} alt={user.name} />
+	<AvatarFallback>
+		{(state) => (state.loadingStatus === "error" ? "?" : "AL")}
+	</AvatarFallback>
+</Avatar>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="avatar"]` (`Avatar`), `[data-slot="avatar-image"]` (`AvatarImage`), `[data-slot="avatar-fallback"]` (`AvatarFallback`):
+  - `data-loading-status`: `"idle" | "loading" | "loaded" | "error"`. Variant fallback background/border styles activate via `&:not([data-loading-status='loaded'])`, avoiding flash on cached images.
+
+## API Reference
+
+### Avatar
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `src`, `srcSet`, `alt`, `sizes`, `loading`, `crossOrigin`, `referrerPolicy` | Image props | Attributes forwarded to the `<img>` element |
+| `name`, `getInitials`, `icon`, `iconLabel` | Fallback props | Used to generate initials (`initials(name)`) or icon fallback |
+| `fallback` | `ReactNode \| ((state: AvatarState) => ReactNode)` | Custom static or state-driven fallback content |
+| `delay`, `fallbackDelay` | `number` | Delay in ms before displaying fallback while loading |
+| `onLoadingStatusChange` | `(status: AvatarLoadingStatus, details) => void` | Runs when loading status changes |
+| `onError` | `() => void` | Convenience callback when status becomes `"error"` |
+| `render` | `RenderProp<AvatarState>` | Custom root element or render function (e.g. `<button />`) |
+| `size`, `variant`, `scheme`, `showBorder`, `borderColor` | Recipe props | `sm` \| `md` \| `lg`, `filled` \| `subtle` \| `outline`, scheme, 2px ring |
+| `debug` | `boolean` | Logs state transitions in development builds |
+
+### AvatarImage / AvatarFallback / AvatarGroup
+
+| Component | Key Props |
+| --- | --- |
+| `AvatarImage` | Native `<img>` attributes (`src`, `srcSet`, `sizes`, `alt`, `crossOrigin`, `referrerPolicy`, `loading`) + `render?` |
+| `AvatarFallback` | `delay?`, `render?`, `children?: ReactNode \| ((state: AvatarState) => ReactNode)` |
+| `AvatarGroup` | `maxAvatars?`, `spacing?` (default `"-0.75rem"`) |
+
+## Accessibility
+
+Provide meaningful `alt` (or `name`) text so assistive technology identifies the person in both loaded and fallback states. When a visible name sits beside the avatar, use `alt=""` on the image and `aria-hidden` on decorative initials.

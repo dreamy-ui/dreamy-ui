@@ -11,6 +11,7 @@ type VariantKeys =
     | "collapse"
     | "checkboxCheckIcon"
     | "buttonSuccessIcon"
+    | "buttonErrorIcon"
     | "actionBar";
 export type DefaultVariants = Record<VariantKeys, Variants>;
 
@@ -22,7 +23,13 @@ export type MotionVariants = typeof defaultMotionVariants;
  */
 export type ButtonSuccessIconPart = "root" | "circle" | "check";
 
-function getButtonSuccessIconInitial(part: ButtonSuccessIconPart) {
+/**
+ * Element of the button error icon a `buttonErrorIcon` variant is resolved for.
+ * Passed as the motion `custom` prop.
+ */
+export type ButtonErrorIconPart = "root" | "circle" | "cross1" | "cross2";
+
+function getButtonStatusIconInitial(part: ButtonSuccessIconPart | ButtonErrorIconPart) {
     return part === "root" ? { scale: 0.5, opacity: 0 } : { pathLength: 0, opacity: 0 };
 }
 
@@ -174,7 +181,7 @@ export const defaultMotionVariants: DefaultVariants = {
         })
     },
     buttonSuccessIcon: {
-        initial: getButtonSuccessIconInitial,
+        initial: getButtonStatusIconInitial,
         animate: (part: ButtonSuccessIconPart) => {
             if (part === "root") {
                 return {
@@ -192,6 +199,33 @@ export const defaultMotionVariants: DefaultVariants = {
                 transition: {
                     pathLength: {
                         duration: part === "check" ? 0.2 : 0.3,
+                        ease: TRANSITION_EASINGS.easeOut,
+                        delay
+                    },
+                    opacity: { duration: 0.01, delay }
+                }
+            };
+        }
+    },
+    buttonErrorIcon: {
+        initial: getButtonStatusIconInitial,
+        animate: (part: ButtonErrorIconPart) => {
+            if (part === "root") {
+                return {
+                    scale: 1,
+                    opacity: 1,
+                    transition: { duration: 0.2, ease: TRANSITION_EASINGS.easeOut }
+                };
+            }
+
+            const delay = part === "cross2" ? 0.32 : part === "cross1" ? 0.22 : 0.05;
+
+            return {
+                pathLength: 1,
+                opacity: 1,
+                transition: {
+                    pathLength: {
+                        duration: part === "circle" ? 0.3 : 0.15,
                         ease: TRANSITION_EASINGS.easeOut,
                         delay
                     },
@@ -355,7 +389,7 @@ export const bouncyMotionVariants: DefaultVariants = {
         })
     },
     buttonSuccessIcon: {
-        initial: getButtonSuccessIconInitial,
+        initial: getButtonStatusIconInitial,
         animate: (part: ButtonSuccessIconPart) => {
             if (part === "root") {
                 return {
@@ -378,6 +412,35 @@ export const bouncyMotionVariants: DefaultVariants = {
                         part === "check"
                             ? { type: "spring", stiffness: 420, damping: 22, delay }
                             : { duration: 0.28, ease: TRANSITION_EASINGS.easeOut, delay },
+                    opacity: { duration: 0.01, delay }
+                }
+            };
+        }
+    },
+    buttonErrorIcon: {
+        initial: getButtonStatusIconInitial,
+        animate: (part: ButtonErrorIconPart) => {
+            if (part === "root") {
+                return {
+                    scale: 1,
+                    opacity: 1,
+                    transition: {
+                        scale: { type: "spring", stiffness: 520, damping: 14 },
+                        opacity: { duration: 0.12, ease: TRANSITION_EASINGS.easeOut }
+                    }
+                };
+            }
+
+            const delay = part === "cross2" ? 0.27 : part === "cross1" ? 0.18 : 0.04;
+
+            return {
+                pathLength: 1,
+                opacity: 1,
+                transition: {
+                    pathLength:
+                        part === "circle"
+                            ? { duration: 0.28, ease: TRANSITION_EASINGS.easeOut, delay }
+                            : { type: "spring", stiffness: 420, damping: 22, delay },
                     opacity: { duration: 0.01, delay }
                 }
             };

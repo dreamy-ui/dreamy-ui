@@ -1,12 +1,16 @@
 import type { ChangeDetails } from "@ui-sdk/core";
-import type { CheckboxCheckedChangeReason, CheckedState } from "@ui-sdk/react/checkbox";
 import { assertType } from "vitest";
 import type {
     CheckboxCardCheckboxProps,
     CheckboxCardDescriptionProps,
     CheckboxCardRootProps,
-    CheckboxCardTitleProps
+    CheckboxCardTitleProps,
+    CheckboxCheckedChangeReason,
+    CheckboxController,
+    CheckboxGroupController,
+    CheckedState
 } from "./index";
+import { createCheckboxController, createCheckboxGroupController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -123,3 +127,7 @@ assertType<CheckboxCardRootProps>({
     // @ts-expect-error invalid variant
     variant: "ghost"
 });
+
+const _cardCtrl: CheckboxController = createCheckboxController();
+const _cardGrpCtrl: CheckboxGroupController<string> = createCheckboxGroupController();
+void (_cardCtrl && _cardGrpCtrl);

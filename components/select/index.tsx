@@ -16,31 +16,48 @@ import {
 } from "@dreamy-ui/react";
 import type { ChangeDetails } from "@ui-sdk/core";
 import {
+    type ListData,
+    type ListHighlightDetails,
     Select as UiSdkSelect,
+    SelectArrow as UiSdkSelectArrow,
     SelectClear as UiSdkSelectClear,
     SelectContent as UiSdkSelectContent,
+    type SelectContentState,
     SelectEmpty as UiSdkSelectEmpty,
     SelectGroup as UiSdkSelectGroup,
     SelectGroupLabel as UiSdkSelectGroupLabel,
     SelectInput as UiSdkSelectInput,
     SelectItem as UiSdkSelectItem,
+    SelectItemIcon as UiSdkSelectItemIcon,
     SelectItemIndicator as UiSdkSelectItemIndicator,
     SelectItemText as UiSdkSelectItemText,
+    SelectLabel as UiSdkSelectLabel,
     SelectList as UiSdkSelectList,
     type SelectOpenChangeReason,
     type SelectProps as UiSdkSelectProps,
+    type SelectQueryChangeReason,
+    SelectSelectAll as UiSdkSelectSelectAll,
     SelectSeparator as UiSdkSelectSeparator,
+    SelectStatus as UiSdkSelectStatus,
     SelectTrigger as UiSdkSelectTrigger,
     SelectValue as UiSdkSelectValue,
-    type SelectValueChangeReason
+    type SelectValueChangeReason,
+    SelectValueIcon as UiSdkSelectValueIcon,
+    createSelectController,
+    type SelectChangeOptions,
+    type SelectController
 } from "@ui-sdk/react/select";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Variants } from "motion/react";
 import type React from "react";
 import {
+    Children,
     type CSSProperties,
     type ReactNode,
     type SVGProps,
+    isValidElement,
+    useCallback,
+    useEffect,
     useMemo,
     useRef,
     useState
@@ -57,7 +74,16 @@ import { MotionBox } from "../motion";
 import { mapUiSdkPositioning } from "../popover/map-positioning";
 import { type SelectItemData, SelectUiProvider, useSelectUi } from "./select-ui-context";
 
-export type { SelectItemData };
+export {
+    createSelectController,
+    type ListData,
+    type SelectChangeOptions,
+    type SelectController,
+    type SelectItemData,
+    type SelectOpenChangeReason,
+    type SelectQueryChangeReason,
+    type SelectValueChangeReason
+};
 
 const { withProvider, withContext } = createStyleContext(select);
 
@@ -82,7 +108,7 @@ export interface SelectProps<
             | "multiple"
             | "children"
         > {
-    items: Item[];
+    items?: Item[];
     renderItem?: (item: Item) => ReactNode;
     positioning?: PositioningProps;
     multiple?: T;
@@ -106,6 +132,7 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
     const {
         children,
         items,
+        emptyItems,
         renderItem,
         positioning,
         multiple = false as T,
@@ -128,6 +155,7 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
         autoComplete,
         placeholder,
         loop,
+        virtualFocus,
         modal,
         presentation,
         dismissible,
@@ -142,6 +170,9 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
         status,
         onLoadMore,
         announcement,
+        itemToValue,
+        itemToLabel,
+        isItemEqualToValue,
         onHighlight,
         className,
         id,
@@ -153,6 +184,23 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
     const reduceMotion = reduceMotionProp ?? globalReduceMotion ?? false;
     const motion = useUiSdkMotion({ open, defaultOpen, reduceMotion });
     const handleOpenChange = motion.wrapOnOpenChange(onOpenChange);
+
+    const virtualHighlightHandlerRef = useRef<((index: number) => void) | null>(null);
+    const registerVirtualHighlight = useCallback(
+        (handler: ((index: number) => void) | null) => {
+            virtualHighlightHandlerRef.current = handler;
+        },
+        []
+    );
+    const handleHighlight = useCallback(
+        (highlightedValue: string | null, details: ListHighlightDetails) => {
+            if (details.index >= 0) {
+                virtualHighlightHandlerRef.current?.(details.index);
+            }
+            onHighlight?.(highlightedValue, details);
+        },
+        [onHighlight]
+    );
 
     const {
         isDisabled: isDisabledField = false,
@@ -173,10 +221,11 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
     const resolvedRequired = required ?? isRequiredField;
     const resolvedInvalid = invalid ?? isInvalidField;
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
+    const resolvedItems = useMemo(() => (items ?? []) as SelectItemData[], [items]);
 
     const uiValue = useMemo(
         () => ({
-            items: items as SelectItemData[],
+            items: resolvedItems,
             renderItem: renderItem as ((item: SelectItemData) => ReactNode) | undefined,
             selectedStrategy,
             clearable,
@@ -184,6 +233,7 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
             reduceMotion,
             motion,
             positioning,
+            registerVirtualHighlight,
             triggerFieldProps: {
                 id: fieldId,
                 "aria-describedby": ariaDescribedByField,
@@ -195,22 +245,24 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
             ariaDescribedByField,
             clearable,
             fieldId,
-            items,
             motion,
             multiple,
             positioning,
             reduceMotion,
+            registerVirtualHighlight,
             renderItem,
             resolvedInvalid,
+            resolvedItems,
             selectedStrategy
         ]
     );
 
     const listItems = useMemo(
         () =>
-            items.map((item) => ({
+            items?.map((item) => ({
                 value: item.value,
                 label: item.label,
+                keywords: item.keywords,
                 disabled: item.disabled
             })),
         [items]
@@ -234,15 +286,19 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
                     defaultValue={defaultValue as never}
                     disabled={resolvedDisabled}
                     dismissible={dismissible}
+                    emptyItems={emptyItems}
                     filter={filter}
                     form={form}
+                    isItemEqualToValue={isItemEqualToValue}
+                    itemToLabel={itemToLabel}
+                    itemToValue={itemToValue}
                     items={listItems}
                     loop={loop}
                     modal={modal}
                     multiple={multiple as never}
                     name={name}
                     onDismissAttempt={onDismissAttempt}
-                    onHighlight={onHighlight}
+                    onHighlight={handleHighlight}
                     onLoadMore={onLoadMore}
                     onOpenChange={handleOpenChange}
                     onOpenChangeComplete={onOpenChangeComplete}
@@ -256,6 +312,7 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
                     required={resolvedRequired}
                     status={status}
                     value={value as never}
+                    virtualFocus={virtualFocus}
                 >
                     <UiSdkMotionSync
                         controller={motion}
@@ -284,10 +341,14 @@ export const Root: <T extends boolean = false, Item extends SelectItemData = Sel
 
 const SelectAnchor = withContext(dreamy.div, "control");
 
-export interface SelectTriggerProps extends Omit<HTMLDreamyProps<"button">, "children"> {
+export interface SelectTriggerProps
+    extends Omit<HTMLDreamyProps<"button">, "children" | "disabled"> {
     icon?: ReactNode;
     placeholder?: string;
     multipleSelectedText?: (selectedLabels: string[]) => string;
+    disabled?: boolean;
+    controller?: SelectController<any, any>;
+    render?: React.ComponentProps<typeof UiSdkSelectTrigger>["render"];
     children?: ReactNode;
 }
 
@@ -296,6 +357,9 @@ export const Trigger = withContext(function SelectTrigger({
     placeholder,
     icon,
     multipleSelectedText,
+    disabled,
+    controller,
+    render,
     className,
     style,
     ...rest
@@ -318,48 +382,54 @@ export const Trigger = withContext(function SelectTrigger({
                 {...(triggerFieldProps as Record<string, unknown>)}
                 {...(domProps as unknown as React.ComponentProps<typeof UiSdkSelectTrigger>)}
                 className={mergedClassName}
+                controller={controller}
                 data-selected-strategy={selectedStrategy}
+                disabled={disabled}
+                render={render}
                 style={style as CSSProperties | undefined}
             >
                 {icon ? icon : null}
-                <UiSdkSelectValue
-                    data-part="value"
-                    placeholder={placeholder}
-                >
-                    {(state) => {
-                        if (children !== undefined) return children;
-                        if (state.placeholder) return placeholder ?? "";
+                {children !== undefined ? (
+                    children
+                ) : (
+                    <UiSdkSelectValue
+                        data-part="value"
+                        placeholder={placeholder}
+                    >
+                        {(state) => {
+                            if (state.placeholder) return placeholder ?? "";
 
-                        const values = Array.isArray(state.value)
-                            ? (state.value as string[])
-                            : state.value != null
-                              ? [String(state.value)]
-                              : [];
+                            const values = Array.isArray(state.value)
+                                ? (state.value as string[])
+                                : state.value != null
+                                  ? [String(state.value)]
+                                  : [];
 
-                        if (renderItem && values.length > 0) {
-                            const selected = values
-                                .map((v) => itemByValue.get(v))
-                                .filter((entry): entry is SelectItemData => Boolean(entry));
-                            if (selected.length === 1) {
-                                return renderItem(selected[0]);
+                            if (renderItem && values.length > 0) {
+                                const selected = values
+                                    .map((v) => itemByValue.get(v))
+                                    .filter((entry): entry is SelectItemData => Boolean(entry));
+                                if (selected.length === 1) {
+                                    return renderItem(selected[0]);
+                                }
+                                if (selected.length > 1) {
+                                    return selected.map((entry, index) => (
+                                        <span key={entry.value}>
+                                            {index > 0 ? ", " : null}
+                                            {renderItem(entry)}
+                                        </span>
+                                    ));
+                                }
                             }
-                            if (selected.length > 1) {
-                                return selected.map((entry, index) => (
-                                    <span key={entry.value}>
-                                        {index > 0 ? ", " : null}
-                                        {renderItem(entry)}
-                                    </span>
-                                ));
+
+                            if (state.labels.length > 1 && multipleSelectedText) {
+                                return multipleSelectedText(state.labels);
                             }
-                        }
 
-                        if (state.labels.length > 1 && multipleSelectedText) {
-                            return multipleSelectedText(state.labels);
-                        }
-
-                        return state.label;
-                    }}
-                </UiSdkSelectValue>
+                            return state.label;
+                        }}
+                    </UiSdkSelectValue>
+                )}
                 <SelectIndicatorGroup>
                     <SelectIndicator />
                 </SelectIndicatorGroup>
@@ -388,7 +458,7 @@ export interface SelectContentProps
     extends DreamyHostProps<HTMLDreamyProps<"div">, UiSdkSelectContentPickedProps, "children">,
         UiSdkSelectContentPickedProps {
     showItems?: boolean;
-    children?: ReactNode;
+    children?: ReactNode | ((state: SelectContentState) => ReactNode);
 }
 
 function renderSelectPopoverMotion(
@@ -427,9 +497,60 @@ function renderSelectPopoverMotion(
     };
 }
 
+function renderDreamyListData(
+    data: ListData<unknown>,
+    itemByValue: Map<string, SelectItemData>,
+    renderItem: ((item: SelectItemData) => ReactNode) | undefined,
+    selectedStrategy: "checkmark" | "background" | "both",
+    keyPrefix = ""
+): ReactNode[] {
+    return data.map((entry, index) => {
+        if (typeof entry === "string") {
+            const resolved = itemByValue.get(entry) ?? { value: entry, label: entry };
+            return (
+                <SelectListItem
+                    item={resolved}
+                    key={`${keyPrefix}${resolved.value}`}
+                    renderItem={renderItem}
+                    selectedStrategy={selectedStrategy}
+                />
+            );
+        }
+        if (entry && typeof entry === "object" && "type" in entry) {
+            if (entry.type === "separator") {
+                return <Separator key={`${keyPrefix}sep-${index}`} />;
+            }
+            if (entry.type === "group") {
+                return (
+                    <Group key={`${keyPrefix}grp-${entry.label}-${index}`}>
+                        <GroupLabel>{entry.label}</GroupLabel>
+                        {renderDreamyListData(
+                            entry.items,
+                            itemByValue,
+                            renderItem,
+                            selectedStrategy,
+                            `${keyPrefix}g${index}-`
+                        )}
+                    </Group>
+                );
+            }
+        }
+        const itemEntry = entry as SelectItemData;
+        const resolved = itemByValue.get(itemEntry.value) ?? itemEntry;
+        return (
+            <SelectListItem
+                item={resolved}
+                key={`${keyPrefix}${resolved.value}`}
+                renderItem={renderItem}
+                selectedStrategy={selectedStrategy}
+            />
+        );
+    });
+}
+
 export const Content = withContext(function SelectContent(props: SelectContentProps) {
     const {
-        showItems = true,
+        showItems,
         children,
         className,
         style,
@@ -452,16 +573,15 @@ export const Content = withContext(function SelectContent(props: SelectContentPr
     const [cssProps, domProps] = splitCssProps(rest);
     const mergedClassName = cx(className as string | undefined, css(cssProps));
 
-    const list = showItems
-        ? items.map((item) => (
-              <SelectListItem
-                  item={item}
-                  key={item.value}
-                  renderItem={renderItem}
-                  selectedStrategy={selectedStrategy}
-              />
-          ))
-        : children;
+    const itemByValue = useMemo(() => {
+        const map = new Map<string, SelectItemData>();
+        for (const item of items) {
+            map.set(item.value, item);
+        }
+        return map;
+    }, [items]);
+
+    const shouldRenderItems = showItems !== undefined ? showItems : children === undefined;
 
     return (
         <UiSdkSelectContent
@@ -481,7 +601,18 @@ export const Content = withContext(function SelectContent(props: SelectContentPr
             sideOffset={sideOffset ?? mapped.sideOffset ?? 6}
             style={style as CSSProperties | undefined}
         >
-            {list}
+            {(state) => {
+                if (!shouldRenderItems) {
+                    return typeof children === "function" ? children(state) : children;
+                }
+                const activeData = (state.items?.length ? state.items : items) as ListData<unknown>;
+                return renderDreamyListData(
+                    activeData,
+                    itemByValue,
+                    renderItem,
+                    selectedStrategy
+                );
+            }}
         </UiSdkSelectContent>
     );
 }, "content");
@@ -499,7 +630,7 @@ export const VirtualContent = withContext(function SelectVirtualContent(
         estimatedItemHeight = 32,
         overscan = 5,
         maxHeight = 300,
-        showItems = true,
+        showItems,
         children,
         className,
         style,
@@ -516,12 +647,29 @@ export const VirtualContent = withContext(function SelectVirtualContent(
         ...rest
     } = props;
 
-    const { items, renderItem, selectedStrategy, positioning, reduceMotion, motion } =
-        useSelectUi();
+    const {
+        items,
+        renderItem,
+        selectedStrategy,
+        positioning,
+        reduceMotion,
+        motion,
+        registerVirtualHighlight
+    } = useSelectUi();
     const { popover: popoverVariants } = useMotionVariants();
     const mapped = mapUiSdkPositioning(positioning);
     const [cssProps, domProps] = splitCssProps(rest);
     const mergedClassName = cx(className as string | undefined, css(cssProps));
+
+    const itemByValue = useMemo(() => {
+        const map = new Map<string, SelectItemData>();
+        for (const item of items) {
+            map.set(item.value, item);
+        }
+        return map;
+    }, [items]);
+
+    const shouldRenderItems = showItems !== undefined ? showItems : children === undefined;
 
     return (
         <UiSdkSelectContent
@@ -541,21 +689,29 @@ export const VirtualContent = withContext(function SelectVirtualContent(
             sideOffset={sideOffset ?? mapped.sideOffset ?? 6}
             style={style as CSSProperties | undefined}
         >
-            {(state) =>
-                showItems ? (
+            {(state) => {
+                if (!shouldRenderItems) {
+                    return typeof children === "function" ? children(state) : children;
+                }
+                const sourceItems = ((state.items?.length ? state.items : items) as SelectItemData[]).map(
+                    (entry) =>
+                        typeof entry === "string"
+                            ? (itemByValue.get(entry) ?? { value: entry, label: entry })
+                            : (itemByValue.get(entry.value) ?? entry)
+                );
+                return (
                     <VirtualizedList
                         estimatedItemHeight={estimatedItemHeight}
                         isOpen={state.open}
-                        items={items}
+                        items={sourceItems}
                         maxHeight={maxHeight}
                         overscan={overscan}
+                        registerVirtualHighlight={registerVirtualHighlight}
                         renderItem={renderItem}
                         selectedStrategy={selectedStrategy}
                     />
-                ) : (
-                    children
-                )
-            }
+                );
+            }}
         </UiSdkSelectContent>
     );
 }, "content");
@@ -590,7 +746,77 @@ function SelectListItem({ item, renderItem, selectedStrategy, index }: SelectLis
     );
 }
 
-export const Item = SelectListItem;
+function hasCustomIndicator(children: ReactNode): boolean {
+    let found = false;
+    Children.forEach(children, (child) => {
+        if (found || !isValidElement(child)) return;
+        if (child.type === ItemIndicator || child.type === UiSdkSelectItemIndicator) {
+            found = true;
+            return;
+        }
+        const childProps = child.props as { children?: ReactNode } | undefined;
+        if (childProps?.children) {
+            found = hasCustomIndicator(childProps.children);
+        }
+    });
+    return found;
+}
+
+export interface SelectItemProps
+    extends Omit<
+            HTMLDreamyProps<"div">,
+            "value" | "defaultValue" | "onChange" | "onSelect" | "children"
+        >,
+        Pick<
+            React.ComponentProps<typeof UiSdkSelectItem>,
+            "value" | "label" | "disabled" | "index" | "render" | "children"
+        > {}
+
+export const Item = withContext(function SelectItem(props: SelectItemProps) {
+    const {
+        children,
+        className,
+        style,
+        value,
+        label,
+        disabled,
+        index,
+        render,
+        ...rest
+    } = props;
+    const { selectedStrategy } = useSelectUi();
+    const [cssProps, domProps] = splitCssProps(rest);
+    const mergedClassName = cx(className as string | undefined, css(cssProps));
+    const showDefaultIndicator =
+        (selectedStrategy === "checkmark" || selectedStrategy === "both") &&
+        typeof children !== "function" &&
+        !hasCustomIndicator(children);
+
+    return (
+        <UiSdkSelectItem
+            {...(domProps as Record<string, unknown>)}
+            className={mergedClassName}
+            data-selected-strategy={selectedStrategy}
+            disabled={disabled}
+            index={index}
+            label={label}
+            render={render}
+            style={style as CSSProperties | undefined}
+            value={value}
+        >
+            {typeof children === "function" ? (
+                children
+            ) : (
+                <>
+                    {children}
+                    {showDefaultIndicator ? (
+                        <UiSdkSelectItemIndicator render={<SelectItemIndicator />} />
+                    ) : null}
+                </>
+            )}
+        </UiSdkSelectItem>
+    );
+}, "item");
 
 interface VirtualizedListProps {
     items: SelectItemData[];
@@ -600,6 +826,7 @@ interface VirtualizedListProps {
     maxHeight: number;
     isOpen: boolean;
     selectedStrategy: "checkmark" | "background" | "both";
+    registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;
 }
 
 function VirtualizedList({
@@ -609,7 +836,8 @@ function VirtualizedList({
     overscan,
     maxHeight,
     isOpen,
-    selectedStrategy
+    selectedStrategy,
+    registerVirtualHighlight
 }: VirtualizedListProps) {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const [hasMeasured, setHasMeasured] = useState(false);
@@ -630,9 +858,19 @@ function VirtualizedList({
         }
     }, [isOpen, virtualizer]);
 
+    useEffect(() => {
+        if (!registerVirtualHighlight) return;
+        registerVirtualHighlight((index) => {
+            if (index >= 0 && index < items.length) {
+                virtualizer.scrollToIndex(index, { align: "auto" });
+            }
+        });
+        return () => registerVirtualHighlight(null);
+    }, [registerVirtualHighlight, virtualizer, items.length]);
+
     const virtualItems = virtualizer.getVirtualItems();
     const totalSize = virtualizer.getTotalSize();
-    const showFallback = isOpen && !hasMeasured && virtualItems.length === 0 && items.length > 0;
+    const showFallback = isOpen && virtualItems.length === 0 && items.length > 0;
     const initialItemsToShow = Math.min(
         Math.ceil(maxHeight / estimatedItemHeight) + overscan,
         items.length
@@ -766,9 +1004,293 @@ const SelectClearButton = withContext(function SelectClearButton(props: SelectCl
     );
 }, "clearButton");
 
-export const Group = UiSdkSelectGroup;
-export const GroupLabel = UiSdkSelectGroupLabel;
-export const Separator = UiSdkSelectSeparator;
-export const Input = UiSdkSelectInput;
-export const Empty = UiSdkSelectEmpty;
-export const List = UiSdkSelectList;
+export interface SelectLabelProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectLabel>, "render" | "children"> {}
+
+export function Label({ className, style, ...props }: SelectLabelProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectLabel
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectLabel>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectValuePartProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkSelectValue>,
+            "placeholder" | "maxLabels" | "getMoreLabel" | "render" | "children"
+        > {}
+
+export function Value({ className, style, ...props }: SelectValuePartProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectValue
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectValue>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectClearPartProps
+    extends Omit<HTMLDreamyProps<"button">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectClear>, "keepMounted" | "render" | "children"> {}
+
+export function Clear({ className, style, children, ...props }: SelectClearPartProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectClear
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectClear>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        >
+            {children ?? (
+                <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="14"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            )}
+        </UiSdkSelectClear>
+    );
+}
+
+export interface SelectArrowProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectArrow>, "render" | "children"> {}
+
+export function Arrow({ className, style, ...props }: SelectArrowProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectArrow
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectArrow>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectGroupProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectGroup>, "render" | "children"> {}
+
+export function Group({ className, style, ...props }: SelectGroupProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectGroup
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectGroup>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectGroupLabelProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectGroupLabel>, "render" | "children"> {}
+
+export function GroupLabel({ className, style, ...props }: SelectGroupLabelProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectGroupLabel
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectGroupLabel>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectSeparatorProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectSeparator>, "render" | "children"> {}
+
+export function Separator({ className, style, ...props }: SelectSeparatorProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectSeparator
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectSeparator>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectInputProps
+    extends Omit<HTMLDreamyProps<"input">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectInput>, "render"> {}
+
+export function Input({ className, style, ...props }: SelectInputProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectInput
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectInput>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectEmptyProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectEmpty>, "render" | "children"> {}
+
+export function Empty({ className, style, ...props }: SelectEmptyProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectEmpty
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectEmpty>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectListProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectList>, "render" | "children"> {}
+
+export function List({ className, style, children, ...props }: SelectListProps) {
+    const { items, renderItem, selectedStrategy } = useSelectUi();
+    const [cssProps, domProps] = splitCssProps(props);
+    const itemByValue = useMemo(() => {
+        const map = new Map<string, SelectItemData>();
+        for (const item of items) {
+            map.set(item.value, item);
+        }
+        return map;
+    }, [items]);
+
+    return (
+        <UiSdkSelectList
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectList>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        >
+            {children ??
+                ((state) =>
+                    renderDreamyListData(
+                        (state.items ?? []) as ListData<unknown>,
+                        itemByValue,
+                        renderItem,
+                        selectedStrategy
+                    ))}
+        </UiSdkSelectList>
+    );
+}
+
+export interface SelectSelectAllProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectSelectAll>, "render" | "children"> {}
+
+export function SelectAll({ className, style, ...props }: SelectSelectAllProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectSelectAll
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectSelectAll>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectStatusProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectStatus>, "render" | "children"> {}
+
+export function Status({ className, style, ...props }: SelectStatusProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectStatus
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectStatus>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectItemTextProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectItemText>, "render" | "children"> {}
+
+export function ItemText({ className, style, ...props }: SelectItemTextProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectItemText
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectItemText>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectItemIconProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkSelectItemIcon>, "mirror" | "render" | "children"> {}
+
+export function ItemIcon({ className, style, ...props }: SelectItemIconProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectItemIcon
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectItemIcon>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectValueIconProps extends Omit<HTMLDreamyProps<"span">, "children"> {}
+
+export function ValueIcon({ className, style, ...props }: SelectValueIconProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkSelectValueIcon
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectValueIcon>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface SelectItemIndicatorProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkSelectItemIndicator>,
+            "keepMounted" | "render" | "children"
+        > {}
+
+export const ItemIndicator = withContext(function SelectItemIndicatorPart({
+    children,
+    className,
+    style,
+    keepMounted,
+    render,
+    ...rest
+}: SelectItemIndicatorProps) {
+    const [cssProps, domProps] = splitCssProps(rest);
+    return (
+        <UiSdkSelectItemIndicator
+            {...(domProps as React.ComponentProps<typeof UiSdkSelectItemIndicator>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            keepMounted={keepMounted}
+            render={render}
+            style={style as CSSProperties | undefined}
+        >
+            {children ?? <CheckIcon />}
+        </UiSdkSelectItemIndicator>
+    );
+}, "itemIndicator");

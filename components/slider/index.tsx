@@ -249,8 +249,10 @@ export const Track = withContext(function Component(props: SliderTrackProps) {
             className={cx(className as string | undefined, css(cssProps))}
             style={style as CSSProperties | undefined}
         >
-            <TrackBar>{trackChildren}</TrackBar>
-            {thumbs}
+            <TrackBar>
+                {trackChildren}
+                {thumbs}
+            </TrackBar>
         </UiSdkSliderControl>
     );
 }, "control");

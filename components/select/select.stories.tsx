@@ -1,7 +1,8 @@
-import { Box, HStack, Modal, Select, Spinner, Text } from "@/ui";
+import { Box, Button, HStack, Modal, Select, Spinner, Text, VStack } from "@/ui";
+import { createSelectController } from "@dreamy-ui/components/select";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
-import { LuBanana, LuCherry, LuCitrus } from "react-icons/lu";
+import { LuBanana, LuCheck, LuCherry, LuCitrus, LuMinus } from "react-icons/lu";
 
 const fruits = [
     { value: "strawberry", label: "Strawberry" },
@@ -283,5 +284,118 @@ export function SharedOverlayStack() {
                 </Modal.Content>
             </Modal.Root>
         </>
+    );
+}
+
+export function SearchableGroupsAndSelectAll() {
+    const regions = [
+        {
+            label: "Americas",
+            items: [
+                { value: "br", label: "Brazil" },
+                { value: "ca", label: "Canada" },
+                { value: "mx", label: "Mexico" }
+            ]
+        },
+        {
+            label: "Europe",
+            items: [
+                { value: "fr", label: "France" },
+                { value: "de", label: "Germany" },
+                { value: "es", label: "Spain" }
+            ]
+        }
+    ];
+
+    return (
+        <Select.Root
+            defaultValue={["ca"]}
+            multiple
+            placeholder="Select countries"
+            width="xs"
+        >
+            <Select.Label>Countries</Select.Label>
+            <Select.Trigger />
+            <Select.Content>
+                <Select.Input
+                    aria-label="Search countries"
+                    placeholder="Search countries…"
+                />
+                <Select.Empty>No countries found.</Select.Empty>
+                <Select.List>
+                    <Select.SelectAll>
+                        {(state) => (
+                            <>
+                                <span>Select all</span>
+                                {state.checked ? <LuCheck /> : null}
+                                {state.indeterminate ? <LuMinus /> : null}
+                            </>
+                        )}
+                    </Select.SelectAll>
+                    <Select.Separator />
+                    {regions.map((group) => (
+                        <Select.Group key={group.label}>
+                            <Select.GroupLabel>{group.label}</Select.GroupLabel>
+                            {group.items.map((item) => (
+                                <Select.Item
+                                    key={item.value}
+                                    label={item.label}
+                                    value={item.value}
+                                >
+                                    <Select.ItemText />
+                                </Select.Item>
+                            ))}
+                        </Select.Group>
+                    ))}
+                </Select.List>
+            </Select.Content>
+        </Select.Root>
+    );
+}
+
+export function ControllerAndSheet() {
+    const [controller] = useState(() => createSelectController<string>());
+    const [value, setValue] = useState<string | null>("banana");
+
+    return (
+        <VStack
+            align="start"
+            gap={3}
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.open()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Open
+                </Button>
+                <Button
+                    onClick={() => controller.setValue("orange")}
+                    size="xs"
+                    variant="outline"
+                >
+                    Set Orange
+                </Button>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Clear
+                </Button>
+            </HStack>
+            <Select.Root
+                controller={controller}
+                items={fruits}
+                onValueChange={(next) => setValue(next)}
+                presentation="sheet"
+                value={value}
+                width="xs"
+            >
+                <Select.Trigger placeholder="Select a fruit" />
+                <Select.Content />
+            </Select.Root>
+        </VStack>
     );
 }

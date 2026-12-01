@@ -1,10 +1,14 @@
 import { assertType } from "vitest";
 import type { ChangeDetails } from "@ui-sdk/core";
 import type {
+    AvatarFallbackProps,
+    AvatarImageProps,
     AvatarLoadingStatus,
-    AvatarLoadingStatusChangeReason
-} from "@ui-sdk/react/avatar";
-import type { AvatarGroupProps, AvatarProps } from "./index";
+    AvatarLoadingStatusChangeReason,
+    AvatarState,
+    AvatarGroupProps,
+    AvatarProps
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 
@@ -86,4 +90,25 @@ assertType<AvatarGroupProps>({
     maxAvatars: 3,
     spacing: "-0.5rem",
     children: null
+});
+
+assertType<AvatarProps>({
+    alt: "User",
+    sizes: "40px",
+    delay: 600,
+    fallbackDelay: 600,
+    debug: true,
+    render: <button type="button" />,
+    fallback: (state: AvatarState) => (state.loadingStatus === "error" ? "?" : "U")
+});
+
+assertType<AvatarImageProps>({
+    src: "/avatar.png",
+    alt: "User",
+    sizes: "40px"
+});
+
+assertType<AvatarFallbackProps>({
+    delay: 600,
+    children: (state: AvatarState) => state.loadingStatus
 });

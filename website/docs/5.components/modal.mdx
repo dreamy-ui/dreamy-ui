@@ -229,3 +229,300 @@ export function PlacementModal() {
     );
 }
 ```
+
+### Forms (`method="dialog"`)
+
+A form with `method="dialog"` closes the modal on a valid submission. The submit button's `value` becomes `details.returnValue` in `onOpenChange`, just like `Modal.Close`'s `value`.
+
+<Wrapper>
+	<DialogFormModal />
+</Wrapper>
+
+```tsx
+<Modal.Root
+    onOpenChange={(open, details) => {
+        if (!open) {
+            log(details.returnValue ? `Saved as ${details.returnValue}` : `Closed (${details.reason})`);
+        }
+    }}
+>
+    <Modal.Trigger render={<Button variant="primary" />}>New Article</Modal.Trigger>
+    <Modal.Overlay />
+    <Modal.Content>
+        <Modal.Header>New article</Modal.Header>
+        <Modal.Body>
+            <form id="article-form" method="dialog">
+                <Field.Root required>
+                    <Field.Label>Title</Field.Label>
+                    <Input defaultValue="Shipping updates for spring" required />
+                </Field.Root>
+            </form>
+        </Modal.Body>
+        <Modal.Footer>
+            <Button form="article-form" type="submit" value="draft" variant="outline">Save Draft</Button>
+            <Button form="article-form" type="submit" value="published" variant="primary">Publish</Button>
+        </Modal.Footer>
+    </Modal.Content>
+</Modal.Root>
+```
+
+### Controlled & Lifecycle Events
+
+Pass `open` and update it in `onOpenChange`. Cancel a proposed change with `details.cancel()`, and use `onOpenChangeComplete` to run logic after enter/exit transitions finish.
+
+<Wrapper>
+	<ControlledEventsModal />
+</Wrapper>
+
+```tsx
+<Modal.Root
+    open={open}
+    onOpenChange={(next, details) => {
+        setOpen(next);
+        log(`${next ? "Opened" : "Closed"} (${details.reason})`);
+    }}
+    onOpenChangeComplete={(next) => log(next ? "Finished opening" : "Finished closing")}
+>
+    <Modal.Trigger render={<Button variant="outline" />}>Notification Settings</Modal.Trigger>
+    <Modal.Overlay />
+    <Modal.Content>...</Modal.Content>
+</Modal.Root>
+```
+
+### Keyboard Shortcut
+
+Set `shortcut` on `Modal.Trigger` (such as `"mod+j"`) to bind a global shortcut and advertise `aria-keyshortcuts`. Render `<Modal.Shortcut />` inside the trigger to display the platform-specific keys (`⌘J` / `Ctrl+J`).
+
+<Wrapper>
+	<ShortcutModal />
+</Wrapper>
+
+```tsx
+<Modal.Root>
+    <Modal.Trigger render={<Button variant="outline" />} shortcut="mod+j">
+        <LuPlus />
+        New Contact
+        <Modal.Shortcut />
+    </Modal.Trigger>
+    <Modal.Overlay />
+    <Modal.Content>...</Modal.Content>
+</Modal.Root>
+```
+
+### Modal Modes & Focus
+
+`modal` controls how the dialog shares the page (`true` makes the page inert and locks scroll, `"trap-focus"` keeps Tab inside while the page stays clickable, and `false` makes it non-modal). Use `initialFocus` and `finalFocus` on `Modal.Content`, and `persistentElements` on `Modal.Root` to keep specific elements interactive while modal.
+
+<Wrapper>
+	<ModalModesModal />
+</Wrapper>
+
+```tsx
+<Modal.Root modal="trap-focus" closeOnOutsidePress={false} persistentElements={["#chat-launcher"]}>
+    <Modal.Trigger render={<Button variant="primary" />}>Open Notes</Modal.Trigger>
+    <Modal.Content initialFocus="#notes-input" finalFocus={() => nextRef.current}>
+        ...
+    </Modal.Content>
+</Modal.Root>
+```
+
+### Inside a Frame (`inline`)
+
+Pass `inline` to `Modal.Content` to render the dialog and its overlay in place inside a containing frame instead of the browser top layer. Pair it with `modal="trap-focus"`.
+
+<Wrapper>
+	<InlineFrameModal />
+</Wrapper>
+
+```tsx
+<Box position="relative" overflow="hidden" h="280px">
+    <Modal.Root modal="trap-focus" closeOnOutsidePress={false}>
+        <Modal.Trigger render={<Button variant="outline" />}>Delete Draft</Modal.Trigger>
+        <Modal.Overlay position="absolute" />
+        <Modal.Content inline position="absolute">...</Modal.Content>
+    </Modal.Root>
+</Box>
+```
+
+### Dirty Forms & `dismissible`
+
+Set `dismissible={false}` while a form has unsaved edits. Escape, outside presses, and swipe gestures keep the dialog open and fire `onDismissAttempt`, letting you prompt before discarding.
+
+<Wrapper>
+	<DirtyFormModal />
+</Wrapper>
+
+```tsx
+<Modal.Root
+    open={open}
+    onOpenChange={(next) => (next ? setOpen(true) : close())}
+    dismissible={!dirty}
+    onDismissAttempt={(details) => {
+        log(`Dismiss refused (${details.reason})`);
+        setAsking(true);
+    }}
+>
+    ...
+</Modal.Root>
+```
+
+### Nested Dialogs
+
+Dialogs opened inside another join its stack. Escape closes only the topmost dialog, and the parent receives `data-nested-open` and `--dialog-stack` for subtle depth scaling.
+
+<Wrapper>
+	<NestedModals />
+</Wrapper>
+
+```tsx
+<Modal.Root>
+    <Modal.Trigger render={<Button variant="primary" />}>Account</Modal.Trigger>
+    <Modal.Overlay />
+    <Modal.Content>
+        <Modal.Header>Account</Modal.Header>
+        <Modal.Body>
+            <Modal.Root>
+                <Modal.Trigger render={<Button variant="outline" />}>Change Password</Modal.Trigger>
+                <Modal.Overlay />
+                <Modal.Content>...</Modal.Content>
+            </Modal.Root>
+        </Modal.Body>
+    </Modal.Content>
+</Modal.Root>
+```
+
+### Opening from a Menu Item
+
+Mount `Modal.Root` outside the menu and connect it with `Modal.createDialogController()`. Opening the modal from `Menu.Item`'s `onSelect` closes the menu and returns focus to the menu trigger when the modal closes.
+
+<Wrapper>
+	<MenuToModalDemo />
+</Wrapper>
+
+```tsx
+const [rename] = useState(() => Modal.createDialogController());
+
+<Menu.Root>
+    <Menu.Trigger>
+        <Button variant="outline">File actions</Button>
+    </Menu.Trigger>
+    <Menu.Content>
+        <Menu.Item onSelect={() => rename.open()}>Rename...</Menu.Item>
+    </Menu.Content>
+</Menu.Root>
+<Modal.Root controller={rename}>...</Modal.Root>
+```
+
+### Opening from Anywhere (Controller & Payload)
+
+Share one `Modal.createDialogController<Payload, Result>()` across external `Modal.Trigger` buttons and programmatic `controller.open({ payload })` calls. `Modal.Content<Payload>` accepts a state function `(state) => ...` to read `state.payload`.
+
+<Wrapper>
+	<ControllerPayloadModal />
+</Wrapper>
+
+```tsx
+const [reminder] = useState(() => Modal.createDialogController<Invoice, "send">());
+
+<Modal.Trigger controller={reminder} payload={invoice} render={<Button size="xs" />}>
+    Remind
+</Modal.Trigger>
+
+<Modal.Root controller={reminder}>
+    <Modal.Overlay />
+    <Modal.Content<Invoice>>
+        {(state) => <Modal.Header>Remind {state.payload?.customer}</Modal.Header>}
+    </Modal.Content>
+</Modal.Root>
+```
+
+### Sheet Presentation
+
+Set `presentation="sheet"` (or `"auto"` for small touch screens) to slide the dialog from the bottom of the screen with swipe-to-dismiss support.
+
+<Wrapper>
+	<SheetModal />
+</Wrapper>
+
+```tsx
+<Modal.Root presentation="sheet">
+    <Modal.Trigger render={<Button variant="primary" />}>Edit Profile</Modal.Trigger>
+    <Modal.Overlay />
+    <Modal.Content>...</Modal.Content>
+</Modal.Root>
+```
+
+### Async Close Action
+
+Pass an async `action` to `Modal.Close` (or `Modal.CloseButton`) to keep the dialog open with `data-pending` while the promise settles.
+
+<Wrapper>
+	<AsyncCloseModal />
+</Wrapper>
+
+```tsx
+<Modal.Close
+    action={async () => {
+        await saveChanges();
+    }}
+    render={<Button variant="primary" />}
+>
+    {(state) => (state.pending ? <><Spinner size="sm" /> Saving...</> : "Publish")}
+</Modal.Close>
+```
+
+### Custom Rendering
+
+Every part supports `render` (an element to merge props onto, or `(props, state) => ReactElement`) and state-function `children`.
+
+```tsx
+<Modal.Trigger
+    shortcut="mod+i"
+    render={(props, state) => (
+        <Button {...props}>{state.open ? "Viewing" : "View Details"}</Button>
+    )}
+/>
+<Modal.Content>
+    {(state) => (
+        <>
+            <Modal.Title render={<h3 />}>Details</Modal.Title>
+            <Modal.Description>{state.nested ? "Nested dialog" : "Top-level dialog"}</Modal.Description>
+            <Modal.Close render={<a href="/details" />}>Open Full Page</Modal.Close>
+        </>
+    )}
+</Modal.Content>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="dialog-trigger"]`: `data-open`, `data-closed`, `data-disabled`
+- `[data-slot="dialog-backdrop"]`: `data-open`, `data-closed`, `data-starting-style`, `data-ending-style`
+- `[data-slot="dialog-content"]`: `data-open`, `data-closed`, `data-starting-style`, `data-ending-style`, `data-presentation` (`"dialog" | "sheet"`), `data-nested-open`, `data-keyboard`
+- `[data-slot="dialog-close"]`: `data-disabled`, `data-pending`
+- CSS variables on content: `--dialog-stack`, `--keyboard-inset`, `--visual-viewport-width`, `--visual-viewport-height`, `--visual-viewport-top`, `--sheet-backdrop`
+
+## API Reference
+
+| Prop / Part | Type | Description |
+| --- | --- | --- |
+| `Modal.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `dismissible`, `onDismissAttempt`, `modal`, `closeOnOutsidePress`, `persistentElements`, `pendingAnnouncement`, `presentation`, `controller`, `container`, `size`, `placement`, `scrollBehavior`, `reduceMotion`, `debug` | Root dialog controller and Dreamy recipe variants |
+| `Modal.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button (can sit outside `Modal.Root` with `controller`) |
+| `Modal.Content<Payload>` | `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container`, `render`, `children` | Dialog surface with generic payload state function |
+| `Modal.Overlay` | `render`, `children` | Backdrop scrim behind the dialog |
+| `Modal.Title`, `Modal.Description` | `render`, `children` | Accessible heading (`aria-labelledby`) and description (`aria-describedby`) |
+| `Modal.Close`, `Modal.CloseButton` | `value`, `action`, `render`, `children` | Dismiss buttons with optional async `action` |
+| `Modal.Shortcut` | `shortcut`, `render`, `children` | Displays the formatted keyboard shortcut |
+
+Controller (`Modal.createDialogController<Payload, Result>()`): `open(options?)`, `close(options?)`, `setOpen(open, options?)`, `toggle(options?)`, `isOpen()`, `getPayload()`, `focus()`.
+Change `details.reason` values: `trigger-press`, `close-press`, `outside-press`, `escape-key`, `parent-close`, `back`, `action`, `shortcut`, `swipe`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): sets `aria-modal`, labels via `aria-labelledby`, describes via `aria-describedby`, makes background content inert when modal, and restores focus on close.
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` | On `Modal.Trigger`, opens the dialog |
+| `Tab`, `Shift+Tab` | Moves focus through dialog controls (trapped when `modal` is `true` or `"trap-focus"`) |
+| `Escape` | Closes the topmost dismissible dialog and returns focus to its trigger |
+| Trigger `shortcut` | Opens the dialog globally from anywhere on the page |

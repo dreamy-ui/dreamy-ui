@@ -1,4 +1,4 @@
-import { Avatar, AvatarGroup, Flex, HStack, Text } from "@/ui";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage, Flex, HStack, Text } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 
 export default {
@@ -73,6 +73,34 @@ export function Persona() {
                     Dream
                 </Text>
             </Flex>
+        </HStack>
+    );
+}
+
+export function CompoundAndDelay() {
+    return (
+        <HStack gap={4}>
+            <Avatar>
+                <AvatarImage
+                    alt="Alexandra"
+                    src="/olcia.webp"
+                />
+                <AvatarFallback delay={600}>
+                    {(state) => (state.loadingStatus === "error" ? "?" : "AL")}
+                </AvatarFallback>
+            </Avatar>
+            <Avatar
+                render={<button type="button" aria-label="Open profile" />}
+                size="md"
+            >
+                <AvatarImage
+                    alt=""
+                    src="/broken-avatar.png"
+                />
+                <AvatarFallback aria-hidden>
+                    {(state) => (state.loadingStatus === "error" ? "?" : "AL")}
+                </AvatarFallback>
+            </Avatar>
         </HStack>
     );
 }

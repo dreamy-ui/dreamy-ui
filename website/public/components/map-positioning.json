@@ -1,0 +1,15 @@
+{
+  "type": "module",
+  "npmDependencies": [
+    "@ui-sdk"
+  ],
+  "fileDependencies": [],
+  "id": "map-positioning",
+  "file": {
+    "name": "map-positioning.ts",
+    "content": "import type { PositioningProps } from \"@dreamy-ui/react\";\nimport type { PopoverContentProps as UiSdkPopoverContentProps } from \"@ui-sdk/react/popover\";\n\nexport type UiSdkPositioning = Pick<\n    UiSdkPopoverContentProps,\n    \"side\" | \"align\" | \"sideOffset\" | \"alignOffset\" | \"collisionPadding\" | \"arrowPadding\"\n> & {\n    matchWidth?: boolean;\n};\n\nconst UI_SDK_SIDES = [\"top\", \"right\", \"bottom\", \"left\"] as const;\n\n/**\n * Maps Dreamy's floating-ui style `PositioningProps` onto UI SDK popover\n * content props (`side`/`align`/offsets). `flip`, `shift`, `strategy`,\n * `boundary`, and `dir` have no UI SDK equivalent; the popup always flips and\n * shifts within `collisionPadding`.\n */\nexport function mapUiSdkPositioning(positioning?: PositioningProps): UiSdkPositioning {\n    if (!positioning) return {};\n\n    const {\n        placement = \"bottom\",\n        gutter = 8,\n        offset,\n        shiftPadding = 8,\n        arrowPadding,\n        matchWidth\n    } = positioning;\n\n    const [sideToken, alignToken] = placement.split(\"-\");\n    const side = (UI_SDK_SIDES as readonly string[]).includes(sideToken)\n        ? (sideToken as UiSdkPositioning[\"side\"])\n        : \"bottom\";\n    const align =\n        alignToken === \"start\" || alignToken === \"end\"\n            ? alignToken\n            : (\"center\" as const);\n\n    let sideOffset = gutter;\n    let alignOffset: number | undefined;\n    if (typeof offset === \"number\") {\n        sideOffset = offset;\n    } else if (offset) {\n        if (offset.mainAxis !== undefined) sideOffset = offset.mainAxis;\n        alignOffset = offset.crossAxis;\n    }\n\n    return {\n        side,\n        align,\n        sideOffset,\n        alignOffset,\n        collisionPadding: shiftPadding,\n        arrowPadding,\n        matchWidth\n    };\n}\n"
+  },
+  "component": "MapPositioning",
+  "hasRecipe": false,
+  "hasPattern": false
+}

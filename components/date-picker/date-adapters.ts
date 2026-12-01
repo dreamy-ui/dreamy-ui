@@ -1,5 +1,21 @@
 import type { DateMatcher, DateMatchers } from "@ui-sdk/react/calendar";
 import dayjs from "dayjs";
+import type { MutableRefObject, Ref } from "react";
+
+export function combineRefs<T>(
+    ...refs: (Ref<T> | undefined)[]
+): (node: T | null) => void {
+    return (node) => {
+        for (const ref of refs) {
+            if (!ref) continue;
+            if (typeof ref === "function") {
+                ref(node);
+            } else {
+                (ref as MutableRefObject<T | null>).current = node;
+            }
+        }
+    };
+}
 
 export interface DreamyDateRange {
     start: Date | null;

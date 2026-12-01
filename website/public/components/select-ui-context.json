@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "npmDependencies": [],
+  "fileDependencies": [],
+  "id": "select-ui-context",
+  "file": {
+    "name": "select-ui-context.tsx",
+    "content": "\"use client\";\n\nimport type { PositioningProps, UiSdkMotionController } from \"@dreamy-ui/react\";\nimport { createContext, useContext } from \"react\";\n\nexport interface SelectItemData {\n    value: string;\n    label: string;\n    keywords?: string[];\n    disabled?: boolean;\n}\n\nexport interface SelectUiContextValue {\n    items: SelectItemData[];\n    renderItem?: (item: SelectItemData) => React.ReactNode;\n    selectedStrategy: \"checkmark\" | \"background\" | \"both\";\n    clearable: boolean;\n    multiple: boolean;\n    reduceMotion: boolean;\n    motion: UiSdkMotionController;\n    positioning?: PositioningProps;\n    triggerFieldProps: React.HTMLAttributes<HTMLElement>;\n    registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;\n}\n\nconst SelectUiContext = createContext<SelectUiContextValue | null>(null);\n\nexport function SelectUiProvider({\n    value,\n    children\n}: {\n    value: SelectUiContextValue;\n    children: React.ReactNode;\n}) {\n    return <SelectUiContext.Provider value={value}>{children}</SelectUiContext.Provider>;\n}\n\nexport function useSelectUi() {\n    const context = useContext(SelectUiContext);\n    if (!context) {\n        throw new Error(\"useSelectUi must be used within Select.Root\");\n    }\n    return context;\n}\n"
+  },
+  "component": "SelectUiContext",
+  "hasRecipe": false,
+  "hasPattern": false
+}

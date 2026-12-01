@@ -12,34 +12,61 @@ import {
     useFieldProps,
     useMotionVariants,
     useReducedMotion,
+    useSafeLayoutEffect,
     useUiSdkMotion
 } from "@dreamy-ui/react";
 import type { ChangeDetails } from "@ui-sdk/core";
 import {
     Combobox as UiSdkCombobox,
+    ComboboxArrow as UiSdkComboboxArrow,
+    ComboboxChip as UiSdkComboboxChip,
+    ComboboxChipRemove as UiSdkComboboxChipRemove,
+    ComboboxChips as UiSdkComboboxChips,
+    ComboboxChipsOverflow as UiSdkComboboxChipsOverflow,
     ComboboxClear as UiSdkComboboxClear,
     ComboboxContent as UiSdkComboboxContent,
+    ComboboxCreate as UiSdkComboboxCreate,
     ComboboxEmpty as UiSdkComboboxEmpty,
+    ComboboxGroup as UiSdkComboboxGroup,
+    ComboboxGroupLabel as UiSdkComboboxGroupLabel,
     ComboboxInput as UiSdkComboboxInput,
     ComboboxItem as UiSdkComboboxItem,
+    ComboboxItemIcon as UiSdkComboboxItemIcon,
     ComboboxItemIndicator as UiSdkComboboxItemIndicator,
+    type ComboboxItemState,
     ComboboxItemText as UiSdkComboboxItemText,
+    ComboboxLabel as UiSdkComboboxLabel,
     ComboboxList as UiSdkComboboxList,
     type ComboboxOpenChangeReason,
     type ComboboxProps as UiSdkComboboxProps,
+    type ComboboxQueryChangeReason,
+    ComboboxSelectAll as UiSdkComboboxSelectAll,
+    ComboboxSeparator as UiSdkComboboxSeparator,
+    ComboboxStatus as UiSdkComboboxStatus,
     ComboboxTrigger as UiSdkComboboxTrigger,
-    type ComboboxValueChangeReason
+    ComboboxValue as UiSdkComboboxValue,
+    type ComboboxValueChangeReason,
+    ComboboxValueIcon as UiSdkComboboxValueIcon,
+    type ListData,
+    type ListHighlightDetails,
+    createComboboxController,
+    type ComboboxChangeOptions,
+    type ComboboxController
 } from "@ui-sdk/react/combobox";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Variants } from "motion/react";
 import type React from "react";
 import {
+    Children,
     type CSSProperties,
     type ReactNode,
     type SVGProps,
+    isValidElement,
+    useCallback,
     useEffect,
     useMemo,
-    useRef
+    useRef,
+    useState
 } from "react";
 import { css, cx } from "styled-system/css";
 import {
@@ -63,18 +90,27 @@ import {
     useAutocompleteUi
 } from "./autocomplete-ui-context";
 
-export type { AutocompleteItem };
+export {
+    createComboboxController,
+    type AutocompleteItem,
+    type ComboboxChangeOptions,
+    type ComboboxController,
+    type ComboboxOpenChangeReason,
+    type ComboboxQueryChangeReason,
+    type ComboboxValueChangeReason,
+    type ListData
+};
 
 const { withProvider, withContext } = createStyleContext(autocomplete, {
     forwardVariants: ["size"]
 });
 
 type UiSdkComboboxBaseProps = Omit<
-    UiSdkComboboxProps<string, false>,
+    UiSdkComboboxProps<string, boolean>,
     "children" | "items" | "multiple" | "value" | "defaultValue" | "onValueChange"
 >;
 
-export interface AutocompleteProps
+export interface AutocompleteProps<Multiple extends boolean = false>
     extends UiSdkComboboxBaseProps,
         AutocompleteVariantProps,
         Omit<
@@ -85,13 +121,17 @@ export interface AutocompleteProps
             | "defaultValue"
             | "onValueChange"
             | "onChange"
+            | "multiple"
             | "children"
         > {
-    items: AutocompleteItem[];
-    value?: string | null;
-    defaultValue?: string | null;
+    items?: AutocompleteItem[];
+    multiple?: Multiple;
+    maxSelected?: number;
+    keepQuery?: boolean;
+    value?: Multiple extends true ? string[] : string | null;
+    defaultValue?: Multiple extends true ? string[] : string | null;
     onValueChange?: (
-        value: string | null,
+        value: Multiple extends true ? string[] : string | null,
         details: ChangeDetails<ComboboxValueChangeReason>
     ) => void;
     onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void;
@@ -104,12 +144,18 @@ export interface AutocompleteProps
     reduceMotion?: boolean;
 }
 
-function AutocompleteRoot(props: AutocompleteProps) {
+function AutocompleteRoot<Multiple extends boolean = false>(
+    props: AutocompleteProps<Multiple>
+) {
     const {
         children,
         size = "md",
         triggerVariant = "outline",
         items,
+        emptyItems,
+        multiple = false as Multiple,
+        maxSelected,
+        keepQuery,
         filterFn,
         filter,
         clearable = true,
@@ -136,6 +182,10 @@ function AutocompleteRoot(props: AutocompleteProps) {
         presentation,
         autoHighlight = true,
         allowCustomValue,
+        pendingAnnouncement,
+        itemToValue,
+        itemToLabel: itemToLabelProp,
+        isItemEqualToValue,
         status,
         onLoadMore,
         announcement,
@@ -156,6 +206,23 @@ function AutocompleteRoot(props: AutocompleteProps) {
     const motion = useUiSdkMotion({ open, defaultOpen, reduceMotion });
     const handleOpenChange = motion.wrapOnOpenChange(onOpenChange);
 
+    const virtualHighlightHandlerRef = useRef<((index: number) => void) | null>(null);
+    const registerVirtualHighlight = useCallback(
+        (handler: ((index: number) => void) | null) => {
+            virtualHighlightHandlerRef.current = handler;
+        },
+        []
+    );
+    const handleHighlight = useCallback(
+        (highlightedValue: string | null, details: ListHighlightDetails) => {
+            if (details.index >= 0) {
+                virtualHighlightHandlerRef.current?.(details.index);
+            }
+            onHighlight?.(highlightedValue, details);
+        },
+        [onHighlight]
+    );
+
     const {
         isDisabled: isDisabledField = false,
         isRequired: isRequiredField = false,
@@ -175,26 +242,32 @@ function AutocompleteRoot(props: AutocompleteProps) {
     const resolvedRequired = required ?? isRequiredField;
     const resolvedInvalid = invalid ?? isInvalidField;
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
+    const resolvedItems = useMemo(() => items ?? [], [items]);
 
     const resolvedFilter = useMemo<UiSdkComboboxBaseProps["filter"]>(() => {
         if (filter !== undefined) return filter;
         if (!filterFn) return undefined;
-        return (entry, q) => filterFn({ value: entry.value, label: entry.label }, q);
+        return (entry, q) =>
+            filterFn(
+                { value: entry.value, label: entry.label, keywords: entry.keywords },
+                q
+            );
     }, [filter, filterFn]);
 
     const itemToLabel = useMemo(() => {
         const map = new Map<string, string>();
-        for (const entry of items) {
+        for (const entry of resolvedItems) {
             map.set(entry.value, entry.label);
         }
-        return (val: string) => map.get(val) ?? val;
-    }, [items]);
+        return (val: string) => map.get(val) ?? (itemToLabelProp ? itemToLabelProp(val) : val);
+    }, [resolvedItems, itemToLabelProp]);
 
     const listItems = useMemo(
         () =>
-            items.map((item) => ({
+            items?.map((item) => ({
                 value: item.value,
                 label: item.label,
+                keywords: item.keywords,
                 disabled: item.disabled
             })),
         [items]
@@ -202,13 +275,14 @@ function AutocompleteRoot(props: AutocompleteProps) {
 
     const uiValue = useMemo<AutocompleteUiContextValue>(
         () => ({
-            items,
+            items: resolvedItems,
             size: size as AutocompleteUiContextValue["size"],
             triggerVariant: triggerVariant as string,
             clearable,
             reduceMotion,
             motion,
             positioning,
+            registerVirtualHighlight,
             inputFieldProps: {
                 id: fieldId,
                 "aria-describedby": ariaDescribedByField,
@@ -220,11 +294,12 @@ function AutocompleteRoot(props: AutocompleteProps) {
             ariaDescribedByField,
             clearable,
             fieldId,
-            items,
             motion,
             positioning,
             reduceMotion,
+            registerVirtualHighlight,
             resolvedInvalid,
+            resolvedItems,
             size,
             triggerVariant
         ]
@@ -245,30 +320,37 @@ function AutocompleteRoot(props: AutocompleteProps) {
                     debug={debug}
                     defaultOpen={defaultOpen}
                     defaultQuery={defaultQuery}
-                    defaultValue={defaultValue}
+                    defaultValue={defaultValue as never}
                     disabled={resolvedDisabled}
                     dismissible={dismissible}
+                    emptyItems={emptyItems}
                     filter={resolvedFilter}
                     form={form}
+                    isItemEqualToValue={isItemEqualToValue}
                     itemToLabel={itemToLabel}
+                    itemToValue={itemToValue}
                     items={listItems}
+                    keepQuery={keepQuery}
                     loop={loop}
+                    maxSelected={maxSelected}
                     modal={modal}
+                    multiple={multiple as never}
                     name={name}
                     onDismissAttempt={onDismissAttempt}
-                    onHighlight={onHighlight}
+                    onHighlight={handleHighlight}
                     onLoadMore={onLoadMore}
                     onOpenChange={handleOpenChange}
                     onOpenChangeComplete={onOpenChangeComplete}
                     onQueryChange={onQueryChange}
-                    onValueChange={onValueChange}
+                    onValueChange={onValueChange as never}
                     open={open}
+                    pendingAnnouncement={pendingAnnouncement}
                     presentation={presentation}
                     query={query}
                     readOnly={resolvedReadOnly}
                     required={resolvedRequired}
                     status={status}
-                    value={value}
+                    value={value as never}
                 >
                     <UiSdkMotionSync
                         controller={motion}
@@ -286,10 +368,13 @@ function AutocompleteRoot(props: AutocompleteProps) {
  *
  * @see Docs https://dreamy-ui.com/docs/components/autocomplete
  */
-export const Root: (props: AutocompleteProps) => React.JSX.Element = withProvider(
-    AutocompleteRoot,
-    "root"
-) as (props: AutocompleteProps) => React.JSX.Element;
+export const Root: <Multiple extends boolean = false>(
+    props: AutocompleteProps<Multiple>
+) => React.JSX.Element = withProvider(AutocompleteRoot, "root") as <
+    Multiple extends boolean = false
+>(
+    props: AutocompleteProps<Multiple>
+) => React.JSX.Element;
 
 const AutocompleteControl = withContext(dreamy.div, "control");
 const AutocompleteIcon = withContext(dreamy.div, "icon");
@@ -369,14 +454,19 @@ const AutocompleteItemIndicator = withContext(CheckIcon, "itemIndicator");
 const AutocompleteNoResults = withContext(dreamy.div, "noResults");
 
 export interface AutocompleteInputProps
-    extends Omit<InputProps, "size" | "variant" | "value" | "defaultValue" | "onValueChange"> {
+    extends Omit<
+        InputProps,
+        "size" | "variant" | "value" | "defaultValue" | "onValueChange" | "render"
+    > {
     icon?: ReactNode;
     placeholder?: string;
+    render?: React.ComponentProps<typeof UiSdkComboboxInput>["render"];
 }
 
 export const Input = withContext(function AutocompleteInput({
     icon,
     placeholder,
+    render,
     className,
     style,
     ...rest
@@ -401,6 +491,7 @@ export const Input = withContext(function AutocompleteInput({
                 autoComplete="off"
                 className={mergedClassName}
                 placeholder={placeholder}
+                render={render}
                 style={style as CSSProperties | undefined}
             />
             <AutocompleteIndicatorGroup>
@@ -482,6 +573,76 @@ function renderAutocompletePopoverMotion(
     };
 }
 
+function renderDreamyAutocompleteListData(
+    data: ListData<unknown>,
+    itemByValue: Map<string, AutocompleteItem>,
+    renderItem?: (item: AutocompleteItem) => ReactNode,
+    keyPrefix = ""
+): ReactNode[] {
+    return data.map((entry, index) => {
+        if (typeof entry === "string") {
+            const resolved = itemByValue.get(entry) ?? { value: entry, label: entry };
+            return renderItem ? (
+                renderItem(resolved)
+            ) : (
+                <Item
+                    item={resolved}
+                    key={`${keyPrefix}${resolved.value}`}
+                />
+            );
+        }
+        if (entry && typeof entry === "object" && "type" in entry) {
+            if (entry.type === "separator") {
+                return <Separator key={`${keyPrefix}sep-${index}`} />;
+            }
+            if (entry.type === "group") {
+                return (
+                    <Group key={`${keyPrefix}grp-${entry.label}-${index}`}>
+                        <GroupLabel>{entry.label}</GroupLabel>
+                        {renderDreamyAutocompleteListData(
+                            entry.items,
+                            itemByValue,
+                            renderItem,
+                            `${keyPrefix}g${index}-`
+                        )}
+                    </Group>
+                );
+            }
+        }
+        const itemEntry = entry as AutocompleteItem;
+        const resolved = itemByValue.get(itemEntry.value) ?? itemEntry;
+        return renderItem ? (
+            renderItem(resolved)
+        ) : (
+            <Item
+                item={resolved}
+                key={`${keyPrefix}${resolved.value}`}
+            />
+        );
+    });
+}
+
+function hasListOrInputChild(children: ReactNode): boolean {
+    let found = false;
+    Children.forEach(children, (child) => {
+        if (found || !isValidElement(child)) return;
+        if (
+            child.type === List ||
+            child.type === UiSdkComboboxList ||
+            child.type === Input ||
+            child.type === UiSdkComboboxInput
+        ) {
+            found = true;
+            return;
+        }
+        const childProps = child.props as { children?: ReactNode } | undefined;
+        if (childProps?.children) {
+            found = hasListOrInputChild(childProps.children);
+        }
+    });
+    return found;
+}
+
 export const Content = withContext(function AutocompleteContent(props: AutocompleteContentProps) {
     const {
         noResultsText = "No results found",
@@ -507,6 +668,16 @@ export const Content = withContext(function AutocompleteContent(props: Autocompl
     const [cssProps, domProps] = splitCssProps(rest);
     const mergedClassName = cx(className as string | undefined, css(cssProps));
 
+    const itemByValue = useMemo(() => {
+        const map = new Map<string, AutocompleteItem>();
+        for (const item of items) {
+            map.set(item.value, item);
+        }
+        return map;
+    }, [items]);
+
+    const explicitListInChildren = children !== undefined && hasListOrInputChild(children);
+
     return (
         <UiSdkComboboxContent
             {...(domProps as unknown as UiSdkComboboxContentProps)}
@@ -524,26 +695,24 @@ export const Content = withContext(function AutocompleteContent(props: Autocompl
             sideOffset={sideOffset ?? mapped.sideOffset ?? 6}
             style={style as CSSProperties | undefined}
         >
-            <UiSdkComboboxEmpty
-                render={<AutocompleteNoResults />}
-            >
-                {noResultsContent ?? noResultsText}
-            </UiSdkComboboxEmpty>
-            <UiSdkComboboxList>
-                {children ??
-                    items.map((item) =>
-                        renderItem ? (
-                            renderItem(item)
-                        ) : (
-                            <Item
-                                item={item}
-                                key={item.value}
-                            >
-                                {item.label}
-                            </Item>
-                        )
-                    )}
-            </UiSdkComboboxList>
+            {explicitListInChildren ? (
+                children
+            ) : (
+                <>
+                    <UiSdkComboboxEmpty render={<AutocompleteNoResults />}>
+                        {noResultsContent ?? noResultsText}
+                    </UiSdkComboboxEmpty>
+                    <UiSdkComboboxList>
+                        {children ??
+                            ((state) =>
+                                renderDreamyAutocompleteListData(
+                                    (state.items ?? []) as ListData<unknown>,
+                                    itemByValue,
+                                    renderItem
+                                ))}
+                    </UiSdkComboboxList>
+                </>
+            )}
         </UiSdkComboboxContent>
     );
 }, "content");
@@ -577,11 +746,20 @@ export const VirtualContent = withContext(function AutocompleteVirtualContent(
         keepMounted,
         ...rest
     } = props;
-    const { positioning, reduceMotion, motion } = useAutocompleteUi();
+    const { items, positioning, reduceMotion, motion, registerVirtualHighlight } =
+        useAutocompleteUi();
     const { popover: popoverVariants } = useMotionVariants();
     const mapped = mapUiSdkPositioning(positioning);
     const [cssProps, domProps] = splitCssProps(rest);
     const mergedClassName = cx(className as string | undefined, css(cssProps));
+
+    const itemByValue = useMemo(() => {
+        const map = new Map<string, AutocompleteItem>();
+        for (const item of items) {
+            map.set(item.value, item);
+        }
+        return map;
+    }, [items]);
 
     return (
         <UiSdkComboboxContent
@@ -604,16 +782,24 @@ export const VirtualContent = withContext(function AutocompleteVirtualContent(
                 {noResultsContent ?? noResultsText}
             </UiSdkComboboxEmpty>
             <UiSdkComboboxList>
-                {(state) => (
-                    <AutocompleteVirtualizedList
-                        estimatedItemHeight={estimatedItemHeight}
-                        isOpen={state.open}
-                        items={(state.items as AutocompleteItem[]) ?? []}
-                        maxHeight={maxHeight}
-                        overscan={overscan}
-                        renderItem={renderItem}
-                    />
-                )}
+                {(state) => {
+                    const resolvedList = ((state.items as AutocompleteItem[]) ?? []).map((entry) =>
+                        typeof entry === "string"
+                            ? (itemByValue.get(entry) ?? { value: entry, label: entry })
+                            : (itemByValue.get(entry.value) ?? entry)
+                    );
+                    return (
+                        <AutocompleteVirtualizedList
+                            estimatedItemHeight={estimatedItemHeight}
+                            isOpen={state.open}
+                            items={resolvedList}
+                            maxHeight={maxHeight}
+                            overscan={overscan}
+                            registerVirtualHighlight={registerVirtualHighlight}
+                            renderItem={renderItem}
+                        />
+                    );
+                }}
             </UiSdkComboboxList>
         </UiSdkComboboxContent>
     );
@@ -626,6 +812,7 @@ interface AutocompleteVirtualizedListProps {
     maxHeight: number;
     isOpen: boolean;
     renderItem?: (item: AutocompleteItem) => ReactNode;
+    registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;
 }
 
 function AutocompleteVirtualizedList({
@@ -634,9 +821,11 @@ function AutocompleteVirtualizedList({
     overscan,
     maxHeight,
     isOpen,
-    renderItem
+    renderItem,
+    registerVirtualHighlight
 }: AutocompleteVirtualizedListProps) {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const [hasMeasured, setHasMeasured] = useState(false);
 
     const virtualizer = useVirtualizer({
         count: items.length,
@@ -645,75 +834,137 @@ function AutocompleteVirtualizedList({
         overscan
     });
 
-    useEffect(() => {
+    useSafeLayoutEffect(() => {
         if (isOpen && scrollContainerRef.current) {
             requestAnimationFrame(() => {
                 virtualizer.measure();
+                setHasMeasured(true);
             });
         }
     }, [isOpen, virtualizer]);
 
+    useEffect(() => {
+        if (!registerVirtualHighlight) return;
+        registerVirtualHighlight((index) => {
+            if (index >= 0 && index < items.length) {
+                virtualizer.scrollToIndex(index, { align: "auto" });
+            }
+        });
+        return () => registerVirtualHighlight(null);
+    }, [registerVirtualHighlight, virtualizer, items.length]);
+
     const virtualItems = virtualizer.getVirtualItems();
     const totalSize = virtualizer.getTotalSize();
+    const showFallback = isOpen && virtualItems.length === 0 && items.length > 0;
+    const initialItemsToShow = Math.min(
+        Math.ceil(maxHeight / estimatedItemHeight) + overscan,
+        items.length
+    );
 
     return (
         <div
             ref={scrollContainerRef}
             style={{ maxHeight, overflowY: "auto", width: "100%" }}
         >
-            <div style={{ height: totalSize, position: "relative", width: "100%" }}>
-                {virtualItems.map((virtualItem) => {
-                    const item = items[virtualItem.index];
-                    return (
-                        <div
-                            data-index={virtualItem.index}
-                            key={virtualItem.key}
-                            ref={virtualizer.measureElement}
-                            style={{
-                                position: "absolute",
-                                top: 0,
-                                left: 0,
-                                width: "100%",
-                                transform: `translateY(${virtualItem.start}px)`
-                            }}
-                        >
-                            {renderItem ? (
-                                renderItem(item)
-                            ) : (
-                                <Item
-                                    index={virtualItem.index}
-                                    item={item}
-                                    key={item.value}
-                                >
-                                    {item.label}
-                                </Item>
-                            )}
-                        </div>
-                    );
-                })}
+            <div
+                style={{
+                    height: showFallback ? items.length * estimatedItemHeight : totalSize,
+                    position: "relative",
+                    width: "100%"
+                }}
+            >
+                {showFallback
+                    ? items.slice(0, initialItemsToShow).map((item, index) => (
+                          <div
+                              key={item.value}
+                              style={{
+                                  position: "absolute",
+                                  top: 0,
+                                  left: 0,
+                                  width: "100%",
+                                  transform: `translateY(${index * estimatedItemHeight}px)`
+                              }}
+                          >
+                              {renderItem ? (
+                                  renderItem(item)
+                              ) : (
+                                  <Item
+                                      index={index}
+                                      item={item}
+                                  />
+                              )}
+                          </div>
+                      ))
+                    : virtualItems.map((virtualItem) => {
+                          const item = items[virtualItem.index];
+                          return (
+                              <div
+                                  data-index={virtualItem.index}
+                                  key={virtualItem.key}
+                                  ref={virtualizer.measureElement}
+                                  style={{
+                                      position: "absolute",
+                                      top: 0,
+                                      left: 0,
+                                      width: "100%",
+                                      transform: `translateY(${virtualItem.start}px)`
+                                  }}
+                              >
+                                  {renderItem ? (
+                                      renderItem(item)
+                                  ) : (
+                                      <Item
+                                          index={virtualItem.index}
+                                          item={item}
+                                      />
+                                  )}
+                              </div>
+                          );
+                      })}
             </div>
         </div>
     );
 }
 
-export interface AutocompleteItemProps extends Omit<HTMLDreamyProps<"div">, "value" | "children"> {
+function hasCustomIndicator(children: ReactNode): boolean {
+    let found = false;
+    Children.forEach(children, (child) => {
+        if (found || !isValidElement(child)) return;
+        if (child.type === ItemIndicator || child.type === UiSdkComboboxItemIndicator) {
+            found = true;
+            return;
+        }
+        const childProps = child.props as { children?: ReactNode } | undefined;
+        if (childProps?.children) {
+            found = hasCustomIndicator(childProps.children);
+        }
+    });
+    return found;
+}
+
+export interface AutocompleteItemProps
+    extends Omit<HTMLDreamyProps<"div">, "value" | "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkComboboxItem>,
+            "label" | "keywords" | "disabled" | "index" | "render"
+        > {
     item?: AutocompleteItem;
     value?: string;
-    label?: string;
-    disabled?: boolean;
-    index?: number;
-    children?: ReactNode;
+    children?: ReactNode | ((state: ComboboxItemState) => ReactNode);
 }
 
 export const Item = withContext(function AutocompleteItem({
     item: itemProp,
     value,
     label,
+    keywords,
     disabled,
     index,
+    render,
     children,
     className,
     style,
+    "aria-label": ariaLabelProp,
     ...rest
 }: AutocompleteItemProps) {
     const { items } = useAutocompleteUi();
@@ -728,18 +979,415 @@ export const Item = withContext(function AutocompleteItem({
             label: label ?? (typeof children === "string" ? children : "")
         } as AutocompleteItem);
 
+    const showDefaultIndicator =
+        typeof children !== "function" && !hasCustomIndicator(children);
+
     return (
         <UiSdkComboboxItem
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkComboboxItem>)}
+            aria-label={
+                (ariaLabelProp as string | undefined) ??
+                (children === undefined ? resolved.label : undefined)
+            }
             className={mergedClassName}
             disabled={disabled ?? resolved.disabled}
             index={index}
+            keywords={keywords ?? resolved.keywords}
             label={label ?? resolved.label}
+            render={render}
             style={style as CSSProperties | undefined}
             value={resolved.value}
         >
-            {children ?? <UiSdkComboboxItemText>{resolved.label}</UiSdkComboboxItemText>}
-            <UiSdkComboboxItemIndicator render={<AutocompleteItemIndicator />} />
+            {typeof children === "function" ? (
+                children
+            ) : (
+                <>
+                    {children ?? <UiSdkComboboxItemText>{resolved.label}</UiSdkComboboxItemText>}
+                    {showDefaultIndicator ? (
+                        <UiSdkComboboxItemIndicator render={<AutocompleteItemIndicator />} />
+                    ) : null}
+                </>
+            )}
         </UiSdkComboboxItem>
     );
 }, "item");
+
+export interface AutocompleteGroupProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxGroup>, "render" | "children"> {}
+
+export function Group({ className, style, ...props }: AutocompleteGroupProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxGroup
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxGroup>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteGroupLabelProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxGroupLabel>, "render" | "children"> {}
+
+export function GroupLabel({ className, style, ...props }: AutocompleteGroupLabelProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxGroupLabel
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxGroupLabel>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteSeparatorProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxSeparator>, "render" | "children"> {}
+
+export function Separator({ className, style, ...props }: AutocompleteSeparatorProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxSeparator
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxSeparator>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteItemTextProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxItemText>, "render" | "children"> {}
+
+export function ItemText({ className, style, ...props }: AutocompleteItemTextProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxItemText
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxItemText>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteItemIconProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkComboboxItemIcon>,
+            "mirror" | "render" | "children"
+        > {}
+
+export function ItemIcon({ className, style, ...props }: AutocompleteItemIconProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxItemIcon
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxItemIcon>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteValueIconProps extends Omit<HTMLDreamyProps<"span">, "children"> {}
+
+export function ValueIcon({ className, style, ...props }: AutocompleteValueIconProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxValueIcon
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxValueIcon>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteItemIndicatorProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkComboboxItemIndicator>,
+            "keepMounted" | "render" | "children"
+        > {}
+
+export const ItemIndicator = withContext(function AutocompleteItemIndicatorPart({
+    children,
+    className,
+    style,
+    keepMounted,
+    render,
+    ...rest
+}: AutocompleteItemIndicatorProps) {
+    const [cssProps, domProps] = splitCssProps(rest);
+    return (
+        <UiSdkComboboxItemIndicator
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxItemIndicator>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            keepMounted={keepMounted}
+            render={render}
+            style={style as CSSProperties | undefined}
+        >
+            {children ?? <CheckIcon />}
+        </UiSdkComboboxItemIndicator>
+    );
+}, "itemIndicator");
+
+export interface AutocompleteStatusProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxStatus>, "render" | "children"> {}
+
+export function Status({ className, style, ...props }: AutocompleteStatusProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxStatus
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxStatus>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteCreateProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkComboboxCreate>,
+            "onCreate" | "minLength" | "render" | "children"
+        > {}
+
+export function Create({ className, style, ...props }: AutocompleteCreateProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxCreate
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxCreate>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteEmptyProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxEmpty>, "render" | "children"> {}
+
+export function Empty({ className, style, ...props }: AutocompleteEmptyProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxEmpty
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxEmpty>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteListProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxList>, "render" | "children"> {}
+
+export function List({ className, style, children, ...props }: AutocompleteListProps) {
+    const { items } = useAutocompleteUi();
+    const [cssProps, domProps] = splitCssProps(props);
+    const itemByValue = useMemo(() => {
+        const map = new Map<string, AutocompleteItem>();
+        for (const item of items) {
+            map.set(item.value, item);
+        }
+        return map;
+    }, [items]);
+
+    return (
+        <UiSdkComboboxList
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxList>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        >
+            {children ??
+                ((state) =>
+                    renderDreamyAutocompleteListData(
+                        (state.items ?? []) as ListData<unknown>,
+                        itemByValue
+                    ))}
+        </UiSdkComboboxList>
+    );
+}
+
+export interface AutocompleteArrowProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxArrow>, "render" | "children"> {}
+
+export function Arrow({ className, style, ...props }: AutocompleteArrowProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxArrow
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxArrow>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteTriggerProps
+    extends Omit<HTMLDreamyProps<"button">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxTrigger>, "render" | "children"> {}
+
+export function Trigger({ className, style, children, ...props }: AutocompleteTriggerProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxTrigger
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxTrigger>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        >
+            {children ?? <AutocompleteIndicator />}
+        </UiSdkComboboxTrigger>
+    );
+}
+
+export interface AutocompleteClearProps
+    extends Omit<HTMLDreamyProps<"button">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkComboboxClear>,
+            "keepMounted" | "render" | "children"
+        > {}
+
+export function Clear({ className, style, children, ...props }: AutocompleteClearProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxClear
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxClear>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        >
+            {children ?? (
+                <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="14"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            )}
+        </UiSdkComboboxClear>
+    );
+}
+
+export interface AutocompleteLabelProps
+    extends Omit<HTMLDreamyProps<"label">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxLabel>, "render" | "children"> {}
+
+export function Label({ className, style, ...props }: AutocompleteLabelProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxLabel
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxLabel>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export const Value = UiSdkComboboxValue;
+
+export interface AutocompleteSelectAllProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxSelectAll>, "render" | "children"> {}
+
+export function SelectAll({ className, style, ...props }: AutocompleteSelectAllProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxSelectAll
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxSelectAll>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteChipsProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxChips>, "render" | "children"> {}
+
+export function Chips({ className, style, ...props }: AutocompleteChipsProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxChips
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxChips>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteChipProps
+    extends Omit<HTMLDreamyProps<"div">, "value" | "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxChip>, "value" | "render" | "children"> {}
+
+export function Chip({ className, style, ...props }: AutocompleteChipProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxChip
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxChip>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}
+
+export interface AutocompleteChipRemoveProps
+    extends Omit<HTMLDreamyProps<"button">, "children">,
+        Pick<React.ComponentProps<typeof UiSdkComboboxChipRemove>, "render" | "children"> {}
+
+export function ChipRemove({ className, style, children, ...props }: AutocompleteChipRemoveProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxChipRemove
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxChipRemove>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        >
+            {children ?? (
+                <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="12"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    width="12"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            )}
+        </UiSdkComboboxChipRemove>
+    );
+}
+
+export interface AutocompleteChipsOverflowProps
+    extends Omit<HTMLDreamyProps<"span">, "children">,
+        Pick<
+            React.ComponentProps<typeof UiSdkComboboxChipsOverflow>,
+            "render" | "children"
+        > {}
+
+export function ChipsOverflow({ className, style, ...props }: AutocompleteChipsOverflowProps) {
+    const [cssProps, domProps] = splitCssProps(props);
+    return (
+        <UiSdkComboboxChipsOverflow
+            {...(domProps as React.ComponentProps<typeof UiSdkComboboxChipsOverflow>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            style={style as CSSProperties | undefined}
+        />
+    );
+}

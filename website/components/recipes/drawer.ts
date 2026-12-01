@@ -40,7 +40,10 @@ export const drawer = defineSlotRecipe({
             position: "fixed",
             inset: 0,
             backgroundColor: "rgba(0, 0, 0, 0.4)",
-            backdropFilter: "blur({blurs.sm})"
+            backdropFilter: "blur({blurs.sm})",
+            "&[data-interactive]": {
+                pointerEvents: "none"
+            }
         },
         container: {
             zIndex: "modal",
@@ -62,6 +65,17 @@ export const drawer = defineSlotRecipe({
             maxHeight: "100dvh",
             "&[data-scroll-behavior='outside']": {
                 overflowY: "auto"
+            },
+            "&[data-interactive]": {
+                pointerEvents: "auto"
+            },
+            "&[data-nested-open]": {
+                scale: "calc(1 - var(--drawer-stack, 0) * 0.04)",
+                filter: "brightness(0.92)"
+            },
+            "& [data-slot='drawer-close'][data-pending]": {
+                opacity: 0.7,
+                cursor: "wait"
             }
         },
         grabber: {
@@ -77,10 +91,14 @@ export const drawer = defineSlotRecipe({
             touchAction: "none"
         },
         grabberIndicator: {
-            width: 10,
-            height: 1,
+            width: 12,
+            height: 1.5,
             borderRadius: "full",
-            backgroundColor: "fg.muted"
+            backgroundColor: "alpha.400",
+            transition: "background-color 0.2s {easings.default}",
+            _hover: {
+                backgroundColor: "alpha.600"
+            }
         },
         trigger: {},
         title: {
@@ -88,7 +106,7 @@ export const drawer = defineSlotRecipe({
         },
         description: {
             width: "100%",
-            color: "fg.muted"
+            color: "fg.medium"
         },
         swipeArea: {
             position: "absolute",
@@ -131,7 +149,11 @@ export const drawer = defineSlotRecipe({
         close: {
             position: "absolute",
             top: 2,
-            right: 2
+            right: 2,
+            "&[data-pending]": {
+                opacity: 0.7,
+                cursor: "wait"
+            }
         }
     },
     variants: {

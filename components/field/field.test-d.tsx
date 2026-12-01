@@ -1,5 +1,21 @@
 import { assertType } from "vitest";
-import type { FieldProps } from "./index";
+import type {
+    FieldControlProps,
+    FieldDescriptionState,
+    FieldErrorProps,
+    FieldErrorState,
+    FieldGroupProps,
+    FieldHintProps,
+    FieldLabelProps,
+    FieldLegendProps,
+    FieldOptions,
+    FieldProps,
+    FieldSetOptions,
+    FieldSetProps,
+    FieldSetState,
+    FieldState,
+    ValidityKey
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -93,3 +109,25 @@ assertType<FieldProps>({
     // @ts-expect-error invalid orientation
     orientation: "diagonal"
 });
+
+assertType<ValidityKey>("valueMissing");
+assertType<FieldOptions>({ name: "email", disabled: false, invalid: false });
+assertType<FieldSetOptions>({ disabled: true });
+assertType<FieldSetProps>({ disabled: false, bg: "transparent" });
+assertType<FieldLegendProps>({ children: "Address", color: "fg" });
+assertType<FieldGroupProps>({ children: null, gap: 2 });
+assertType<FieldControlProps>({ render: undefined, children: null });
+assertType<FieldLabelProps>({
+    children: (state: FieldState) => (state.required ? "Req" : "Opt"),
+    render: (props, _state: FieldState) => <label {...props} />
+});
+assertType<FieldHintProps>({
+    children: (state: FieldDescriptionState) => (state.invalid ? "Err" : "Ok"),
+    render: (props, _state: FieldDescriptionState) => <p {...props} />
+});
+assertType<FieldErrorProps>({
+    match: "valueMissing",
+    children: (state: FieldErrorState) => state.message,
+    render: (props, _state: FieldErrorState) => <div {...props} />
+});
+assertType<FieldSetState>({ disabled: false });

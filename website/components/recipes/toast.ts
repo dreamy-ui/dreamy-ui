@@ -7,6 +7,8 @@ const parts = defineParts({
     title: { selector: "& [data-part='title']" },
     description: { selector: "& [data-part='description']" },
     container: { selector: "& [data-part='container']" },
+    action: { selector: "& [data-part='action']" },
+    cancel: { selector: "& [data-part='cancel']" },
     close: { selector: "& [data-part='close']" }
 });
 
@@ -20,9 +22,13 @@ export const toast = defineRecipe({
     jsx: ["Toast"],
     base: parts({
         root: {
-            position: "relative",
+            "--y": "calc(var(--toast-index, 0) * -12px)",
+            position: "absolute",
+            insetInline: 0,
+            bottom: 0,
             listStyle: "none",
             w: "fit-content",
+            maxWidth: "100%",
             display: "flex",
             flexDirection: "row",
             alignItems: "center",
@@ -31,21 +37,60 @@ export const toast = defineRecipe({
             borderRadius: "l2",
             gap: 2,
             boxShadow: "md",
-            zIndex: "toast",
+            zIndex: "calc(var(--z-index-toast, 100) - var(--toast-index, 0))",
+            overflow: "hidden",
+            height: "var(--toast-height, auto)",
             pointerEvents: "auto",
-            translate: "var(--toast-swipe-x, 0px) var(--toast-swipe-y, 0px)",
+            userSelect: "none",
+            translate: "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))",
+            scale: "calc(1 - var(--toast-index, 0) * 0.05)",
+            transitionProperty: "translate, scale, opacity, height",
+            transitionDuration: "400ms",
+            "[data-side='top'] &": {
+                top: 0,
+                bottom: "auto",
+                "--y": "calc(var(--toast-index, 0) * 12px)"
+            },
+            "[data-align='end'] &": {
+                marginInlineStart: "auto"
+            },
+            "[data-align='center'] &": {
+                marginInline: "auto"
+            },
+            "&:not([data-front], [data-expanded])": {
+                height: "var(--toast-front-height, auto)"
+            },
+            "&[data-expanded]": {
+                "--y": "calc(-1 * (var(--toast-offset, 0px) + var(--toast-index, 0) * 12px))",
+                scale: "1"
+            },
+            "[data-side='top'] &[data-expanded]": {
+                "--y": "calc(var(--toast-offset, 0px) + var(--toast-index, 0) * 12px)"
+            },
+            "&[data-swiping]": {
+                transition: "none"
+            },
             "[data-variant='default']&": {
                 bg: "bg.panel",
                 backdropFilter: "blur({blurs.base})",
                 borderWidth: "1px",
                 borderStyle: "solid",
                 borderColor: "border"
+            },
+            "@media (prefers-reduced-motion: reduce)": {
+                transitionProperty: "opacity"
             }
         },
         container: {
             display: "flex",
             flexDirection: "column",
             gap: 0.5
+        },
+        action: {
+            flexShrink: 0
+        },
+        cancel: {
+            flexShrink: 0
         },
         title: {
             fontWeight: "semibold",

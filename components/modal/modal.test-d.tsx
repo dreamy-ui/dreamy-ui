@@ -1,13 +1,24 @@
-import type { DialogOpenChangeDetails, DialogOpenChangeReason } from "@ui-sdk/react/dialog";
-import { assertType } from "vitest";
 import type {
-    ModalBodyProps,
-    ModalCloseButtonProps,
-    ModalContentProps,
-    ModalFooterProps,
-    ModalHeaderProps,
-    ModalOverlayProps,
-    ModalProps
+    DialogContentState,
+    DialogController,
+    DialogOpenChangeDetails,
+    DialogOpenChangeReason
+} from "@ui-sdk/react/dialog";
+import { assertType } from "vitest";
+import {
+    type ModalBodyProps,
+    type ModalCloseButtonProps,
+    type ModalCloseProps,
+    type ModalContentProps,
+    type ModalDescriptionProps,
+    type ModalFooterProps,
+    type ModalHeaderProps,
+    type ModalOverlayProps,
+    type ModalProps,
+    type ModalShortcutProps,
+    type ModalTitleProps,
+    type ModalTriggerProps,
+    createDialogController
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -94,4 +105,40 @@ assertType<ModalProps>({
     children: null,
     // @ts-expect-error scrollBehavior must be inside or outside
     scrollBehavior: "center"
+});
+
+type TestPayload = { id: string };
+const _dialogController = createDialogController<TestPayload, "save">();
+assertType<DialogController<TestPayload, "save">>(_dialogController);
+
+assertType<ModalContentProps<TestPayload>>({
+    inline: true,
+    children: (state: DialogContentState<TestPayload>) => state.payload?.id
+});
+
+assertType<ModalTriggerProps>({
+    shortcut: "mod+j",
+    children: (state) => (state.open ? "Open" : "Closed")
+});
+
+assertType<ModalCloseProps>({
+    value: "save",
+    children: (state) => (state.pending ? "Saving" : "Save")
+});
+
+assertType<ModalShortcutProps>({
+    shortcut: "mod+k",
+    children: (state) => state.text
+});
+
+assertType<ModalOverlayProps>({
+    children: (state) => (state.open ? null : null)
+});
+
+assertType<ModalTitleProps>({
+    render: <h3 />
+});
+
+assertType<ModalDescriptionProps>({
+    render: <span />
 });

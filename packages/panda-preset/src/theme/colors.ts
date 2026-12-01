@@ -258,7 +258,7 @@ interface GeneratedBackgroundSurfaces {
     dark: BackgroundSurfaceTokens;
 }
 
-/** Opacity for floating surfaces (popover, modal, card). */
+/** Opacity for floating overlay surfaces (popover, modal, drawer, select, autocomplete, hover-card, action-bar, toast). Never use bg.panel for cards or inline surfaces. */
 const PANEL_ALPHA = 0.8;
 
 /** How much white to mix into the dark base before applying panel alpha. */

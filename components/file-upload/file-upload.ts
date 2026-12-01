@@ -76,9 +76,17 @@ export const fileUpload = defineSlotRecipe({
                 borderStyle: "solid",
                 borderColor: "{colors.primary}"
             },
+            "&[data-drag-accept]": {
+                bg: "{colors.alpha.100}",
+                borderStyle: "solid",
+                borderColor: "{colors.primary}"
+            },
             "&[data-drag-reject]": {
                 bg: "{colors.alpha.100}",
                 borderStyle: "solid",
+                borderColor: "{colors.error}"
+            },
+            "&[data-invalid]": {
                 borderColor: "{colors.error}"
             },
             _focusVisible: {

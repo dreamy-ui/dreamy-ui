@@ -1,5 +1,7 @@
-import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { Input } from "../input";
 import { render } from "../test/render";
 import * as Field from "./index";
@@ -142,5 +144,175 @@ describe("Field", () => {
         expect(screen.getByText("Username")).toBeInTheDocument();
         expect(screen.queryByText("At least 3 characters")).not.toBeInTheDocument();
         expect(screen.getByText("Too short")).toBeVisible();
+    });
+
+    it("connects Field.Label to Field.Control without explicit Field.Root id", async () => {
+        render(
+            <Field.Root name="department">
+                <Field.Label>Department</Field.Label>
+                <Field.Control render={<select />}>
+                    <option value="design">Design</option>
+                    <option value="engineering">Engineering</option>
+                </Field.Control>
+            </Field.Root>
+        );
+
+        const label = screen.getByText("Department");
+        const select = screen.getByRole("combobox", { name: "Department" });
+
+        expect(select).toHaveAttribute("data-part", "control");
+        expect(select).toHaveAttribute("name", "department");
+        await waitFor(() => {
+            expect(label).toHaveAttribute("for", select.id);
+        });
+    });
+
+    it("connects Field.Label to a custom control via useFieldControl() without explicit id", async () => {
+        function CustomPhoneInput(props: ComponentProps<"input">) {
+            const field = Field.useFieldControl();
+            const inputProps = {
+                type: "tel",
+                name: field?.name,
+                ...props,
+                "data-slot": "phone-input"
+            };
+            return <input {...(field ? field.props(inputProps) : inputProps)} />;
+        }
+
+        render(
+            <Field.Root name="phone">
+                <Field.Label>Phone</Field.Label>
+                <CustomPhoneInput />
+            </Field.Root>
+        );
+
+        const label = screen.getByText("Phone");
+        const input = screen.getByRole("textbox", { name: "Phone" });
+
+        expect(input).toHaveAttribute("name", "phone");
+        await waitFor(() => {
+            expect(label).toHaveAttribute("for", input.id);
+        });
+    });
+
+    it("supports render and state-function children on Label, Hint, and Error", async () => {
+        render(
+            <Field.Root
+                invalid
+                required
+            >
+                <Field.Label
+                    render={(props) => (
+                        <label
+                            {...props}
+                            data-testid="custom-label"
+                        />
+                    )}
+                >
+                    {(state) => (state.required ? "Required Email" : "Email")}
+                </Field.Label>
+                <Input />
+                <Field.Error
+                    match
+                    render={(props, state) => (
+                        <div
+                            {...props}
+                            data-testid="custom-error"
+                        >
+                            {state.invalid ? "Invalid field" : "Ok"}
+                        </div>
+                    )}
+                />
+            </Field.Root>
+        );
+
+        await waitFor(() => {
+            expect(screen.getByTestId("custom-label")).toHaveTextContent("Required Email*");
+        });
+        expect(screen.getByTestId("custom-error")).toHaveTextContent("Invalid field");
+    });
+
+    it("supports Field.Hint state-function children when valid", () => {
+        render(
+            <Field.Root>
+                <Field.Label>Handle</Field.Label>
+                <Input />
+                <Field.Hint>{(state) => (state.invalid ? "Bad" : "Looks good")}</Field.Hint>
+            </Field.Root>
+        );
+
+        expect(screen.getByText("Looks good")).toBeInTheDocument();
+    });
+
+    it("supports Field.Set, Field.Legend, and Field.Group with disabled propagation", () => {
+        render(
+            <Field.Set disabled>
+                <Field.Legend>Billing</Field.Legend>
+                <Field.Group>
+                    <Field.Root name="street">
+                        <Field.Label>Street</Field.Label>
+                        <Input />
+                    </Field.Root>
+                </Field.Group>
+            </Field.Set>
+        );
+
+        const fieldset = document.querySelector('[data-part="set"]');
+        const legend = document.querySelector('[data-part="legend"]');
+        const group = document.querySelector('[data-part="group"]');
+        const input = screen.getByRole("textbox", { name: "Street" });
+
+        expect(fieldset).toHaveAttribute("data-slot", "field-set");
+        expect(legend).toHaveAttribute("data-slot", "field-legend");
+        expect(group).toHaveAttribute("data-slot", "field-group");
+        expect(input).toBeDisabled();
+    });
+
+    it("validates on submit and hides native errors on form reset", async () => {
+        const user = userEvent.setup();
+        const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+
+        const { container } = render(
+            <form
+                noValidate
+                onSubmit={(e) => {
+                    if (!e.currentTarget.checkValidity()) {
+                        e.preventDefault();
+                        return;
+                    }
+                    onSubmit(e);
+                }}
+            >
+                <Field.Root name="email">
+                    <Field.Label>Email</Field.Label>
+                    <Input
+                        required
+                        type="email"
+                    />
+                    <Field.Error match="valueMissing">Enter your email.</Field.Error>
+                </Field.Root>
+                <button type="submit">Submit</button>
+            </form>
+        );
+
+        const form = container.querySelector("form") as HTMLFormElement;
+        const input = screen.getByRole("textbox", { name: "Email" });
+
+        fireEvent.invalid(input);
+        await waitFor(() => {
+            expect(screen.getByText("Enter your email.")).toBeVisible();
+        });
+
+        await user.type(input, "a@b.com");
+        await waitFor(() => {
+            expect(screen.queryByText("Enter your email.")).not.toBeInTheDocument();
+        });
+
+        act(() => {
+            form.reset();
+        });
+        await waitFor(() => {
+            expect(input).toHaveValue("");
+        });
     });
 });

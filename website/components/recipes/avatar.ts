@@ -16,7 +16,7 @@ export { parts as avatarParts };
 
 const schemeVariants = getColorSchemes("--avatar-scheme", undefined, "root", true);
 
-const fallbackVisibleSelector = "&:not([data-loaded])";
+const fallbackVisibleSelector = "&:not([data-loading-status='loaded'])";
 
 export const avatar = defineRecipe({
     className: "avatar",

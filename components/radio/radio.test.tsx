@@ -392,4 +392,22 @@ describe("Radio", () => {
         expect(all).toHaveAttribute("data-custom-checked", "yes");
         expect(mentions).toHaveAttribute("data-custom-checked", "no");
     });
+
+    it("preserves Flex layout class alongside dreamy-radio-group on RadioGroup", () => {
+        render(
+            <RadioGroup
+                aria-label="Layout"
+                data-testid="radio-group"
+                defaultValue="a"
+            >
+                <Radio value="a">Option A</Radio>
+                <Radio value="b">Option B</Radio>
+            </RadioGroup>
+        );
+
+        const group = screen.getByTestId("radio-group");
+        expect(group).toHaveClass("dreamy-radio-group");
+        expect(group.className).toContain("d_flex");
+        expect(group.className).toContain("flex-d_column");
+    });
 });

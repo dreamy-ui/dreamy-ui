@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
@@ -237,5 +237,84 @@ describe("Pagination", () => {
         const root = screen.getByTestId("pagination-root");
         expect(root.tagName).toBe("NAV");
         expect(root).toHaveClass("custom-pagination");
+    });
+
+    it("disables all items and triggers when root disabled is set, while controller still works", async () => {
+        const user = userEvent.setup();
+        const controller = Pagination.createPaginationController();
+
+        render(
+            <Pagination.Root
+                controller={controller}
+                defaultPage={1}
+                disabled
+                pageCount={5}
+            >
+                <Pagination.PrevTrigger />
+                <Pagination.Items />
+                <Pagination.NextTrigger />
+            </Pagination.Root>
+        );
+
+        const page2 = screen.getByRole("button", { name: "Page 2" });
+        const next = screen.getByRole("button", { name: "Next page" });
+        expect(page2).toHaveAttribute("aria-disabled", "true");
+        expect(page2).toHaveAttribute("data-disabled");
+        expect(next).toHaveAttribute("aria-disabled", "true");
+
+        await user.click(page2);
+        expect(screen.getByRole("button", { name: "Page 1" })).toHaveAttribute(
+            "aria-current",
+            "page"
+        );
+
+        act(() => {
+            controller.next();
+        });
+
+        await waitFor(() => {
+            expect(screen.getByRole("button", { name: "Page 2" })).toHaveAttribute(
+                "aria-current",
+                "page"
+            );
+        });
+    });
+
+    it("supports render, state-function children on Item and triggers, and paginationRange", () => {
+        expect(
+            Pagination.paginationRange({ page: 5, pageCount: 10, siblings: 1, boundaries: 1 })
+        ).toEqual([1, "ellipsis-start", 4, 5, 6, "ellipsis-end", 10]);
+
+        render(
+            <Pagination.Root
+                defaultPage={2}
+                pageCount={5}
+            >
+                <Pagination.PrevTrigger
+                    render={(props, state) => (
+                        <button
+                            {...props}
+                            data-step-page={state.page}
+                        />
+                    )}
+                >
+                    {(state) => `Prev (${state.page})`}
+                </Pagination.PrevTrigger>
+                <Pagination.Item page={2}>
+                    {(state) => (state.current ? `Current ${state.page}` : state.page)}
+                </Pagination.Item>
+                <Pagination.NextTrigger>
+                    {(state) => `Next (${state.page})`}
+                </Pagination.NextTrigger>
+            </Pagination.Root>
+        );
+
+        expect(screen.getByRole("button", { name: "Previous page" })).toHaveTextContent("Prev (1)");
+        expect(screen.getByRole("button", { name: "Previous page" })).toHaveAttribute(
+            "data-step-page",
+            "1"
+        );
+        expect(screen.getByRole("button", { name: "Page 2" })).toHaveTextContent("Current 2");
+        expect(screen.getByRole("button", { name: "Next page" })).toHaveTextContent("Next (3)");
     });
 });

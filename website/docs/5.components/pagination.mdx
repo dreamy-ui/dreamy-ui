@@ -287,10 +287,14 @@ Accessible labels default to `"Pagination"`, `"First page"`, `"Previous page"`, 
 
 ### Imperative Controller
 
-Use `createPaginationController` (re-exported from the `pagination` module) to read or change pages imperatively with `setPage`, `next`, `previous`, `first`, and `last`.
+Use `Pagination.createPaginationController` to read or change pages imperatively (`setPage`, `next`, `previous`, `first`, `last`), and `details.cancel()` inside `onPageChange` to block navigation when needed.
+
+<Wrapper>
+	<ControllerPagination />
+</Wrapper>
 
 ```tsx
-const [controller] = useState(createPaginationController);
+const [controller] = useState(Pagination.createPaginationController);
 
 <VStack align="flex-start" gap={3}>
     <HStack gap={2}>
@@ -311,3 +315,154 @@ const [controller] = useState(createPaginationController);
     </Pagination.Root>
 </VStack>
 ```
+
+### Page Change Reasons
+
+`onPageChange` receives `(page, details)` where `details.reason` is `"item-press"`, `"previous-press"`, `"next-press"`, `"first-press"`, `"last-press"`, or `"imperative"`.
+
+<Wrapper>
+	<BasicLoggedPagination />
+</Wrapper>
+
+```tsx
+<Pagination.Root
+	aria-label="Pagination"
+	pageCount={10}
+	onPageChange={(page, details) => console.log(`Page ${page} (${details.reason})`)}
+>
+	<Pagination.PrevTrigger />
+	<Pagination.Items />
+	<Pagination.NextTrigger />
+</Pagination.Root>
+```
+
+### Total and Page Size
+
+Pass `total` and `pageSize` (default `10`) instead of `pageCount` to calculate pages dynamically.
+
+<Wrapper>
+	<TotalAndPageSizePagination />
+</Wrapper>
+
+```tsx
+<Pagination.Root total={95} pageSize={pageSize} page={page} onPageChange={setPage}>
+	<Pagination.PrevTrigger />
+	<Pagination.Items />
+	<Pagination.NextTrigger />
+</Pagination.Root>
+```
+
+### Links & Router Integration
+
+Pass `getHref` to render page items and step triggers as `<a>` anchors (supporting middle-click and open-in-new-tab), and combine with `render={<Link />}` on `Pagination.Item` for client-side routers.
+
+<Wrapper>
+	<LinksPagination />
+</Wrapper>
+
+```tsx
+<Pagination.Root pageCount={8} defaultPage={2} getHref={(page) => `/posts?page=${page}`}>
+	<Pagination.PrevTrigger />
+	<Pagination.Items />
+	<Pagination.NextTrigger />
+</Pagination.Root>
+```
+
+### Disabled
+
+Set `disabled` on `Pagination.Root` to disable all page items and step triggers (for example while data is loading). Imperative controller calls continue to work.
+
+<Wrapper>
+	<DisabledPagination />
+</Wrapper>
+
+```tsx
+<Pagination.Root pageCount={8} defaultPage={3} disabled>
+	<Pagination.PrevTrigger />
+	<Pagination.Items />
+	<Pagination.NextTrigger />
+</Pagination.Root>
+```
+
+### Custom Item & Trigger Rendering
+
+`Pagination.Item`, `Pagination.Ellipsis`, and all step triggers (`FirstTrigger`, `PrevTrigger`, `NextTrigger`, `LastTrigger`) accept `render` and state-function `children`.
+
+<Wrapper>
+	<CustomRenderPagination />
+</Wrapper>
+
+```tsx
+<Pagination.PrevTrigger
+	px={2.5}
+	w="auto"
+	render={(props, state) => (
+		<button {...props} title={state.disabled ? undefined : `Go to page ${state.page}`} />
+	)}
+>
+	{(state) => (
+		<HStack gap={1}>
+			<LuArrowLeft aria-hidden="true" />
+			{!state.disabled && <Span aria-hidden="true">{state.page}</Span>}
+		</HStack>
+	)}
+</Pagination.PrevTrigger>
+```
+
+You can also customize items directly via `Pagination.Items` `render` prop:
+
+<Wrapper>
+	<CustomItemPagination />
+</Wrapper>
+
+### Custom Markup with `paginationRange`
+
+Use `Pagination.paginationRange({ page, pageCount, siblings, boundaries })` as a pure helper to render custom pagination controls such as carousel slide dots.
+
+<Wrapper>
+	<PaginationRangeDots />
+</Wrapper>
+
+```tsx
+const items = Pagination.paginationRange({ page: slide, pageCount: 15, siblings: 1, boundaries: 1 });
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="pagination"]` (`Pagination.Root`): Root `<nav>` landmark.
+- `[data-slot="pagination-list"]`: Inner `<ul>` list.
+- `[data-slot="pagination-link"]` (`Pagination.Item`):
+  - `data-current`: Present on the active page alongside `aria-current="page"`.
+  - `data-disabled`: Present when root `disabled` is true.
+- `[data-slot="pagination-previous"]`, `[data-slot="pagination-next"]`, `[data-slot="pagination-first"]`, `[data-slot="pagination-last"]`:
+  - `data-disabled`: Present when at the range boundary or when root `disabled` is true, alongside `aria-disabled="true"`.
+
+## API Reference
+
+### Pagination.Root
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `page`, `defaultPage` | `number` | Controlled or initial 1-based page |
+| `onPageChange` | `(page: number, details) => void` | Runs on page change; `details.cancel()` cancels navigation |
+| `pageCount` | `number` | Total number of pages (alternative to `total` + `pageSize`) |
+| `total`, `pageSize` | `number` | Total items and items per page (default `10`) |
+| `siblings`, `boundaries` | `number` | Visible pages beside current / at ends (default `1`) |
+| `getHref` | `(page: number) => string` | Renders links (`<a>`) instead of `<button>` |
+| `disabled` | `boolean` | Disables all page links and step triggers |
+| `controller` | `PaginationController` | Imperative controller from `Pagination.createPaginationController()` |
+| `translations` | `Partial<PaginationTranslations>` | Custom ARIA labels |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Button and ellipsis size |
+| `debug` | `boolean` | Logs state transitions in development builds |
+
+Controller methods: `getPage()`, `getPageCount()`, `setPage(page, options?)`, `next(options?)`, `previous(options?)`, `first(options?)`, `last(options?)`.
+Change `details.reason` values: `item-press`, `previous-press`, `next-press`, `first-press`, `last-press`, `imperative`.
+
+## Accessibility & Keyboard
+
+Renders a `<nav aria-label="Pagination">` landmark containing a `<ul>` list of focusable buttons or links, with `aria-current="page"` on the active item and `aria-hidden="true"` on ellipses.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move focus across triggers and page items (disabled buttons stay focusable) |
+| `Enter` / `Space` | Activate focused page or step button |

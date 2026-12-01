@@ -1,8 +1,21 @@
 import type { ChangeDetails } from "@ui-sdk/core";
-import type { TimeInputValueChangeReason } from "@ui-sdk/react/time-input";
 import type { ReactNode } from "react";
 import { assertType } from "vitest";
-import type { TimeInputProps, TimeInputTriggerProps } from "./index";
+import type {
+    HourCycle,
+    TimeInputChangeOptions,
+    TimeInputController,
+    TimeInputGranularity,
+    TimeInputOptions,
+    TimeInputProps,
+    TimeInputSegmentData,
+    TimeInputSegmentProps,
+    TimeInputSegmentState,
+    TimeInputState,
+    TimeInputTriggerProps,
+    TimeInputValueChangeReason
+} from "./index";
+import { createTimeInputController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -14,19 +27,41 @@ assertType<
 >({} as TimeInputProps["onValueChange"]);
 assertType<string | null | undefined>({} as TimeInputProps["value"]);
 assertType<string | null | undefined>({} as TimeInputProps["defaultValue"]);
-assertType<12 | 24 | undefined>({} as TimeInputProps["hourCycle"]);
-assertType<"hour" | "minute" | "second" | undefined>({} as TimeInputProps["granularity"]);
+assertType<HourCycle | undefined>({} as TimeInputProps["hourCycle"]);
+assertType<TimeInputGranularity | undefined>({} as TimeInputProps["granularity"]);
 assertType<number | undefined>({} as TimeInputProps["minuteStep"]);
 assertType<number | undefined>({} as TimeInputProps["secondStep"]);
 assertType<boolean | undefined>({} as TimeInputProps["disabled"]);
 assertType<boolean | undefined>({} as TimeInputProps["readOnly"]);
 assertType<boolean | undefined>({} as TimeInputProps["invalid"]);
 assertType<boolean | undefined>({} as TimeInputProps["required"]);
+assertType<TimeInputController | undefined>({} as TimeInputProps["controller"]);
 
 const _size: TimeInputProps["size"] = "md";
 const _variant: TimeInputProps["variant"] = "outline";
+const _controller: TimeInputController = createTimeInputController();
+const _changeOpts: TimeInputChangeOptions = { reason: "imperative" };
 
 assertType<ReactNode | null | undefined>({} as TimeInputTriggerProps["icon"]);
+assertType<ReactNode | ((state: TimeInputState) => ReactNode) | undefined>(
+    {} as TimeInputTriggerProps["children"]
+);
+
+const _segmentData: TimeInputSegmentData = {
+    type: "hour",
+    key: "hour",
+    text: "09",
+    editable: true,
+    empty: false,
+    label: "Hour",
+    value: 9,
+    min: 0,
+    max: 23
+};
+
+assertType<TimeInputSegmentProps>({ segment: _segmentData });
+assertType<TimeInputSegmentState["empty"]>(false);
+assertType<TimeInputOptions["granularity"]>("minute");
 
 type _HasCallbackProps = ExpectTrue<
     "onValueChange" extends KnownKeys<TimeInputProps>
@@ -62,4 +97,4 @@ const _callbackProps: _HasCallbackProps = true;
 const _noLegacyProps: _NoLegacyProps = true;
 const _recipeProps: _HasRecipeProps = true;
 
-void (_callbackProps && _noLegacyProps && _recipeProps && _size && _variant);
+void (_callbackProps && _noLegacyProps && _recipeProps && _size && _variant && _controller && _changeOpts);

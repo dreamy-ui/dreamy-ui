@@ -12,10 +12,11 @@ export function Base() {
 export function Variants() {
     return (
         <HStack>
+            <Badge variant="pill">Pill</Badge>
             <Badge variant="outline">Outline</Badge>
             <Badge variant="subtle">Subtle</Badge>
             <Badge variant="plain">Plain</Badge>
-            <Badge variant="pill">Pill</Badge>
+            <Badge variant="dot">Dot</Badge>
         </HStack>
     );
 }

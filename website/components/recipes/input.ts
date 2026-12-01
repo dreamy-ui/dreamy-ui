@@ -28,7 +28,7 @@ export const input = defineRecipe({
             opacity: 0.4,
             cursor: "not-allowed"
         },
-        "[data-pin-input]:has(&)": {
+        "[data-pin-input]:has(&), [data-slot='otp-input-group']:has(&)": {
             display: "flex",
             alignItems: "center",
             gap: 2
@@ -49,6 +49,9 @@ export const input = defineRecipe({
         },
         "[data-input-group]:has([data-part='end-addon']) > &": {
             paddingInlineEnd: "10!"
+        },
+        "[data-input-group]:has([data-part='clear']) > &, [data-input-group]:has([data-slot='input-clear']) > &": {
+            paddingInlineEnd: "9!"
         }
     },
     defaultVariants: {
@@ -185,7 +188,11 @@ export const input = defineRecipe({
                     width: "1.5px",
                     height: "55%",
                     bg: "fg",
-                    pointerEvents: "none"
+                    pointerEvents: "none",
+                    animation: "otp-caret-blink 1.2s ease-out infinite",
+                    "@media (prefers-reduced-motion: reduce)": {
+                        animation: "none"
+                    }
                 }
             },
             default: {}

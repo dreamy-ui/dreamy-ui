@@ -316,3 +316,128 @@ You can customize the reduce motion behavior of the popover using the `reduceMot
     </Popover.Content>
 </Popover.Root>
 ```
+
+### Forms
+
+An ordinary form or a `method="dialog"` form can live inside `Popover.Content`. Pass `container` if the popover is rendered inside another form to avoid nested HTML `<form>` elements.
+
+<Wrapper>
+	<PopoverFormDemo />
+</Wrapper>
+
+### Keep It Open While Editing (`dismissible`)
+
+Set `dismissible={false}` while there are unsaved changes. Escape and outside presses keep the popover open and trigger `onDismissAttempt`.
+
+<Wrapper>
+	<DraftPopoverDemo />
+</Wrapper>
+
+### Anchor & Offsets
+
+Use `anchor` on `Popover.Content` to position against an element other than the trigger, and customize spacing with `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, and `arrowPadding`.
+
+<Wrapper>
+	<AnchorPopoverDemo />
+</Wrapper>
+
+### Modal Modes
+
+`modal` controls page sharing: `false` (default, focus leaving closes it), `"trap-focus"` (traps Tab while the page stays clickable), or `true` (makes the page inert and locks scrolling).
+
+<Wrapper>
+	<ModalModesPopover />
+</Wrapper>
+
+### Open on Hover
+
+Add `openOnHover` with `delay` and `closeDelay` to open on pointer hover while preserving click, keyboard, and touch activation.
+
+<Wrapper>
+	<HoverPopoverDemo />
+</Wrapper>
+
+### Keyboard Shortcut
+
+Set `shortcut` on `Popover.Trigger` to toggle the popover with a global shortcut, and render `<Popover.Shortcut />` to display the platform keys.
+
+<Wrapper>
+	<ShortcutPopoverDemo />
+</Wrapper>
+
+### Triggers Outside the Popover (Controller & Payload)
+
+Connect external `Popover.Trigger` elements and `controller.open({ payload, anchor })` calls via `Popover.createPopoverController<Payload>()`.
+
+<Wrapper>
+	<ControllerPayloadPopover />
+</Wrapper>
+
+### Sheet Presentation
+
+Set `presentation="sheet"` (or `"auto"` for small touch screens) to display the popover as a swipe-dismissible bottom sheet.
+
+<Wrapper>
+	<SheetPopoverDemo />
+</Wrapper>
+
+### In Place (`inline`)
+
+Pass `inline` to `Popover.Content` to render inside its parent layout and stacking context instead of the top layer.
+
+<Wrapper>
+	<InlinePopoverDemo />
+</Wrapper>
+
+### Custom Rendering
+
+Every part supports `render` and state-function `children`. `Popover.Title`, `Popover.Description`, `Popover.Close`, and `Popover.Shortcut` can be composed directly inside `Popover.Content`.
+
+```tsx
+<Popover.Trigger
+    shortcut="mod+u"
+    render={(props, state) => (
+        <Button {...props}>
+            {state.open ? "Hide Updates" : "Show Updates"}
+            <Popover.Shortcut />
+        </Button>
+    )}
+/>
+<Popover.Content>
+    <Popover.Title render={<h3 />}>Updates</Popover.Title>
+    <Popover.Description>Version 2.4 adds threaded comments.</Popover.Description>
+    <Popover.Close render={<a href="/changelog" />}>Read Changelog</Popover.Close>
+</Popover.Content>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="popover-trigger"]`: `data-open`, `data-closed`, `data-disabled`
+- `[data-slot="popover-content"]`: `data-open`, `data-closed`, `data-starting-style`, `data-ending-style`, `data-presentation` (`"popover" | "sheet"`), `data-side`, `data-align`
+- `[data-slot="popover-arrow"]`: `data-open`, `data-closed`, `data-side`, `data-align`, `data-arrow-clamped`
+- CSS variables: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`, `--arrow-offset`, `--sheet-backdrop`
+
+## API Reference
+
+| Prop / Part | Type | Description |
+| --- | --- | --- |
+| `Popover.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `modal`, `openOnHover`, `delay`, `closeDelay`, `dismissible`, `onDismissAttempt`, `presentation`, `controller`, `container`, `size`, `hasArrow`, `arrowSize`, `arrowShadowColor`, `reduceMotion`, `debug` | Root popover controller, compat props, and Dreamy variants |
+| `Popover.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button (accepts `<Button>`, plain text, multi-child, or `render`) |
+| `Popover.Content<Payload>` | `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container`, `render`, `children` | Positioned panel with generic payload state function |
+| `Popover.Title`, `Popover.Description` | `render`, `children` | Accessible heading (`aria-labelledby`) and description (`aria-describedby`) |
+| `Popover.Close`, `Popover.CloseButton` | `render`, `children` | Dismiss buttons |
+| `Popover.Shortcut`, `Popover.Arrow` | `shortcut`, `render`, `children` | Shortcut badge and directional arrow |
+
+Controller (`Popover.createPopoverController<Payload>()`): `open(options?)`, `close(options?)`, `setOpen(open, options?)`, `toggle(options?)`, `isOpen()`, `getPayload()`, `focus()`.
+Change `details.reason` values: `trigger-press`, `trigger-hover`, `outside-press`, `escape-key`, `focus-out`, `window-blur`, `close-press`, `back`, `shortcut`, `swipe`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) (`aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, `aria-labelledby`, `aria-describedby`).
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` | On `Popover.Trigger`, toggles the popover |
+| `Tab`, `Shift+Tab` | Moves through popover controls (trapped when `modal` is `true` or `"trap-focus"`) |
+| `Escape` | Closes the popover and returns focus to the trigger |
+| Trigger `shortcut` | Toggles the popover globally |

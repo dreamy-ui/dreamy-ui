@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
@@ -179,5 +179,83 @@ describe("PinInput", () => {
         expect(screen.getByRole("textbox", { name: "Grouped code" })).toBeDisabled();
         expect(document.querySelectorAll('[data-slot="otp-input-slot"]')).toHaveLength(4);
         expect(document.querySelector('[data-slot="otp-input-separator"]')).toBeInTheDocument();
+    });
+
+    it("supports custom children state function and render prop on PinInput.Field", () => {
+        render(
+            <PinInput.Root
+                aria-label="Custom slots"
+                defaultValue="42"
+            >
+                <PinInput.Field>{(state) => <span>{state.char ?? "_"}</span>}</PinInput.Field>
+                <PinInput.Field>{(state) => <span>{state.char ?? "_"}</span>}</PinInput.Field>
+                <PinInput.Field
+                    render={(props, state) => (
+                        <div
+                            {...props}
+                            data-testid="custom-slot"
+                        >
+                            {state.char ?? "X"}
+                        </div>
+                    )}
+                />
+            </PinInput.Root>
+        );
+
+        const slots = document.querySelectorAll('[data-slot="otp-input-slot"]');
+        expect(slots[0]).toHaveTextContent("4");
+        expect(slots[1]).toHaveTextContent("2");
+        expect(screen.getByTestId("custom-slot")).toHaveTextContent("X");
+    });
+
+    it("supports createOTPInputController(), details.cancel(), and form reset", async () => {
+        const user = userEvent.setup();
+        const controller = PinInput.createOTPInputController();
+
+        const { container } = render(
+            <form>
+                <PinInput.Root
+                    aria-label="Controller code"
+                    controller={controller}
+                    defaultValue="00"
+                    name="code"
+                    onValueChange={(value, details) => {
+                        if (value.includes("9")) {
+                            details.cancel();
+                        }
+                    }}
+                >
+                    <PinInput.Field />
+                    <PinInput.Field />
+                    <PinInput.Field />
+                    <PinInput.Field />
+                </PinInput.Root>
+            </form>
+        );
+
+        const input = screen.getByRole("textbox", { name: "Controller code" });
+        const form = container.querySelector("form") as HTMLFormElement;
+
+        act(() => {
+            controller.setValue("1234");
+        });
+        expect(controller.getValue()).toBe("1234");
+        expect(input).toHaveValue("1234");
+
+        await user.clear(input);
+        await user.type(input, "59");
+        expect(input).toHaveValue("5");
+
+        act(() => {
+            form.reset();
+        });
+        await waitFor(() => {
+            expect(input).toHaveValue("00");
+        });
+
+        act(() => {
+            controller.clear();
+        });
+        expect(input).toHaveValue("");
     });
 });

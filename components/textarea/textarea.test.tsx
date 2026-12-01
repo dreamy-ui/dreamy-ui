@@ -1,9 +1,9 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
 import { render } from "../test/render";
-import { Textarea, TextareaNoAutoSize } from "./index";
+import { Textarea, TextareaNoAutoSize, createInputController } from "./index";
 
 beforeAll(() => {
     const css = globalThis.CSS as { supports?: unknown } | undefined;
@@ -109,5 +109,88 @@ describe("Textarea", () => {
         expect(
             screen.queryByRole("textbox", { name: "Tell us about yourself" })
         ).not.toBeInTheDocument();
+    });
+
+    it("supports createInputController(), details.cancel(), and form reset", async () => {
+        const user = userEvent.setup();
+        const controller = createInputController();
+
+        const { container } = render(
+            <form>
+                <Textarea
+                    aria-label="Message"
+                    controller={controller}
+                    defaultValue="Hello"
+                    onValueChange={(value, details) => {
+                        if (value.includes("!")) {
+                            details.cancel();
+                        }
+                    }}
+                />
+            </form>
+        );
+
+        const textarea = screen.getByRole("textbox", { name: "Message" });
+        const form = container.querySelector("form") as HTMLFormElement;
+
+        await user.type(textarea, "!");
+        expect(textarea).toHaveValue("Hello");
+
+        act(() => {
+            controller.setValue("Updated message");
+        });
+        expect(controller.getValue()).toBe("Updated message");
+        expect(textarea).toHaveValue("Updated message");
+
+        act(() => {
+            form.reset();
+        });
+        await waitFor(() => {
+            expect(textarea).toHaveValue("Hello");
+        });
+
+        act(() => {
+            controller.clear();
+        });
+        expect(textarea).toHaveValue("");
+    });
+
+    it("supports submitShortcut and onSubmit callback, plus render prop", async () => {
+        const user = userEvent.setup();
+        const onSubmit = vi.fn();
+
+        render(
+            <>
+                <Textarea
+                    aria-label="Shortcut"
+                    defaultValue="Ready"
+                    onSubmit={onSubmit}
+                    render={(props, state) => (
+                        <textarea
+                            {...props}
+                            data-filled-state={String(state.filled)}
+                        />
+                    )}
+                    submitShortcut="enter"
+                />
+                <TextareaNoAutoSize
+                    aria-label="Plain"
+                    render={(props) => (
+                        <textarea
+                            {...props}
+                            data-testid="no-autosize-render"
+                        />
+                    )}
+                />
+            </>
+        );
+
+        const textarea = screen.getByRole("textbox", { name: "Shortcut" });
+        expect(textarea).toHaveAttribute("data-filled-state", "true");
+        expect(screen.getByTestId("no-autosize-render")).toBeInTheDocument();
+
+        textarea.focus();
+        await user.keyboard("{Enter}");
+        expect(onSubmit).toHaveBeenCalledWith("Ready", expect.anything());
     });
 });

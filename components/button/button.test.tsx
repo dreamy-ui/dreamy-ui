@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
@@ -108,14 +108,113 @@ describe("Button", () => {
             </Button>
         );
 
-        expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+        const button = screen.getByRole("button", { name: "Saved" });
+        expect(button).toBeInTheDocument();
         expect(screen.getByTestId("success-icon")).toHaveAttribute("aria-hidden", "true");
-        expect(screen.queryByTestId("left-icon")).not.toBeInTheDocument();
+
+        const hiddenContent = button.querySelector('[data-part="content"]');
+        expect(hiddenContent).toHaveAttribute("data-hidden");
+        expect(hiddenContent).toHaveAttribute("aria-hidden", "true");
+        expect(hiddenContent).toContainElement(screen.getByTestId("left-icon"));
     });
 
-    it("gives loading precedence over success", () => {
+    it("preserves default content in a hidden grid layer when loadingText is shown", () => {
         render(
             <Button
+                isLoading
+                leftIcon={<span data-testid="left-icon">L</span>}
+                loadingText="Saving"
+            >
+                Save all changes
+            </Button>
+        );
+
+        const button = screen.getByRole("button", { name: "Saving" });
+        const stack = button.querySelector('[data-part="status-stack"]');
+        const hiddenContent = button.querySelector('[data-part="content"]');
+        const status = button.querySelector('[data-part="status"]');
+
+        expect(stack).toBeInTheDocument();
+        expect(hiddenContent).toHaveAttribute("data-hidden");
+        expect(hiddenContent).toHaveAttribute("aria-hidden", "true");
+        expect(hiddenContent).toHaveTextContent("Save all changes");
+        expect(hiddenContent).toContainElement(screen.getByTestId("left-icon"));
+        expect(status).toHaveTextContent("Saving");
+        expect(status?.querySelector("[data-spinner]")).toBeInTheDocument();
+    });
+
+    it("keeps the original accessible name when loading without loadingText or with empty loadingText", () => {
+        const { rerender } = render(<Button isLoading>Save</Button>);
+
+        let button = screen.getByRole("button", { name: "Save" });
+        let hiddenContent = button.querySelector('[data-part="content"]');
+        expect(hiddenContent).toHaveAttribute("data-hidden");
+        expect(hiddenContent).not.toHaveAttribute("aria-hidden");
+
+        rerender(
+            <Button
+                isLoading
+                loadingText=""
+            >
+                Save
+            </Button>
+        );
+
+        button = screen.getByRole("button", { name: "Save" });
+        hiddenContent = button.querySelector('[data-part="content"]');
+        expect(hiddenContent).toHaveAttribute("data-hidden");
+        expect(hiddenContent).not.toHaveAttribute("aria-hidden");
+    });
+
+    it("shows a decorative error icon, keeps its name and stays interactive when errored", async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+
+        render(
+            <Button
+                isError
+                onClick={onClick}
+            >
+                Save
+            </Button>
+        );
+
+        const button = screen.getByRole("button", { name: "Save" });
+
+        expect(button).toHaveAttribute("data-error");
+        expect(button).toBeEnabled();
+        expect(button.querySelector("[data-error-mark]")).toHaveAttribute("aria-hidden", "true");
+        await user.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("uses errorText as the accessible name, renders a custom error icon, and preserves default content", () => {
+        render(
+            <Button
+                errorIcon={<span data-testid="error-icon">!</span>}
+                errorText="Failed"
+                isError
+                leftIcon={<span data-testid="left-icon">L</span>}
+            >
+                Save
+            </Button>
+        );
+
+        const button = screen.getByRole("button", { name: "Failed" });
+        expect(button).toBeInTheDocument();
+        expect(screen.getByTestId("error-icon")).toHaveAttribute("aria-hidden", "true");
+
+        const hiddenContent = button.querySelector('[data-part="content"]');
+        expect(hiddenContent).toHaveAttribute("data-hidden");
+        expect(hiddenContent).toHaveAttribute("aria-hidden", "true");
+        expect(hiddenContent).toContainElement(screen.getByTestId("left-icon"));
+    });
+
+    it("gives loading precedence over success and error, and success precedence over error", () => {
+        const { rerender } = render(
+            <Button
+                errorText="Failed"
+                isError
                 isLoading
                 isSuccess
                 loadingText="Saving"
@@ -125,10 +224,29 @@ describe("Button", () => {
             </Button>
         );
 
-        const button = screen.getByRole("button", { name: "Saving" });
+        let button = screen.getByRole("button", { name: "Saving" });
 
         expect(button).not.toHaveAttribute("data-success");
+        expect(button).not.toHaveAttribute("data-error");
         expect(button.querySelector("[data-success-icon]")).toBeNull();
+        expect(button.querySelector("[data-error-icon]")).toBeNull();
+
+        rerender(
+            <Button
+                errorText="Failed"
+                isError
+                isSuccess
+                successText="Saved"
+            >
+                Save
+            </Button>
+        );
+
+        button = screen.getByRole("button", { name: "Saved" });
+        expect(button).toHaveAttribute("data-success");
+        expect(button).not.toHaveAttribute("data-error");
+        expect(button.querySelector("[data-success-icon]")).toBeInTheDocument();
+        expect(button.querySelector("[data-error-icon]")).toBeNull();
     });
 
     it("keeps icons visible when status texts are set but no status is active", () => {
@@ -165,5 +283,85 @@ describe("Button", () => {
         expect(screen.getByTestId("left-icon")).toHaveAttribute("aria-hidden", "true");
         expect(screen.getByTestId("right-icon")).toHaveAttribute("aria-hidden", "true");
         expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    });
+
+    it("preserves UI SDK data-disabled inside a disabled fieldset and supports focusableWhenDisabled", async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+
+        render(
+            <>
+                <fieldset disabled>
+                    <Button onClick={onClick}>In fieldset</Button>
+                </fieldset>
+                <Button
+                    disabled
+                    focusableWhenDisabled
+                    onClick={onClick}
+                >
+                    Focusable disabled
+                </Button>
+            </>
+        );
+
+        const fieldsetBtn = screen.getByRole("button", { name: "In fieldset" });
+        expect(fieldsetBtn).toHaveAttribute("data-disabled");
+        await user.click(fieldsetBtn);
+        expect(onClick).not.toHaveBeenCalled();
+
+        const focusableBtn = screen.getByRole("button", { name: "Focusable disabled" });
+        expect(focusableBtn).toHaveAttribute("aria-disabled", "true");
+        expect(focusableBtn).not.toHaveAttribute("disabled");
+        focusableBtn.focus();
+        expect(focusableBtn).toHaveFocus();
+        await user.keyboard("{Enter}");
+        expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it("enters pending state for async onClick, supports state-function children, and exposes error on rejection", async () => {
+        const user = userEvent.setup();
+        let rejectFn!: (err: Error) => void;
+        const onClick = vi.fn(
+            () =>
+                new Promise<void>((_resolve, reject) => {
+                    rejectFn = reject;
+                })
+        );
+
+        render(
+            <Button onClick={onClick}>
+                {(state) => (state.pending ? "Saving..." : state.error ? "Try Again" : "Save Changes")}
+            </Button>
+        );
+
+        const button = screen.getByRole("button", { name: "Save Changes" });
+        await user.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
+
+        await waitFor(() => {
+            expect(button).toHaveAttribute("data-pending");
+            expect(button).toHaveAttribute("aria-busy", "true");
+            expect(button).toHaveTextContent("Saving...");
+        });
+
+        await user.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            rejectFn(new Error("Network error"));
+            await Promise.resolve();
+        });
+
+        await waitFor(() => {
+            expect(button).not.toHaveAttribute("data-pending");
+            expect(button).toHaveTextContent("Try Again");
+        });
+    });
+
+    it("renders as an anchor link via render prop", () => {
+        render(<Button render={<a href="#docs" />}>Read docs</Button>);
+
+        const link = screen.getByRole("link", { name: "Read docs" });
+        expect(link).toHaveAttribute("href", "#docs");
     });
 });

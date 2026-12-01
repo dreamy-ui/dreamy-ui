@@ -1,5 +1,20 @@
+import type {
+    ToastAction as UiSdkToastAction,
+    ToastActionDetails,
+    ToastCancel,
+    ToastDismissDetails,
+    ToastDismissReason
+} from "@ui-sdk/core/toast";
 import type { MotionProps } from "motion/react";
 import { createContext, useContext } from "react";
+
+export type {
+    UiSdkToastAction as ToastActionData,
+    ToastActionDetails,
+    ToastCancel,
+    ToastDismissDetails,
+    ToastDismissReason
+};
 
 const positions = [
     "top",
@@ -64,6 +79,27 @@ interface ToastBase {
      * Motion/container props forwarded to the toast wrapper.
      */
     containerProps?: ToastContainerProps;
+    /**
+     * Optional primary action button or link inside the toast.
+     */
+    action?: UiSdkToastAction<React.ReactNode>;
+    /**
+     * Optional cancel/dismiss button inside the toast.
+     */
+    cancel?: ToastCancel<React.ReactNode>;
+    /**
+     * Whether the user can dismiss the toast via swipe, Escape, or Close.
+     * @default true
+     */
+    dismissible?: boolean;
+    /**
+     * Screen reader announcement urgency (`"polite"` waits for pause, `"assertive"` interrupts).
+     */
+    priority?: "polite" | "assertive";
+    /**
+     * Called when the toast closes. Call `details.cancel()` to keep it open.
+     */
+    onDismiss?: (details: ToastDismissDetails) => void;
 }
 
 export interface ToastWithRender extends ToastBase {
@@ -79,19 +115,38 @@ export interface ToastWithoutRender extends ToastBase {
 
 export type IToast = ToastWithRender | ToastWithoutRender;
 
+export type ToastPromiseMessage<Value> =
+    | string
+    | Partial<IToast>
+    | ((value: Value) => string | Partial<IToast>);
+
+export interface ToastPromiseMessages<Value> {
+    loading: string | Partial<IToast>;
+    success?: ToastPromiseMessage<Value>;
+    error?: ToastPromiseMessage<unknown>;
+}
+
 export interface ToastContextType {
     /**
-     * Creates a toast and returns its id.
+     * Creates a toast and returns its id. Passing an existing `id` updates that toast in place.
      */
-    toast(toast: Omit<Partial<IToast>, "id">): string;
+    toast(toast: Partial<IToast>): string;
     /**
-     * Updates an existing toast by id.
+     * Shows a loading toast for a Promise, then updates it to success or error when it settles.
      */
-    updateToast(id: string, toast: Partial<IToast>): void;
+    promise<Value>(
+        promise: Promise<Value> | (() => Promise<Value>),
+        messages: ToastPromiseMessages<Value>,
+        options?: Partial<IToast>
+    ): string;
     /**
-     * Removes a toast by id.
+     * Updates an existing toast by id. Returns whether the toast was still open.
      */
-    removeToast(id: string): void;
+    updateToast(id: string, toast: Partial<IToast>): boolean;
+    /**
+     * Removes a toast by id, or dismisses all toasts when omitted.
+     */
+    removeToast(id?: string): void;
     /**
      * Pauses auto-dismiss for a toast (e.g. while hovered).
      */

@@ -1,4 +1,4 @@
-import { Button, Drawer, Flex } from "@/ui";
+import { Button, Drawer, Flex, HStack, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -256,5 +256,84 @@ export function ScrollBehaviorInside() {
                 </Drawer.Content>
             </Drawer.Root>
         </>
+    );
+}
+
+export function ActionSheetController() {
+    type PhotoAction = "share" | "duplicate" | "delete" | "cancel";
+    const [controller] = useState(() => Drawer.createDrawerController<undefined, PhotoAction>());
+    const [lastAction, setLastAction] = useState<string>("none");
+
+    return (
+        <VStack align="start">
+            <Button
+                onClick={async () => {
+                    const { returnValue = "cancel" } = await controller.open();
+                    setLastAction(returnValue);
+                }}
+                variant="outline"
+            >
+                Photo Options (last: {lastAction})
+            </Button>
+            <Drawer.Root
+                controller={controller}
+                side="bottom"
+                size="full"
+            >
+                <Drawer.Overlay />
+                <Drawer.Content>
+                    <Drawer.Header>Beach.jpg</Drawer.Header>
+                    <Drawer.Body>
+                        <VStack align="stretch">
+                            <Drawer.Close
+                                render={<Button variant="outline" />}
+                                value="share"
+                            >
+                                Share
+                            </Drawer.Close>
+                            <Drawer.Close
+                                render={<Button variant="outline" />}
+                                value="duplicate"
+                            >
+                                Duplicate
+                            </Drawer.Close>
+                            <Drawer.Close
+                                render={<Button variant="ghost" />}
+                                value="cancel"
+                            >
+                                Cancel
+                            </Drawer.Close>
+                        </VStack>
+                    </Drawer.Body>
+                </Drawer.Content>
+            </Drawer.Root>
+        </VStack>
+    );
+}
+
+export function OutletProgress() {
+    return (
+        <Drawer.Root
+            side="bottom"
+            size="lg"
+        >
+            <Drawer.Outlet keyframes={{ scale: [1, 0.94], borderRadius: ["0px", "24px"] }}>
+                <HStack justify="space-between">
+                    <Text>Inbox</Text>
+                    <Drawer.Trigger render={<Button variant="primary" />}>Compose</Drawer.Trigger>
+                </HStack>
+            </Drawer.Outlet>
+            <Drawer.Overlay />
+            <Drawer.Content>
+                <Drawer.Header>New message</Drawer.Header>
+                <Drawer.CloseButton />
+                <Drawer.Body>
+                    <Text>The inbox scales and rounds smoothly behind the drawer.</Text>
+                </Drawer.Body>
+                <Drawer.Footer>
+                    <Drawer.Close render={<Button variant="primary" />}>Send</Drawer.Close>
+                </Drawer.Footer>
+            </Drawer.Content>
+        </Drawer.Root>
     );
 }

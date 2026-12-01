@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
@@ -195,5 +195,223 @@ describe("Autocomplete", () => {
 
         const svgs = document.querySelectorAll("svg[aria-hidden='true']");
         expect(svgs.length).toBeGreaterThan(0);
+    });
+
+    it("highlights matched text with ItemText and supports keywords + emptyItems", async () => {
+        const user = userEvent.setup();
+        const countries = [
+            { value: "de", label: "Germany", keywords: ["deutschland"] },
+            { value: "jp", label: "Japan", keywords: ["nippon"] }
+        ];
+        const recent = [{ type: "group" as const, label: "Recent", items: [countries[1]] }];
+
+        render(
+            <Autocomplete.Root
+                emptyItems={recent}
+                items={countries}
+                reduceMotion
+            >
+                <Autocomplete.Input
+                    aria-label="Country"
+                    placeholder="Search..."
+                />
+                <Autocomplete.Content />
+            </Autocomplete.Root>
+        );
+
+        const input = screen.getByRole("combobox", { name: "Country" });
+        await user.click(input);
+
+        expect(await screen.findByText("Recent")).toBeInTheDocument();
+        expect(screen.getByRole("option", { name: "Japan" })).toBeInTheDocument();
+
+        await user.type(input, "Ger");
+        const mark = document.querySelector("[data-slot='combobox-item-text'] mark");
+        expect(mark).toHaveTextContent("Ger");
+
+        await user.clear(input);
+        await user.type(input, "nippon");
+        expect(await screen.findByRole("option", { name: "Japan" })).toBeInTheDocument();
+    });
+
+    it("supports multiple selection with Chips, Chip, ChipRemove, maxSelected, and SelectAll", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <Autocomplete.Root
+                defaultValue={["nyc"]}
+                items={cities}
+                keepQuery
+                maxSelected={2}
+                multiple
+                onValueChange={onValueChange}
+                reduceMotion
+            >
+                <Autocomplete.Label>Cities</Autocomplete.Label>
+                <Autocomplete.Chips>
+                    <Autocomplete.Value>
+                        {(state) =>
+                            (state.value as string[]).map((value, index) => (
+                                <Autocomplete.Chip
+                                    key={value}
+                                    value={value}
+                                >
+                                    {state.labels[index]}
+                                    <Autocomplete.ChipRemove
+                                        aria-label={`Remove ${state.labels[index]}`}
+                                    />
+                                </Autocomplete.Chip>
+                            ))
+                        }
+                    </Autocomplete.Value>
+                    <Autocomplete.Input placeholder="Add city..." />
+                </Autocomplete.Chips>
+                <Autocomplete.Content>
+                    <Autocomplete.Empty>No cities</Autocomplete.Empty>
+                    <Autocomplete.List>
+                        <Autocomplete.SelectAll>Select all</Autocomplete.SelectAll>
+                        {cities.map((city) => (
+                            <Autocomplete.Item
+                                key={city.value}
+                                label={city.label}
+                                value={city.value}
+                            />
+                        ))}
+                    </Autocomplete.List>
+                </Autocomplete.Content>
+            </Autocomplete.Root>
+        );
+
+        const input = screen.getByRole("combobox", { name: "Cities" });
+        await user.click(input);
+
+        await user.click(await screen.findByRole("option", { name: "London" }));
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(["nyc", "ldn"], expect.anything());
+        });
+
+        // Third option is disabled due to maxSelected=2
+        expect(screen.getByRole("option", { name: "Tokyo" })).toHaveAttribute(
+            "aria-disabled",
+            "true"
+        );
+
+        await user.click(screen.getByRole("button", { name: "Remove New York" }));
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(["ldn"], expect.anything());
+        });
+    });
+
+    it("supports Create option, Status, Group, and user itemToLabel fallback", async () => {
+        const user = userEvent.setup();
+        const onCreate = vi.fn();
+
+        render(
+            <Autocomplete.Root
+                defaultValue="custom-id"
+                itemToLabel={(val) => (val === "custom-id" ? "Custom Label" : val)}
+                reduceMotion
+            >
+                <Autocomplete.Input
+                    aria-label="Tags"
+                    placeholder="Add tag..."
+                />
+                <Autocomplete.Content>
+                    <Autocomplete.Status>Ready</Autocomplete.Status>
+                    <Autocomplete.Empty>Nothing</Autocomplete.Empty>
+                    <Autocomplete.List>
+                        <Autocomplete.Group>
+                            <Autocomplete.GroupLabel>Built-in</Autocomplete.GroupLabel>
+                            <Autocomplete.Item
+                                label="Bug"
+                                value="bug"
+                            >
+                                <Autocomplete.ItemIcon>
+                                    <span>B</span>
+                                </Autocomplete.ItemIcon>
+                                <Autocomplete.ItemText />
+                            </Autocomplete.Item>
+                        </Autocomplete.Group>
+                        <Autocomplete.Create onCreate={onCreate} />
+                    </Autocomplete.List>
+                </Autocomplete.Content>
+            </Autocomplete.Root>
+        );
+
+        const input = screen.getByRole("combobox", { name: "Tags" }) as HTMLInputElement;
+        expect(input.value).toBe("Custom Label");
+
+        await user.clear(input);
+        await user.type(input, "Feature");
+
+        const createOption = await screen.findByText(/Create “Feature”/);
+        await user.click(createOption);
+        expect(onCreate).toHaveBeenCalledWith("Feature");
+    });
+
+    it("supports createComboboxController and VirtualContent onHighlight", async () => {
+        const user = userEvent.setup();
+        const controller = Autocomplete.createComboboxController<string>();
+        const onHighlight = vi.fn();
+        const manyItems = Array.from({ length: 40 }, (_, index) => ({
+            value: `item-${index}`,
+            label: `Item ${index}`
+        }));
+
+        render(
+            <Autocomplete.Root
+                controller={controller}
+                items={manyItems}
+                onHighlight={onHighlight}
+                reduceMotion
+            >
+                <Autocomplete.Input
+                    aria-label="Items"
+                    placeholder="Search..."
+                />
+                <Autocomplete.VirtualContent />
+            </Autocomplete.Root>
+        );
+
+        act(() => {
+            controller.setValue("item-2");
+        });
+        expect(controller.getValue()).toBe("item-2");
+
+        act(() => {
+            controller.clear();
+        });
+        const input = screen.getByRole("combobox", { name: "Items" });
+        await user.click(input);
+        await waitFor(() => {
+            expect(controller.isOpen()).toBe(true);
+        });
+
+        await user.keyboard("{ArrowDown}");
+        await waitFor(() => {
+            expect(onHighlight).toHaveBeenCalled();
+        });
+    });
+
+    it("does not mark Empty/noResults with data-empty when options are present", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Autocomplete.Root items={cities}>
+                <Autocomplete.Input
+                    aria-label="City"
+                    placeholder="Search..."
+                />
+                <Autocomplete.Content noResultsText="Nothing" />
+            </Autocomplete.Root>
+        );
+
+        await user.click(screen.getByRole("combobox", { name: "City" }));
+        await screen.findByRole("listbox");
+
+        const emptyEl = document.querySelector("[data-slot='noResults']");
+        expect(emptyEl).toBeTruthy();
+        expect(emptyEl).not.toHaveAttribute("data-empty");
     });
 });

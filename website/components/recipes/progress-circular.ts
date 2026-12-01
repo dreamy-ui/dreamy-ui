@@ -8,6 +8,9 @@ const parts = defineParts({
     circle: {
         selector: "& [data-part='circle']"
     },
+    circleContainer: {
+        selector: "& [data-part='circleContainer']"
+    },
     circleTrack: {
         selector: "& [data-part='circleTrack']"
     },
@@ -45,7 +48,14 @@ export const progressCircular = defineRecipe({
             position: "relative",
             gap: 2
         },
+        circleContainer: {
+            position: "relative",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center"
+        },
         circle: {
+            display: "block",
             "[data-indeterminate]&": {
                 animation: "spin 2s linear infinite"
             }

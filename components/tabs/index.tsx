@@ -6,15 +6,26 @@ import {
     useDefaultTransition,
     useReducedMotion
 } from "@dreamy-ui/react";
+import { type RenderProp } from "@ui-sdk/react/primitive";
 import {
     Tabs as UiSdkTabs,
+    type TabsChangeOptions,
+    type TabsController,
+    type TabsDirection,
     TabsList as UiSdkTabsList,
+    type TabsListState,
+    type TabsOptions,
+    type TabsOrientation,
     TabsPanel as UiSdkTabsPanel,
+    type TabsPanelProps as UiSdkTabsPanelProps,
+    type TabsPanelState,
+    type TabsState,
     TabsTab as UiSdkTabsTab,
     TabsTabIcon as UiSdkTabsTabIcon,
-    type TabsOptions,
-    type TabsPanelProps as UiSdkTabsPanelProps,
+    type TabsTabIconState,
     type TabsTabProps as UiSdkTabsTabProps,
+    type TabsTabState,
+    type TabsValueChangeReason,
     createTabsController
 } from "@ui-sdk/react/tabs";
 import type React from "react";
@@ -45,6 +56,18 @@ const { withProvider, withContext } = createStyleContext(tabs, {
 });
 
 export { createTabsController };
+export type {
+    TabsChangeOptions,
+    TabsController,
+    TabsDirection,
+    TabsListState,
+    TabsOrientation,
+    TabsPanelState,
+    TabsState,
+    TabsTabIconState,
+    TabsTabState,
+    TabsValueChangeReason
+};
 
 const TAB_PART = Symbol.for("dreamy.tabs.tab");
 const PANEL_PART = Symbol.for("dreamy.tabs.panel");
@@ -81,9 +104,14 @@ function assignIndices(children: ReactNode, part: symbol) {
 export interface TabsProps
     extends TabsOptions<string>,
         Omit<TabsVariantProps, "orientation">,
-        DreamyHostProps<HTMLDreamyProps<"div">, TabsOptions<string>, "onChange" | "size"> {
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            TabsOptions<string>,
+            "onChange" | "size" | "children" | "render"
+        > {
     reduceMotion?: boolean;
-    children?: ReactNode;
+    render?: RenderProp<TabsState<string>>;
+    children?: ReactNode | ((state: TabsState<string>) => ReactNode);
 }
 
 function TabsRoot(props: TabsProps) {
@@ -98,6 +126,7 @@ function TabsRoot(props: TabsProps) {
         controller,
         debug,
         reduceMotion: reduceMotionProp,
+        render,
         className,
         style,
         children,
@@ -121,11 +150,12 @@ function TabsRoot(props: TabsProps) {
                 className={cx(className as string | undefined, css(cssProps))}
                 controller={controller}
                 debug={debug}
-                defaultValue={value === undefined ? (defaultValue ?? "0") : defaultValue}
+                defaultValue={defaultValue}
                 hiddenUntilFound={hiddenUntilFound}
                 loop={loop}
                 onValueChange={onValueChange}
                 orientation={orientation}
+                render={render}
                 style={style as CSSProperties | undefined}
                 value={value}
             >
@@ -145,17 +175,19 @@ export const Root: (props: TabsProps) => React.JSX.Element = withProvider(TabsRo
 ) => React.JSX.Element;
 
 export interface TabListProps extends Omit<HTMLDreamyProps<"div">, "children"> {
+    render?: RenderProp<TabsListState>;
     children?: ReactNode;
 }
 
 export const List = withContext(function TabList(props: TabListProps) {
-    const { children, className, style, ...rest } = props;
+    const { children, render, className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkTabsList
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkTabsList>)}
             className={cx(className as string | undefined, css(cssProps))}
+            render={render}
             style={style as CSSProperties | undefined}
         >
             {assignIndices(children, TAB_PART)}
@@ -165,12 +197,16 @@ export const List = withContext(function TabList(props: TabListProps) {
 
 export interface TabProps
     extends Partial<Omit<UiSdkTabsTabProps, "disabled" | "value">>,
-        DreamyHostProps<HTMLDreamyProps<"button">, UiSdkTabsTabProps, "disabled" | "value"> {
+        DreamyHostProps<
+            HTMLDreamyProps<"button">,
+            UiSdkTabsTabProps,
+            "disabled" | "value" | "children" | "render"
+        > {
     index?: number;
     value?: string;
     disabled?: boolean;
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: RenderProp<TabsTabState>;
+    children?: ReactNode | ((state: TabsTabState) => ReactNode);
 }
 
 function TabComponent(props: TabProps) {
@@ -197,7 +233,7 @@ function TabComponent(props: TabProps) {
         >
             {(state) => (
                 <>
-                    {children}
+                    {typeof children === "function" ? children(state) : children}
                     {state.selected ? <TabIndicator /> : null}
                 </>
             )}
@@ -212,11 +248,12 @@ Tab.partType = TAB_PART;
 
 export interface TabIconProps extends Omit<HTMLDreamyProps<"span">, "children"> {
     mirror?: boolean;
-    children?: ReactNode;
+    render?: RenderProp<TabsTabIconState>;
+    children?: ReactNode | ((state: TabsTabIconState) => ReactNode);
 }
 
 export function TabIcon(props: TabIconProps) {
-    const { className, style, children, mirror, ...rest } = props;
+    const { className, style, children, mirror, render, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
@@ -224,6 +261,7 @@ export function TabIcon(props: TabIconProps) {
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkTabsTabIcon>)}
             className={cx(className as string | undefined, css(cssProps))}
             mirror={mirror}
+            render={render}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -240,14 +278,24 @@ export const Panels = withContext(function TabPanels(props: TabPanelsProps) {
 
 export interface TabPanelProps
     extends Partial<UiSdkTabsPanelProps>,
-        DreamyHostProps<HTMLDreamyProps<"div">, UiSdkTabsPanelProps> {
+        DreamyHostProps<HTMLDreamyProps<"div">, UiSdkTabsPanelProps, "children" | "render"> {
     index?: number;
-    children?: ReactNode;
+    render?: RenderProp<TabsPanelState>;
+    children?: ReactNode | ((state: TabsPanelState) => ReactNode);
 }
 
 function TabPanelComponent(props: TabPanelProps) {
-    const { children, index = 0, value, keepMounted, hiddenUntilFound, className, style, ...rest } =
-        props;
+    const {
+        children,
+        index = 0,
+        value,
+        keepMounted,
+        hiddenUntilFound,
+        render,
+        className,
+        style,
+        ...rest
+    } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
@@ -256,6 +304,7 @@ function TabPanelComponent(props: TabPanelProps) {
             className={cx(className as string | undefined, css(cssProps))}
             hiddenUntilFound={hiddenUntilFound}
             keepMounted={keepMounted}
+            render={render}
             style={style as CSSProperties | undefined}
             value={value ?? String(index)}
         >

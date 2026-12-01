@@ -54,4 +54,18 @@ describe("Badge", () => {
         expect(root).toHaveClass("custom-badge");
         expect(root).toHaveTextContent("Success");
     });
+
+    it("renders dot variant cleanly", () => {
+        render(
+            <Badge
+                data-testid="dot-badge"
+                scheme="success"
+                variant="dot"
+            >
+                Online
+            </Badge>
+        );
+
+        expect(screen.getByTestId("dot-badge")).toHaveTextContent("Online");
+    });
 });

@@ -1,6 +1,16 @@
-import { Checkbox, CheckboxGroup, Text, VStack } from "@/ui";
+import {
+    Button,
+    Checkbox,
+    CheckboxGroup,
+    HStack,
+    Text,
+    VStack,
+    createCheckboxController,
+    createCheckboxGroupController
+} from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
+import { LuCheck, LuPlus } from "react-icons/lu";
 
 export default {
     title: "Checkbox"
@@ -109,5 +119,93 @@ export function CheckboxGroupControl() {
                 <Checkbox value="3">Option 3</Checkbox>
             </CheckboxGroup>
         </>
+    );
+}
+
+export function ParentCheckbox() {
+    const items = ["cheese", "mushrooms", "olives"];
+
+    return (
+        <CheckboxGroup
+            allValues={items}
+            aria-label="Toppings"
+            defaultValue={["cheese"]}
+            gap={2}
+        >
+            <Checkbox parent>Select all</Checkbox>
+            <VStack
+                align="start"
+                gap={1.5}
+                ps={6}
+            >
+                {items.map((item) => (
+                    <Checkbox
+                        key={item}
+                        value={item}
+                    >
+                        {item}
+                    </Checkbox>
+                ))}
+            </VStack>
+        </CheckboxGroup>
+    );
+}
+
+export function Controllers() {
+    const [cbCtrl] = useState(() => createCheckboxController());
+    const [grpCtrl] = useState(() => createCheckboxGroupController<string>());
+
+    return (
+        <VStack
+            align="start"
+            gap={4}
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => cbCtrl.toggle()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Toggle Single
+                </Button>
+                <Button
+                    onClick={() => grpCtrl.setValue(["a", "b"])}
+                    size="xs"
+                    variant="outline"
+                >
+                    Select Group
+                </Button>
+            </HStack>
+            <Checkbox controller={cbCtrl}>Single Checkbox</Checkbox>
+            <CheckboxGroup
+                aria-label="Group"
+                controller={grpCtrl}
+            >
+                <Checkbox value="a">A</Checkbox>
+                <Checkbox value="b">B</Checkbox>
+            </CheckboxGroup>
+        </VStack>
+    );
+}
+
+export function CustomRender() {
+    return (
+        <HStack gap={2}>
+            {["Design", "Engineering"].map((topic) => (
+                <Checkbox
+                    key={topic}
+                    render={(props, state) => (
+                        <Button
+                            {...props}
+                            size="sm"
+                            variant={state.checked ? "solid" : "outline"}
+                        >
+                            {state.checked ? <LuCheck /> : <LuPlus />}
+                            {topic}
+                        </Button>
+                    )}
+                />
+            ))}
+        </HStack>
     );
 }

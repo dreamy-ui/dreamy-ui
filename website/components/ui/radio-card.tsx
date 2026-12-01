@@ -128,10 +128,9 @@ function RadioCardItem(props: RadioCardRootProps) {
         (ariaDescribedbyProp as string | undefined) ??
         (hasOwnField ? field["aria-describedby"] : groupContext?.ariaDescribedBy);
     const resolvedId = (idProp as string | undefined) ?? (hasOwnField ? field.id : undefined);
+    const groupVariant = groupContext?.variant as string | undefined;
     const inheritedVariant =
-        groupContext?.variant === "outline" || groupContext?.variant === "subtle"
-            ? groupContext.variant
-            : undefined;
+        groupVariant === "outline" || groupVariant === "subtle" ? groupVariant : undefined;
     const isInteractionDisabled = isDisabled || isReadOnly;
 
     const [isActive, setIsActive] = useState(false);
@@ -227,6 +226,7 @@ export function Root(props: RadioCardRootProps) {
         readOnly,
         required,
         name,
+        form,
         ...rest
     } = props;
     const groupContext = useRadioGroupContext();
@@ -248,6 +248,7 @@ export function Root(props: RadioCardRootProps) {
         <UiSdkRadioGroup
             defaultValue={defaultChecked ? stringValue : null}
             disabled={disabled}
+            form={form}
             name={name}
             onValueChange={(next, details) => {
                 onCheckedChange?.(next === stringValue, details);

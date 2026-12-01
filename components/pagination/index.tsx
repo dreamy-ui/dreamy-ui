@@ -3,23 +3,31 @@
 import type { DreamyHostProps } from "@dreamy-ui/react";
 import {
     Pagination as UiSdkPagination,
+    type PaginationChangeOptions,
+    type PaginationController,
     PaginationEllipsis as UiSdkPaginationEllipsis,
     PaginationFirst as UiSdkPaginationFirst,
     PaginationItem as UiSdkPaginationItem,
     PaginationLast as UiSdkPaginationLast,
     PaginationLink as UiSdkPaginationLink,
+    type PaginationLinkState,
     PaginationList as UiSdkPaginationList,
     PaginationNext as UiSdkPaginationNext,
-    PaginationPrevious as UiSdkPaginationPrevious,
     type PaginationOptions,
+    type PaginationPageChangeReason,
+    PaginationPrevious as UiSdkPaginationPrevious,
     type PaginationRangeItem,
-    createPaginationController
+    type PaginationRangeOptions,
+    type PaginationState,
+    type PaginationStepState,
+    createPaginationController,
+    paginationRange
 } from "@ui-sdk/react/pagination";
+import { type RenderProp } from "@ui-sdk/react/primitive";
 import * as m from "motion/react-m";
 import type React from "react";
 import {
     type CSSProperties,
-    type ReactElement,
     type ReactNode,
     createContext,
     useContext,
@@ -44,7 +52,17 @@ const { withProvider, withContext } = createStyleContext(pagination, {
     forwardVariants: ["size"]
 });
 
-export { createPaginationController };
+export { createPaginationController, paginationRange };
+export type {
+    PaginationChangeOptions,
+    PaginationController,
+    PaginationLinkState,
+    PaginationPageChangeReason,
+    PaginationRangeItem,
+    PaginationRangeOptions,
+    PaginationState,
+    PaginationStepState
+};
 
 export interface PaginationTranslations {
     rootLabel: string;
@@ -92,6 +110,7 @@ export interface PaginationRootProps
         PaginationVariantProps,
         DreamyHostProps<HTMLDreamyProps<"nav">, PaginationOptions, "size"> {
     translations?: Partial<PaginationTranslations>;
+    render?: RenderProp<PaginationState>;
     children?: ReactNode;
 }
 
@@ -99,6 +118,7 @@ type PaginationRootBaseProps = PaginationOptions &
     PaginationVariantProps &
     Omit<React.ComponentPropsWithoutRef<"nav">, keyof PaginationOptions | "size"> & {
         translations?: Partial<PaginationTranslations>;
+        render?: RenderProp<PaginationState>;
         children?: ReactNode;
     };
 
@@ -115,8 +135,10 @@ function PaginationRoot(props: PaginationRootBaseProps) {
         siblings,
         boundaries,
         getHref,
+        disabled,
         controller,
         debug,
+        render,
         "aria-label": ariaLabel,
         className,
         style,
@@ -140,11 +162,13 @@ function PaginationRoot(props: PaginationRootBaseProps) {
             controller={controller}
             debug={debug}
             defaultPage={defaultPage}
+            disabled={disabled}
             getHref={getHref}
             onPageChange={onPageChange}
             page={page}
             pageCount={pageCount}
             pageSize={pageSize}
+            render={render}
             siblings={siblings}
             style={style as CSSProperties | undefined}
             total={total}
@@ -209,14 +233,14 @@ export interface PaginationItemProps
      * The page number for this item (1-based).
      */
     page: number;
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: RenderProp<PaginationLinkState>;
+    children?: ReactNode | ((state: PaginationLinkState) => ReactNode);
 }
 
 type PaginationItemBaseProps = Omit<React.ComponentPropsWithoutRef<"button">, "page" | "children" | "size"> & {
     page: number;
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: RenderProp<PaginationLinkState>;
+    children?: ReactNode | ((state: PaginationLinkState) => ReactNode);
 };
 
 /**
@@ -245,7 +269,7 @@ export const Item: (props: PaginationItemProps) => React.JSX.Element = withConte
             >
                 {(state) => (
                     <>
-                        {children ?? itemPage}
+                        {typeof children === "function" ? children(state) : (children ?? itemPage)}
                         {state.current && <m.div data-part="indicator" />}
                     </>
                 )}
@@ -257,14 +281,15 @@ export const Item: (props: PaginationItemProps) => React.JSX.Element = withConte
 } as never) as (props: PaginationItemProps) => React.JSX.Element;
 
 export interface PaginationEllipsisProps extends Omit<HTMLDreamyProps<"span">, "children"> {
-    children?: ReactNode;
+    render?: RenderProp<{}>;
+    children?: ReactNode | ((state: {}) => ReactNode);
 }
 
 /**
  * Pagination Ellipsis — indicates skipped pages.
  */
 export const Ellipsis = withContext(function PaginationEllipsis(props: PaginationEllipsisProps) {
-    const { children = "…", className, style, ...rest } = props;
+    const { children = "…", render, className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
@@ -272,6 +297,7 @@ export const Ellipsis = withContext(function PaginationEllipsis(props: Paginatio
             <UiSdkPaginationEllipsis
                 {...(domProps as unknown as React.ComponentProps<typeof UiSdkPaginationEllipsis>)}
                 className={cx(className as string | undefined, css(cssProps))}
+                render={render}
                 style={style as CSSProperties | undefined}
             >
                 {children}
@@ -281,8 +307,8 @@ export const Ellipsis = withContext(function PaginationEllipsis(props: Paginatio
 }, "ellipsis");
 
 export interface PaginationTriggerProps extends Omit<HTMLDreamyProps<"button">, "children" | "size"> {
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: RenderProp<PaginationStepState>;
+    children?: ReactNode | ((state: PaginationStepState) => ReactNode);
 }
 
 export interface PaginationFirstTriggerProps extends PaginationTriggerProps {}
@@ -314,7 +340,11 @@ export const FirstTrigger = withContext(function PaginationFirstTrigger(
                 render={render}
                 style={style as CSSProperties | undefined}
             >
-                {children ?? <ChevronsLeftIcon />}
+                {(state) =>
+                    typeof children === "function"
+                        ? children(state)
+                        : (children ?? <ChevronsLeftIcon />)
+                }
             </UiSdkPaginationFirst>
         </UiSdkPaginationItem>
     );
@@ -344,7 +374,11 @@ export const PrevTrigger = withContext(function PaginationPrevTrigger(
                 render={render}
                 style={style as CSSProperties | undefined}
             >
-                {children ?? <ChevronLeftIcon />}
+                {(state) =>
+                    typeof children === "function"
+                        ? children(state)
+                        : (children ?? <ChevronLeftIcon />)
+                }
             </UiSdkPaginationPrevious>
         </UiSdkPaginationItem>
     );
@@ -374,7 +408,11 @@ export const NextTrigger = withContext(function PaginationNextTrigger(
                 render={render}
                 style={style as CSSProperties | undefined}
             >
-                {children ?? <ChevronRightIcon />}
+                {(state) =>
+                    typeof children === "function"
+                        ? children(state)
+                        : (children ?? <ChevronRightIcon />)
+                }
             </UiSdkPaginationNext>
         </UiSdkPaginationItem>
     );
@@ -404,7 +442,11 @@ export const LastTrigger = withContext(function PaginationLastTrigger(
                 render={render}
                 style={style as CSSProperties | undefined}
             >
-                {children ?? <ChevronsRightIcon />}
+                {(state) =>
+                    typeof children === "function"
+                        ? children(state)
+                        : (children ?? <ChevronsRightIcon />)
+                }
             </UiSdkPaginationLast>
         </UiSdkPaginationItem>
     );

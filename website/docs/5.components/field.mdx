@@ -14,7 +14,7 @@ bunx dreamy add field
 
 ## Usage
 
-Field connects a form control to its label, hint description, and error messages, powered by [UI SDK Field](https://ui-sdk.dev/docs/components/field).
+Field connects a form control to its label, hint description, and error messages, powered by [UI SDK Field](https://ui-sdk.dev/docs/react/components/field). It wires `id`, `for`, `aria-labelledby`, `aria-describedby`, and `aria-invalid` automatically.
 
 <Wrapper>
 	<Field.Root>
@@ -129,3 +129,222 @@ Use `orientation="horizontal"` to place the label beside the control.
 	<Input placeholder="Enter your username" />
 </Field.Root>
 ```
+
+### Controls
+
+For native controls without a dedicated Dreamy wrapper (such as `<select>`), use `Field.Control` with `render`. It wires `id`, `for`, `aria-describedby`, `aria-invalid`, and `name` automatically.
+
+<Wrapper>
+	<FieldSelectControl />
+</Wrapper>
+
+```tsx
+<Field.Root name="department">
+	<Field.Label>Department</Field.Label>
+	<Field.Control render={<select />}>
+		<option value="design">Design</option>
+		<option value="engineering">Engineering</option>
+		<option value="product">Product</option>
+	</Field.Control>
+	<Field.Hint>Connected automatically via Field.Control.</Field.Hint>
+</Field.Root>
+```
+
+### Custom Controls
+
+Use `Field.useFieldControl()` to connect your own custom form control components to `Field.Root`. Outside a field it returns `null`; inside one it provides `name`, `disabled`, and `props(inputProps)` with `id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`, and field data attributes.
+
+<Wrapper>
+	<CustomFieldControl />
+</Wrapper>
+
+```tsx
+import { Field, Input } from "@/ui";
+
+function PhoneInput(props: React.ComponentProps<"input">) {
+	const field = Field.useFieldControl();
+	const inputProps = {
+		type: "tel",
+		autoComplete: "tel",
+		name: field?.name,
+		...props,
+		"data-slot": "phone-input"
+	};
+	return <Input {...(field ? field.props(inputProps) : inputProps)} />;
+}
+```
+
+### Native Validation
+
+Use native constraints such as `required`, `type="email"`, `type="url"`, and `pattern`. Errors remain hidden until a submit attempt and update live as the value changes. Leave `Field.Error` empty to display the browser's validation message, or pass `match` (`"valueMissing"`, `"typeMismatch"`, etc.) for custom messages.
+
+<Wrapper>
+	<ValidationField />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+	<Field.Root name="email">
+		<Field.Label>Email</Field.Label>
+		<Input type="email" required placeholder="hollis@example.com" />
+		<Field.Hint
+			render={(props, state) => (
+				<p {...props}>{state.valid ? "Looks good." : "We'll send you a confirmation link."}</p>
+			)}
+		/>
+		<Field.Error match="valueMissing">Enter your email address.</Field.Error>
+		<Field.Error match="typeMismatch">Enter an email address like hollis@example.com.</Field.Error>
+	</Field.Root>
+	<Field.Root name="website">
+		<Field.Label>Website</Field.Label>
+		<Input type="url" required placeholder="https://example.com" />
+		<Field.Error />
+	</Field.Root>
+	<Button type="submit">Subscribe</Button>
+</form>
+```
+
+### Errors from Your Code
+
+Pass `invalid` on `Field.Root` when your server or form library supplies an error, and use `<Field.Error match>{serverError}</Field.Error>` so it renders immediately.
+
+<Wrapper>
+	<ExternalErrorField />
+</Wrapper>
+
+```tsx
+<Field.Root name="username" invalid={serverError ? true : undefined}>
+	<Field.Label>Username</Field.Label>
+	<Input required onValueChange={() => setServerError(null)} />
+	<Field.Error match="valueMissing">Enter a username.</Field.Error>
+	{serverError ? <Field.Error match>{serverError}</Field.Error> : null}
+</Field.Root>
+```
+
+### Character Count
+
+Keep text in controlled state and render the count inside `Field.Hint`.
+
+<Wrapper>
+	<CharacterCountField />
+</Wrapper>
+
+```tsx
+<Field.Root>
+	<Field.Label>Bio</Field.Label>
+	<Textarea maxLength={280} value={bio} onValueChange={setBio} />
+	<Field.Hint>{bio.length} / 280</Field.Hint>
+</Field.Root>
+```
+
+### Field Sets
+
+Group related fields under a legend with `Field.Set`, `Field.Legend`, `Field.Hint`, and `Field.Group`.
+
+<Wrapper>
+	<FieldSetBasic />
+</Wrapper>
+
+```tsx
+<Field.Set>
+	<Field.Legend>Address</Field.Legend>
+	<Field.Hint>We need your address to deliver your order.</Field.Hint>
+	<Field.Group>
+		<Field.Root name="street">
+			<Field.Label>Street address</Field.Label>
+			<Input autoComplete="street-address" />
+		</Field.Root>
+		<Grid columns={2} gap={3}>
+			<Field.Root name="city">
+				<Field.Label>City</Field.Label>
+				<Input autoComplete="address-level2" />
+			</Field.Root>
+			<Field.Root name="postal-code">
+				<Field.Label>Postal code</Field.Label>
+				<Input autoComplete="postal-code" />
+			</Field.Root>
+		</Grid>
+	</Field.Group>
+</Field.Set>
+```
+
+### Disabled Field Sets
+
+Setting `disabled` on `Field.Set` disables every control and nested field set inside it and omits their values from form submissions.
+
+<Wrapper>
+	<DisabledFieldSet />
+</Wrapper>
+
+```tsx
+<Field.Set disabled={sameAsShipping}>
+	<Field.Legend>Billing address</Field.Legend>
+	<Field.Group>
+		<Field.Root name="billing-street">
+			<Field.Label>Street address</Field.Label>
+			<Input autoComplete="billing street-address" />
+		</Field.Root>
+	</Field.Group>
+</Field.Set>
+```
+
+### Groups in a Field Set
+
+`Field.Legend` names a `CheckboxGroup` or `RadioGroup` placed inside `Field.Set`.
+
+<Wrapper>
+	<FieldSetCheckboxGroup />
+</Wrapper>
+
+```tsx
+<Field.Set>
+	<Field.Legend>Notifications</Field.Legend>
+	<CheckboxGroup name="notify" defaultValue={["mentions"]}>
+		<Checkbox value="mentions">Mentions</Checkbox>
+		<Checkbox value="follows">New followers</Checkbox>
+	</CheckboxGroup>
+</Field.Set>
+```
+
+### Custom Rendering
+
+`Field.Label`, `Field.Hint`, `Field.Error`, `Field.Control`, `Field.Set`, `Field.Legend`, and `Field.Group` accept `render` (an element or `(props, state) => ReactNode`) as well as state-function `children` receiving `{ disabled, required, focused, invalid, valid }` (and `message` on `Field.Error`).
+
+```tsx
+<Field.Hint>
+	{(state) => (state.invalid ? "Use letters and numbers only." : "Letters and numbers.")}
+</Field.Hint>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="field"]` (`Field.Root`), `[data-slot="field-label"]`, `[data-slot="field-control"]`, `[data-slot="field-description"]` (`Field.Hint`), `[data-slot="field-error"]`:
+  - `data-disabled`: Present when the field or an ancestor `<fieldset>` is disabled.
+  - `data-invalid`: Present when `invalid` is set or native validation fails after submit.
+  - `data-valid`: Present when validation passes after submit.
+  - `data-required`: Present when the control is required.
+  - `data-focused`: Present while focus is inside the control.
+- `[data-slot="field-set"]` (`Field.Set`), `[data-slot="field-legend"]`:
+  - `data-disabled`: Present when the field set is disabled.
+- `[data-slot="field-group"]` (`Field.Group`): Layout container for stacked fields.
+
+## API Reference
+
+| Component | Prop | Type | Description |
+| --- | --- | --- | --- |
+| `Field.Root` | `name` | `string` | Fallback field name for controls without their own `name` |
+| `Field.Root` | `disabled`, `required`, `readOnly`, `invalid` | `boolean` | Field state propagated to label, control, hint, and error |
+| `Field.Root` | `label`, `hint`, `error` | `string` | Shorthand strings rendered via `Field.Label`, `Field.Hint`, `Field.Error` |
+| `Field.Root` | `orientation` | `"vertical" \| "horizontal"` | Label/control layout direction |
+| `Field.Root` | `debug` | `boolean` | Logs state transitions in development |
+| `Field.Label` | `requiredIndicator`, `optionalIndicator` | `ReactNode` | Indicators shown when required or optional |
+| `Field.Label`, `Field.Hint`, `Field.Error` | `render`, `children` | `RenderProp` / state fn | Custom element or state-aware rendering |
+| `Field.Error` | `match` | `boolean \| ValidityKey` | Validity constraint key or boolean override |
+| `Field.Control` | `render` | `RenderProp<FieldState>` | Renders a custom native element such as `<select>` |
+| `Field.Set` | `disabled`, `debug`, `render` | `boolean` / `RenderProp` | Native `<fieldset>` wrapper |
+
+Re-exported types & hooks: `useFieldControl`, `ValidityKey`, `FieldState`, `FieldDescriptionState`, `FieldErrorState`, `FieldSetState`, `FieldOptions`, `FieldSetOptions`.
+
+## Accessibility & Keyboard
+
+`Field.Label` connects to its control via both `<label for>` and `aria-labelledby`. `Field.Hint` and visible `Field.Error` elements connect via `aria-describedby`, and invalid controls receive `aria-invalid="true"`. Clicking a label focuses or toggles its control; on form submit, the first invalid control receives focus automatically.

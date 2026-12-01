@@ -92,4 +92,25 @@ describe("Alert", () => {
         expect(root).toHaveAttribute("data-status", "warning");
         expect(root).toHaveClass("custom-alert");
     });
+
+    it("applies currentColor fill/stroke on status icons and supports custom icon prop", () => {
+        const { rerender } = render(
+            <Alert
+                status="success"
+                title="Saved"
+            />
+        );
+
+        const successSvg = document.querySelector("svg[data-part='icon']");
+        expect(successSvg).toHaveAttribute("stroke", "currentColor");
+
+        rerender(
+            <Alert
+                icon={<span data-testid="custom-icon">!</span>}
+                status="info"
+                title="Custom"
+            />
+        );
+        expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
+    });
 });

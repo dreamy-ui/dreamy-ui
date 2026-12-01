@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "../button";
@@ -152,5 +152,138 @@ describe("FileUpload", () => {
 
         await user.click(screen.getByRole("button", { name: "Remove resume.pdf" }));
         expect(screen.queryByText("resume.pdf")).not.toBeInTheDocument();
+    });
+
+    it("supports external Trigger with controller outside Root without crashing", () => {
+        const controller = FileUpload.createFileInputController();
+        const file = new File(["abc"], "external.txt", { type: "text/plain" });
+
+        render(
+            <>
+                <FileUpload.Trigger controller={controller}>External Upload</FileUpload.Trigger>
+                <FileUpload.Root controller={controller}>
+                    <FileUpload.List />
+                </FileUpload.Root>
+            </>
+        );
+
+        const trigger = screen.getByRole("button", { name: "External Upload" });
+        expect(trigger).toBeInTheDocument();
+
+        act(() => {
+            controller.setValue([file]);
+        });
+        expect(screen.getByText("external.txt")).toBeInTheDocument();
+    });
+
+    it("supports state-function children and custom children inside FileUpload.List", async () => {
+        const user = userEvent.setup();
+        const controller = FileUpload.createFileInputController();
+        const fileA = new File(["a"], "alpha.txt", { type: "text/plain" });
+        const fileB = new File(["b"], "beta.txt", { type: "text/plain" });
+
+        render(
+            <FileUpload.Root
+                controller={controller}
+                multiple
+            >
+                {(rootState) => (
+                    <>
+                        <FileUpload.Dropzone>
+                            {(dzState) => (
+                                <span>
+                                    {dzState.dragging ? "Drop now" : `Files: ${rootState.value.length}`}
+                                </span>
+                            )}
+                        </FileUpload.Dropzone>
+                        <FileUpload.Trigger>
+                            {(triggerState) => `Selected (${triggerState.value.length})`}
+                        </FileUpload.Trigger>
+                        <FileUpload.List aria-label="Custom files">
+                            <FileUpload.Item>
+                                {(itemState) => (
+                                    <>
+                                        <span>{`${itemState.index + 1}. ${itemState.file.name}`}</span>
+                                        <FileUpload.ItemDeleteTrigger file={itemState.file} />
+                                    </>
+                                )}
+                            </FileUpload.Item>
+                        </FileUpload.List>
+                    </>
+                )}
+            </FileUpload.Root>
+        );
+
+        expect(screen.getByText("Files: 0")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Selected (0)" })).toBeInTheDocument();
+
+        act(() => {
+            controller.setValue([fileA, fileB]);
+        });
+
+        expect(screen.getByText("1. alpha.txt")).toBeInTheDocument();
+        expect(screen.getByText("2. beta.txt")).toBeInTheDocument();
+
+        const items = document.querySelectorAll('[data-slot="file-input-item"]');
+        (items[0] as HTMLElement).focus();
+        await user.keyboard("{Delete}");
+
+        await waitFor(() => {
+            expect(screen.queryByText("1. alpha.txt")).not.toBeInTheDocument();
+            expect(screen.getByText("1. beta.txt")).toBeInTheDocument();
+        });
+    });
+
+    it("supports validate, onReject, and form reset to defaultValue", async () => {
+        const user = userEvent.setup();
+        const controller = FileUpload.createFileInputController();
+        const onReject = vi.fn();
+        const initialFile = new File(["init"], "cover.pdf", { type: "application/pdf" });
+        const duplicateFile = new File(["dup"], "cover.pdf", { type: "application/pdf" });
+
+        render(
+            <form>
+                <FileUpload.Root
+                    controller={controller}
+                    defaultValue={[initialFile]}
+                    multiple
+                    name="attachments"
+                    onReject={onReject}
+                    validate={(file, { accepted }) =>
+                        [...controller.getValue(), ...accepted].some(
+                            (other) => other.name === file.name
+                        )
+                            ? "duplicate"
+                            : null
+                    }
+                >
+                    <FileUpload.Trigger>Browse</FileUpload.Trigger>
+                    <FileUpload.List />
+                </FileUpload.Root>
+                <button type="reset">Reset</button>
+            </form>
+        );
+
+        expect(screen.getByText("cover.pdf")).toBeInTheDocument();
+
+        act(() => {
+            controller.addFiles([duplicateFile]);
+        });
+        expect(onReject).toHaveBeenCalledWith(
+            [expect.objectContaining({ file: duplicateFile, reasons: ["duplicate"] })],
+            expect.anything()
+        );
+
+        const extraFile = new File(["extra"], "extra.pdf", { type: "application/pdf" });
+        act(() => {
+            controller.addFiles([extraFile]);
+        });
+        expect(screen.getByText("extra.pdf")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        await waitFor(() => {
+            expect(screen.queryByText("extra.pdf")).not.toBeInTheDocument();
+            expect(screen.getByText("cover.pdf")).toBeInTheDocument();
+        });
     });
 });

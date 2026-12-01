@@ -43,6 +43,20 @@ export const tabs = defineSlotRecipe({
             "&[data-disabled]": {
                 opacity: 0.4,
                 cursor: "not-allowed"
+            },
+            "& [data-slot='tabs-tab-icon']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0
+            },
+            "& [data-slot='tabs-tab-icon'][data-mirror]": {
+                "&:dir(rtl)": {
+                    transform: "scaleX(-1)"
+                },
+                "[dir='rtl'] &": {
+                    transform: "scaleX(-1)"
+                }
             }
         },
         tabPanels: {},

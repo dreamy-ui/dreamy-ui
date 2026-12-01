@@ -10,3 +10,4 @@ website/dump.rdb
 *.tmp.driveupload
 .idea
 .env
+panda

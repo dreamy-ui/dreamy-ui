@@ -304,3 +304,158 @@ Use `defaultToastProps` in the `DreamyProvider` to set default props for all toa
 ...
 </DreamyProvider>
 ```
+
+### Action and Cancel
+
+Pass `action` (`{ label, onAction, href?, dismiss? }`) and `cancel` (`{ label, onCancel }`) to render interactive buttons inside the toast. Returning a Promise from `onAction` keeps the toast open and marks the action button `data-pending` until it resolves. `onDismiss` runs when the toast closes and exposes `details.reason` and `details.cancel()`.
+
+<Wrapper>
+	<ActionCancelToast />
+</Wrapper>
+
+```tsx
+toast({
+	title: "Message archived",
+	description: "Moved to Archive.",
+	action: { label: "Undo", onAction: () => restoreMessage() },
+	cancel: { label: "Dismiss", onCancel: () => console.log("Kept archived") },
+	onDismiss: ({ reason }) => console.log(`Closed (${reason})`)
+});
+```
+
+### Action Link
+
+Set `href` on `action` to render the action as an `<a>` link with normal browser link behavior.
+
+<Wrapper>
+	<LinkActionToast />
+</Wrapper>
+
+```tsx
+toast({
+	title: "Invoice sent",
+	description: "Hollis Grant · $240.00",
+	status: "success",
+	action: { label: "View", href: "/invoices/240" }
+});
+```
+
+### Promise
+
+Use `useToast().promise(promise, { loading, success, error }, options?)` to show a loading toast and automatically transition it to `success` or `error` when the promise settles. A loading toast dismissed before settlement stays closed.
+
+<Wrapper>
+	<PromiseToast />
+</Wrapper>
+
+```tsx
+const { promise } = useToast();
+
+promise(saveChanges, {
+	loading: "Saving changes…",
+	success: "Changes saved",
+	error: {
+		title: "Couldn't save changes",
+		description: "Check your connection and try again.",
+		action: { label: "Retry", onAction: () => retrySave() }
+	}
+});
+```
+
+### Non-Dismissible & Priority
+
+Set `dismissible={false}` to prevent swipe, Escape, and Close dismissal (requiring the `cancel` button or `removeToast(id)`), and set `priority="assertive"` or `"polite"` to control screen reader announcement urgency.
+
+<Wrapper>
+	<NonDismissibleToast />
+</Wrapper>
+
+```tsx
+toast({
+	title: "Your session expires in 5 minutes",
+	status: "warning",
+	duration: Number.POSITIVE_INFINITY,
+	dismissible: false,
+	priority: "assertive",
+	cancel: { label: "Got It" }
+});
+```
+
+### Update by ID & Dismiss All
+
+Pass a custom `id` to `toast()` to update an open toast in place. `updateToast(id, patch)` returns `boolean` indicating whether the toast was still open, and calling `removeToast()` without an ID dismisses all active toasts.
+
+<Wrapper>
+	<IdUpdateAndDismissAllToast />
+</Wrapper>
+
+```tsx
+const id = toast({ id: "upload-demo", title: "Uploading… 0%", status: "loading", duration: Number.POSITIVE_INFINITY });
+const stillOpen = updateToast(id, { title: "Uploaded", status: "success", duration: 4000 });
+removeToast(); // dismisses all toasts
+```
+
+### Stacking, Swiping & Keyboard Shortcut
+
+`ToastProvider` supports `maxVisible` (default `3`), `expanded` (always expanded vs expand on hover/focus), `shortcut` (default `"F6"`, or `null` to disable), `pendingAnnouncement`, `aria-label`, and `debug`. Toasts stack with `--toast-index`, `--toast-offset`, `--toast-height`, `--toast-front-height`, and `--toast-stack-height`, and can be swiped toward the region's edge or aligned side.
+
+```tsx
+<ToastProvider
+	aria-label="Alerts"
+	expanded={false}
+	maxVisible={4}
+	pendingAnnouncement="Working"
+	shortcut="alt+t"
+>
+	{children}
+</ToastProvider>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="toast-region"]`:
+  - `data-side` (`"top" | "bottom"`), `data-align` (`"start" | "center" | "end"`), `data-expanded`, `data-keyboard`.
+  - CSS variables: `--toast-front-height`, `--toast-stack-height`, `--toast-count`.
+- `[data-slot="toast"]`:
+  - `data-type` (`"default" | "success" | "error" | "info" | "warning" | "loading"`), `data-status`, `data-front`, `data-expanded`, `data-swiping`, `data-swipe-direction`, `data-starting-style`, `data-ending-style`.
+  - CSS variables: `--toast-index`, `--toast-offset`, `--toast-height`, `--toast-swipe-x`, `--toast-swipe-y`.
+- `[data-slot="toast-action"]` & `[data-slot="toast-close"]`:
+  - `data-pending` while an async `onAction` / `action` promise is running.
+
+## API Reference
+
+### `useToast()`
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `toast(options)` | `(toast: Partial<IToast>) => string` | Creates (or reuses by `id`) a toast and returns its ID |
+| `promise(p, messages, opts?)` | `<T>(p, { loading, success?, error? }, opts?) => string` | Tracks a Promise from loading to success/error |
+| `updateToast(id, patch)` | `(id: string, toast: Partial<IToast>) => boolean` | Updates an open toast; returns `false` if already closed |
+| `removeToast(id?)` | `(id?: string) => void` | Closes one toast by ID, or all toasts when omitted |
+| `pauseToast(id)` / `resumeToast(id)` | `(id: string) => void` | Compatibility methods (UI SDK pauses automatically on hover/focus/blur) |
+| `toasts` | `IToast[]` | Active toasts |
+
+### `IToast` & `ToastProviderProps`
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `id?` | `string` | Optional ID; reuses/updates a showing toast with the same ID |
+| `title?`, `description?` | `string` | Primary title and secondary description |
+| `status` | `"success" \| "error" \| "info" \| "warning" \| "loading"` | Visual status and icon |
+| `position` | `"top" \| "top-left" \| "top-right" \| "bottom" \| "bottom-left" \| "bottom-right"` | Corner/edge placement |
+| `duration?`, `isClosable?`, `rightContent?`, `render?` | Toast options | Duration (`ms` or `Infinity`), close button, right slot, custom render |
+| `action?`, `cancel?` | `ToastAction`, `ToastCancel` | Action button/link and cancel button |
+| `dismissible?`, `priority?`, `onDismiss?` | Toast behavior | User dismissal toggle, `"polite" \| "assertive"`, close callback (`details.reason`, `details.cancel()`) |
+| `ToastProvider` props | `defaultToastProps?`, `maxVisible?`, `expanded?`, `shortcut?`, `pendingAnnouncement?`, `aria-label?`, `debug?` | Region configuration |
+
+Dismiss `details.reason` values: `timeout`, `close-press`, `swipe`, `escape-key`, `action`, `imperative`.
+
+## Accessibility & Keyboard
+
+Toasts are announced once via shared live regions (`polite` by default, `assertive` for `error`) without stealing focus.
+
+| Key | Action |
+| --- | --- |
+| `F6` (or `shortcut`) | Move focus to the newest toast, or press again to return focus |
+| `Tab` / `Shift+Tab` | Move between toasts and their action/close buttons |
+| `Escape` | Dismiss the focused toast (unless `dismissible={false}`) |

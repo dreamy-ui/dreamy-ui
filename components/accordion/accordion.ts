@@ -3,7 +3,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const accordion = defineSlotRecipe({
     className: "accordion",
     description:
-        "A collapsible accordion for showing and hiding sections of related content, such as FAQs or settings panels. The outline variant separates items with bottom border dividers only; solid wraps the whole list in a tinted rounded panel with padded items; subtle uses gap between items and highlights the expanded item with a soft background tint.",
+        "A collapsible accordion for showing and hiding sections of related content, such as FAQs or settings panels. The outline variant separates items with bottom border dividers and a subtle hover tint; cards renders each item as a separated rounded card with a circular icon badge; solid wraps the whole list in a tinted rounded panel with padded items; subtle uses gap between items and highlights the expanded item with a soft background tint.",
     slots: ["root", "item", "trigger", "content", "body", "icon"],
     jsx: [
         "Accordion.Root",
@@ -31,6 +31,7 @@ export const accordion = defineSlotRecipe({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            gap: 3,
             cursor: "pointer",
             fontFamily: "body",
             width: "100%",
@@ -49,15 +50,16 @@ export const accordion = defineSlotRecipe({
         body: {
             textAlign: "left",
             color: "fg.medium",
-            paddingBottom: "calc(var(--accordion-padding-y) * 2)"
+            paddingBottom: "calc(var(--accordion-padding-y) * 1.25)"
         },
         icon: {
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
+            flexShrink: 0,
             width: 4,
             height: 4,
-            transition: "transform 0.2s {easings.default}",
+            transition: "transform 0.2s {easings.default}, background-color 0.2s {easings.default}",
             color: "fg.medium",
             "&[data-open], [data-open] > &": {
                 transform: "rotate(180deg)"
@@ -71,17 +73,20 @@ export const accordion = defineSlotRecipe({
         size: {
             sm: {
                 root: {
-                    "--accordion-padding-y": "{spacing.1.5}"
+                    "--accordion-padding-y": "{spacing.2.5}",
+                    "--accordion-padding-x": "{spacing.3}"
                 }
             },
             md: {
                 root: {
-                    "--accordion-padding-y": "{spacing.2}"
+                    "--accordion-padding-y": "{spacing.3.5}",
+                    "--accordion-padding-x": "{spacing.4}"
                 }
             },
             lg: {
                 root: {
-                    "--accordion-padding-y": "{spacing.3}"
+                    "--accordion-padding-y": "{spacing.4.5}",
+                    "--accordion-padding-x": "{spacing.5}"
                 }
             }
         },
@@ -89,13 +94,67 @@ export const accordion = defineSlotRecipe({
             outline: {
                 item: {
                     borderBottom: "1px solid",
-                    borderColor: "{colors.border}"
+                    borderColor: "{colors.border}",
+                    transition: "background-color 0.2s {easings.default}",
+                    _hover: {
+                        bg: "{colors.alpha.50}"
+                    }
+                },
+                trigger: {
+                    paddingX: "var(--accordion-padding-x)"
+                },
+                body: {
+                    paddingX: "var(--accordion-padding-x)"
+                }
+            },
+            cards: {
+                root: {
+                    gap: "{spacing.3}"
+                },
+                item: {
+                    borderRadius: "l3",
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: "{colors.border}",
+                    bg: "{colors.bg.subtle}",
+                    transitionProperty: "background-color, border-color",
+                    transitionDuration: "200ms",
+                    transitionTimingFunction: "{easings.default}",
+                    _hover: {
+                        bg: "{colors.bg.muted}",
+                        borderColor: "{colors.border.hover}"
+                    }
+                },
+                trigger: {
+                    paddingX: "calc(var(--accordion-padding-x) * 1.25)",
+                    paddingY: "calc(var(--accordion-padding-y) * 1.15)",
+                    fontWeight: "semibold"
+                },
+                body: {
+                    paddingX: "calc(var(--accordion-padding-x) * 1.25)",
+                    paddingBottom: "calc(var(--accordion-padding-y) * 1.25)"
+                },
+                icon: {
+                    width: 8,
+                    height: 8,
+                    borderRadius: "full",
+                    bg: "{colors.alpha.100}",
+                    color: "fg",
+                    "& svg": {
+                        width: 4,
+                        height: 4
+                    },
+                    "&[data-open], [data-open] > &": {
+                        bg: "{colors.alpha.200}",
+                        transform: "rotate(180deg)"
+                    }
                 }
             },
             solid: {
                 item: {
                     borderBottom: "1px solid",
                     borderColor: "{colors.border}",
+                    transition: "background-color 0.2s {easings.default}",
                     _last: {
                         borderBottom: "none"
                     }
@@ -105,24 +164,33 @@ export const accordion = defineSlotRecipe({
                     paddingX: "{spacing.3}",
                     paddingY: "{spacing.1}",
                     borderRadius: "l2"
+                },
+                trigger: {
+                    paddingX: "var(--accordion-padding-x)"
+                },
+                body: {
+                    paddingX: "var(--accordion-padding-x)"
                 }
             },
             subtle: {
                 root: {
-                    gap: "{spacing.0.5}"
+                    gap: "{spacing.1}"
                 },
                 item: {
-                    borderRadius: "l1",
+                    borderRadius: "l2",
                     transition: "background-color 0.2s {easings.default}",
                     "&[data-open]": {
+                        bg: "{colors.alpha.50}"
+                    },
+                    _hover: {
                         bg: "{colors.alpha.50}"
                     }
                 },
                 trigger: {
-                    paddingX: "var(--accordion-padding-y)"
+                    paddingX: "var(--accordion-padding-x)"
                 },
                 body: {
-                    paddingX: "var(--accordion-padding-y)"
+                    paddingX: "var(--accordion-padding-x)"
                 }
             }
         }

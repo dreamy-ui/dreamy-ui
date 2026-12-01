@@ -4,6 +4,7 @@ import {
     type IToast,
     type Position,
     ToastContext,
+    type ToastPromiseMessages,
     type ToastWithRender,
     type ToastWithoutRender,
     useReducedMotion
@@ -24,6 +25,7 @@ import {
     useRef,
     useState
 } from "react";
+import { css } from "styled-system/css";
 import { Toast } from "../toast";
 
 export interface ToastProviderProps extends PropsWithChildren {
@@ -35,6 +37,28 @@ export interface ToastProviderProps extends PropsWithChildren {
      * Maximum visible toasts per position region.
      */
     maxVisible?: number;
+    /**
+     * Whether the toast stack is always expanded. Otherwise it expands while pointer or focus is inside.
+     * @default false
+     */
+    expanded?: boolean;
+    /**
+     * Keyboard shortcut that moves focus to the toast region and back, or `null` to turn it off.
+     * @default "F6"
+     */
+    shortcut?: string | null;
+    /**
+     * Screen reader announcement once a toast's action or close button has been pending for a second.
+     */
+    pendingAnnouncement?: string;
+    /**
+     * Accessible name for the toast region landmark.
+     */
+    "aria-label"?: string;
+    /**
+     * Logs every state change with its reason to the console in development builds.
+     */
+    debug?: boolean;
 }
 
 const emptyObject: Partial<IToast> = {};
@@ -94,7 +118,12 @@ function mapStatusToType(status: IToast["status"]): ToastType {
 export function ToastProvider({
     children,
     defaultToastProps = emptyObject,
-    maxVisible
+    maxVisible,
+    expanded,
+    shortcut,
+    pendingAnnouncement,
+    "aria-label": ariaLabel,
+    debug
 }: ToastProviderProps) {
     const [toasters] = useState<ToasterMap>(createToasterMap);
     const [toasts, setToasts] = useState<IToast[]>([]);
@@ -177,7 +206,15 @@ export function ToastProvider({
     }, [toasters]);
 
     const removeToast = useCallback(
-        (id: string) => {
+        (id?: string) => {
+            if (!id) {
+                toastsByIdRef.current.clear();
+                setToasts([]);
+                for (const { position } of POSITION_CONFIG) {
+                    toasters[position].dismiss();
+                }
+                return;
+            }
             const existing = toastsByIdRef.current.get(id);
             toastsByIdRef.current.delete(id);
             setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -201,7 +238,7 @@ export function ToastProvider({
     }, []);
 
     const toast = useCallback(
-        (input: Omit<Partial<IToast>, "id">) => {
+        (input: Partial<IToast>) => {
             const status = input.status ?? defaultToastProps.status ?? "info";
             const position = input.position ?? defaultToastProps.position ?? "bottom-right";
             const duration =
@@ -210,11 +247,19 @@ export function ToastProvider({
                 (status === "loading" ? Number.POSITIVE_INFINITY : 5000);
             const isClosable = input.isClosable ?? defaultToastProps.isClosable ?? false;
             const rightContent = input.rightContent ?? defaultToastProps.rightContent;
+            const action = input.action ?? defaultToastProps.action;
+            const cancel = input.cancel ?? defaultToastProps.cancel;
+            const dismissible = input.dismissible ?? defaultToastProps.dismissible ?? true;
+            const priority =
+                input.priority ??
+                defaultToastProps.priority ??
+                (status === "error" ? "assertive" : "polite");
+            const onDismiss = input.onDismiss ?? defaultToastProps.onDismiss;
             const resolvedRender = (input.render ?? defaultToastProps.render) as
                 | ((toast: ToastWithoutRender) => React.ReactNode)
                 | undefined;
 
-            const id = crypto.randomUUID();
+            const id = input.id ?? crypto.randomUUID();
             const base = {
                 ...input,
                 id,
@@ -222,7 +267,12 @@ export function ToastProvider({
                 position,
                 duration,
                 isClosable,
-                rightContent
+                rightContent,
+                action,
+                cancel,
+                dismissible,
+                priority,
+                onDismiss
             };
 
             const nextToast: IToast =
@@ -236,8 +286,13 @@ export function ToastProvider({
                           render: undefined
                       } as ToastWithoutRender);
 
+            const exists = toastsByIdRef.current.has(id);
             toastsByIdRef.current.set(id, nextToast);
-            setToasts((prev) => [...prev, nextToast]);
+            setToasts((prev) =>
+                exists
+                    ? prev.map((item) => (item.id === id ? nextToast : item))
+                    : [...prev, nextToast]
+            );
 
             toasters[position]({
                 id,
@@ -245,10 +300,14 @@ export function ToastProvider({
                 description: nextToast.description,
                 type: mapStatusToType(status),
                 duration,
-                priority: status === "error" ? "assertive" : "polite",
-                dismissible: true,
+                priority,
+                action: action as never,
+                cancel: cancel as never,
+                dismissible,
                 data: nextToast,
-                onDismiss: () => {
+                onDismiss: (details) => {
+                    onDismiss?.(details);
+                    if (details.canceled) return;
                     armExitGate(id);
                     toastsByIdRef.current.delete(id);
                     setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -261,36 +320,102 @@ export function ToastProvider({
     );
 
     const updateToast = useCallback(
-        (id: string, patch: Partial<IToast>) => {
+        (id: string, patch: Partial<IToast>): boolean => {
             const current = toastsByIdRef.current.get(id);
-            if (!current) return;
+            if (!current) return false;
 
             const nextToast = { ...current, ...patch } as IToast;
             toastsByIdRef.current.set(id, nextToast);
             setToasts((prev) => prev.map((item) => (item.id === id ? nextToast : item)));
 
-            toasters[current.position].update(id, {
+            return toasters[current.position].update(id, {
                 title: nextToast.title ?? "",
                 description: nextToast.description,
                 type: mapStatusToType(nextToast.status),
                 duration: nextToast.duration,
-                priority: nextToast.status === "error" ? "assertive" : "polite",
+                priority:
+                    nextToast.priority ??
+                    (nextToast.status === "error" ? "assertive" : "polite"),
+                action: nextToast.action as never,
+                cancel: nextToast.cancel as never,
+                dismissible: nextToast.dismissible,
                 data: nextToast
             });
         },
         [toasters]
     );
 
+    const promise = useCallback(
+        <Value,>(
+            promiseInput: Promise<Value> | (() => Promise<Value>),
+            messages: ToastPromiseMessages<Value>,
+            options?: Partial<IToast>
+        ): string => {
+            const resolveMsg = <T,>(
+                msg: string | Partial<IToast> | ((v: T) => string | Partial<IToast>),
+                val?: T
+            ) => {
+                const resolved =
+                    typeof msg === "function"
+                        ? (msg as (v: T) => string | Partial<IToast>)(val as T)
+                        : msg;
+                return typeof resolved === "string" ? { title: resolved } : resolved;
+            };
+
+            const loadingPatch = resolveMsg(messages.loading);
+            const id = toast({
+                ...options,
+                ...loadingPatch,
+                status: "loading",
+                duration: Number.POSITIVE_INFINITY
+            });
+
+            const settledDuration = options?.duration ?? defaultToastProps.duration ?? 5000;
+            const p = typeof promiseInput === "function" ? promiseInput() : promiseInput;
+
+            p.then(
+                (value) => {
+                    if (messages.success === undefined) {
+                        removeToast(id);
+                        return;
+                    }
+                    const successPatch = resolveMsg(messages.success, value);
+                    updateToast(id, {
+                        duration: settledDuration,
+                        ...successPatch,
+                        status: "success"
+                    });
+                },
+                (err) => {
+                    if (messages.error === undefined) {
+                        removeToast(id);
+                        return;
+                    }
+                    const errorPatch = resolveMsg(messages.error, err);
+                    updateToast(id, {
+                        duration: settledDuration,
+                        ...errorPatch,
+                        status: "error"
+                    });
+                }
+            );
+
+            return id;
+        },
+        [defaultToastProps.duration, removeToast, toast, updateToast]
+    );
+
     const contextValue = useMemo(
         () => ({
             toast,
+            promise,
             updateToast,
             removeToast,
             pauseToast,
             resumeToast,
             toasts
         }),
-        [pauseToast, removeToast, resumeToast, toast, toasts, updateToast]
+        [pauseToast, promise, removeToast, resumeToast, toast, toasts, updateToast]
     );
 
     const providerValue = useMemo(
@@ -302,10 +427,26 @@ export function ToastProvider({
         <ToasterMapContext.Provider value={providerValue}>
             <ToastContext.Provider value={contextValue}>
                 {children}
-                <ToastManager maxVisible={maxVisible} />
+                <ToastManager
+                    aria-label={ariaLabel}
+                    debug={debug}
+                    expanded={expanded}
+                    maxVisible={maxVisible}
+                    pendingAnnouncement={pendingAnnouncement}
+                    shortcut={shortcut}
+                />
             </ToastContext.Provider>
         </ToasterMapContext.Provider>
     );
+}
+
+export interface ToastManagerProps {
+    maxVisible?: number;
+    expanded?: boolean;
+    shortcut?: string | null;
+    pendingAnnouncement?: string;
+    "aria-label"?: string;
+    debug?: boolean;
 }
 
 /**
@@ -313,39 +454,68 @@ export function ToastProvider({
  *
  * @internal Prefer using `ToastProvider`, which mounts this for you.
  */
-export function ToastManager({ maxVisible }: { maxVisible?: number }) {
+export function ToastManager({
+    maxVisible,
+    expanded,
+    shortcut,
+    pendingAnnouncement,
+    "aria-label": ariaLabel,
+    debug
+}: ToastManagerProps) {
     const ctx = useContext(ToasterMapContext);
     if (!ctx) return null;
     const { toasters, motionControl } = ctx;
+
+    const regionClass = css({
+        position: "fixed",
+        zIndex: "toast",
+        pointerEvents: "none",
+        padding: "4",
+        width: "min(380px, calc(100vw - 2rem))",
+        height: "var(--toast-front-height, auto)",
+        "&[data-expanded]": {
+            height: "calc(var(--toast-stack-height, 0px) + max(0, var(--toast-count, 1) - 1) * 12px)"
+        },
+        "&[data-side='top']": {
+            top: 0
+        },
+        "&[data-side='bottom']": {
+            bottom: 0
+        },
+        "&[data-align='start']": {
+            left: 0
+        },
+        "&[data-align='end']": {
+            right: 0
+        },
+        "&[data-align='center']": {
+            left: "50%",
+            transform: "translateX(-50%)"
+        },
+        "& [data-slot='toast-list']": {
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            listStyle: "none",
+            margin: 0,
+            padding: 0
+        }
+    });
 
     return (
         <>
             {POSITION_CONFIG.map(({ position, side, align }) => (
                 <UiSdkToastRegion
                     align={align}
-                    expanded
+                    aria-label={ariaLabel}
+                    className={regionClass}
+                    debug={debug}
+                    expanded={expanded}
                     key={position}
                     maxVisible={maxVisible}
+                    pendingAnnouncement={pendingAnnouncement}
+                    shortcut={shortcut}
                     side={side}
-                    style={{
-                        position: "fixed",
-                        top: side === "top" ? 0 : undefined,
-                        bottom: side === "bottom" ? 0 : undefined,
-                        left: align === "start" || align === "center" ? 0 : undefined,
-                        right: align === "end" || align === "center" ? 0 : undefined,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems:
-                            align === "center"
-                                ? "center"
-                                : align === "start"
-                                  ? "flex-start"
-                                  : "flex-end",
-                        gap: "8px",
-                        padding: "1rem",
-                        zIndex: "var(--z-index-toast)",
-                        pointerEvents: "none"
-                    }}
                     toaster={toasters[position]}
                 >
                     {(item, toastState) => {

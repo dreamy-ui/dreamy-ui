@@ -26,23 +26,25 @@ Badge is a component that can be used to highlight important information.
 
 ### Variants
 
-You can change the variant of the Badge by using the `variant` prop.
+You can change the variant of the Badge by using the `variant` prop. `pill` is the default variant.
 
 <Wrapper>
-	<HStack>
+	<HStack wrapped>
+		<Badge variant="pill">Pill</Badge>
 		<Badge variant="outline">Outline</Badge>
 		<Badge variant="subtle">Subtle</Badge>
 		<Badge variant="plain">Plain</Badge>
-		<Badge variant="pill">Pill</Badge>
+		<Badge variant="dot">Dot</Badge>
 	</HStack>
 </Wrapper>
 
 ```tsx
-<HStack>
+<HStack wrapped>
+	<Badge variant="pill">Pill</Badge>
 	<Badge variant="outline">Outline</Badge>
 	<Badge variant="subtle">Subtle</Badge>
 	<Badge variant="plain">Plain</Badge>
-	<Badge variant="pill">Pill</Badge>
+	<Badge variant="dot">Dot</Badge>
 </HStack>
 ```
 

@@ -476,3 +476,277 @@ You can control the opening direction with the `positioning` prop:
     </Menu.Content>
 </Menu.TriggerItem>
 ```
+
+### Icons, shortcuts & groups
+
+Compose `Menu.Group`, `Menu.GroupLabel`, `Menu.Separator`, `Menu.ItemIcon`, and `Menu.Shortcut` (paired with `shortcut="mod+s"` on `Menu.Item`) for structured menus. `Menu.ItemIcon` marks decorative icons `aria-hidden` and excludes them from keyboard typeahead, while `Menu.Shortcut` formats platform modifier keys (`⌘S` on Apple devices, `Ctrl+S` elsewhere).
+
+<Wrapper>
+    <IconsAndShortcutsMenu />
+</Wrapper>
+
+```tsx
+<Menu.Root onAction={(value, details) => console.log(value, details.reason)}>
+    <Menu.Trigger render={<Button size="sm" variant="outline" />}>
+        Document actions
+    </Menu.Trigger>
+    <Menu.Content>
+        <Menu.Group>
+            <Menu.GroupLabel>File</Menu.GroupLabel>
+            <Menu.Item shortcut="mod+s" value="save">
+                <Menu.ItemIcon><LuSave /></Menu.ItemIcon>
+                <span>Save</span>
+                <Menu.Shortcut />
+            </Menu.Item>
+        </Menu.Group>
+        <Menu.Separator />
+        <Menu.Item destructive shortcut="backspace" value="delete">
+            <Menu.ItemIcon><LuTrash /></Menu.ItemIcon>
+            <span>Delete</span>
+            <Menu.Shortcut />
+        </Menu.Item>
+    </Menu.Content>
+</Menu.Root>
+```
+
+### Checkbox items
+
+Use `Menu.CheckboxItem` and `Menu.ItemIndicator` for multi-select toggles. Pass `keepMounted` on `Menu.ItemIndicator` when you want CSS transitions on `[data-checked]` instead of unmounting the icon.
+
+<Wrapper>
+    <CheckboxMenuDemo />
+</Wrapper>
+
+```tsx
+<Menu.CheckboxItem
+    checked={showStatus}
+    onCheckedChange={(checked, details) => setShowStatus(checked)}
+    value="status-bar"
+>
+    <Menu.ItemIndicator keepMounted>
+        <LuCheck />
+    </Menu.ItemIndicator>
+    Status bar
+</Menu.CheckboxItem>
+```
+
+### Radio groups
+
+Use `Menu.RadioGroup`, `Menu.RadioItem`, and `Menu.ItemIndicator` for mutually exclusive choices.
+
+<Wrapper>
+    <RadioGroupMenuDemo />
+</Wrapper>
+
+```tsx
+<Menu.RadioGroup value={density} onValueChange={(value) => setDensity(value)}>
+    <Menu.GroupLabel>Row density</Menu.GroupLabel>
+    <Menu.RadioItem value="compact">
+        <Menu.ItemIndicator />
+        Compact
+    </Menu.RadioItem>
+    <Menu.RadioItem value="comfortable">
+        <Menu.ItemIndicator />
+        Comfortable
+    </Menu.RadioItem>
+</Menu.RadioGroup>
+```
+
+### Submenu composition (`Menu.Sub`)
+
+In addition to `Menu.TriggerItem`, you can compose submenus directly using `Menu.Sub`, `Menu.SubTrigger`, and `Menu.SubContent`.
+
+<Wrapper>
+    <SubmenuCompositionMenu />
+</Wrapper>
+
+```tsx
+<Menu.Sub>
+    <Menu.SubTrigger>
+        <span>Share</span>
+        <LuChevronRight />
+    </Menu.SubTrigger>
+    <Menu.SubContent>
+        <Menu.Item value="copy-link">Copy link</Menu.Item>
+        <Menu.Item value="export-pdf">Export PDF</Menu.Item>
+    </Menu.SubContent>
+</Menu.Sub>
+```
+
+### Context menu (`Menu.ContextTrigger`)
+
+Attach `Menu.ContextTrigger` to any region to open the menu at the pointer on right-click (or via keyboard `Shift+F10` / ContextMenu key when focused).
+
+<Wrapper>
+    <ContextMenuDemo />
+</Wrapper>
+
+```tsx
+<Menu.Root onAction={(value) => console.log(value)}>
+    <Menu.ContextTrigger border="1px dashed" p={6} rounded="l2" tabIndex={0}>
+        Right-click or press Shift+F10 here
+    </Menu.ContextTrigger>
+    <Menu.Content>
+        <Menu.Item value="rename">Rename</Menu.Item>
+        <Menu.Item destructive value="delete">Delete</Menu.Item>
+    </Menu.Content>
+</Menu.Root>
+```
+
+### Disabled & destructive items
+
+Pass `disabled` to disable an item (skipped during arrow navigation) or pair `disabled` with `disabledFocusable` so keyboard users can still inspect unavailable commands. Use `destructive` to style dangerous actions.
+
+<Wrapper>
+    <DisabledItemsMenu />
+</Wrapper>
+
+### Async pending actions
+
+When an item's `onAction` callback returns a `Promise`, UI SDK keeps the menu open, sets `data-pending` on the item, and passes `state.pending = true` to the item's `children` render function until the promise settles.
+
+<Wrapper>
+    <AsyncPendingMenu />
+</Wrapper>
+
+```tsx
+<Menu.Item
+    value="csv"
+    onAction={async () => {
+        await exportCsv();
+    }}
+>
+    {(state) => (
+        <HStack justify="space-between" w="full">
+            <span>{state.pending ? "Preparing CSV..." : "Download CSV"}</span>
+            {state.pending ? <Spinner size="sm" /> : null}
+        </HStack>
+    )}
+</Menu.Item>
+```
+
+### Sheet presentation
+
+Set `presentation="sheet"` on `Menu.Root` (`"auto"` switches automatically on touch/coarse-pointer viewports) to render the menu as a bottom sheet (`data-presentation="sheet"`).
+
+<Wrapper>
+    <SheetPresentationMenu />
+</Wrapper>
+
+### Shared menu (controller & payload)
+
+Create one `Menu.createMenuController<Payload>()` and pass `controller` + `payload` to external `<Menu.Trigger>` buttons so one `<Menu.Root controller={controller}>` serves an entire list or table.
+
+<Wrapper>
+    <SharedControllerMenu />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Menu.createMenuController<FileRow>());
+
+{files.map((file) => (
+    <Menu.Trigger
+        key={file.id}
+        controller={controller}
+        payload={file}
+        render={<Button size="sm" variant="outline" />}
+    >
+        {file.name}
+    </Menu.Trigger>
+))}
+
+<Menu.Root controller={controller} onAction={(value) => console.log(value, controller.state().payload)}>
+    <Menu.Content<FileRow>>
+        {(state) => (
+            <>
+                <Menu.GroupLabel>{state.payload?.name}</Menu.GroupLabel>
+                <Menu.Item value="open">Open</Menu.Item>
+                <Menu.Item destructive value="delete">Delete</Menu.Item>
+            </>
+        )}
+    </Menu.Content>
+</Menu.Root>
+```
+
+### Data-driven menu (`items` & `Menu.Items`)
+
+Pass a structured `Menu.MenuData` array to `items` on `Menu.Root` and leave `<Menu.Content />` empty (or render `<Menu.Items items={...} />` anywhere inside `Menu.Content`) to generate items, separators, groups, checkbox items, radio groups, and nested submenus automatically.
+
+<Wrapper>
+    <DataMenuDemo />
+</Wrapper>
+
+```tsx
+const items: Menu.MenuData = [
+    { value: "new-file", label: "New file", shortcut: "mod+n" },
+    { type: "separator" },
+    {
+        type: "group",
+        label: "Preferences",
+        items: [{ type: "checkbox", value: "autosave", label: "Auto Save", defaultChecked: true }]
+    },
+    { type: "submenu", label: "Export", items: ["Markdown", "PDF"] }
+];
+
+<Menu.Root items={items} onAction={(value) => console.log(value)}>
+    <Menu.Trigger render={<Button>File</Button>} />
+    <Menu.Content />
+</Menu.Root>
+```
+
+## Styling & Data Attributes
+
+| Attribute | Element | Description |
+| :--- | :--- | :--- |
+| `data-open` / `data-closed` | `Trigger`, `Content`, `SubTrigger`, `SubContent` | Current visibility state. |
+| `data-highlighted` | `Item`, `CheckboxItem`, `RadioItem`, `SubTrigger` | Active keyboard/pointer highlighted item. |
+| `data-disabled` | `Item`, `CheckboxItem`, `RadioItem`, `SubTrigger` | Present when disabled. |
+| `data-destructive` | `Item` | Present on destructive actions (`destructive`). |
+| `data-pending` | `Item` | Present while an async `onAction` promise is pending. |
+| `data-checked` / `data-unchecked` | `CheckboxItem`, `RadioItem`, `ItemIndicator` | Checked state on selectable items. |
+| `data-presentation` | `Content` | Active presentation mode (`"popover"` or `"sheet"`). |
+| `data-side` / `data-align` | `Content`, `SubContent` | Resolved anchor side and alignment. |
+| `data-slot` | All parts | UI SDK slot name (`"menu-content"`, `"menu-item"`, `"menu-checkbox-item"`, `"menu-radio-item"`, `"menu-shortcut"`, `"menu-item-icon"`, etc.). |
+
+## API Reference
+
+### `Menu.Root`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | — | Controlled open state. |
+| `defaultOpen` | `boolean` | `false` | Initial open state. |
+| `onOpenChange` | `(open: boolean, details) => void` | — | Called when open state changes; supports `details.reason` and `details.cancel()`. |
+| `onOpenChangeComplete` | `(open: boolean) => void` | — | Called once entry/exit transitions settle. |
+| `onAction` | `(value: string, details) => void` | — | Called when an item is activated (`MenuActionDetails`). |
+| `onPayloadChange` | `(payload: unknown, details) => void` | — | Called when controller payload changes. |
+| `items` | `MenuData` | — | Declarative data structure rendered automatically by empty `<Menu.Content />` or `<Menu.Items />`. |
+| `closeOnSelect` | `boolean` | `true` | Closes the menu when an item is selected. |
+| `loop` | `boolean` | `true` | Loops arrow-key navigation at list boundaries. |
+| `presentation` | `"popover" \| "sheet" \| "auto"` | `"popover"` | Presentation mode. |
+| `controller` | `MenuController<Payload>` | — | Shared controller created via `Menu.createMenuController()`. |
+| `variant` | `"plain" \| "stretched"` | `"plain"` | Dreamy menu item inset/edge-to-edge style. |
+| `positioning` | `PositioningProps` | — | Dreamy positioning config mapped to `side`/`align`/offsets. |
+| `reduceMotion` | `boolean` | — | Disables open/close transitions. |
+
+### `Menu.Item`, `Menu.CheckboxItem`, `Menu.RadioGroup`, `Menu.RadioItem`, `Menu.Sub*`, `Menu.ContextTrigger`
+
+- **`Menu.Trigger` / `Menu.ContextTrigger`**: `controller`, `payload`, `render`, or child element.
+- **`Menu.Content<Payload>`**: `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `anchor`, `container`, `render`, and `(state: MenuContentState<Payload>) => ReactNode` children.
+- **`Menu.Item`**: `value`, `onAction` (supports async Promises -> `state.pending`), `closeOnSelect`, `disabled`, `disabledFocusable`, `destructive`, `shortcut`, `icon` (Dreamy shorthand), `command` (Dreamy shorthand), `render`, and `(state: MenuItemState) => ReactNode` children.
+- **`Menu.CheckboxItem`**: `value`, `checked`, `defaultChecked`, `onCheckedChange`, `closeOnSelect`, `disabled`, `disabledFocusable`.
+- **`Menu.RadioGroup` / `Menu.RadioItem`**: `value`, `defaultValue`, `onValueChange`, `name` on group; `value`, `disabled`, `disabledFocusable` on item.
+- **`Menu.Sub` / `Menu.SubTrigger` / `Menu.SubContent` / `Menu.TriggerItem`**: Composable or shorthand nested submenu parts.
+- **`Menu.Shortcut` / `Menu.ItemIcon` / `Menu.ItemIndicator` / `Menu.Group` / `Menu.GroupLabel` / `Menu.Separator` / `Menu.Items`**: Supporting layout and decorative parts.
+
+## Accessibility & Keyboard
+
+| Key / Interaction | Behavior |
+| :--- | :--- |
+| `Enter` / `Space` / `ArrowDown` | Opens the menu from `Menu.Trigger` and moves highlight to the first item (`ArrowUp` highlights last). |
+| `ArrowDown` / `ArrowUp` | Moves focus/highlight between enabled items (including `disabledFocusable`). |
+| `ArrowRight` / `ArrowLeft` | Opens or closes nested submenus. |
+| `Home` / `End` | Jumps to the first or last item. |
+| `Typeahead` | Typing characters jumps directly to matching item labels (skipping `Menu.ItemIcon` and `Menu.Shortcut`). |
+| `Shift+F10` / `Right-click` | Opens a menu anchored by `Menu.ContextTrigger`. |
+| `Escape` | Closes the current submenu or menu and returns focus to the trigger. |

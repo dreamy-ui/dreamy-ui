@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -221,5 +221,173 @@ describe("Modal", () => {
         expect(await screen.findByTestId("modal-content")).toBeInTheDocument();
         expect(screen.getByTestId("modal-overlay")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "OK" })).toBeInTheDocument();
+    });
+
+    it("supports createDialogController with external triggers, typed payload, and returnValue", async () => {
+        const user = userEvent.setup();
+        type Invoice = { id: string; customer: string };
+        const controller = Modal.createDialogController<Invoice, "send">();
+        let resolved: { reason: string; returnValue?: "send" } | undefined;
+
+        render(
+            <>
+                <Modal.Trigger
+                    controller={controller}
+                    payload={{ id: "INV-1", customer: "Acme" }}
+                >
+                    Remind Acme
+                </Modal.Trigger>
+                <Modal.Root controller={controller}>
+                    <Modal.Overlay />
+                    <Modal.Content<Invoice>>
+                        {(state) => (
+                            <>
+                                <Modal.Title>Remind {state.payload?.customer}</Modal.Title>
+                                <Modal.Description>{state.payload?.id}</Modal.Description>
+                                <Modal.Footer>
+                                    <Modal.Close value="send">Send</Modal.Close>
+                                </Modal.Footer>
+                            </>
+                        )}
+                    </Modal.Content>
+                </Modal.Root>
+            </>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Remind Acme" }));
+        expect(await screen.findByRole("dialog")).toHaveAccessibleName("Remind Acme");
+        expect(screen.getByText("INV-1")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+
+        let openPromise!: Promise<{ reason: string; returnValue?: "send" }>;
+        await act(async () => {
+            openPromise = controller.open({ payload: { id: "INV-2", customer: "Globex" } });
+        });
+        expect(await screen.findByRole("dialog")).toHaveAccessibleName("Remind Globex");
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        resolved = await openPromise;
+        expect(resolved.returnValue).toBe("send");
+    });
+
+    it("forwards container, presentation='sheet', shortcut, and async Close action", async () => {
+        const user = userEvent.setup();
+        let resolveAction!: () => void;
+        const actionPromise = new Promise<void>((resolve) => {
+            resolveAction = resolve;
+        });
+
+        function Fixture() {
+            const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
+            return (
+                <>
+                    <div
+                        data-testid="custom-container"
+                        ref={setContainer}
+                    />
+                    <Modal.Root presentation="sheet">
+                        <Modal.Trigger shortcut="mod+j">
+                            Open sheet
+                            <Modal.Shortcut />
+                        </Modal.Trigger>
+                        <Modal.Content container={container}>
+                            <Modal.Title render={<h3 />}>Sheet title</Modal.Title>
+                            <Modal.Description>Sheet description</Modal.Description>
+                            <Modal.Close
+                                action={() => actionPromise}
+                                value="done"
+                            >
+                                {(state) => (state.pending ? "Saving..." : "Save")}
+                            </Modal.Close>
+                        </Modal.Content>
+                    </Modal.Root>
+                </>
+            );
+        }
+
+        render(<Fixture />);
+
+        const trigger = screen.getByRole("button", { name: /Open sheet/ });
+        expect(trigger).toHaveAttribute("aria-keyshortcuts");
+
+        await user.click(trigger);
+
+        const sheet = await screen.findByRole("dialog", { name: "Sheet title" });
+        expect(sheet).toHaveAttribute("data-presentation", "sheet");
+        expect(screen.getByTestId("custom-container")).toContainElement(sheet);
+
+        const saveBtn = screen.getByRole("button", { name: "Save" });
+        await user.click(saveBtn);
+        expect(saveBtn).toHaveTextContent("Saving...");
+        expect(saveBtn).toHaveAttribute("data-pending", "");
+
+        await act(async () => {
+            resolveAction();
+        });
+
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog", { name: "Sheet title" })).not.toBeInTheDocument();
+        });
+    });
+
+    it("forwards inline on Modal.Content and renders in-place inside its frame", async () => {
+        render(
+            <div data-testid="inline-frame">
+                <Modal.Root
+                    modal="trap-focus"
+                    open
+                >
+                    <Modal.Content
+                        data-testid="inline-content"
+                        inline
+                    >
+                        <Modal.Title>Inline modal</Modal.Title>
+                    </Modal.Content>
+                </Modal.Root>
+            </div>
+        );
+
+        const content = await screen.findByTestId("inline-content");
+        expect(screen.getByTestId("inline-frame")).toContainElement(content);
+        expect(content).not.toHaveAttribute("popover");
+    });
+
+    it("supports nested dialogs and marks the parent with data-nested-open", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Modal.Root open>
+                <Modal.Overlay />
+                <Modal.Content data-testid="outer-dialog">
+                    <Modal.Header>Account</Modal.Header>
+                    <Modal.Body>
+                        <Modal.Root>
+                            <Modal.Trigger>Change password</Modal.Trigger>
+                            <Modal.Overlay />
+                            <Modal.Content data-testid="inner-dialog">
+                                <Modal.Header>New password</Modal.Header>
+                                <Modal.Close>Cancel</Modal.Close>
+                            </Modal.Content>
+                        </Modal.Root>
+                    </Modal.Body>
+                </Modal.Content>
+            </Modal.Root>
+        );
+
+        const outer = await screen.findByTestId("outer-dialog");
+        await user.click(screen.getByRole("button", { name: "Change password" }));
+
+        expect(await screen.findByTestId("inner-dialog")).toBeInTheDocument();
+        expect(outer).toHaveAttribute("data-nested-open", "");
+
+        await user.keyboard("{Escape}");
+        await waitFor(() => {
+            expect(screen.queryByTestId("inner-dialog")).not.toBeInTheDocument();
+        });
+        expect(outer).toBeInTheDocument();
     });
 });

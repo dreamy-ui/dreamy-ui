@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
-import type { ButtonActionDetails } from "@ui-sdk/react/button";
 import { assertType } from "vitest";
-import type { ButtonProps } from "./index";
+import type {
+    ButtonActionDetails,
+    ButtonOptions,
+    ButtonProps,
+    ButtonState
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 
@@ -11,9 +15,12 @@ assertType<
 >({} as ButtonProps["onClick"]);
 assertType<boolean | undefined>({} as ButtonProps["isLoading"]);
 assertType<boolean | undefined>({} as ButtonProps["isSuccess"]);
+assertType<boolean | undefined>({} as ButtonProps["isError"]);
 assertType<ReactNode | undefined>({} as ButtonProps["loadingText"]);
 assertType<ReactNode | undefined>({} as ButtonProps["successText"]);
 assertType<ReactNode | undefined>({} as ButtonProps["successIcon"]);
+assertType<ReactNode | undefined>({} as ButtonProps["errorText"]);
+assertType<ReactNode | undefined>({} as ButtonProps["errorIcon"]);
 assertType<ReactNode | undefined>({} as ButtonProps["leftIcon"]);
 assertType<ReactNode | undefined>({} as ButtonProps["rightIcon"]);
 assertType<"button" | "submit" | "reset" | undefined>({} as ButtonProps["type"]);
@@ -59,7 +66,10 @@ assertType<ButtonProps>({
     onClick: () => {},
     isLoading: false,
     isSuccess: false,
+    isError: false,
     loadingText: "Saving",
+    errorText: "Failed",
+    errorIcon: null,
     leftIcon: null,
     rightIcon: null,
     type: "button",
@@ -67,3 +77,13 @@ assertType<ButtonProps>({
     size: "md",
     scheme: "primary"
 });
+
+assertType<ButtonProps>({
+    children: (state: ButtonState) => (state.pending ? "Pending" : state.error ? "Retry" : "Save"),
+    focusableWhenDisabled: true,
+    pendingAnnouncement: "Saving",
+    render: <a href="/home" />
+});
+
+type _ButtonOptions = ButtonOptions;
+void (undefined as unknown as _ButtonOptions);

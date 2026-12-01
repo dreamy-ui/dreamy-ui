@@ -1,0 +1,16 @@
+{
+  "type": "module",
+  "npmDependencies": [
+    "@ui-sdk/core",
+    "@ui-sdk"
+  ],
+  "fileDependencies": [],
+  "id": "date-picker-ui-context",
+  "file": {
+    "name": "date-picker-ui-context.tsx",
+    "content": "\"use client\";\n\nimport { createContext } from \"@dreamy-ui/react\";\nimport type { ChangeDetails } from \"@ui-sdk/core\";\nimport type {\n    CalendarController,\n    CalendarFocusedChangeReason,\n    CalendarMonthChangeReason,\n    DateMatchers,\n    ISOMonth\n} from \"@ui-sdk/react/calendar\";\nimport type { DatePickerVariantProps } from \"styled-system/recipes\";\n\nexport type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6;\n\nexport interface DatePickerUiContextValue {\n    id: string;\n    value: Date | null;\n    setValue: (next: Date | null) => void;\n    dateFormat: string;\n    placeholder: string;\n    size?: DatePickerVariantProps[\"size\"];\n    minDate?: Date;\n    maxDate?: Date;\n    weekStartsOn: WeekStartsOn;\n    disabled?: boolean;\n    readOnly?: boolean;\n    required?: boolean;\n    invalid?: boolean;\n    hasFooter: boolean;\n    setHasFooter: React.Dispatch<React.SetStateAction<boolean>>;\n    closeOnSelect?: boolean;\n    onApply?: () => void;\n    onCancel?: () => void;\n    focusCalendar: () => void;\n    closePopover: () => void;\n    inputRef?: React.RefObject<HTMLInputElement | null>;\n    container?: DocumentFragment | Element | null;\n    month?: ISOMonth;\n    defaultMonth?: ISOMonth;\n    onMonthChange?: (month: ISOMonth, details: ChangeDetails<CalendarMonthChangeReason>) => void;\n    unavailable?: DateMatchers;\n    deselectable?: boolean;\n    onFocusedChange?: (date: string, details: ChangeDetails<CalendarFocusedChangeReason>) => void;\n    months?: number;\n    pageBy?: \"month\" | \"page\";\n    locale?: string;\n    weekdayFormat?: \"narrow\" | \"short\" | \"long\";\n    monthFormat?: \"narrow\" | \"short\" | \"long\";\n    fixedWeeks?: boolean;\n    showOutsideDays?: boolean;\n    today?: string;\n    timeZone?: string;\n    controller?: CalendarController;\n    debug?: boolean;\n}\n\nexport const [DatePickerUiProvider, useDatePickerUi] = createContext<DatePickerUiContextValue>({\n    strict: true,\n    name: \"DatePickerUiContext\"\n});\n"
+  },
+  "component": "DatePickerUiContext",
+  "hasRecipe": false,
+  "hasPattern": false
+}

@@ -347,8 +347,10 @@ export const Track = withContext(function Component(props: RangeSliderTrackProps
             className={cx(className as string | undefined, css(cssProps))}
             style={style as CSSProperties | undefined}
         >
-            <TrackBar>{trackChildren as React.ReactNode[]}</TrackBar>
-            {thumbs}
+            <TrackBar>
+                {trackChildren as React.ReactNode[]}
+                {thumbs}
+            </TrackBar>
         </UiSdkSliderControl>
     );
 }, "control");

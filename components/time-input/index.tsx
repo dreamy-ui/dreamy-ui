@@ -13,11 +13,19 @@ import {
 } from "@dreamy-ui/react";
 import type { ChangeDetails } from "@ui-sdk/core";
 import {
-    TimeInput as UiSdkTimeInput,
+    type HourCycle,
+    type TimeInputChangeOptions,
+    type TimeInputController,
     type TimeInputGranularity,
     type TimeInputOptions,
+    type TimeInputSegmentData,
+    type TimeInputSegmentProps,
+    type TimeInputSegmentState,
+    type TimeInputState,
+    type TimeInputValueChangeReason,
+    TimeInput as UiSdkTimeInput,
     TimeInputSegment as UiSdkTimeInputSegment,
-    type TimeInputValueChangeReason
+    createTimeInputController
 } from "@ui-sdk/react/time-input";
 import type React from "react";
 import {
@@ -39,6 +47,20 @@ import {
 } from "styled-system/jsx";
 import { type TimeInputVariantProps, timeInput } from "styled-system/recipes";
 import * as Popover from "../popover";
+
+export { createTimeInputController };
+export type {
+    HourCycle,
+    TimeInputChangeOptions,
+    TimeInputController,
+    TimeInputGranularity,
+    TimeInputOptions,
+    TimeInputSegmentData,
+    TimeInputSegmentProps,
+    TimeInputSegmentState,
+    TimeInputState,
+    TimeInputValueChangeReason
+};
 
 const { withProvider, withContext } = createStyleContext(timeInput, {
     forwardVariants: ["size", "variant"]
@@ -104,9 +126,12 @@ function formatIsoTime(
 
 interface TimeInputUiContextValue {
     value: string | null;
+    defaultValue?: string | null;
+    isControlled: boolean;
     setValue: (next: string | null, details?: ChangeDetails<TimeInputValueChangeReason>) => void;
+    setValueFromWheel: (next: string | null) => void;
     granularity: TimeInputGranularity;
-    hourCycle?: 12 | 24;
+    hourCycle?: HourCycle;
     minuteStep: number;
     secondStep: number;
     min?: string;
@@ -143,7 +168,7 @@ export interface TimeInputProps
         TimeInputVariantProps,
         DreamyHostProps<HTMLDreamyProps<"div">, TimeInputOptions, "onChange" | "size"> {
     granularity?: TimeInputGranularity;
-    hourCycle?: 12 | 24;
+    hourCycle?: HourCycle;
     minuteStep?: number;
     secondStep?: number;
     invalid?: boolean;
@@ -214,6 +239,38 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
     const resolvedRequired = required ?? isRequiredField;
     const resolvedInvalid = invalid ?? isInvalidField;
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
+    const isControlled = valueProp !== undefined;
+
+    const internalController = useMemo(() => createTimeInputController(), []);
+    const compositeController = useMemo(() => {
+        const attachSym = Symbol.for("ui-sdk.controller.attach");
+        const detachSym = Symbol.for("ui-sdk.controller.detach");
+        return new Proxy(internalController, {
+            get(target, key, receiver) {
+                if (key === attachSym) {
+                    return (api: unknown) => {
+                        (target as unknown as Record<symbol, (a: unknown) => void>)[attachSym]?.(api);
+                        if (controller) {
+                            (controller as unknown as Record<symbol, (a: unknown) => void>)[
+                                attachSym
+                            ]?.(api);
+                        }
+                    };
+                }
+                if (key === detachSym) {
+                    return (api: unknown) => {
+                        (target as unknown as Record<symbol, (a: unknown) => void>)[detachSym]?.(api);
+                        if (controller) {
+                            (controller as unknown as Record<symbol, (a: unknown) => void>)[
+                                detachSym
+                            ]?.(api);
+                        }
+                    };
+                }
+                return Reflect.get(target, key, receiver);
+            }
+        });
+    }, [controller, internalController]);
 
     const [value, setInternalValue] = useControllableState<string | null>({
         value: valueProp,
@@ -222,19 +279,36 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
 
     const handleValueChange = useCallback(
         (next: string | null, details?: ChangeDetails<TimeInputValueChangeReason>) => {
-            setInternalValue(next);
-            onValueChange?.(
-                next,
+            let localCanceled = false;
+            const resolvedDetails: ChangeDetails<TimeInputValueChangeReason> =
                 details ??
-                    ({
-                        reason: "imperative",
-                        source: "programmatic",
-                        cancel: () => {},
-                        canceled: false
-                    } as ChangeDetails<TimeInputValueChangeReason>)
-            );
+                ({
+                    reason: "imperative",
+                    source: "programmatic",
+                    cancel: () => {
+                        localCanceled = true;
+                    },
+                    get canceled() {
+                        return localCanceled;
+                    }
+                } as ChangeDetails<TimeInputValueChangeReason>);
+            onValueChange?.(next, resolvedDetails);
+            if (!resolvedDetails.canceled && !localCanceled) {
+                setInternalValue(next);
+            }
         },
         [onValueChange, setInternalValue]
+    );
+
+    const setValueFromWheel = useCallback(
+        (next: string | null) => {
+            if (!isControlled) {
+                internalController.setValue(next);
+                return;
+            }
+            handleValueChange(next);
+        },
+        [handleValueChange, internalController, isControlled]
     );
 
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
@@ -273,7 +347,10 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
     const uiValue = useMemo<TimeInputUiContextValue>(
         () => ({
             value,
+            defaultValue,
+            isControlled,
             setValue: handleValueChange,
+            setValueFromWheel,
             granularity,
             hourCycle,
             minuteStep,
@@ -287,7 +364,7 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
             invalid: resolvedInvalid,
             name,
             form,
-            controller,
+            controller: compositeController,
             debug,
             open,
             setOpen,
@@ -296,13 +373,15 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
         }),
         [
             ariaDescribedBy,
-            controller,
+            compositeController,
             debug,
+            defaultValue,
             fieldId,
             form,
             granularity,
             handleValueChange,
             hourCycle,
+            isControlled,
             locale,
             max,
             min,
@@ -315,6 +394,7 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
             resolvedRequired,
             secondStep,
             setOpen,
+            setValueFromWheel,
             value
         ]
     );
@@ -344,26 +424,55 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
     );
 }, "root");
 
-const SegmentSlot = withContext(function TimeInputSegmentSlot(
-    props: React.ComponentProps<typeof UiSdkTimeInputSegment>
+export type TimeInputDreamySegmentProps = React.ComponentProps<typeof UiSdkTimeInputSegment>;
+
+export const Segment = withContext(function TimeInputSegmentSlot(
+    props: TimeInputDreamySegmentProps
 ) {
     return <UiSdkTimeInputSegment {...props} />;
 }, "segment");
 
-const SeparatorSlot = withContext(function TimeInputSeparatorSlot(
-    props: React.ComponentProps<typeof UiSdkTimeInputSegment>
+export interface TimeInputSeparatorProps extends Omit<HTMLDreamyProps<"span">, "children"> {
+    segment?: TimeInputSegmentData;
+    children?: ReactNode;
+}
+
+export const Separator = withContext(function TimeInputSeparatorSlot(
+    props: TimeInputSeparatorProps
 ) {
-    return <UiSdkTimeInputSegment {...props} />;
+    const { segment, children, ...rest } = props;
+    if (segment) {
+        return (
+            <UiSdkTimeInputSegment
+                segment={segment}
+                {...(rest as unknown as Omit<TimeInputDreamySegmentProps, "segment">)}
+            />
+        );
+    }
+
+    return (
+        <dreamy.span
+            aria-hidden="true"
+            data-slot="time-input-segment"
+            data-type="literal"
+            {...rest}
+        >
+            {children ?? ":"}
+        </dreamy.span>
+    );
 }, "separator");
 
-const IndicatorSlot = withContext(dreamy.span, "indicator");
+export interface TimeInputIndicatorProps extends HTMLDreamyProps<"span"> {}
+
+export const Indicator = withContext(dreamy.span, "indicator");
 
 export interface TimeInputTriggerProps extends Omit<HTMLDreamyProps<"div">, "children"> {
     icon?: ReactNode | null;
+    children?: ReactNode | ((state: TimeInputState) => ReactNode);
 }
 
 export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTriggerProps) {
-    const { icon, className, style, onClick, ...rest } = props;
+    const { icon, children, className, style, onClick, ...rest } = props;
     const ui = useTimeInputUi();
     const [cssProps, domProps] = splitCssProps(rest);
     const mergedClassName = cx(className as string | undefined, css(cssProps));
@@ -381,6 +490,7 @@ export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTri
                 data-invalid={dataAttr(ui.invalid)}
                 data-open={dataAttr(ui.open)}
                 debug={ui.debug}
+                defaultValue={ui.isControlled ? undefined : (ui.defaultValue ?? null)}
                 disabled={ui.disabled}
                 form={ui.form}
                 granularity={ui.granularity}
@@ -400,30 +510,34 @@ export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTri
                 readOnly={ui.readOnly}
                 required={ui.required}
                 style={style as CSSProperties | undefined}
-                value={ui.value}
+                value={ui.isControlled ? ui.value : undefined}
             >
-                {(state) => (
-                    <>
-                        {state.segments.map((segment, index) =>
-                            segment.type === "literal" ? (
-                                <SeparatorSlot
-                                    key={`lit-${index}`}
-                                    segment={segment}
-                                />
-                            ) : (
-                                <SegmentSlot
-                                    key={`${segment.type}-${index}`}
-                                    segment={segment}
-                                />
-                            )
-                        )}
-                        {icon !== null ? (
-                            <IndicatorSlot aria-hidden="true">
-                                {icon ?? <ClockIcon />}
-                            </IndicatorSlot>
-                        ) : null}
-                    </>
-                )}
+                {(state) =>
+                    typeof children === "function"
+                        ? children(state)
+                        : (children ?? (
+                              <>
+                                  {state.segments.map((segment, index) =>
+                                      segment.type === "literal" ? (
+                                          <Separator
+                                              key={`lit-${index}`}
+                                              segment={segment}
+                                          />
+                                      ) : (
+                                          <Segment
+                                              key={`${segment.type}-${index}`}
+                                              segment={segment}
+                                          />
+                                      )
+                                  )}
+                                  {icon !== null ? (
+                                      <Indicator aria-hidden="true">
+                                          {icon ?? <ClockIcon />}
+                                      </Indicator>
+                                  ) : null}
+                              </>
+                          ))
+                }
             </UiSdkTimeInput>
         </Popover.Anchor>
     );
@@ -528,7 +642,24 @@ export interface TimeInputColumnsProps extends HTMLDreamyProps<"div"> {
 export function Columns({ showLabels = true, ...rest }: TimeInputColumnsProps) {
     const ui = useTimeInputUi();
     const parsed = useMemo(() => parseIsoTime(ui.value), [ui.value]);
-    const is12Hour = ui.hourCycle === 12;
+    const is12Hour = useMemo(() => {
+        if (ui.hourCycle === 12) return true;
+        if (ui.hourCycle === 24) return false;
+        const resolvedLocale =
+            ui.locale ??
+            (typeof document !== "undefined"
+                ? document.documentElement.lang || navigator.language
+                : undefined) ??
+            "en-US";
+        try {
+            const resolved = new Intl.DateTimeFormat(resolvedLocale, {
+                hour: "numeric"
+            }).resolvedOptions().hourCycle;
+            return resolved === "h11" || resolved === "h12";
+        } catch {
+            return false;
+        }
+    }, [ui.hourCycle, ui.locale]);
 
     const hourOptions = useMemo(
         () =>
@@ -562,7 +693,7 @@ export function Columns({ showLabels = true, ...rest }: TimeInputColumnsProps) {
 
     const updateTime = useCallback(
         (hours: number, minutes: number, seconds: number) => {
-            ui.setValue(formatIsoTime(hours, minutes, seconds, ui.granularity));
+            ui.setValueFromWheel(formatIsoTime(hours, minutes, seconds, ui.granularity));
         },
         [ui]
     );

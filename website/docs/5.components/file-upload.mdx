@@ -34,6 +34,27 @@ File Upload is a compound component powered by [UI SDK FileInput](https://ui-sdk
 </FileUpload.Root>
 ```
 
+### Upload Button (State Children)
+
+`FileUpload.Root`, `FileUpload.Dropzone`, `FileUpload.Trigger`, and `FileUpload.Item` accept a render function as `children` receiving the part's state.
+
+<Wrapper>
+    <FileUploadButton />
+</Wrapper>
+
+```tsx
+<FileUpload.Root accept=".pdf" maxW="sm">
+    {({ value: [file] }) => (
+        <HStack gap={3}>
+            <FileUpload.Trigger render={<Button size="sm" variant="outline" />}>
+                {file ? "Replace PDF" : "Choose a PDF"}
+            </FileUpload.Trigger>
+            <Text>{file ? file.name : "No file chosen"}</Text>
+        </HStack>
+    )}
+</FileUpload.Root>
+```
+
 ### Accepted Files
 
 Define accepted file types using the `accept` prop with MIME types or file extensions.
@@ -80,7 +101,7 @@ Allow multiple files with `multiple` and limit total count with `maxFiles`.
 
 ### Dropzone
 
-Drop or paste files inside `FileUpload.Dropzone`. Keep a `FileUpload.Trigger` inside for keyboard and screen reader users.
+Drop or paste files inside `FileUpload.Dropzone`. Keep a `FileUpload.Trigger` inside for keyboard and screen reader users. Use `target="document"` for page-wide drops.
 
 <Wrapper>
     <FileUpload.Root maxW="xl" maxFiles={10} multiple alignItems="stretch">
@@ -108,6 +129,65 @@ Drop or paste files inside `FileUpload.Dropzone`. Keep a `FileUpload.Trigger` in
             Browse files
         </FileUpload.Trigger>
     </FileUpload.Dropzone>
+    <FileUpload.List showSize clearable />
+</FileUpload.Root>
+```
+
+### Attachments & Paste Target
+
+Use `pasteTarget` on `FileUpload.Dropzone` to accept pasted files from a textarea or another element while preserving normal text paste. Pass custom `FileUpload.Item` children inside `FileUpload.List` for a keyboard-navigable custom file list.
+
+<Wrapper>
+    <FileUploadAttachments />
+</Wrapper>
+
+```tsx
+const messageRef = useRef<HTMLTextAreaElement>(null);
+
+<FileUpload.Root multiple>
+    <FileUpload.Dropzone pasteTarget={() => messageRef.current}>
+        <FileUpload.List aria-label="Attachments">
+            <FileUpload.Item>
+                {({ file }) => (
+                    <>
+                        <Text flex={1}>{file.name}</Text>
+                        <FileUpload.ItemDeleteTrigger file={file} />
+                    </>
+                )}
+            </FileUpload.Item>
+        </FileUpload.List>
+        <textarea ref={messageRef} aria-label="Message" />
+        <FileUpload.Trigger render={<Button size="xs" variant="outline" />}>
+            Attach
+        </FileUpload.Trigger>
+    </FileUpload.Dropzone>
+</FileUpload.Root>
+```
+
+### Validation & Rejections
+
+Use `maxSize`, `minSize`, `maxFiles`, and `validate` alongside `onReject`. `validate` runs after type/size checks and receives `(file, { accepted })` so you can reject duplicates or custom rules.
+
+<Wrapper>
+    <FileUploadValidation />
+</Wrapper>
+
+```tsx
+<FileUpload.Root
+    accept={["image/*", ".pdf"]}
+    controller={controller}
+    maxFiles={3}
+    maxSize={5_000_000}
+    multiple
+    validate={(file, { accepted }) =>
+        [...controller.getValue(), ...accepted].some((other) => other.name === file.name)
+            ? "duplicate"
+            : null
+    }
+    onReject={(rejected) => console.log(rejected)}
+>
+    <FileUpload.Dropzone />
+    <FileUpload.Trigger render={<Button variant="outline" />}>Browse files</FileUpload.Trigger>
     <FileUpload.List showSize clearable />
 </FileUpload.Root>
 ```
@@ -154,9 +234,9 @@ Use `maxSize` and `minSize` (in bytes) with `onReject` to handle rejected files.
 </FileUpload.Root>
 ```
 
-### Directory Upload
+### Directory Upload & Camera
 
-Use `directory` to allow selecting an entire folder.
+Use `directory` to allow selecting an entire folder (use `FileUpload.relativePath(file)` to read paths inside the folder), or `capture="environment" | "user"` on mobile devices to open the camera.
 
 <Wrapper>
     <FileUpload.Root directory maxW="sm">
@@ -223,31 +303,82 @@ Build a custom file list with `FileUpload.Context`, `FileUpload.ItemGroup`, `Fil
 </FileUpload.Root>
 ```
 
-### Controlled & Imperative Controller
+### Controlled & External Trigger
 
-Control selected files with `value`, `defaultValue`, and `onValueChange`, or use `createFileInputController` (re-exported from the `file-upload` module) to open the picker, add or remove files, and clear the list imperatively.
+Control selected files with `value`, `defaultValue`, and `onValueChange`, or use `FileUpload.createFileInputController()` to connect an external `FileUpload.Trigger` outside `FileUpload.Root` and manage files imperatively.
+
+<Wrapper>
+    <FileUploadExternalController />
+</Wrapper>
 
 ```tsx
-const [controller] = useState(createFileInputController);
+const [controller] = useState(FileUpload.createFileInputController);
 
-<VStack align="flex-start" gap={3}>
-    <HStack gap={2}>
-        <Button size="sm" variant="outline" onClick={() => controller.open()}>
-            Open Picker
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => controller.clear()}>
-            Clear
-        </Button>
-    </HStack>
-    <FileUpload.Root
-        controller={controller}
-        multiple
-        onValueChange={(files) => console.log(files)}
-    >
-        <FileUpload.Trigger render={<Button variant="outline" />}>
-            Upload files
-        </FileUpload.Trigger>
-        <FileUpload.List showSize clearable />
-    </FileUpload.Root>
-</VStack>
+<FileUpload.Trigger controller={controller} render={<Button variant="outline" />}>
+    External Trigger
+</FileUpload.Trigger>
+<FileUpload.Root controller={controller} multiple>
+    <FileUpload.List showSize clearable />
+</FileUpload.Root>
 ```
+
+### Forms & Field Validation
+
+Wrap `FileUpload.Root` inside `Field.Root` with `name`, `form`, and `required` to participate in native `FormData` submission, constraint validation with `Field.Error`, and form reset.
+
+<Wrapper>
+    <FileUploadFormField />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+    <Field.Root required>
+        <Field.Label>Proof of address</Field.Label>
+        <FileUpload.Root accept={["image/*", ".pdf"]} name="proof" required>
+            <FileUpload.Trigger render={<Button size="sm" variant="outline" />}>
+                Choose a File
+            </FileUpload.Trigger>
+            <FileUpload.List showSize clearable />
+        </FileUpload.Root>
+        <Field.Error match="valueMissing">Add a scan to continue.</Field.Error>
+    </Field.Root>
+    <Button type="submit">Submit</Button>
+    <Button type="reset">Reset</Button>
+</form>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="file-input"]` / `[data-slot="file-input-trigger"]`: `data-disabled`, `data-required`, `data-dragging`, `data-invalid`.
+- `[data-slot="file-input-dropzone"]`: `data-disabled`, `data-dragging`, `data-drag-accept`, `data-drag-reject`, `data-invalid`.
+- `[data-slot="file-input-list"]` / `[data-slot="file-input-item"]` / `[data-slot="file-input-item-remove"]`: `data-disabled`, `data-required`.
+
+## API Reference
+
+| Prop (`FileUpload.Root`) | Type | Description |
+| --- | --- | --- |
+| `accept` | `string \| readonly string[]` | Accepted MIME types, wildcards, or extensions |
+| `multiple`, `directory`, `capture` | `boolean` / `"user" \| "environment"` | Multi-file, folder picker, and mobile camera options |
+| `maxFiles`, `minSize`, `maxSize` | `number` | File count and byte size limits |
+| `validate` | `(file, { accepted }) => string \| null \| void` | Custom per-file validator returning rejection reason |
+| `value`, `defaultValue`, `onValueChange` | `File[]` / callback | Controlled or initial files and change handler |
+| `onReject` | `(rejected: FileRejection[], details) => void` | Called with rejected files and their reasons |
+| `announcement` | `(change) => string \| null \| undefined` | Custom polite live-region announcement |
+| `name`, `form`, `required`, `disabled`, `invalid` | native / boolean | Form participation and validation states |
+| `controller` | `FileInputController` | Imperative controller from `FileUpload.createFileInputController()` |
+| `render`, `children` | `RenderProp` / `ReactNode \| ((state) => ReactNode)` | Custom element or state-function children |
+
+Controller methods: `getValue()`, `setValue(files, options?)`, `addFiles(files, options?)`, `removeFile(file, options?)`, `clear(options?)`, `open()`, `focus()`, `isDragging()`.
+Helpers exported from `file-upload`: `createFileInputController`, `formatFileSize`, `relativePath`.
+Change `details.reason` values: `picker`, `drop`, `paste`, `remove-press`, `reset`, `imperative`.
+Rejection reasons: `file-type`, `file-too-large`, `file-too-small`, `too-many-files`, or custom string from `validate`.
+
+## Accessibility & Keyboard
+
+Keep a `FileUpload.Trigger` inside or beside `FileUpload.Dropzone` so keyboard and screen-reader users have a native button alternative to drag-and-drop. `FileUpload.List` uses a single Tab stop with roving focus across `FileUpload.Item` elements.
+
+| Key | Action |
+| --- | --- |
+| `Enter` / `Space` (on `Trigger`) | Opens the system file picker |
+| `ArrowUp` / `ArrowDown` / `Home` / `End` (in `List`) | Moves focus between file items |
+| `Delete` / `Backspace` (on focused `Item`) | Removes the focused file and announces removal |

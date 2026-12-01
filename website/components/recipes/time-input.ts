@@ -59,6 +59,10 @@ export const timeInput = defineSlotRecipe({
                 cursor: "not-allowed",
                 opacity: 0.4
             },
+            "&[data-readonly]": {
+                cursor: "default",
+                opacity: 0.75
+            },
             "&[data-placeholder], &[data-empty]": {
                 color: "fg.medium"
             }
@@ -77,6 +81,9 @@ export const timeInput = defineSlotRecipe({
             cursor: "text",
             transitionProperty: "background, color",
             transitionDuration: "fast",
+            "&[data-readonly]": {
+                cursor: "default"
+            },
             _focusVisible: {
                 background: "primary/15",
                 color: "fg"

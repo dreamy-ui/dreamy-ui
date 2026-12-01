@@ -1,20 +1,51 @@
 import mdx from "@mdx-js/rollup";
-import pandacss from "@pandacss/dev/postcss";
+import pandacss from '@pandacss/vite'
 import { reactRouter } from "@react-router/dev/vite";
 import babel from "@rolldown/plugin-babel";
-// import pandabox from "@pandabox/unplugin";
-// import Inspect from "vite-plugin-inspect";
 import { reactCompilerPreset } from "@vitejs/plugin-react";
 import autoprefixer from "autoprefixer";
 import { defineConfig } from "vite";
 import circleDependency from "vite-plugin-circular-dependency";
+// import pandabox from "@pandabox/unplugin";
+import Inspect from "vite-plugin-inspect";
+
+function pandacssPlugin() {
+    const plugin = pandacss({
+        transform: true
+    });
+    const originalTransform = plugin.transform;
+    if (originalTransform && typeof originalTransform === "object" && "handler" in originalTransform) {
+        const handler = originalTransform.handler;
+        originalTransform.handler = function (code, id, options) {
+            if (options?.ssr) {
+                return handler.call(this, code, id, options);
+            }
+            // Panda's source transformer calls addWatchFile() on all static imports,
+            // which Vite adds to _addedImports and resolves in import-analysis.
+            // Skip .server modules in client transforms so React Router can strip them.
+            const ctx = Object.create(this, {
+                addWatchFile: {
+                    value: (file: string) => {
+                        if (/\.server(\.[cm]?[jt]sx?)?$|[/\\]\.server[/\\]/.test(file)) {
+                            return;
+                        }
+                        return this.addWatchFile(file);
+                    }
+                }
+            });
+            return handler.call(ctx, code, id, options);
+        };
+    }
+    return plugin;
+}
 
 export default defineConfig(({ mode }) => ({
-    css: {
-        postcss: {
-            plugins: [pandacss as any, autoprefixer]
-        }
-    },
+    devtools: true,
+    // css: {
+    //     postcss: {
+    //         plugins: [pandacss as any, autoprefixer]
+    //     }
+    // },
     environments: {
         ssr: {
             build: {
@@ -28,9 +59,11 @@ export default defineConfig(({ mode }) => ({
         }
     },
     plugins: [
-        // Inspect({
-        //     build: true
-        // }),
+        Inspect({
+            build: false,
+            open: true
+        }),
+        pandacssPlugin(),
         // remixDevTools(),
         circleDependency(),
         {
@@ -64,6 +97,7 @@ export default defineConfig(({ mode }) => ({
         // },
         exclude: [
             "@dreamy-ui/panda-preset",
+            "@dreamy-ui/panda-preset/runtime",
             "@dreamy-ui/react",
             "@dreamy-ui/react/rsc",
             "styled-system/css",

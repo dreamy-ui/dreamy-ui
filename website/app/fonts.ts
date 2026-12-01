@@ -1,0 +1,9 @@
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/sora";
+import "@fontsource-variable/space-grotesk";

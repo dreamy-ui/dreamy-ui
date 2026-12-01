@@ -1,8 +1,16 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
-import { Tooltip } from "./index";
+import {
+    Tooltip,
+    TooltipArrow,
+    TooltipContent,
+    TooltipRoot,
+    TooltipShortcut,
+    TooltipTrigger,
+    createTooltipController
+} from "./index";
 
 describe("Tooltip", () => {
     it("shows role=tooltip on focus and sets aria-describedby on the trigger", async () => {
@@ -188,5 +196,102 @@ describe("Tooltip", () => {
         expect(arrow).toBeTruthy();
         expect(arrow!.style.getPropertyValue("--arrow-size")).toBe("12px");
         expect(arrow!.style.getPropertyValue("--arrow-background")).toBe("var(--tooltip-bg)");
+    });
+
+    it("supports compound TooltipRoot, TooltipTrigger, TooltipContent, TooltipArrow, and TooltipShortcut", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <TooltipRoot
+                closeDelay={0}
+                delay={0}
+                shortcut="mod+s"
+            >
+                <TooltipTrigger aria-label="Save document">Save</TooltipTrigger>
+                <TooltipContent>
+                    <TooltipArrow />
+                    Save document
+                    <TooltipShortcut />
+                </TooltipContent>
+            </TooltipRoot>
+        );
+
+        const trigger = screen.getByRole("button", { name: "Save document" });
+        expect(trigger).toHaveAttribute("aria-keyshortcuts");
+
+        await user.hover(trigger);
+        const tip = await screen.findByRole("tooltip");
+        expect(tip).toHaveTextContent("Save document");
+        expect(document.querySelector("[data-slot='tooltip-shortcut']")).toBeTruthy();
+        expect(document.querySelector("[data-slot='tooltip-arrow']")).toBeTruthy();
+    });
+
+    it("supports shared controller via createTooltipController with typed payload", async () => {
+        const user = userEvent.setup();
+        const controller = createTooltipController<string>();
+
+        render(
+            <>
+                <TooltipTrigger
+                    aria-label="Bold"
+                    controller={controller}
+                    payload="Bold text"
+                >
+                    B
+                </TooltipTrigger>
+                <TooltipTrigger
+                    aria-label="Italic"
+                    controller={controller}
+                    payload="Italic text"
+                >
+                    I
+                </TooltipTrigger>
+                <TooltipRoot
+                    closeDelay={0}
+                    controller={controller}
+                    delay={0}
+                >
+                    <TooltipContent<string>>
+                        {(state) => state.payload ?? "Empty"}
+                    </TooltipContent>
+                </TooltipRoot>
+            </>
+        );
+
+        await user.hover(screen.getByRole("button", { name: "Bold" }));
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Bold text");
+
+        await act(async () => {
+            controller.open({ payload: "Italic text" });
+        });
+        await waitFor(() => {
+            expect(screen.getByRole("tooltip")).toHaveTextContent("Italic text");
+        });
+    });
+
+    it("keeps motion enabled across hover leave and rapid re-enter cycles", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Tooltip
+                closeDelay={0}
+                content="Smooth tip"
+                delay={0}
+                reduceMotion={false}
+            >
+                <button type="button">Rapid hover</button>
+            </Tooltip>
+        );
+
+        const trigger = screen.getByRole("button", { name: "Rapid hover" });
+        await user.hover(trigger);
+        const firstTip = await screen.findByRole("tooltip");
+        expect(firstTip).toHaveTextContent("Smooth tip");
+
+        await user.unhover(trigger);
+        await user.hover(trigger);
+        const secondTip = await screen.findByRole("tooltip");
+        expect(secondTip).toHaveTextContent("Smooth tip");
+        expect(secondTip).not.toHaveAttribute("data-reduce-motion");
     });
 });

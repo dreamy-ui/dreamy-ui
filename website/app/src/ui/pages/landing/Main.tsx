@@ -2,10 +2,11 @@ import { Badge, Box, Button, Flex, Heading, HStack, Text } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
 import { m } from "motion/react";
 import { IoArrowForward } from "react-icons/io5";
-import { LuArrowRight, LuBot, LuSparkles } from "react-icons/lu";
+import { LuArrowRight, LuPalette, LuSparkles } from "react-icons/lu";
 import { Link as RouterLink, useLoaderData } from "react-router";
 import type { Route } from "rr/app/routes/+types/_index";
 import { Link } from "~/src/ui/global/Link";
+import { useThemeCustomizer } from "~/src/ui/global/ThemeCustomizerContext";
 import { LandingSnippet } from "./LandingSnippet";
 
 const capabilities = ["React 19", "Panda CSS", "100% TypeScript", "MCP + Skills"];
@@ -13,6 +14,7 @@ const capabilities = ["React 19", "Panda CSS", "100% TypeScript", "MCP + Skills"
 export default function Main() {
     const { version } = useLoaderData<Route.ComponentProps["loaderData"]>();
     const reduceMotion = useReducedMotion();
+    const { openCustomizer } = useThemeCustomizer();
 
     return (
         <Flex
@@ -135,18 +137,13 @@ export default function Main() {
                             Get Started
                         </Button>
                         <Button
-                            leftIcon={<LuBot />}
+                            leftIcon={<LuPalette />}
+                            onClick={openCustomizer}
                             px={6}
-                            render={
-                                <RouterLink
-                                    prefetch="intent"
-                                    to="/docs/ai-agents/mcp-server"
-                                />
-                            }
                             size={"xl"}
                             variant={"outline"}
                         >
-                            AI Agents Setup
+                            Make it yours
                         </Button>
                     </HStack>
                 </m.div>

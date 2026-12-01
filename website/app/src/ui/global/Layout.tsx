@@ -8,6 +8,7 @@ import HeroBackdrop from "~/src/ui/pages/landing/HeroBackdrop";
 import BlurryGradients from "./BlurryGradients";
 import Footer from "./Footer";
 import Header from "./Header";
+import ThemeCustomizerDrawer from "./ThemeCustomizerDrawer";
 import MobileMenu from "./mobile/MobileMenu";
 
 export default function AppLayout({ children }: PropsWithChildren) {
@@ -68,6 +69,8 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     setIsOpen={setIsMenuOpen}
                 />
             )}
+
+            <ThemeCustomizerDrawer />
         </>
     );
 }

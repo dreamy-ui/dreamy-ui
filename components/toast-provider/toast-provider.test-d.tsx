@@ -1,4 +1,4 @@
-import type { IToast } from "@dreamy-ui/react";
+import type { IToast, ToastContextType } from "@dreamy-ui/react";
 import type { ReactNode } from "react";
 import { assertType } from "vitest";
 import type { ToastProviderProps } from "./index";
@@ -44,3 +44,23 @@ assertType<ToastProviderProps>({
         position: "center"
     }
 });
+
+assertType<ToastProviderProps>({
+    children: null,
+    maxVisible: 4,
+    expanded: true,
+    shortcut: "alt+t",
+    pendingAnnouncement: "Working",
+    "aria-label": "Notifications",
+    debug: false
+});
+
+assertType<boolean>({} as ReturnType<ToastContextType["updateToast"]>);
+assertType<(id?: string) => void>({} as ToastContextType["removeToast"]);
+assertType<string>(
+    ({} as ToastContextType).promise(Promise.resolve("ok"), {
+        loading: "Saving...",
+        success: (val) => `Saved ${val}`,
+        error: "Failed"
+    })
+);

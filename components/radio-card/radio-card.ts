@@ -267,9 +267,11 @@ export const radioCard = defineSlotRecipe({
                             ? "{colors.primary.fg}"
                             : scheme === "secondary"
                               ? "{colors.secondary.fg}"
-                              : scheme === "success" || scheme === "warning" || scheme === "info"
-                                ? "black/87"
-                                : "white/87"
+                              : scheme === "success"
+                                ? "{colors.success.fg}"
+                                : scheme === "warning" || scheme === "info"
+                                  ? "black/87"
+                                  : "white/87"
                 };
             },
             "root"

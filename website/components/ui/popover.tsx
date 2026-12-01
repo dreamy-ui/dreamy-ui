@@ -6,9 +6,24 @@ import {
     PopoverClose as UiSdkPopoverClose,
     PopoverContent as UiSdkPopoverContent,
     PopoverDescription as UiSdkPopoverDescription,
+    PopoverShortcut as UiSdkPopoverShortcut,
     PopoverTitle as UiSdkPopoverTitle,
     PopoverTrigger as UiSdkPopoverTrigger,
-    type PopoverProps as UiSdkPopoverProps
+    type PopoverApi,
+    type PopoverArrowState,
+    type PopoverContentState,
+    type PopoverController,
+    type PopoverDismissReason,
+    type PopoverFinalFocus,
+    type PopoverInitialFocus,
+    type PopoverOpenChangeReason,
+    type PopoverOptions,
+    type PopoverPayloadChangeReason,
+    type PopoverPrimitive,
+    type PopoverProps as UiSdkPopoverProps,
+    type PopoverShortcutState,
+    type PopoverTriggerState,
+    createPopoverController
 } from "@ui-sdk/react/popover";
 import {
     type DreamyHostProps,
@@ -22,16 +37,48 @@ import {
     useReducedMotion,
     useUiSdkMotion
 } from "@dreamy-ui/react";
-import { Children, cloneElement, useCallback, useMemo, useState } from "react";
-import { type HTMLDreamyProps, createStyleContext, dreamy } from "styled-system/jsx";
+import {
+    Children,
+    cloneElement,
+    isValidElement,
+    useCallback,
+    useMemo,
+    useState
+} from "react";
+import { css, cx } from "styled-system/css";
+import {
+    type HTMLDreamyProps,
+    createStyleContext,
+    dreamy,
+    splitCssProps
+} from "styled-system/jsx";
 import type { PopoverVariantProps } from "styled-system/recipes";
 import { popover } from "styled-system/recipes";
 import { CloseButton as CloseButtonComponent, type CloseButtonProps } from "./close-button";
+import { Heading } from "./heading";
 import { MotionBox, type MotionBoxProps } from "./motion";
+import { Text, type TextProps } from "./text";
 import { mapUiSdkPositioning } from "./map-positioning";
 import { PopoverUiProvider, usePopoverUi } from "./popover-ui-context";
 
 const { withContext, withRootProvider } = createStyleContext(popover);
+
+export { createPopoverController };
+export type {
+    PopoverApi,
+    PopoverArrowState,
+    PopoverContentState,
+    PopoverController,
+    PopoverDismissReason,
+    PopoverFinalFocus,
+    PopoverInitialFocus,
+    PopoverOpenChangeReason,
+    PopoverOptions,
+    PopoverPayloadChangeReason,
+    PopoverPrimitive,
+    PopoverShortcutState,
+    PopoverTriggerState
+};
 
 export interface PopoverProps
     extends PopoverVariantProps,
@@ -257,9 +304,11 @@ export const Arrow = withContext(function PopoverArrow(props: PopoverArrowProps)
     );
 }, "arrow");
 
-type UiSdkPopoverContentProps = React.ComponentProps<typeof UiSdkPopoverContent>;
+type UiSdkPopoverContentComponentProps<Payload = unknown> = React.ComponentProps<
+    typeof UiSdkPopoverContent<Payload>
+>;
 type UiSdkPopoverContentPickedProps = Pick<
-    UiSdkPopoverContentProps,
+    UiSdkPopoverContentComponentProps,
     | "side"
     | "align"
     | "sideOffset"
@@ -271,13 +320,19 @@ type UiSdkPopoverContentPickedProps = Pick<
     | "initialFocus"
     | "finalFocus"
     | "keepMounted"
+    | "inline"
 >;
 
-export interface PopoverContentProps
-    extends DreamyHostProps<HTMLDreamyProps<"div">, UiSdkPopoverContentPickedProps, "children">,
+export interface PopoverContentProps<Payload = unknown>
+    extends DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            UiSdkPopoverContentPickedProps,
+            "children" | "render"
+        >,
         UiSdkPopoverContentPickedProps,
         StyleContextSlotProps {
-    children?: React.ReactNode;
+    render?: UiSdkPopoverContentComponentProps<Payload>["render"];
+    children?: React.ReactNode | ((state: PopoverContentState<Payload>) => React.ReactNode);
     rootProps?: {
         className?: string;
         style?: React.CSSProperties;
@@ -291,65 +346,69 @@ export interface PopoverContentProps
 }
 
 /**
- * Popover Content — the floating panel rendered in a portal.
+ * Popover Content — the floating panel rendered in the top layer.
  */
-export const Content: (props: PopoverContentProps) => React.JSX.Element = withContext(
-    function PopoverContent(props: PopoverContentProps) {
-    const {
-        children,
-        className,
-        style,
-        rootProps,
-        motionProps,
-        onAnimationComplete,
-        arrowProps,
-        side,
-        align,
-        sideOffset,
-        alignOffset,
-        collisionPadding,
-        arrowPadding,
-        anchor,
-        container,
-        initialFocus,
-        finalFocus,
-        keepMounted,
-        "data-slot": _dataSlot,
-        ...rest
-    } = props;
+export const Content = withContext(
+    function PopoverContent<Payload = unknown>(props: PopoverContentProps<Payload>) {
+        const {
+            children,
+            className,
+            style,
+            rootProps,
+            motionProps,
+            onAnimationComplete,
+            arrowProps,
+            side,
+            align,
+            sideOffset,
+            alignOffset,
+            collisionPadding,
+            arrowPadding,
+            anchor,
+            container,
+            initialFocus,
+            finalFocus,
+            keepMounted,
+            inline,
+            render,
+            "data-slot": _dataSlot,
+            ...rest
+        } = props;
 
-    const ui = usePopoverUi();
-    const { popover: popoverVariants } = useMotionVariants();
-    const mapped = mapUiSdkPositioning(ui.positioning);
+        const ui = usePopoverUi();
+        const { popover: popoverVariants } = useMotionVariants();
+        const mapped = mapUiSdkPositioning(ui.positioning);
 
-    const resolvedStyle: React.CSSProperties = {
-        ...(mapped.matchWidth ? { width: "var(--anchor-width)" } : {}),
-        ...rootProps?.style,
-        ...(style as React.CSSProperties | undefined)
-    };
+        const resolvedStyle: React.CSSProperties = {
+            ...(mapped.matchWidth ? { width: "var(--anchor-width)" } : {}),
+            ...rootProps?.style,
+            ...(style as React.CSSProperties | undefined)
+        };
 
-    return (
-        <UiSdkPopoverContent
-            {...(rest as unknown as React.ComponentProps<typeof UiSdkPopoverContent>)}
-            align={align ?? mapped.align}
-            alignOffset={alignOffset ?? mapped.alignOffset}
-            anchor={anchor ?? ui.anchor ?? undefined}
-            arrowPadding={arrowPadding ?? mapped.arrowPadding}
-            className={className as string | undefined}
-            collisionPadding={collisionPadding ?? mapped.collisionPadding}
-            container={container ?? ui.containerRef?.current ?? undefined}
-            data-reduce-motion={ui.reduceMotion ? "" : undefined}
-            finalFocus={finalFocus ?? ui.finalFocus}
-            initialFocus={initialFocus ?? ui.initialFocus}
-            keepMounted={keepMounted ?? ui.keepMounted}
-            render={(partProps, state) => {
+        const resolvedRender: UiSdkPopoverContentComponentProps<Payload>["render"] =
+            render ??
+            ((partProps, state) => {
                 const {
                     ref: partRef,
                     style: partStyle,
                     children: partChildren,
                     ...restPartProps
                 } = partProps as React.ComponentPropsWithRef<"div">;
-                const isOpen = (state as { open?: boolean })?.open ?? ui.motion.isOpen;
+                const contentState = state as PopoverContentState<Payload> | undefined;
+
+                if (contentState?.presentation === "sheet") {
+                    return (
+                        <div
+                            {...(restPartProps as React.ComponentProps<"div">)}
+                            ref={partRef}
+                            style={partStyle as React.CSSProperties | undefined}
+                        >
+                            {partChildren}
+                        </div>
+                    );
+                }
+
+                const isOpen = contentState?.open ?? ui.motion.isOpen;
 
                 return (
                     <MotionBox
@@ -373,18 +432,52 @@ export const Content: (props: PopoverContentProps) => React.JSX.Element = withCo
                         {partChildren}
                     </MotionBox>
                 );
-            }}
-            side={side ?? mapped.side}
-            sideOffset={sideOffset ?? mapped.sideOffset}
-            style={resolvedStyle}
-        >
-            {ui.hasArrow ? <Arrow {...arrowProps} /> : null}
-            {children}
-        </UiSdkPopoverContent>
-    );
-}, "content", { forwardProps: ["container"] } as never) as (
-    props: PopoverContentProps
-) => React.JSX.Element;
+            });
+
+        const contentChildren =
+            typeof children === "function"
+                ? (state: PopoverContentState<Payload>) => (
+                      <>
+                          {ui.hasArrow && state.presentation !== "sheet" ? (
+                              <Arrow {...arrowProps} />
+                          ) : null}
+                          {children(state)}
+                      </>
+                  )
+                : (
+                      <>
+                          {ui.hasArrow ? <Arrow {...arrowProps} /> : null}
+                          {children}
+                      </>
+                  );
+
+        return (
+            <UiSdkPopoverContent<Payload>
+                {...(rest as unknown as UiSdkPopoverContentComponentProps<Payload>)}
+                align={align ?? mapped.align}
+                alignOffset={alignOffset ?? mapped.alignOffset}
+                anchor={anchor ?? ui.anchor ?? undefined}
+                arrowPadding={arrowPadding ?? mapped.arrowPadding}
+                className={className as string | undefined}
+                collisionPadding={collisionPadding ?? mapped.collisionPadding}
+                container={container ?? ui.containerRef?.current ?? undefined}
+                data-reduce-motion={ui.reduceMotion ? "" : undefined}
+                finalFocus={finalFocus ?? ui.finalFocus}
+                initialFocus={initialFocus ?? ui.initialFocus}
+                inline={inline}
+                keepMounted={keepMounted ?? ui.keepMounted}
+                render={resolvedRender}
+                side={side ?? mapped.side}
+                sideOffset={sideOffset ?? mapped.sideOffset}
+                style={resolvedStyle}
+            >
+                {contentChildren}
+            </UiSdkPopoverContent>
+        );
+    },
+    "content",
+    { forwardProps: ["container", "inline"] } as never
+) as <Payload = unknown>(props: PopoverContentProps<Payload>) => React.JSX.Element | null;
 
 export interface PopoverHeaderProps extends HTMLDreamyProps<"header">, StyleContextSlotProps {
     children?: React.ReactNode;
@@ -404,6 +497,40 @@ export const Header = withContext(function PopoverHeader(props: PopoverHeaderPro
     );
 }, "header");
 
+type UiSdkPopoverTitleComponentProps = React.ComponentProps<typeof UiSdkPopoverTitle>;
+
+export interface PopoverTitleProps extends Omit<HTMLDreamyProps<"h2">, "children"> {
+    render?: UiSdkPopoverTitleComponentProps["render"];
+    children?: UiSdkPopoverTitleComponentProps["children"];
+}
+
+/**
+ * Popover Title — accessible heading (`aria-labelledby`).
+ */
+export function Title(props: PopoverTitleProps) {
+    const { children, className, style, render, ...rest } = props;
+    const [cssProps, domProps] = splitCssProps(rest);
+
+    return (
+        <UiSdkPopoverTitle
+            {...(domProps as unknown as UiSdkPopoverTitleComponentProps)}
+            className={cx(className as string | undefined, css(cssProps))}
+            render={
+                render ?? (
+                    <Heading
+                        as="h2"
+                        size="md"
+                        variant="heading"
+                    />
+                )
+            }
+            style={style as React.CSSProperties | undefined}
+        >
+            {children}
+        </UiSdkPopoverTitle>
+    );
+}
+
 export interface PopoverBodyProps extends HTMLDreamyProps<"div">, StyleContextSlotProps {
     children?: React.ReactNode;
 }
@@ -421,6 +548,32 @@ export const Body = withContext(function PopoverBody(props: PopoverBodyProps) {
         />
     );
 }, "body");
+
+type UiSdkPopoverDescriptionComponentProps = React.ComponentProps<typeof UiSdkPopoverDescription>;
+
+export interface PopoverDescriptionProps extends Omit<TextProps, "children"> {
+    render?: UiSdkPopoverDescriptionComponentProps["render"];
+    children?: UiSdkPopoverDescriptionComponentProps["children"];
+}
+
+/**
+ * Popover Description — accessible description (`aria-describedby`).
+ */
+export function Description(props: PopoverDescriptionProps) {
+    const { children, className, style, render, ...rest } = props;
+    const [cssProps, domProps] = splitCssProps(rest);
+
+    return (
+        <UiSdkPopoverDescription
+            {...(domProps as unknown as UiSdkPopoverDescriptionComponentProps)}
+            className={cx(className as string | undefined, css(cssProps))}
+            render={render ?? <Text as="p" />}
+            style={style as React.CSSProperties | undefined}
+        >
+            {children}
+        </UiSdkPopoverDescription>
+    );
+}
 
 export interface PopoverFooterProps extends HTMLDreamyProps<"footer"> {
     children?: React.ReactNode;
@@ -449,6 +602,73 @@ export const CloseButton = withContext(function PopoverCloseButton(props: Popove
     );
 }, "close");
 
+type UiSdkPopoverCloseComponentProps = React.ComponentProps<typeof UiSdkPopoverClose>;
+
+export interface PopoverCloseProps
+    extends Omit<HTMLDreamyProps<"button">, "children" | "className" | "style"> {
+    render?: UiSdkPopoverCloseComponentProps["render"];
+    children?: UiSdkPopoverCloseComponentProps["children"];
+    className?: UiSdkPopoverCloseComponentProps["className"];
+    style?: UiSdkPopoverCloseComponentProps["style"];
+}
+
+/**
+ * Popover Close — action button that closes the popover.
+ */
+export function Close(props: PopoverCloseProps) {
+    const { className, style, children, ...rest } = props;
+    const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: Record<string, never>) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
+
+    return (
+        <UiSdkPopoverClose
+            {...(domProps as unknown as UiSdkPopoverCloseComponentProps)}
+            className={resolvedClassName}
+            style={style}
+        >
+            {children}
+        </UiSdkPopoverClose>
+    );
+}
+
+type UiSdkPopoverShortcutComponentProps = React.ComponentProps<typeof UiSdkPopoverShortcut>;
+
+export interface PopoverShortcutProps
+    extends Omit<
+            UiSdkPopoverShortcutComponentProps,
+            keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
+        >,
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+    children?: UiSdkPopoverShortcutComponentProps["children"];
+    className?: UiSdkPopoverShortcutComponentProps["className"];
+    style?: UiSdkPopoverShortcutComponentProps["style"];
+}
+
+/**
+ * Popover Shortcut — displays a trigger's keyboard shortcut.
+ */
+export function Shortcut(props: PopoverShortcutProps) {
+    const { className, style, children, ...rest } = props;
+    const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: PopoverShortcutState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
+
+    return (
+        <UiSdkPopoverShortcut
+            {...(domProps as unknown as UiSdkPopoverShortcutComponentProps)}
+            className={resolvedClassName}
+            style={style}
+        >
+            {children}
+        </UiSdkPopoverShortcut>
+    );
+}
+
 /**
  * Popover Anchor — positioning reference element for the popover.
  */
@@ -474,14 +694,56 @@ export function Anchor(props: React.PropsWithChildren) {
     return cloneElement(child, { ref: anchorRef });
 }
 
+type UiSdkPopoverTriggerComponentProps = React.ComponentProps<typeof UiSdkPopoverTrigger>;
+
+export interface PopoverTriggerProps
+    extends Omit<UiSdkPopoverTriggerComponentProps, "className" | "style">,
+        Omit<
+            HTMLDreamyProps<"button">,
+            | keyof UiSdkPopoverTriggerComponentProps
+            | "children"
+            | "value"
+            | "defaultValue"
+            | "onChange"
+            | "className"
+            | "style"
+        > {
+    className?: UiSdkPopoverTriggerComponentProps["className"];
+    style?: UiSdkPopoverTriggerComponentProps["style"];
+}
+
 /**
  * Popover Trigger — opens the popover when activated.
  */
-export function Trigger(props: {
-    children: React.ReactNode;
-} & Omit<React.ComponentProps<typeof UiSdkPopoverTrigger>, "render" | "children">) {
-    const { children, ...rest } = props;
-    const child = Children.only(children) as React.ReactElement<Record<string, unknown>>;
+export function Trigger(props: PopoverTriggerProps) {
+    const { children, render, className, style, ...rest } = props;
+    const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: PopoverTriggerState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
-    return <UiSdkPopoverTrigger {...rest} render={child} />;
+    if (render === undefined && isValidElement(children)) {
+        const child = Children.only(children) as React.ReactElement<Record<string, unknown>>;
+
+        return (
+            <UiSdkPopoverTrigger
+                {...(domProps as unknown as UiSdkPopoverTriggerComponentProps)}
+                className={resolvedClassName}
+                render={child}
+                style={style}
+            />
+        );
+    }
+
+    return (
+        <UiSdkPopoverTrigger
+            {...(domProps as unknown as UiSdkPopoverTriggerComponentProps)}
+            className={resolvedClassName}
+            render={render}
+            style={style}
+        >
+            {children}
+        </UiSdkPopoverTrigger>
+    );
 }

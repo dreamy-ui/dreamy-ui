@@ -170,4 +170,92 @@ describe("ToastProvider", () => {
         await user.tab();
         expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
     });
+
+    it("supports id reuse, updateToast boolean return, removeToast() dismiss-all, and promise()", async () => {
+        let api: ReturnType<typeof useToast> | null = null;
+
+        function Capture() {
+            api = useToast();
+            return null;
+        }
+
+        render(
+            <ToastProvider
+                aria-label="Custom alerts"
+                expanded
+                shortcut="alt+t"
+            >
+                <Capture />
+            </ToastProvider>
+        );
+
+        let reusedId = "";
+        act(() => {
+            reusedId = api!.toast({
+                id: "sync-job",
+                title: "Syncing 0%",
+                duration: Number.POSITIVE_INFINITY
+            });
+            api!.toast({
+                id: "sync-job",
+                title: "Syncing 100%",
+                duration: Number.POSITIVE_INFINITY
+            });
+        });
+
+        expect(reusedId).toBe("sync-job");
+        await waitFor(() => {
+            expect(screen.getByText("Syncing 100%")).toBeInTheDocument();
+        });
+        expect(screen.queryByText("Syncing 0%")).not.toBeInTheDocument();
+
+        let updatedExisting = false;
+        let updatedMissing = true;
+        act(() => {
+            updatedExisting = api!.updateToast("sync-job", { title: "Done" });
+            updatedMissing = api!.updateToast("non-existent", { title: "Nope" });
+        });
+        expect(updatedExisting).toBe(true);
+        expect(updatedMissing).toBe(false);
+
+        const region = document.body.querySelector('[data-slot="toast-region"][aria-label="Custom alerts"]');
+        expect(region).toBeInTheDocument();
+        expect(region).toHaveAttribute("data-expanded");
+        expect(region).toHaveAttribute("aria-keyshortcuts", "Alt+T");
+
+        let resolveDeferred!: (v: string) => void;
+        const deferred = new Promise<string>((resolve) => {
+            resolveDeferred = resolve;
+        });
+
+        act(() => {
+            api!.promise(deferred, {
+                loading: "Uploading...",
+                success: (file) => `Uploaded ${file}`,
+                error: "Upload failed"
+            });
+        });
+
+        await waitFor(() => {
+            expect(screen.getByText("Uploading...")).toBeInTheDocument();
+        });
+
+        await act(async () => {
+            resolveDeferred("report.pdf");
+            await deferred;
+        });
+
+        await waitFor(() => {
+            expect(screen.getByText("Uploaded report.pdf")).toBeInTheDocument();
+        });
+
+        act(() => {
+            api!.removeToast();
+        });
+
+        await waitFor(() => {
+            expect(screen.queryByText("Done")).not.toBeInTheDocument();
+            expect(screen.queryByText("Uploaded report.pdf")).not.toBeInTheDocument();
+        });
+    });
 });

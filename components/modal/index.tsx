@@ -293,6 +293,8 @@ export interface ModalContentProps<Payload = unknown>
             "children" | "render"
         >,
         StyleContextSlotProps {
+    className?: UiSdkDialogContentComponentProps<Payload>["className"];
+    style?: UiSdkDialogContentComponentProps<Payload>["style"];
     render?: UiSdkDialogContentComponentProps<Payload>["render"];
     children?: ReactNode | ((state: DialogContentState<Payload>) => ReactNode);
 }
@@ -386,7 +388,7 @@ export const Content = withContext(
         );
     },
     "content",
-    { forwardProps: ["container"] } as never
+    { forwardProps: ["container", "inline"] } as never
 ) as <Payload = unknown>(props: ModalContentProps<Payload>) => React.JSX.Element | null;
 
 export interface ModalHeaderProps extends Omit<HTMLDreamyProps<"header">, "children">, StyleContextSlotProps {
@@ -577,8 +579,12 @@ export function Close(props: ModalCloseProps) {
 type UiSdkDialogShortcutComponentProps = React.ComponentProps<typeof UiSdkDialogShortcut>;
 
 export interface ModalShortcutProps
-    extends Omit<UiSdkDialogShortcutComponentProps, "className" | "style">,
+    extends Omit<
+            UiSdkDialogShortcutComponentProps,
+            keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
+        >,
         Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+    children?: UiSdkDialogShortcutComponentProps["children"];
     className?: UiSdkDialogShortcutComponentProps["className"];
     style?: UiSdkDialogShortcutComponentProps["style"];
 }

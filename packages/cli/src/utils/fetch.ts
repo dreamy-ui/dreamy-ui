@@ -20,21 +20,38 @@ const env = processEnvSchema.parse({
 
 const agent = env.HTTPS_PROXY ? new HttpsProxyAgent(env.HTTPS_PROXY) : undefined;
 
+async function fetchJson(url: string, retries = 3): Promise<unknown> {
+	let lastError: unknown;
+	for (let attempt = 0; attempt < retries; attempt++) {
+		try {
+			const res = await fetch(url, { agent });
+			if (!res.ok) {
+				throw new Error(`HTTP ${res.status} fetching ${url}`);
+			}
+			const text = await res.text();
+			if (!text.trim()) {
+				throw new SyntaxError(`Empty response body from ${url}`);
+			}
+			return JSON.parse(text);
+		} catch (error) {
+			lastError = error;
+			if (attempt < retries - 1) {
+				await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+			}
+		}
+	}
+	throw lastError;
+}
+
 export async function fetchCompositions() {
-	const res = await fetch(`${env.REGISTRY_URL}/components/index.json`, {
-		agent
-	});
-	const json = await res.json();
+	const json = await fetchJson(`${env.REGISTRY_URL}/components/index.json`);
 	return compositionIndexSchema.parse(json);
 }
 
 export async function fetchComposition(id: string) {
 	try {
 		const compositionId = normalizeCompositionId(id);
-		const res = await fetch(`${env.REGISTRY_URL}/components/${compositionId}.json`, {
-			agent
-		});
-		const json = await res.json();
+		const json = await fetchJson(`${env.REGISTRY_URL}/components/${compositionId}.json`);
 		return compositionFileSchema.parse(json);
 	} catch (error) {
 		throw new Error(
@@ -46,10 +63,7 @@ export async function fetchComposition(id: string) {
 // Recipe-related functions
 export async function fetchRecipes() {
 	try {
-		const res = await fetch(`${env.REGISTRY_URL}/recipes/index.json`, {
-			agent
-		});
-		const json = await res.json();
+		const json = await fetchJson(`${env.REGISTRY_URL}/recipes/index.json`);
 		return json as Array<{ type: string; id: string; file: string }>;
 	} catch (error) {
 		console.warn("Failed to fetch recipes from registry");
@@ -60,10 +74,7 @@ export async function fetchRecipes() {
 // Pattern-related functions
 export async function fetchPatterns() {
 	try {
-		const res = await fetch(`${env.REGISTRY_URL}/patterns/index.json`, {
-			agent
-		});
-		const json = await res.json();
+		const json = await fetchJson(`${env.REGISTRY_URL}/patterns/index.json`);
 		return json as Array<{ type: string; id: string; file: string }>;
 	} catch (error) {
 		console.warn("Failed to fetch patterns from registry");
@@ -73,10 +84,7 @@ export async function fetchPatterns() {
 
 export async function fetchRecipe(id: string): Promise<RecipeFile | null> {
 	try {
-		const res = await fetch(`${env.REGISTRY_URL}/recipes/${id}.json`, {
-			agent
-		});
-		const json = await res.json();
+		const json = await fetchJson(`${env.REGISTRY_URL}/recipes/${id}.json`);
 		return recipeFileSchema.parse(json);
 	} catch (error) {
 		console.warn(`Failed to fetch recipe "${id}" from registry`);
@@ -86,10 +94,7 @@ export async function fetchRecipe(id: string): Promise<RecipeFile | null> {
 
 export async function fetchPattern(id: string): Promise<PatternFile | null> {
 	try {
-		const res = await fetch(`${env.REGISTRY_URL}/patterns/${id}.json`, {
-			agent
-		});
-		const json = await res.json();
+		const json = await fetchJson(`${env.REGISTRY_URL}/patterns/${id}.json`);
 		return patternFileSchema.parse(json);
 	} catch (error) {
 		console.warn(`Failed to fetch pattern "${id}" from registry`);

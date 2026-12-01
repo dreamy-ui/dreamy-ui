@@ -21,16 +21,32 @@ import {
     DialogShortcut as UiSdkDialogShortcut,
     DialogTitle as UiSdkDialogTitle,
     DialogTrigger as UiSdkDialogTrigger,
-    type DialogContentProps as UiSdkDialogContentProps,
+    type DialogApi,
+    type DialogBackdropState,
+    type DialogCloseActionDetails,
+    type DialogCloseProps,
+    type DialogCloseState,
+    type DialogContentProps,
+    type DialogContentState,
+    type DialogController,
+    type DialogDismissAttemptDetails,
+    type DialogDismissReason,
+    type DialogFinalFocus,
+    type DialogInitialFocus,
+    type DialogOpenChangeDetails,
+    type DialogOpenChangeReason,
     type DialogOptions,
-    type DialogShortcutProps as UiSdkDialogShortcutProps,
-    type DialogTriggerProps as UiSdkDialogTriggerProps,
+    type DialogPayloadChangeReason,
+    type DialogPrimitive,
+    type DialogShortcutProps,
+    type DialogShortcutState,
+    type DialogTriggerProps,
+    type DialogTriggerState,
     createDialogController
 } from "@ui-sdk/react/dialog";
 import type React from "react";
 import {
     type CSSProperties,
-    type ReactElement,
     type ReactNode,
     createContext,
     useContext,
@@ -52,6 +68,29 @@ import { Text, type TextProps } from "./text";
 const { withContext, withRootProvider } = createStyleContext(modal);
 
 export { createDialogController };
+export type {
+    DialogApi,
+    DialogBackdropState,
+    DialogCloseActionDetails,
+    DialogCloseProps,
+    DialogCloseState,
+    DialogContentProps,
+    DialogContentState,
+    DialogController,
+    DialogDismissAttemptDetails,
+    DialogDismissReason,
+    DialogFinalFocus,
+    DialogInitialFocus,
+    DialogOpenChangeDetails,
+    DialogOpenChangeReason,
+    DialogOptions,
+    DialogPayloadChangeReason,
+    DialogPrimitive,
+    DialogShortcutProps,
+    DialogShortcutState,
+    DialogTriggerProps,
+    DialogTriggerState
+};
 
 export type ModalScrollBehavior = "inside" | "outside";
 
@@ -133,11 +172,23 @@ export const Root = withRootProvider(function ModalRoot(props: ModalProps) {
     );
 });
 
+type UiSdkDialogTriggerComponentProps = React.ComponentProps<typeof UiSdkDialogTrigger>;
+
 export interface ModalTriggerProps
-    extends UiSdkDialogTriggerProps,
-        Omit<HTMLDreamyProps<"button">, "children" | "disabled" | "value" | "defaultValue" | "onChange"> {
-    render?: ReactElement;
-    children?: ReactNode;
+    extends Omit<UiSdkDialogTriggerComponentProps, "className" | "style">,
+        Omit<
+            HTMLDreamyProps<"button">,
+            | keyof UiSdkDialogTriggerComponentProps
+            | "children"
+            | "disabled"
+            | "value"
+            | "defaultValue"
+            | "onChange"
+            | "className"
+            | "style"
+        > {
+    className?: UiSdkDialogTriggerComponentProps["className"];
+    style?: UiSdkDialogTriggerComponentProps["style"];
 }
 
 /**
@@ -146,104 +197,42 @@ export interface ModalTriggerProps
 export function Trigger(props: ModalTriggerProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DialogTriggerState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDialogTrigger
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogTrigger>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDialogTriggerComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDialogTrigger>
     );
 }
 
-export interface ModalOverlayProps extends Omit<HTMLDreamyProps<"div">, "children">, StyleContextSlotProps {
-    children?: ReactNode;
+type UiSdkDialogBackdropComponentProps = React.ComponentProps<typeof UiSdkDialogBackdrop>;
+
+export interface ModalOverlayProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        StyleContextSlotProps {
+    render?: UiSdkDialogBackdropComponentProps["render"];
+    children?: UiSdkDialogBackdropComponentProps["children"];
 }
 
 /**
  * Modal Overlay — backdrop scrim behind the dialog content.
  */
 export const Overlay = withContext(function ModalOverlay(props: ModalOverlayProps) {
-    const { className, style, children, "data-slot": _dataSlot, ...rest } = props;
+    const { className, style, children, render, "data-slot": _dataSlot, ...rest } = props;
     const { reduceMotion, motion } = useModalUi();
     const { overlay } = useMotionVariants();
     const transition = useDefaultTransition();
     const [cssProps, domProps] = splitCssProps(rest);
 
-    return (
-        <UiSdkDialogBackdrop
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogBackdrop>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            data-reduce-motion={reduceMotion ? "" : undefined}
-            render={(partProps, state) => {
-                const {
-                    ref: partRef,
-                    style: partStyle,
-                    children: partChildren,
-                    ...restPartProps
-                } = partProps as React.ComponentPropsWithRef<"div">;
-                const isOpen = (state as { open?: boolean })?.open ?? motion.isOpen;
-
-                return (
-                    <MotionBox
-                        {...(restPartProps as Record<string, unknown>)}
-                        animate={isOpen ? "animate" : "exit"}
-                        initial={reduceMotion ? false : "initial"}
-                        onAnimationComplete={() => {
-                            if (!isOpen) {
-                                motion.notifyAnimationComplete("overlay");
-                            }
-                        }}
-                        ref={mergeMotionRefs(partRef, (el) => {
-                            motion.register("overlay", el as HTMLElement | null);
-                        })}
-                        style={partStyle as CSSProperties | undefined}
-                        transition={transition}
-                        variants={transformReducedMotion(overlay, reduceMotion)}
-                    >
-                        {partChildren}
-                    </MotionBox>
-                );
-            }}
-            style={style as CSSProperties | undefined}
-        >
-            {children}
-        </UiSdkDialogBackdrop>
-    );
-}, "overlay");
-
-export interface ModalContentProps
-    extends UiSdkDialogContentProps,
-        DreamyHostProps<HTMLDreamyProps<"div">, UiSdkDialogContentProps>,
-        StyleContextSlotProps {
-    render?: ReactElement;
-    children?: ReactNode;
-}
-
-/**
- * Modal Content — dialog surface, top-layer stacking, and focus scope.
- */
-export const Content = withContext(function ModalContent(props: ModalContentProps) {
-    const {
-        className,
-        style,
-        children,
-        initialFocus,
-        finalFocus,
-        keepMounted,
-        container,
-        render,
-        "data-slot": _dataSlot,
-        ...rest
-    } = props;
-    const { scrollBehavior, reduceMotion, motion } = useModalUi();
-    const { modal: modalVariants } = useMotionVariants();
-    const transition = useDefaultTransition();
-    const [cssProps, domProps] = splitCssProps(rest);
-
-    const resolvedRender: React.ComponentProps<typeof UiSdkDialogContent>["render"] =
+    const resolvedRender: UiSdkDialogBackdropComponentProps["render"] =
         render ??
         ((partProps, state) => {
             const {
@@ -252,47 +241,155 @@ export const Content = withContext(function ModalContent(props: ModalContentProp
                 children: partChildren,
                 ...restPartProps
             } = partProps as React.ComponentPropsWithRef<"div">;
-            const isOpen = (state as { open?: boolean })?.open ?? motion.isOpen;
+            const isOpen = (state as DialogBackdropState | undefined)?.open ?? motion.isOpen;
 
             return (
-                <MotionFlex
+                <MotionBox
                     {...(restPartProps as Record<string, unknown>)}
                     animate={isOpen ? "animate" : "exit"}
                     initial={reduceMotion ? false : "initial"}
                     onAnimationComplete={() => {
                         if (!isOpen) {
-                            motion.notifyAnimationComplete("content");
+                            motion.notifyAnimationComplete("overlay");
                         }
                     }}
                     ref={mergeMotionRefs(partRef, (el) => {
-                        motion.register("content", el as HTMLElement | null);
+                        motion.register("overlay", el as HTMLElement | null);
                     })}
                     style={partStyle as CSSProperties | undefined}
                     transition={transition}
-                    variants={transformReducedMotion(modalVariants, reduceMotion)}
+                    variants={transformReducedMotion(overlay, reduceMotion)}
                 >
                     {partChildren}
-                </MotionFlex>
+                </MotionBox>
             );
         });
 
     return (
-        <UiSdkDialogContent
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogContent>)}
+        <UiSdkDialogBackdrop
+            {...(domProps as unknown as UiSdkDialogBackdropComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            container={container}
             data-reduce-motion={reduceMotion ? "" : undefined}
-            data-scroll-behavior={scrollBehavior}
-            finalFocus={finalFocus}
-            initialFocus={initialFocus}
-            keepMounted={keepMounted}
             render={resolvedRender}
             style={style as CSSProperties | undefined}
         >
             {children}
-        </UiSdkDialogContent>
+        </UiSdkDialogBackdrop>
     );
-}, "content");
+}, "overlay");
+
+type UiSdkDialogContentComponentProps<Payload = unknown> = React.ComponentProps<
+    typeof UiSdkDialogContent<Payload>
+>;
+
+export interface ModalContentProps<Payload = unknown>
+    extends Omit<
+            UiSdkDialogContentComponentProps<Payload>,
+            "children" | "className" | "style" | "render"
+        >,
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            UiSdkDialogContentComponentProps<Payload>,
+            "children" | "render"
+        >,
+        StyleContextSlotProps {
+    className?: UiSdkDialogContentComponentProps<Payload>["className"];
+    style?: UiSdkDialogContentComponentProps<Payload>["style"];
+    render?: UiSdkDialogContentComponentProps<Payload>["render"];
+    children?: ReactNode | ((state: DialogContentState<Payload>) => ReactNode);
+}
+
+/**
+ * Modal Content — dialog surface, top-layer stacking, and focus scope.
+ */
+export const Content = withContext(
+    function ModalContent<Payload = unknown>(props: ModalContentProps<Payload>) {
+        const {
+            className,
+            style,
+            children,
+            initialFocus,
+            finalFocus,
+            keepMounted,
+            inline,
+            container,
+            render,
+            "data-slot": _dataSlot,
+            ...rest
+        } = props;
+        const { scrollBehavior, reduceMotion, motion } = useModalUi();
+        const { modal: modalVariants } = useMotionVariants();
+        const transition = useDefaultTransition();
+        const [cssProps, domProps] = splitCssProps(rest);
+
+        const resolvedRender: UiSdkDialogContentComponentProps<Payload>["render"] =
+            render ??
+            ((partProps, state) => {
+                const {
+                    ref: partRef,
+                    style: partStyle,
+                    children: partChildren,
+                    ...restPartProps
+                } = partProps as React.ComponentPropsWithRef<"div">;
+                const contentState = state as DialogContentState<Payload> | undefined;
+
+                if (contentState?.presentation === "sheet") {
+                    return (
+                        <div
+                            {...(restPartProps as React.ComponentProps<"div">)}
+                            ref={partRef}
+                            style={partStyle as CSSProperties | undefined}
+                        >
+                            {partChildren}
+                        </div>
+                    );
+                }
+
+                const isOpen = contentState?.open ?? motion.isOpen;
+
+                return (
+                    <MotionFlex
+                        {...(restPartProps as Record<string, unknown>)}
+                        animate={isOpen ? "animate" : "exit"}
+                        initial={reduceMotion ? false : "initial"}
+                        onAnimationComplete={() => {
+                            if (!isOpen) {
+                                motion.notifyAnimationComplete("content");
+                            }
+                        }}
+                        ref={mergeMotionRefs(partRef, (el) => {
+                            motion.register("content", el as HTMLElement | null);
+                        })}
+                        style={partStyle as CSSProperties | undefined}
+                        transition={transition}
+                        variants={transformReducedMotion(modalVariants, reduceMotion)}
+                    >
+                        {partChildren}
+                    </MotionFlex>
+                );
+            });
+
+        return (
+            <UiSdkDialogContent<Payload>
+                {...(domProps as unknown as UiSdkDialogContentComponentProps<Payload>)}
+                className={cx(className as string | undefined, css(cssProps))}
+                container={container}
+                data-reduce-motion={reduceMotion ? "" : undefined}
+                data-scroll-behavior={scrollBehavior}
+                finalFocus={finalFocus}
+                initialFocus={initialFocus}
+                inline={inline}
+                keepMounted={keepMounted}
+                render={resolvedRender}
+                style={style as CSSProperties | undefined}
+            >
+                {children}
+            </UiSdkDialogContent>
+        );
+    },
+    "content",
+    { forwardProps: ["container", "inline"] } as never
+) as <Payload = unknown>(props: ModalContentProps<Payload>) => React.JSX.Element | null;
 
 export interface ModalHeaderProps extends Omit<HTMLDreamyProps<"header">, "children">, StyleContextSlotProps {
     children?: ReactNode;
@@ -327,27 +424,32 @@ export const Header = withContext(function ModalHeader(props: ModalHeaderProps) 
     );
 }, "header");
 
+type UiSdkDialogTitleComponentProps = React.ComponentProps<typeof UiSdkDialogTitle>;
+
 export interface ModalTitleProps extends Omit<HTMLDreamyProps<"h2">, "children"> {
-    children?: ReactNode;
+    render?: UiSdkDialogTitleComponentProps["render"];
+    children?: UiSdkDialogTitleComponentProps["children"];
 }
 
 /**
  * Modal Title — explicit dialog heading (`aria-labelledby`).
  */
 export function Title(props: ModalTitleProps) {
-    const { children, className, style, ...rest } = props;
+    const { children, className, style, render, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkDialogTitle
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogTitle>)}
+            {...(domProps as unknown as UiSdkDialogTitleComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
             render={
-                <Heading
-                    as="h2"
-                    size="lg"
-                    variant="heading"
-                />
+                render ?? (
+                    <Heading
+                        as="h2"
+                        size="lg"
+                        variant="heading"
+                    />
+                )
             }
             style={style as CSSProperties | undefined}
         >
@@ -386,20 +488,25 @@ export const Body = withContext(function ModalBody(props: ModalBodyProps) {
     );
 }, "body");
 
-export interface ModalDescriptionProps extends TextProps {}
+type UiSdkDialogDescriptionComponentProps = React.ComponentProps<typeof UiSdkDialogDescription>;
+
+export interface ModalDescriptionProps extends Omit<TextProps, "children"> {
+    render?: UiSdkDialogDescriptionComponentProps["render"];
+    children?: UiSdkDialogDescriptionComponentProps["children"];
+}
 
 /**
  * Modal Description — explicit accessible description (`aria-describedby`).
  */
 export function Description(props: ModalDescriptionProps) {
-    const { children, className, style, ...rest } = props;
+    const { children, className, style, render, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkDialogDescription
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogDescription>)}
+            {...(domProps as unknown as UiSdkDialogDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={<Text as="p" />}
+            render={render ?? <Text as="p" />}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -435,12 +542,16 @@ export const CloseButton = withContext(function ModalCloseButton(props: ModalClo
     );
 }, "close");
 
+type UiSdkDialogCloseComponentProps = React.ComponentProps<typeof UiSdkDialogClose>;
+
 export interface ModalCloseProps
-    extends Omit<HTMLDreamyProps<"button">, "children" | "value"> {
-    action?: React.ComponentProps<typeof UiSdkDialogClose>["action"];
+    extends Omit<HTMLDreamyProps<"button">, "children" | "value" | "className" | "style"> {
+    action?: UiSdkDialogCloseComponentProps["action"];
     value?: string;
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: UiSdkDialogCloseComponentProps["render"];
+    children?: UiSdkDialogCloseComponentProps["children"];
+    className?: UiSdkDialogCloseComponentProps["className"];
+    style?: UiSdkDialogCloseComponentProps["style"];
 }
 
 /**
@@ -449,22 +560,33 @@ export interface ModalCloseProps
 export function Close(props: ModalCloseProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DialogCloseState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDialogClose
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogClose>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDialogCloseComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDialogClose>
     );
 }
 
+type UiSdkDialogShortcutComponentProps = React.ComponentProps<typeof UiSdkDialogShortcut>;
+
 export interface ModalShortcutProps
-    extends UiSdkDialogShortcutProps,
-        Omit<HTMLDreamyProps<"span">, "children"> {
-    children?: ReactNode;
+    extends Omit<
+            UiSdkDialogShortcutComponentProps,
+            keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
+        >,
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+    children?: UiSdkDialogShortcutComponentProps["children"];
+    className?: UiSdkDialogShortcutComponentProps["className"];
+    style?: UiSdkDialogShortcutComponentProps["style"];
 }
 
 /**
@@ -473,12 +595,16 @@ export interface ModalShortcutProps
 export function Shortcut(props: ModalShortcutProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DialogShortcutState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDialogShortcut
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDialogShortcut>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDialogShortcutComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDialogShortcut>

@@ -2,7 +2,19 @@ import type { ChangeDetails } from "@ui-sdk/core";
 import type { TooltipOpenChangeReason } from "@ui-sdk/react/tooltip";
 import type { ReactNode } from "react";
 import { assertType } from "vitest";
-import type { TooltipProps } from "./index";
+import {
+    type TooltipArrowProps,
+    type TooltipContentProps,
+    type TooltipContentState,
+    type TooltipController,
+    type TooltipProps,
+    type TooltipRootProps,
+    type TooltipShortcutProps,
+    type TooltipState,
+    type TooltipTriggerProps,
+    type TooltipTriggerState,
+    createTooltipController
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 
@@ -106,4 +118,33 @@ assertType<TooltipProps>({
     children: "x",
     // @ts-expect-error positioning expects an object
     positioning: "top"
+});
+
+const _tooltipController = createTooltipController<string>();
+assertType<TooltipController<string>>(_tooltipController);
+assertType<TooltipState>({} as TooltipState);
+
+assertType<TooltipRootProps>({
+    shortcut: "mod+s",
+    controller: _tooltipController
+});
+
+assertType<TooltipTriggerProps>({
+    controller: _tooltipController,
+    payload: "Save",
+    children: (state: TooltipTriggerState) => (state.open ? "Open" : "Closed")
+});
+
+assertType<TooltipContentProps<string>>({
+    hasArrow: true,
+    children: (state: TooltipContentState<string>) => state.payload
+});
+
+assertType<TooltipArrowProps>({
+    render: <div />
+});
+
+assertType<TooltipShortcutProps>({
+    shortcut: "mod+s",
+    children: (state) => state.text
 });

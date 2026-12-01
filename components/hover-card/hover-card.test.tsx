@@ -1,5 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import * as HoverCard from "./index";
@@ -142,5 +143,68 @@ describe("HoverCard", () => {
 
         await user.hover(screen.getByRole("link", { name: "Disabled link" }));
         expect(screen.queryByText("Hidden preview")).not.toBeInTheDocument();
+    });
+
+    it("supports createHoverCardController, plain text Trigger with href, container, and intact data-slot", async () => {
+        const user = userEvent.setup();
+        type Person = { name: string; bio: string };
+        const controller = HoverCard.createHoverCardController<Person>();
+
+        function Fixture() {
+            const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
+            return (
+                <>
+                    <div
+                        data-testid="hc-container"
+                        ref={setContainer}
+                    />
+                    <HoverCard.Trigger
+                        controller={controller}
+                        href="https://example.com/hollis"
+                        payload={{ name: "Hollis", bio: "Design engineer" }}
+                    >
+                        @hollis
+                    </HoverCard.Trigger>
+                    <HoverCard.Root
+                        closeDelay={0}
+                        controller={controller}
+                        delay={0}
+                    >
+                        <HoverCard.Content<Person>
+                            container={container}
+                            data-testid="hc-content"
+                        >
+                            {(state) => (
+                                <>
+                                    <HoverCard.Header>{state.payload?.name}</HoverCard.Header>
+                                    <HoverCard.Body>{state.payload?.bio}</HoverCard.Body>
+                                </>
+                            )}
+                        </HoverCard.Content>
+                    </HoverCard.Root>
+                </>
+            );
+        }
+
+        render(<Fixture />);
+
+        const link = screen.getByRole("link", { name: "@hollis" });
+        expect(link).toHaveAttribute("href", "https://example.com/hollis");
+
+        await user.hover(link);
+
+        const content = await screen.findByTestId("hc-content");
+        expect(content).toHaveAttribute("data-slot", "hover-card-content");
+        expect(screen.getByTestId("hc-container")).toContainElement(content);
+        expect(screen.getByText("Design engineer")).toBeInTheDocument();
+        expect(document.querySelector("[data-slot='hover-card-arrow']")).toBeTruthy();
+
+        await act(async () => {
+            controller.close();
+        });
+        await waitFor(() => {
+            expect(screen.queryByText("Design engineer")).not.toBeInTheDocument();
+        });
     });
 });

@@ -4,6 +4,7 @@ import { getColorModeHTMLProps, getSSRColorMode } from "@dreamy-ui/react/rsc";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 import type { Route } from "./+types/root";
 import "./index.css";
+import "./fonts";
 import domMax from "./features";
 import {
     prefetchCacheControlHeaderMiddleware,
@@ -12,8 +13,14 @@ import {
     timingsMiddleware
 } from "./src/.server/middlewares";
 import { getServerCookie } from "./src/functions/cookies";
+import {
+    THEME_CUSTOMIZER_COOKIE,
+    buildRuntimeThemeCss,
+    parseThemeCustomizerCookie
+} from "./src/theme/presets";
 import GlobalContextProvider from "./src/ui/global/GlobalContext";
 import AppLayout from "./src/ui/global/Layout";
+import { ThemeCustomizerProvider } from "./src/ui/global/ThemeCustomizerContext";
 
 export const middleware = [
     redirectsMiddleware,
@@ -47,10 +54,16 @@ export function links() {
 }
 
 export function loader({ request }: Route.LoaderArgs) {
+    const customTheme = parseThemeCustomizerCookie(
+        getServerCookie(THEME_CUSTOMIZER_COOKIE, request)
+    );
+
     return {
         colorMode: getSSRColorMode(request),
         isMac: getServerCookie("isMac", request) === "true",
-        pm: getServerCookie("pm", request)
+        pm: getServerCookie("pm", request),
+        customTheme,
+        initialThemeCss: buildRuntimeThemeCss(customTheme)
     };
 }
 
@@ -61,7 +74,8 @@ export function shouldRevalidate() {
 const motionFeatures = domMax;
 
 export function Layout({ children }: { children: React.ReactNode }) {
-    const { colorMode } = useRouteLoaderData<Route.ComponentProps["loaderData"]>("root") ?? {};
+    const { colorMode, initialThemeCss } =
+        useRouteLoaderData<Route.ComponentProps["loaderData"]>("root") ?? {};
 
     return (
         <html
@@ -82,6 +96,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 />
                 <Meta />
                 <Links />
+                <style
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: generated strictly from validated allow-listed theme presets
+                    dangerouslySetInnerHTML={{ __html: initialThemeCss ?? "" }}
+                    id="dreamy-runtime-theme"
+                    suppressHydrationWarning
+                />
             </head>
             <body>
                 <DreamyProvider
@@ -92,7 +112,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 >
                     <ToastProvider>
                         <GlobalContextProvider>
-                            <AppLayout>{children}</AppLayout>
+                            <ThemeCustomizerProvider>
+                                <AppLayout>{children}</AppLayout>
+                            </ThemeCustomizerProvider>
                         </GlobalContextProvider>
                     </ToastProvider>
                 </DreamyProvider>

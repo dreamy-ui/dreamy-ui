@@ -1,10 +1,24 @@
+import type { ChangeDetails } from "@ui-sdk/core";
 import { assertType } from "vitest";
 import type {
+    CalendarController,
+    CalendarDayState,
+    CalendarFocusedChangeReason,
+    CalendarMonthChangeReason,
+    CalendarValueChangeReason,
+    CalendarWeekdayState,
+    DateMatcher,
+    DateMatchers,
     DatePickerAIOProps,
+    DatePickerCalendarProps,
     DatePickerContentProps,
     DatePickerInputProps,
-    DatePickerRootProps
+    DatePickerPresetProps,
+    DatePickerRootProps,
+    ISOMonth,
+    WeekStartsOn
 } from "./index";
+import { createCalendarController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -18,8 +32,26 @@ assertType<string | undefined>({} as DatePickerRootProps["dateFormat"]);
 assertType<string | undefined>({} as DatePickerRootProps["placeholder"]);
 assertType<Date | undefined>({} as DatePickerRootProps["minDate"]);
 assertType<Date | undefined>({} as DatePickerRootProps["maxDate"]);
-assertType<0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined>({} as DatePickerRootProps["weekStartsOn"]);
+assertType<WeekStartsOn | undefined>({} as DatePickerRootProps["weekStartsOn"]);
+assertType<ISOMonth | undefined>({} as DatePickerRootProps["month"]);
+assertType<ISOMonth | undefined>({} as DatePickerRootProps["defaultMonth"]);
+assertType<
+    ((month: ISOMonth, details: ChangeDetails<CalendarMonthChangeReason>) => void) | undefined
+>({} as DatePickerRootProps["onMonthChange"]);
+assertType<DateMatchers | undefined>({} as DatePickerRootProps["unavailable"]);
+assertType<boolean | undefined>({} as DatePickerRootProps["deselectable"]);
+assertType<number | undefined>({} as DatePickerRootProps["months"]);
+assertType<"month" | "page" | undefined>({} as DatePickerRootProps["pageBy"]);
+assertType<CalendarController | undefined>({} as DatePickerRootProps["controller"]);
+assertType<boolean | undefined>({} as DatePickerRootProps["closeOnSelect"]);
+assertType<boolean | undefined>({} as DatePickerRootProps["dismissible"]);
+assertType<string | undefined>({} as DatePickerRootProps["name"]);
+assertType<string | undefined>({} as DatePickerRootProps["form"]);
+assertType<boolean | undefined>({} as DatePickerRootProps["required"]);
+assertType<Date>({} as DatePickerPresetProps["value"]);
 
+const _controller: CalendarController = createCalendarController();
+const _matcher: DateMatcher = { weekday: [0, 6] };
 const _size: DatePickerRootProps["size"] = "md";
 
 type _HasValueProps = ExpectTrue<
@@ -74,7 +106,9 @@ void (
     _size &&
     _inputGroupProps &&
     _contentProps &&
-    _aioContentProps
+    _aioContentProps &&
+    _controller &&
+    _matcher
 );
 
 assertType<DatePickerRootProps>({
@@ -88,6 +122,32 @@ assertType<DatePickerRootProps>({
     minDate: new Date(2020, 0, 1),
     maxDate: new Date(2030, 0, 1),
     weekStartsOn: 1,
+    month: "2026-10",
+    defaultMonth: "2026-10",
+    onMonthChange: () => {},
+    unavailable: [{ weekday: [0, 6] }],
+    deselectable: true,
+    onFocusedChange: () => {},
+    months: 2,
+    pageBy: "page",
+    locale: "en-US",
+    weekdayFormat: "short",
+    monthFormat: "long",
+    fixedWeeks: true,
+    showOutsideDays: false,
+    today: "2026-10-16",
+    timeZone: "UTC",
+    controller: _controller,
+    debug: false,
+    closeOnSelect: false,
+    dismissible: true,
+    onDismissAttempt: () => {},
+    onOpenChangeComplete: () => {},
+    presentation: "popover",
+    container: null,
+    name: "due",
+    form: "my-form",
+    required: true,
     size: "md",
     bg: "transparent",
     color: "fg",
@@ -96,6 +156,20 @@ assertType<DatePickerRootProps>({
     w: "full",
     h: "auto"
 });
+
+assertType<DatePickerCalendarProps>({
+    offset: 1,
+    renderDay: (state: CalendarDayState) => state.label
+});
+
+assertType<CalendarWeekdayState>({
+    weekday: 0,
+    label: "Sun",
+    name: "Sunday"
+});
+
+assertType<CalendarFocusedChangeReason>("list-navigation");
+assertType<CalendarValueChangeReason>("item-press");
 
 assertType<DatePickerInputProps>({
     placeholder: "Pick a date",

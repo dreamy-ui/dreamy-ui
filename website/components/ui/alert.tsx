@@ -42,7 +42,7 @@ const StyledAlert = dreamy("div", alert);
  * ```
  */
 export function Alert(props: AlertProps) {
-    const { status = "info", title, description, ...rest } = props;
+    const { status = "info", title, description, icon, ...rest } = props;
     const role = status === "error" ? "alert" : "status";
 
     return (
@@ -55,7 +55,7 @@ export function Alert(props: AlertProps) {
                 as={"h4"}
                 data-part={"title"}
             >
-                <StatusIcon status={status} />
+                {icon !== undefined ? icon : <StatusIcon status={status} />}
                 {title}
             </Text>
             {description && <Text data-part={"description"}>{description}</Text>}
@@ -79,6 +79,7 @@ export function StatusIcon({ status }: { status: Status }) {
                     aria-hidden
                     data-part={"icon"}
                     role={"img"}
+                    stroke="currentColor"
                     viewBox="0 0 512 512"
                 >
                     <path
@@ -95,6 +96,7 @@ export function StatusIcon({ status }: { status: Status }) {
                 <svg
                     aria-hidden
                     data-part={"icon"}
+                    fill="currentColor"
                     role={"img"}
                     strokeWidth="0"
                     viewBox="0 0 256 256"
@@ -111,6 +113,7 @@ export function StatusIcon({ status }: { status: Status }) {
                 <svg
                     aria-hidden
                     data-part={"icon"}
+                    fill="currentColor"
                     role={"img"}
                     viewBox="0 0 256 256"
                 >
@@ -126,6 +129,7 @@ export function StatusIcon({ status }: { status: Status }) {
                 <svg
                     aria-hidden
                     data-part={"icon"}
+                    fill="currentColor"
                     role={"img"}
                     strokeWidth="0"
                     viewBox="0 0 256 256"

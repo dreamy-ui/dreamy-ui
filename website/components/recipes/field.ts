@@ -12,13 +12,22 @@ const parts = defineParts({
         selector: "& [data-part='error']"
     },
     hint: {
-        selector: "& [data-part='hint']"
+        selector: "& [data-part='hint'], [data-part='set']:has(&) > [data-part='hint']"
     },
     requiredIndicator: {
         selector: "& [data-part='requiredIndicator']"
     },
     errorIcon: {
         selector: "& [data-part='errorIcon']"
+    },
+    set: {
+        selector: "[data-part='set']:has(&), &[data-part='set']"
+    },
+    legend: {
+        selector: "[data-part='set']:has(&) [data-part='legend'], & [data-part='legend']"
+    },
+    group: {
+        selector: "[data-part='set']:has(&) [data-part='group'], & [data-part='group']"
     }
 });
 
@@ -28,8 +37,44 @@ export const field = defineRecipe({
     className: "field",
     description:
         "A form field wrapper that pairs a label, control, hint text, and error message around inputs. orientation vertical stacks the label above the control; horizontal places the label in a fixed-width column beside the control.",
-    jsx: ["Field.Root", "Field.Label", "Field.Error", "Field.Hint", "Field.ErrorIcon"],
+    jsx: [
+        "Field.Root",
+        "Field.Label",
+        "Field.Error",
+        "Field.Hint",
+        "Field.ErrorIcon",
+        "Field.Set",
+        "Field.Legend",
+        "Field.Group",
+        "Field.Control"
+    ],
     base: parts({
+        set: {
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+            width: "full",
+            borderWidth: 0,
+            margin: 0,
+            padding: 0,
+            "&[data-disabled], &:disabled": {
+                opacity: 0.6
+            }
+        },
+        legend: {
+            color: "fg",
+            fontWeight: "semibold",
+            textStyle: "md",
+            "&[data-disabled]": {
+                opacity: 0.5
+            }
+        },
+        group: {
+            display: "flex",
+            flexDirection: "column",
+            gap: 4,
+            width: "full"
+        },
         root: {
             width: "100%",
             position: "relative",

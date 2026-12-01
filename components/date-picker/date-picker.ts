@@ -32,8 +32,16 @@ export const datePicker = defineSlotRecipe({
         "Trigger",
         "Input",
         "Control",
+        "DateInput",
+        "TodayButton",
         "Nav",
         "Content",
+        "Header",
+        "Previous",
+        "Next",
+        "Heading",
+        "MonthSelect",
+        "YearSelect",
         "Calendar",
         "CalendarHeader",
         "CalendarTitle",
@@ -48,6 +56,10 @@ export const datePicker = defineSlotRecipe({
         "SelectionGrid",
         "Footer",
         "FooterButton",
+        "CancelButton",
+        "ApplyButton",
+        "Clear",
+        "Preset",
         "AIO"
     ]),
     base: {
@@ -81,10 +93,145 @@ export const datePicker = defineSlotRecipe({
                 flex: 1
             }
         },
+        popover: {
+            "&[data-months]": {
+                width: "fit-content!",
+                maxWidth: "none"
+            },
+            "& [data-slot='calendar-heading']": {
+                fontSize: "sm",
+                fontWeight: "medium",
+                color: "fg"
+            },
+            "& [data-slot='calendar-month-select'], & [data-slot='calendar-year-select']": {
+                borderRadius: "l2",
+                borderWidth: "1px",
+                borderStyle: "solid",
+                borderColor: "border",
+                backgroundColor: "transparent",
+                color: "fg",
+                fontSize: "xs",
+                fontWeight: "medium",
+                px: 2,
+                py: 1,
+                cursor: "pointer",
+                outline: "none",
+                _focusVisible: {
+                    borderColor: "primary"
+                },
+                _disabled: {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                }
+            },
+            "& [data-slot='date-picker-clear']": {
+                "&[data-empty]": {
+                    opacity: 0.5
+                }
+            },
+            "& [data-slot='date-picker-preset']": {
+                "&[data-selected]": {
+                    backgroundColor: "primary",
+                    color: "primary.fg",
+                    borderColor: "primary"
+                }
+            }
+        },
         calendar: {
             display: "flex",
             flexDirection: "column",
-            gap: 4
+            gap: 4,
+            "& [data-slot='calendar-grids']": {
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: 4
+            },
+            "& [data-slot='calendar-grid']": {
+                display: "grid",
+                gridTemplateColumns: "repeat(7, 1fr)",
+                gap: 0,
+                width: "full",
+                borderCollapse: "collapse"
+            },
+            "& [data-slot='calendar-grid'] thead, & [data-slot='calendar-grid'] tbody, & [data-slot='calendar-weekdays'], & [data-slot='calendar-week']": {
+                display: "contents"
+            },
+            "& [data-slot='calendar-weekday']": {
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+                fontSize: "xs",
+                fontWeight: "medium",
+                width: "full",
+                color: "fg.medium",
+                py: 2
+            },
+            "& [data-slot='calendar-day']": {
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "full",
+                aspectRatio: "1 / 1",
+                borderRadius: "full",
+                borderWidth: "1px",
+                borderStyle: "solid",
+                borderColor: "transparent",
+                backgroundColor: "transparent",
+                cursor: "pointer",
+                fontSize: "sm",
+                padding: 0,
+                minWidth: 0,
+                transition: "all",
+                isolation: "isolate",
+                transitionDuration: "fast",
+                userSelect: "none",
+                _hover: {
+                    backgroundColor: "alpha.100"
+                },
+                _disabled: {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                },
+                "&[data-unavailable]": {
+                    opacity: 0.4,
+                    textDecoration: "line-through",
+                    cursor: "not-allowed",
+                    _hover: {
+                        backgroundColor: "transparent"
+                    }
+                },
+                "&[data-today]": {
+                    borderColor: "alpha.100",
+                    backgroundColor: "alpha.100",
+                    color: "fg"
+                },
+                "&[data-outside-month], &[data-outside]": {
+                    opacity: 0.4
+                },
+                "&[data-selected]": {
+                    color: "primary.fg!",
+                    _hover: {
+                        backgroundColor: "primary.hover!",
+                        borderColor: "primary.hover!"
+                    }
+                },
+                "& [data-part='indicator']": {
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: "primary",
+                    borderRadius: "full",
+                    zIndex: -1
+                }
+            },
+            "[data-readonly] & [data-slot='calendar-day'], &[data-readonly] [data-slot='calendar-day']": {
+                cursor: "default"
+            }
         },
         calendarHeader: {
             display: "flex",
@@ -219,7 +366,10 @@ export const datePicker = defineSlotRecipe({
         size: {
             sm: {
                 popover: {
-                    width: "2xs!"
+                    width: "2xs!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
                 },
                 calendarHeader: {
                     pt: 3,
@@ -232,6 +382,12 @@ export const datePicker = defineSlotRecipe({
                     px: 3,
                     "&[data-no-footer]": {
                         pb: 3
+                    },
+                    "&[data-months] [data-slot='calendar-grid']": {
+                        minWidth: "56"
+                    },
+                    "& [data-slot='calendar-day']": {
+                        fontSize: "xs"
                     }
                 },
                 calendarTitle: {
@@ -249,7 +405,10 @@ export const datePicker = defineSlotRecipe({
             },
             md: {
                 popover: {
-                    width: "xs!"
+                    width: "xs!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
                 },
                 calendarHeader: {
                     pt: 4,
@@ -262,6 +421,12 @@ export const datePicker = defineSlotRecipe({
                     px: 4,
                     "&[data-no-footer]": {
                         pb: 4
+                    },
+                    "&[data-months] [data-slot='calendar-grid']": {
+                        minWidth: "64"
+                    },
+                    "& [data-slot='calendar-day']": {
+                        fontSize: "sm"
                     }
                 },
                 calendarTitle: {
@@ -279,7 +444,10 @@ export const datePicker = defineSlotRecipe({
             },
             lg: {
                 popover: {
-                    width: "sm!"
+                    width: "sm!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
                 },
                 calendarHeader: {
                     pt: 5,
@@ -292,6 +460,12 @@ export const datePicker = defineSlotRecipe({
                     px: 5,
                     "&[data-no-footer]": {
                         pb: 5
+                    },
+                    "&[data-months] [data-slot='calendar-grid']": {
+                        minWidth: "72"
+                    },
+                    "& [data-slot='calendar-day']": {
+                        fontSize: "md"
                     }
                 },
                 calendarTitle: {

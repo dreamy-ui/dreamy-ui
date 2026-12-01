@@ -1,5 +1,6 @@
-import { Field, Textarea, VStack } from "@/ui";
+import { Button, Field, HStack, Textarea, VStack, createInputController } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
+import { useState } from "react";
 
 export default {
     title: "Textarea"
@@ -126,5 +127,60 @@ export function WithField() {
             <Textarea placeholder="Enter your bio" />
             <Field.Hint>Biography should not contain any bad words.</Field.Hint>
         </Field.Root>
+    );
+}
+
+export function ControlledWithCounter() {
+    const [bio, setBio] = useState("Product designer in Lisbon.");
+
+    return (
+        <Field.Root maxW="sm">
+            <Field.Label>Bio</Field.Label>
+            <Textarea
+                maxLength={160}
+                onValueChange={setBio}
+                value={bio}
+                w="full"
+            />
+            <Field.Hint>{bio.length} / 160 characters</Field.Hint>
+        </Field.Root>
+    );
+}
+
+export function ControllerAndSubmitShortcut() {
+    const [controller] = useState(() => createInputController());
+
+    return (
+        <VStack
+            align="start"
+            gap={3}
+            maxW="sm"
+            w="full"
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.setValue("On my way!")}
+                    size="xs"
+                    variant="outline"
+                >
+                    Insert Reply
+                </Button>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Clear
+                </Button>
+            </HStack>
+            <Textarea
+                aria-label="Reply"
+                controller={controller}
+                onSubmit={(val) => controller.setValue(`Submitted: ${val}`)}
+                placeholder="Cmd/Ctrl+Enter to submit"
+                submitShortcut="mod+enter"
+                w="full"
+            />
+        </VStack>
     );
 }

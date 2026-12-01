@@ -477,6 +477,8 @@ export function RadioGroup(props: RadioGroupProps) {
         if (!render) {
             return (
                 <Flex
+                    direction="column"
+                    gap={0.5}
                     {...rest}
                     className={cx("dreamy-radio-group", className as string)}
                 />

@@ -121,4 +121,20 @@ describe("ProgressCircular", () => {
         expect(progressbar).toHaveAttribute("aria-valuetext", "3 of 12 files, 25%");
         expect(screen.getByText("3/12")).toBeInTheDocument();
     });
+
+    it("wraps svg and valueText inside circleContainer for accurate centering", () => {
+        const { container } = render(
+            <ProgressCircular
+                aria-label="Loading"
+                label="Uploading"
+                showValueLabel
+                value={75}
+            />
+        );
+
+        const circleContainer = container.querySelector("[data-part='circleContainer']");
+        expect(circleContainer).toBeTruthy();
+        expect(circleContainer?.querySelector("[data-part='circle']")).toBeTruthy();
+        expect(circleContainer?.querySelector("[data-part='valueText']")).toHaveTextContent("75%");
+    });
 });

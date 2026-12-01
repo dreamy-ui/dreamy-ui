@@ -1,5 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import * as Popover from "./index";
@@ -210,5 +211,104 @@ describe("Popover", () => {
         await user.keyboard("{Escape}");
 
         expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("exports Title, Description, Close, Shortcut and supports plain text / multi-child Trigger", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Popover.Root>
+                <Popover.Trigger shortcut="mod+i">
+                    Invite
+                    <Popover.Shortcut />
+                </Popover.Trigger>
+                <Popover.Content>
+                    <Popover.Title render={<h3 />}>Invite people</Popover.Title>
+                    <Popover.Description>Send an invitation link.</Popover.Description>
+                    <Popover.Close>Done</Popover.Close>
+                </Popover.Content>
+            </Popover.Root>
+        );
+
+        const trigger = screen.getByRole("button", { name: /Invite/ });
+        expect(trigger).toHaveAttribute("aria-keyshortcuts");
+        await user.click(trigger);
+
+        const dialog = await screen.findByRole("dialog", { name: "Invite people" });
+        expect(dialog).toBeInTheDocument();
+        expect(screen.getByText("Send an invitation link.")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Done" }));
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+    });
+
+    it("supports createPopoverController with external triggers, typed payload, inline, sheet, and container", async () => {
+        const user = userEvent.setup();
+        type Member = { name: string; role: string };
+        const controller = Popover.createPopoverController<Member>();
+
+        function Fixture() {
+            const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
+            return (
+                <>
+                    <div
+                        data-testid="popover-container"
+                        ref={setContainer}
+                    />
+                    <Popover.Trigger
+                        controller={controller}
+                        payload={{ name: "Ines", role: "Editor" }}
+                    >
+                        Edit Ines
+                    </Popover.Trigger>
+                    <Popover.Root
+                        controller={controller}
+                        presentation="sheet"
+                    >
+                        <Popover.Content<Member> container={container}>
+                            {(state) => (
+                                <>
+                                    <Popover.Title>{state.payload?.name}</Popover.Title>
+                                    <Popover.Description>{state.payload?.role}</Popover.Description>
+                                    <Popover.Close>Close</Popover.Close>
+                                </>
+                            )}
+                        </Popover.Content>
+                    </Popover.Root>
+                    <div data-testid="inline-frame">
+                        <Popover.Root open>
+                            <Popover.Content
+                                data-testid="inline-popover"
+                                inline
+                            >
+                                <Popover.Title>Inline popover</Popover.Title>
+                            </Popover.Content>
+                        </Popover.Root>
+                    </div>
+                </>
+            );
+        }
+
+        render(<Fixture />);
+
+        const inlinePopover = await screen.findByTestId("inline-popover");
+        expect(screen.getByTestId("inline-frame")).toContainElement(inlinePopover);
+        expect(inlinePopover).not.toHaveAttribute("popover");
+        await user.click(screen.getByRole("button", { name: "Edit Ines" }));
+
+        const sheet = await screen.findByRole("dialog", { name: "Ines" });
+        expect(sheet).toHaveAttribute("data-presentation", "sheet");
+        expect(screen.getByTestId("popover-container")).toContainElement(sheet);
+        expect(screen.getByText("Editor")).toBeInTheDocument();
+
+        await act(async () => {
+            controller.close();
+        });
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog", { name: "Ines" })).not.toBeInTheDocument();
+        });
     });
 });

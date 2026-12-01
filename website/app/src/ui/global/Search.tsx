@@ -46,7 +46,7 @@ interface SearchDocItem {
 }
 
 export default function Search() {
-    const { isOpen, onClose, onToggle } = useControllable();
+    const { isOpen, onOpen, onClose, onToggle } = useControllable();
 
     const [query, setQuery] = useState("");
     const inputRef = useRef<HTMLInputElement>(null);
@@ -228,14 +228,19 @@ export default function Search() {
                 variant="ghost"
             />
             <Modal.Root
-                initialFocusRef={inputRef}
-                isOpen={isOpen}
-                onClose={onClose}
+                onOpenChange={(nextOpen) => {
+                    if (nextOpen) {
+                        onOpen();
+                    } else {
+                        onClose();
+                    }
+                }}
+                open={isOpen}
                 placement={"top"}
                 size={"xl"}
             >
                 <Modal.Overlay />
-                <Modal.Content>
+                <Modal.Content initialFocus={() => inputRef.current}>
                     <Modal.Body pb={2}>
                         <Input.Group w={"full"}>
                             <Input.StartAddon pl={"0.75rem!"}>

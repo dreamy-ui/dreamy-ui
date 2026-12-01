@@ -80,7 +80,15 @@ export const popover = defineSlotRecipe({
             borderStyle: "solid",
             borderColor: "{colors.border}",
             gap: 2,
-            transformOrigin: "var(--transform-origin, center)"
+            transformOrigin: "var(--transform-origin, center)",
+            "&[data-presentation='sheet']": {
+                "--sheet-backdrop": "rgba(0, 0, 0, 0.4)",
+                width: "100%",
+                maxWidth: "100%",
+                borderBottomLeftRadius: 0,
+                borderBottomRightRadius: 0,
+                maxHeight: "calc(100dvh - 2rem)"
+            }
         },
         header: {
             display: "flex",

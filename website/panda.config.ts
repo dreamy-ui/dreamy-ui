@@ -7,6 +7,14 @@ const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
 
 export default defineConfig({
     preflight: true,
+    importMap: {
+css: ['styled-system/css'],
+  recipes: ['styled-system/recipes'],
+  patterns: ['styled-system/patterns'],
+  jsx: ['styled-system/jsx', 
+    '@/ui'
+],
+    },
     jsxFramework: "react",
     jsxStyleProps: "all",
     jsxFactory: "dreamy",

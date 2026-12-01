@@ -90,6 +90,8 @@ Use `withContext(dreamy.button, "option")` (or `dreamy.div`, etc.) for slot elem
 
 Dropdown-style components (**Menu**, **Select**, **Autocomplete**, **DatePicker**, **TimeInput**, etc.) must **compose** [`components/popover/`](../components/popover/) for the floating layer (`Popover.Root`, `Popover.Trigger`, `Popover.Content`). Ark UI handles collection/listbox behavior; Popover handles portal, positioning, panel styling, and enter/exit motion.
 
+- **Surface token rule:** `bg.panel` is **only for floating overlay components** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, Toast). Never use `bg.panel` on cards or static containers — use `bg.subtle` or `bg.muted` instead.
+
 See [dreamy-ui-ark-ui-migration](../dreamy-ui-ark-ui-migration/SKILL.md) (Popover composition section) for the full wiring checklist.
 
 ## Recipes vs patterns

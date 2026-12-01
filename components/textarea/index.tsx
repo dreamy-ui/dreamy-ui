@@ -1,10 +1,27 @@
 "use client";
 
 import { type DreamyHostProps, type UseFieldProps, useField } from "@dreamy-ui/react";
-import { Textarea as UiSdkTextarea } from "@ui-sdk/react/textarea";
+import {
+    type InputController,
+    type InputValueChangeReason,
+    type TextareaOptions,
+    type TextareaState,
+    type TextareaSubmitDetails,
+    Textarea as UiSdkTextarea,
+    createInputController
+} from "@ui-sdk/react/textarea";
 import type { ComponentProps, CSSProperties } from "react";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type TextareaVariantProps, textarea } from "styled-system/recipes";
+
+export { createInputController };
+export type {
+    InputController,
+    InputValueChangeReason,
+    TextareaOptions,
+    TextareaState,
+    TextareaSubmitDetails
+};
 
 type UiSdkTextareaProps = ComponentProps<typeof UiSdkTextarea>;
 
@@ -27,6 +44,7 @@ type UiSdkPickedTextareaProps = Pick<
     | "autoResize"
     | "onSubmit"
     | "submitShortcut"
+    | "render"
 >;
 
 export interface TextareaProps
@@ -69,7 +87,14 @@ export function Textarea(props: TextareaProps) {
 
 type UiSdkPickedTextareaNoAutoSizeProps = Pick<
     UiSdkTextareaProps,
-    "value" | "defaultValue" | "onValueChange" | "controller" | "debug" | "onSubmit" | "submitShortcut"
+    | "value"
+    | "defaultValue"
+    | "onValueChange"
+    | "controller"
+    | "debug"
+    | "onSubmit"
+    | "submitShortcut"
+    | "render"
 >;
 
 export interface TextareaNoAutoSizeProps

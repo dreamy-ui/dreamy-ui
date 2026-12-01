@@ -412,3 +412,216 @@ Add `overflowX="scroll"` to the `Tabs.List` if your tabs are overflowing the con
   </Tabs.Root>
 </Box>
 ```
+
+### Disabled Tabs
+
+Add `disabled` to a `Tabs.Tab` to prevent selection. Arrow keys can still focus it so keyboard users can discover disabled options, and omitting `defaultValue` automatically selects the first enabled tab.
+
+<Wrapper>
+	<DisabledTabs />
+</Wrapper>
+
+```tsx
+<Tabs.Root defaultValue="overview">
+	<Tabs.List aria-label="Dashboard">
+		<Tabs.Tab value="overview">Overview</Tabs.Tab>
+		<Tabs.Tab value="analytics">Analytics</Tabs.Tab>
+		<Tabs.Tab value="reports" disabled>Reports</Tabs.Tab>
+	</Tabs.List>
+	<Tabs.Panels>
+		<Tabs.Panel value="overview">Overview content</Tabs.Panel>
+		<Tabs.Panel value="analytics">Analytics content</Tabs.Panel>
+		<Tabs.Panel value="reports">Pro plan only.</Tabs.Panel>
+	</Tabs.Panels>
+</Tabs.Root>
+```
+
+### Icons & Links
+
+Use `Tabs.TabIcon` for decorative icons so they stay out of the tab's accessible name, with `mirror` on directional icons to flip them in RTL layouts. Pass `render={<a href="..." />}` on `Tabs.Tab` to render a link tab that preserves tab semantics and standard modifier-click navigation.
+
+<Wrapper>
+	<IconsAndLinksTabs />
+</Wrapper>
+
+```tsx
+<Tabs.Root defaultValue="inbox">
+	<Tabs.List aria-label="Mail">
+		<Tabs.Tab value="inbox">
+			<Tabs.TabIcon><LuInbox /></Tabs.TabIcon>
+			Inbox
+		</Tabs.Tab>
+		<Tabs.Tab value="replies">
+			<Tabs.TabIcon mirror><LuReply /></Tabs.TabIcon>
+			Replies
+		</Tabs.Tab>
+		<Tabs.Tab value="sent" render={<a href="#sent" />}>
+			<Tabs.TabIcon><LuSend /></Tabs.TabIcon>
+			Sent
+		</Tabs.Tab>
+	</Tabs.List>
+	<Tabs.Panels>
+		<Tabs.Panel value="inbox">Inbox content</Tabs.Panel>
+		<Tabs.Panel value="replies">Replies content</Tabs.Panel>
+		<Tabs.Panel value="sent">Sent content</Tabs.Panel>
+	</Tabs.Panels>
+</Tabs.Root>
+```
+
+### Manual Activation
+
+Set `activation="manual"` when opening a panel is expensive. Arrow keys move focus between tabs, while `Enter` or `Space` activates the focused tab.
+
+<Wrapper>
+	<ManualActivationTabs />
+</Wrapper>
+
+```tsx
+<Tabs.Root defaultValue="preview" activation="manual">
+	<Tabs.List aria-label="Snippet">
+		<Tabs.Tab value="preview">Preview</Tabs.Tab>
+		<Tabs.Tab value="code">Code</Tabs.Tab>
+	</Tabs.List>
+	<Tabs.Panels>
+		<Tabs.Panel value="preview">Preview content</Tabs.Panel>
+		<Tabs.Panel value="code">Code content</Tabs.Panel>
+	</Tabs.Panels>
+</Tabs.Root>
+```
+
+### Loop
+
+Arrow keys wrap around from the last tab to the first by default. Set `loop={false}` to stop at the edges.
+
+<Wrapper>
+	<LoopFalseTabs />
+</Wrapper>
+
+```tsx
+<Tabs.Root defaultValue="day" loop={false}>
+	<Tabs.List aria-label="Range">
+		<Tabs.Tab value="day">Day</Tabs.Tab>
+		<Tabs.Tab value="week">Week</Tabs.Tab>
+		<Tabs.Tab value="month">Month</Tabs.Tab>
+		<Tabs.Tab value="year">Year</Tabs.Tab>
+	</Tabs.List>
+</Tabs.Root>
+```
+
+### Find in Page
+
+Set `hiddenUntilFound` on `Tabs.Root` or `Tabs.Panel` so hidden panel content stays findable with the browser's Find command (`Ctrl/Cmd+F`). Matching text selects its tab with `details.reason === "find-in-page"`.
+
+<Wrapper>
+	<FindInPageTabs />
+</Wrapper>
+
+```tsx
+<Tabs.Root defaultValue="shipping" hiddenUntilFound>
+	<Tabs.List aria-label="Policies">
+		<Tabs.Tab value="shipping">Shipping</Tabs.Tab>
+		<Tabs.Tab value="returns">Returns</Tabs.Tab>
+	</Tabs.List>
+	<Tabs.Panels>
+		<Tabs.Panel value="shipping">Standard shipping takes 2 days.</Tabs.Panel>
+		<Tabs.Panel value="returns">Opened electronics carry a restocking fee.</Tabs.Panel>
+	</Tabs.Panels>
+</Tabs.Root>
+```
+
+### Controller & Cancellation
+
+Use `Tabs.createTabsController()` to call `select()`, `setValue()`, `getValue()`, and `focus()` imperatively. Call `details.cancel()` in `onValueChange` to block a tab switch.
+
+<Wrapper>
+	<ControllerTabs />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Tabs.createTabsController());
+
+<Tabs.Root
+	controller={controller}
+	value={value}
+	onValueChange={(next, details) => {
+		if (next === "sent" && blockSent) {
+			details.cancel();
+			return;
+		}
+		setValue(next);
+	}}
+>
+	...
+</Tabs.Root>
+```
+
+### Custom Rendering
+
+Both `Tabs.Tab` and `Tabs.Panel` support `render` and state-function `children` receiving `TabsTabState` (`{ selected, disabled }`) and `TabsPanelState` (`{ selected }`).
+
+<Wrapper>
+	<CustomRenderTabs />
+</Wrapper>
+
+```tsx
+<Tabs.Tab value="inbox">
+	{(state) => (
+		<HStack gap={1.5}>
+			<span>Inbox</span>
+			<Badge variant={state.selected ? "solid" : "subtle"}>12</Badge>
+		</HStack>
+	)}
+</Tabs.Tab>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="tabs"]` (`Tabs.Root`), `[data-slot="tabs-list"]` (`Tabs.List`), `[data-slot="tabs-indicator"]`:
+  - `data-orientation` (`"horizontal"` | `"vertical"`).
+  - `data-activation-direction` (`"none"` | `"left"` | `"right"` | `"up"` | `"down"`).
+  - `data-has-icons` (on `Tabs.List` when any tab contains `Tabs.TabIcon`).
+- `[data-slot="tabs-tab"]` (`Tabs.Tab`):
+  - `data-selected`, `data-disabled`, `data-orientation`, `data-activation-direction`, `data-has-icon`.
+- `[data-slot="tabs-tab-icon"]` (`Tabs.TabIcon`):
+  - `data-mirror` (flips horizontally in RTL via `:dir(rtl)` / `[dir="rtl"]`).
+- `[data-slot="tabs-panel"]` (`Tabs.Panel`):
+  - `data-selected`, `data-orientation`, `data-activation-direction`, `data-starting-style`, `data-ending-style`.
+
+## API Reference
+
+### Tabs.Root
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string \| null` | Controlled or initial tab value (defaults to first enabled tab) |
+| `onValueChange` | `(value: string \| null, details) => void` | Runs on tab change; call `details.cancel()` to prevent |
+| `orientation` | `"horizontal" \| "vertical"` | Arrow-key axis and layout orientation |
+| `activation` | `"automatic" \| "manual"` | Select on focus (`automatic`) or on `Enter`/`Space` (`manual`) |
+| `loop` | `boolean` | Wrap focus at first/last tabs (default `true`) |
+| `hiddenUntilFound` | `boolean` | Keep panels in the page with `hidden="until-found"` |
+| `controller` | `TabsController` | Imperative controller from `Tabs.createTabsController()` |
+| `variant`, `size`, `fitted` | Recipe variants | `filled` \| `underline` \| `filled-simple`, `sm` \| `md` \| `lg`, equal-width tabs |
+| `reduceMotion`, `debug` | `boolean` | Disable indicator motion / log state changes in dev |
+
+### Tabs.Tab / TabIcon / Panel
+
+| Part | Key Props |
+| --- | --- |
+| `Tabs.Tab` | `value?`, `disabled?`, `render?: RenderProp<TabsTabState>`, `children?: ReactNode \| ((state: TabsTabState) => ReactNode)` |
+| `Tabs.TabIcon` | `mirror?`, `render?`, `children?` |
+| `Tabs.Panel` | `value?`, `keepMounted?`, `hiddenUntilFound?`, `render?: RenderProp<TabsPanelState>`, `children?: ReactNode \| ((state: TabsPanelState) => ReactNode)` |
+
+Controller methods: `getValue()`, `setValue(value, options?)`, `select(value, options?)`, `focus()`.
+Change `details.reason` values: `item-press`, `list-navigation`, `find-in-page`, `item-removed`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) with roving `tabindex` and automatic RTL arrow reversal.
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Enter the tab list at the selected tab, or move into the active panel |
+| `ArrowRight` / `ArrowLeft` | Move between horizontal tabs (reversed in RTL) |
+| `ArrowDown` / `ArrowUp` | Move between vertical tabs |
+| `Home` / `End` | Move to the first or last tab |
+| `Enter` / `Space` | Activate the focused tab when `activation="manual"` |

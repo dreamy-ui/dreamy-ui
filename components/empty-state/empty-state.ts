@@ -26,17 +26,19 @@ export const emptyState = defineSlotRecipe({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "fg.subtle",
+            color: "fg.medium",
             "& :where(svg)": {
                 boxSize: "1em"
             }
         },
         title: {
-            fontWeight: "semibold"
+            fontWeight: "semibold",
+            textAlign: "center"
         },
         description: {
             textStyle: "sm",
-            color: "fg.muted"
+            color: "fg.medium",
+            textAlign: "center"
         }
     },
     variants: {

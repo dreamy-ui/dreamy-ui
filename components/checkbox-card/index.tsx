@@ -7,12 +7,14 @@ import {
 } from "@dreamy-ui/react";
 import type { ChangeDetails } from "@ui-sdk/core";
 import {
-    Checkbox as UiSdkCheckbox,
-    CheckboxIndicator as UiSdkCheckboxIndicator,
     type CheckboxCheckedChangeReason,
     type CheckboxController,
+    type CheckboxGroupController,
     type CheckedState,
-    createCheckboxController
+    Checkbox as UiSdkCheckbox,
+    CheckboxIndicator as UiSdkCheckboxIndicator,
+    createCheckboxController,
+    createCheckboxGroupController
 } from "@ui-sdk/react/checkbox";
 import type { SVGMotionProps } from "motion/react";
 import {
@@ -36,7 +38,13 @@ const { withProvider, withContext } = createStyleContext(checkboxCard);
 const StyledRoot = withProvider(dreamy.div, "root");
 const StyledCheckbox = withContext(dreamy.div, "checkbox");
 
-export { createCheckboxController };
+export { createCheckboxController, createCheckboxGroupController };
+export type {
+    CheckboxCheckedChangeReason,
+    CheckboxController,
+    CheckboxGroupController,
+    CheckedState
+};
 
 interface CheckboxCardVisualContextValue {
     active: boolean;
@@ -147,18 +155,19 @@ export function Root(props: CheckboxCardRootProps) {
         ...rest
     } = props;
 
-    const field = useFieldProps({
+    const rawField = useFieldProps({
         isDisabled: disabledProp,
         isInvalid: invalidProp,
         isReadOnly: readOnlyProp,
         isRequired: requiredProp,
         id: idProp as string | undefined
     });
+    const field = groupContext ? undefined : rawField;
 
-    const isDisabled = disabledProp ?? field.isDisabled ?? groupContext?.isDisabled;
-    const isReadOnly = readOnlyProp ?? field.isReadOnly ?? groupContext?.isReadOnly;
-    const isRequired = requiredProp ?? field.isRequired ?? groupContext?.isRequired;
-    const isInvalid = invalidProp ?? groupContext?.isInvalid ?? field.isInvalid;
+    const isDisabled = disabledProp ?? field?.isDisabled ?? groupContext?.isDisabled;
+    const isReadOnly = readOnlyProp ?? field?.isReadOnly ?? groupContext?.isReadOnly;
+    const isRequired = requiredProp ?? field?.isRequired;
+    const isInvalid = invalidProp ?? groupContext?.isInvalid ?? field?.isInvalid;
     const reduceMotion =
         reduceMotionProp ?? groupContext?.reduceMotion ?? reduceMotionGlobal ?? false;
     const isInteractionDisabled = isDisabled || isReadOnly;
@@ -180,7 +189,7 @@ export function Root(props: CheckboxCardRootProps) {
     return (
         <CheckboxCardVisualContext.Provider value={visualContext}>
             <UiSdkCheckbox
-                aria-describedby={field["aria-describedby"]}
+                aria-describedby={field?.["aria-describedby"]}
                 aria-invalid={isInvalid ? true : undefined}
                 aria-label={ariaLabel as string | undefined}
                 aria-labelledby={ariaLabelledby as string | undefined}
@@ -192,11 +201,11 @@ export function Root(props: CheckboxCardRootProps) {
                 defaultChecked={defaultChecked}
                 disabled={isDisabled}
                 form={form}
-                id={(idProp ?? field.id) as string | undefined}
+                id={(idProp ?? field?.id) as string | undefined}
                 name={name}
-                onBlur={field.onBlur}
+                onBlur={field?.onBlur}
                 onCheckedChange={onCheckedChange}
-                onFocus={field.onFocus}
+                onFocus={field?.onFocus}
                 parent={parent}
                 readOnly={isReadOnly}
                 render={

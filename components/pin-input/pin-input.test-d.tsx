@@ -1,7 +1,16 @@
 import type { ChangeDetails, CommitDetails } from "@ui-sdk/core";
-import type { OTPInputPattern, OTPInputValueChangeReason } from "@ui-sdk/react/otp-input";
 import { assertType } from "vitest";
-import type { PinInputFieldProps, PinInputProps } from "./index";
+import type {
+    OTPInputChangeOptions,
+    OTPInputController,
+    OTPInputPattern,
+    OTPInputSlotState,
+    OTPInputState,
+    OTPInputValueChangeReason,
+    PinInputFieldProps,
+    PinInputProps
+} from "./index";
+import { createOTPInputController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -108,3 +117,19 @@ assertType<PinInputProps>({
     // @ts-expect-error invalid variant
     variant: "ghost"
 });
+
+const _otpCtrl: OTPInputController = createOTPInputController();
+assertType<OTPInputChangeOptions>({ reason: "imperative" });
+assertType<PinInputFieldProps>({
+    index: 0,
+    children: (state: OTPInputSlotState) => state.char,
+    render: (props, _state: OTPInputSlotState) => <div {...props} />
+});
+assertType<OTPInputState>({
+    value: "1234",
+    slots: [],
+    focused: false,
+    complete: true,
+    disabled: false
+});
+void _otpCtrl;

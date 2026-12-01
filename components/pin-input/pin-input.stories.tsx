@@ -1,4 +1,4 @@
-import { PinInput, VStack } from "@/ui";
+import { Button, HStack, PinInput, Text, VStack, createOTPInputController } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -137,6 +137,74 @@ export function SplitFields() {
                 <PinInput.Field />
                 <PinInput.Field />
             </PinInput.Group>
+        </PinInput.Root>
+    );
+}
+
+export function Controller() {
+    const [controller] = useState(() => createOTPInputController());
+
+    return (
+        <VStack
+            align="start"
+            gap={3}
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.setValue("123456")}
+                    size="xs"
+                    variant="outline"
+                >
+                    Fill
+                </Button>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Clear
+                </Button>
+                <Button
+                    onClick={() => controller.focus()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Focus
+                </Button>
+            </HStack>
+            <PinInput.Root
+                aria-label="Controller pin"
+                controller={controller}
+            >
+                <PinInput.Field />
+                <PinInput.Field />
+                <PinInput.Field />
+                <PinInput.Field />
+                <PinInput.Field />
+                <PinInput.Field />
+            </PinInput.Root>
+        </VStack>
+    );
+}
+
+export function CustomSlotRender() {
+    return (
+        <PinInput.Root
+            aria-label="Custom slot pin"
+            defaultValue="42"
+        >
+            {[0, 1, 2, 3].map((index) => (
+                <PinInput.Field key={index}>
+                    {(state) => (
+                        <Text
+                            fontWeight={state.char ? "bold" : "normal"}
+                            opacity={state.char ? 1 : 0.4}
+                        >
+                            {state.char ?? "•"}
+                        </Text>
+                    )}
+                </PinInput.Field>
+            ))}
         </PinInput.Root>
     );
 }

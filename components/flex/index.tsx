@@ -1,5 +1,6 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type FlexProperties, flex } from "styled-system/patterns";
 
@@ -20,7 +21,7 @@ export interface FlexProps
  * ```
  */
 export function Flex(props: FlexProps) {
-    const [patternProps, restProps] = splitProps(props, [
+    const [patternProps, { className, ...restProps }] = splitProps(props, [
         "align",
         "justify",
         "direction",
@@ -32,7 +33,7 @@ export function Flex(props: FlexProps) {
 
     return (
         <dreamy.div
-            className={flex(patternProps)}
+            className={cx(flex(patternProps), className as string | undefined)}
             {...restProps}
         />
     );

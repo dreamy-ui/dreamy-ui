@@ -16,18 +16,35 @@ import {
     DrawerShortcut as UiSdkDrawerShortcut,
     DrawerTitle as UiSdkDrawerTitle,
     DrawerTrigger as UiSdkDrawerTrigger,
-    type DrawerContentProps as UiSdkDrawerContentProps,
+    type DrawerApi,
+    type DrawerBackdropState,
+    type DrawerContentState,
+    type DrawerController,
+    type DrawerDismissAttemptDetails,
+    type DrawerDismissReason,
+    type DrawerDriver,
+    type DrawerHandleState,
+    type DrawerKeyframes,
+    type DrawerOpenChangeReason,
     type DrawerOptions,
-    type DrawerOutletProps as UiSdkDrawerOutletProps,
+    type DrawerOutletState,
+    type DrawerPayloadChangeReason,
+    type DrawerPrimitive,
     type DrawerSide,
-    type DrawerTriggerProps as UiSdkDrawerTriggerProps,
+    type DrawerSnapPointChangeReason,
+    type SheetPhysics,
+    type SnapPoint,
     createDrawerController,
     sheetPhysics
 } from "@ui-sdk/react/drawer";
+import type {
+    DialogCloseState,
+    DialogShortcutState,
+    DialogTriggerState
+} from "@ui-sdk/react/dialog";
 import type React from "react";
 import {
     type CSSProperties,
-    type ReactElement,
     type ReactNode,
     createContext,
     useContext,
@@ -50,7 +67,26 @@ const { withContext, withRootProvider } = createStyleContext(drawer, {
 });
 
 export { createDrawerController, sheetPhysics };
-export type { DrawerSide };
+export type {
+    DrawerApi,
+    DrawerBackdropState,
+    DrawerContentState,
+    DrawerController,
+    DrawerDismissAttemptDetails,
+    DrawerDismissReason,
+    DrawerDriver,
+    DrawerHandleState,
+    DrawerKeyframes,
+    DrawerOpenChangeReason,
+    DrawerOptions,
+    DrawerOutletState,
+    DrawerPayloadChangeReason,
+    DrawerPrimitive,
+    DrawerSide,
+    DrawerSnapPointChangeReason,
+    SheetPhysics,
+    SnapPoint
+};
 export type DrawerPlacement = "right" | "left" | "top" | "bottom";
 export type DrawerScrollBehavior = "inside" | "outside";
 
@@ -84,18 +120,29 @@ export interface DrawerProps extends DrawerOptions, DrawerVariantProps {
     reduceMotion?: boolean;
 }
 
-/**
- * Drawer component — accessible slide-over sheet powered by UI SDK `Drawer`.
- *
- * @see Docs https://dreamy-ui.com/docs/components/drawer
- */
-export const Root = withRootProvider(function DrawerRoot(props: DrawerProps) {
+function resolvePlacementFromSide(
+    side?: DrawerSide,
+    placement?: DrawerPlacement
+): DrawerPlacement | undefined {
+    if (placement) return placement;
+    if (side === "top" || side === "bottom" || side === "left" || side === "right") {
+        return side;
+    }
+    if (side === "start") return "left";
+    if (side === "end") return "right";
+    return undefined;
+}
+
+const DrawerStyledRoot = withRootProvider(function DrawerRootInner(
+    props: DrawerProps & { resolvedSide?: DrawerSide }
+) {
     const {
         children,
         scrollBehavior = "inside",
         reduceMotion: reduceMotionProp,
         placement = "right",
         side,
+        resolvedSide: resolvedSideProp,
         size: _size,
         variant: _variant,
         ...drawerOptions
@@ -103,7 +150,7 @@ export const Root = withRootProvider(function DrawerRoot(props: DrawerProps) {
 
     const globalReduceMotion = useReducedMotion();
     const reduceMotion = reduceMotionProp ?? globalReduceMotion ?? false;
-    const resolvedSide: DrawerSide = side ?? placement ?? "right";
+    const resolvedSide: DrawerSide = resolvedSideProp ?? side ?? placement ?? "right";
     const resolvedPhysics =
         reduceMotion && drawerOptions.physics?.response === undefined
             ? { ...drawerOptions.physics, response: 0.001, dampingRatio: 1 }
@@ -127,23 +174,46 @@ export const Root = withRootProvider(function DrawerRoot(props: DrawerProps) {
     );
 });
 
-export interface DrawerOverlayProps extends Omit<HTMLDreamyProps<"div">, "children">, StyleContextSlotProps {
-    children?: ReactNode;
+/**
+ * Drawer component — accessible slide-over sheet powered by UI SDK `Drawer`.
+ *
+ * @see Docs https://dreamy-ui.com/docs/components/drawer
+ */
+export function Root(props: DrawerProps) {
+    const mappedPlacement = resolvePlacementFromSide(props.side, props.placement);
+
+    return (
+        <DrawerStyledRoot
+            {...props}
+            placement={mappedPlacement}
+            resolvedSide={props.side ?? props.placement ?? "right"}
+        />
+    );
+}
+
+type UiSdkDrawerBackdropComponentProps = React.ComponentProps<typeof UiSdkDrawerBackdrop>;
+
+export interface DrawerOverlayProps
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        StyleContextSlotProps {
+    render?: UiSdkDrawerBackdropComponentProps["render"];
+    children?: UiSdkDrawerBackdropComponentProps["children"];
 }
 
 /**
  * Drawer Overlay — backdrop behind the sheet content.
  */
 export const Overlay = withContext(function DrawerOverlay(props: DrawerOverlayProps) {
-    const { className, style, children, "data-slot": _dataSlot, ...rest } = props;
+    const { className, style, children, render, "data-slot": _dataSlot, ...rest } = props;
     const { reduceMotion } = useDrawerUi();
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkDrawerBackdrop
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerBackdrop>)}
+            {...(domProps as unknown as UiSdkDrawerBackdropComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
             data-reduce-motion={reduceMotion ? "" : undefined}
+            render={render}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -151,50 +221,67 @@ export const Overlay = withContext(function DrawerOverlay(props: DrawerOverlayPr
     );
 }, "overlay");
 
-export interface DrawerContentProps
-    extends UiSdkDrawerContentProps,
-        DreamyHostProps<HTMLDreamyProps<"div">, UiSdkDrawerContentProps>,
+type UiSdkDrawerContentComponentProps<Payload = unknown> = React.ComponentProps<
+    typeof UiSdkDrawerContent<Payload>
+>;
+
+export interface DrawerContentProps<Payload = unknown>
+    extends Omit<
+            UiSdkDrawerContentComponentProps<Payload>,
+            "children" | "className" | "style" | "render"
+        >,
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            UiSdkDrawerContentComponentProps<Payload>,
+            "children" | "render"
+        >,
         StyleContextSlotProps {
-    render?: ReactElement;
-    children?: ReactNode;
+    className?: UiSdkDrawerContentComponentProps<Payload>["className"];
+    style?: UiSdkDrawerContentComponentProps<Payload>["style"];
+    render?: UiSdkDrawerContentComponentProps<Payload>["render"];
+    children?: ReactNode | ((state: DrawerContentState<Payload>) => ReactNode);
 }
 
 /**
  * Drawer Content — slide-over sheet surface, snap points, and focus scope.
  */
-export const Content = withContext(function DrawerContent(props: DrawerContentProps) {
-    const {
-        className,
-        style,
-        children,
-        initialFocus,
-        finalFocus,
-        keepMounted,
-        container,
-        render,
-        "data-slot": _dataSlot,
-        ...rest
-    } = props;
-    const { scrollBehavior, reduceMotion } = useDrawerUi();
-    const [cssProps, domProps] = splitCssProps(rest);
+export const Content = withContext(
+    function DrawerContent<Payload = unknown>(props: DrawerContentProps<Payload>) {
+        const {
+            className,
+            style,
+            children,
+            initialFocus,
+            finalFocus,
+            keepMounted,
+            container,
+            render,
+            "data-slot": _dataSlot,
+            ...rest
+        } = props;
+        const { scrollBehavior, reduceMotion } = useDrawerUi();
+        const [cssProps, domProps] = splitCssProps(rest);
 
-    return (
-        <UiSdkDrawerContent
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerContent>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            container={container}
-            data-reduce-motion={reduceMotion ? "" : undefined}
-            data-scroll-behavior={scrollBehavior}
-            finalFocus={finalFocus}
-            initialFocus={initialFocus}
-            keepMounted={keepMounted}
-            render={render}
-            style={style as CSSProperties | undefined}
-        >
-            {children}
-        </UiSdkDrawerContent>
-    );
-}, "content");
+        return (
+            <UiSdkDrawerContent<Payload>
+                {...(domProps as unknown as UiSdkDrawerContentComponentProps<Payload>)}
+                className={cx(className as string | undefined, css(cssProps))}
+                container={container}
+                data-reduce-motion={reduceMotion ? "" : undefined}
+                data-scroll-behavior={scrollBehavior}
+                finalFocus={finalFocus}
+                initialFocus={initialFocus}
+                keepMounted={keepMounted}
+                render={render}
+                style={style as CSSProperties | undefined}
+            >
+                {children}
+            </UiSdkDrawerContent>
+        );
+    },
+    "content",
+    { forwardProps: ["container"] } as never
+) as <Payload = unknown>(props: DrawerContentProps<Payload>) => React.JSX.Element | null;
 
 export interface DrawerHeaderProps extends Omit<HTMLDreamyProps<"header">, "children">, StyleContextSlotProps {
     children?: ReactNode;
@@ -286,12 +373,16 @@ export const CloseButton = withContext(function DrawerCloseButton(props: DrawerC
     );
 }, "close");
 
+type UiSdkDrawerCloseComponentProps = React.ComponentProps<typeof UiSdkDrawerClose>;
+
 export interface DrawerCloseProps
-    extends Omit<HTMLDreamyProps<"button">, "children" | "value"> {
-    action?: React.ComponentProps<typeof UiSdkDrawerClose>["action"];
+    extends Omit<HTMLDreamyProps<"button">, "children" | "value" | "className" | "style"> {
+    action?: UiSdkDrawerCloseComponentProps["action"];
     value?: string;
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: UiSdkDrawerCloseComponentProps["render"];
+    children?: UiSdkDrawerCloseComponentProps["children"];
+    className?: UiSdkDrawerCloseComponentProps["className"];
+    style?: UiSdkDrawerCloseComponentProps["style"];
 }
 
 /**
@@ -300,20 +391,29 @@ export interface DrawerCloseProps
 export function Close(props: DrawerCloseProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DialogCloseState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDrawerClose
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerClose>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDrawerCloseComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDrawerClose>
     );
 }
 
-export interface DrawerGrabberProps extends Omit<HTMLDreamyProps<"button">, "children">, StyleContextSlotProps {
-    children?: ReactNode;
+type UiSdkDrawerHandleComponentProps = React.ComponentProps<typeof UiSdkDrawerHandle>;
+
+export interface DrawerGrabberProps
+    extends Omit<HTMLDreamyProps<"button">, "children">,
+        StyleContextSlotProps {
+    render?: UiSdkDrawerHandleComponentProps["render"];
+    children?: UiSdkDrawerHandleComponentProps["children"];
 }
 
 /**
@@ -332,12 +432,12 @@ export const Grabber = withContext(function DrawerGrabber(props: DrawerGrabberPr
 
     return (
         <UiSdkDrawerHandle
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerHandle>)}
+            {...(domProps as unknown as UiSdkDrawerHandleComponentProps)}
             aria-label={ariaLabel}
             className={cx(className as string | undefined, css(cssProps))}
             style={style as CSSProperties | undefined}
         >
-            {children}
+            {children ?? <GrabberIndicator />}
         </UiSdkDrawerHandle>
     );
 }, "grabber");
@@ -360,57 +460,69 @@ export const GrabberIndicator = withContext(function DrawerGrabberIndicator(
     );
 }, "grabberIndicator");
 
+type UiSdkDrawerTriggerComponentProps = React.ComponentProps<typeof UiSdkDrawerTrigger>;
+
 export interface DrawerTriggerProps
-    extends UiSdkDrawerTriggerProps,
+    extends Omit<UiSdkDrawerTriggerComponentProps, "className" | "style">,
         DreamyHostProps<
             HTMLDreamyProps<"button">,
-            UiSdkDrawerTriggerProps,
-            "disabled" | "value" | "defaultValue" | "onChange"
-        >,
-        StyleContextSlotProps {
-    render?: ReactElement;
-    children?: ReactNode;
+            UiSdkDrawerTriggerComponentProps,
+            "disabled" | "value" | "defaultValue" | "onChange" | "children" | "render" | "className" | "style"
+        > {
+    className?: UiSdkDrawerTriggerComponentProps["className"];
+    style?: UiSdkDrawerTriggerComponentProps["style"];
 }
 
 /**
  * Drawer Trigger — opens the drawer when activated.
  */
-export const Trigger = withContext(function DrawerTrigger(props: DrawerTriggerProps) {
-    const { className, style, children, "data-slot": _dataSlot, ...rest } = props;
+export function Trigger(props: DrawerTriggerProps) {
+    const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DialogTriggerState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDrawerTrigger
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerTrigger>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDrawerTriggerComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDrawerTrigger>
     );
-}, "trigger");
+}
 
-export interface DrawerTitleProps extends Omit<HTMLDreamyProps<"h2">, "children">, StyleContextSlotProps {
-    children?: ReactNode;
+type UiSdkDrawerTitleComponentProps = React.ComponentProps<typeof UiSdkDrawerTitle>;
+
+export interface DrawerTitleProps
+    extends Omit<HTMLDreamyProps<"h2">, "children">,
+        StyleContextSlotProps {
+    render?: UiSdkDrawerTitleComponentProps["render"];
+    children?: UiSdkDrawerTitleComponentProps["children"];
 }
 
 /**
  * Drawer Title — accessible heading wired to UI SDK drawer semantics.
  */
 export const Title = withContext(function DrawerTitle(props: DrawerTitleProps) {
-    const { children, className, style, "data-slot": _dataSlot, ...rest } = props;
+    const { children, className, style, render, "data-slot": _dataSlot, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkDrawerTitle
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerTitle>)}
+            {...(domProps as unknown as UiSdkDrawerTitleComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
             render={
-                <Heading
-                    as="h2"
-                    size="lg"
-                    variant="heading"
-                />
+                render ?? (
+                    <Heading
+                        as="h2"
+                        size="lg"
+                        variant="heading"
+                    />
+                )
             }
             style={style as CSSProperties | undefined}
         >
@@ -419,20 +531,25 @@ export const Title = withContext(function DrawerTitle(props: DrawerTitleProps) {
     );
 }, "title");
 
-export interface DrawerDescriptionProps extends TextProps, StyleContextSlotProps {}
+type UiSdkDrawerDescriptionComponentProps = React.ComponentProps<typeof UiSdkDrawerDescription>;
+
+export interface DrawerDescriptionProps extends Omit<TextProps, "children">, StyleContextSlotProps {
+    render?: UiSdkDrawerDescriptionComponentProps["render"];
+    children?: UiSdkDrawerDescriptionComponentProps["children"];
+}
 
 /**
  * Drawer Description — optional accessible description for the panel.
  */
 export const Description = withContext(function DrawerDescription(props: DrawerDescriptionProps) {
-    const { children, className, style, "data-slot": _dataSlot, ...rest } = props;
+    const { children, className, style, render, "data-slot": _dataSlot, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkDrawerDescription
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerDescription>)}
+            {...(domProps as unknown as UiSdkDrawerDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={<Text as="p" />}
+            render={render ?? <Text as="p" />}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -440,10 +557,13 @@ export const Description = withContext(function DrawerDescription(props: DrawerD
     );
 }, "description");
 
+type UiSdkDrawerOutletComponentProps = React.ComponentProps<typeof UiSdkDrawerOutlet>;
+
 export interface DrawerOutletProps
-    extends UiSdkDrawerOutletProps,
-        Omit<HTMLDreamyProps<"div">, "children"> {
-    children?: ReactNode;
+    extends Omit<UiSdkDrawerOutletComponentProps, "className" | "style">,
+        Omit<HTMLDreamyProps<"div">, keyof UiSdkDrawerOutletComponentProps | "children" | "className" | "style"> {
+    className?: UiSdkDrawerOutletComponentProps["className"];
+    style?: UiSdkDrawerOutletComponentProps["style"];
 }
 
 /**
@@ -452,21 +572,33 @@ export interface DrawerOutletProps
 export function Outlet(props: DrawerOutletProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DrawerOutletState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDrawerOutlet
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerOutlet>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDrawerOutletComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDrawerOutlet>
     );
 }
 
-export interface DrawerShortcutProps extends Omit<HTMLDreamyProps<"span">, "children"> {
-    shortcut?: string;
-    children?: ReactNode;
+type UiSdkDrawerShortcutComponentProps = React.ComponentProps<typeof UiSdkDrawerShortcut>;
+
+export interface DrawerShortcutProps
+    extends Omit<
+            UiSdkDrawerShortcutComponentProps,
+            keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
+        >,
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+    children?: UiSdkDrawerShortcutComponentProps["children"];
+    className?: UiSdkDrawerShortcutComponentProps["className"];
+    style?: UiSdkDrawerShortcutComponentProps["style"];
 }
 
 /**
@@ -475,12 +607,16 @@ export interface DrawerShortcutProps extends Omit<HTMLDreamyProps<"span">, "chil
 export function Shortcut(props: DrawerShortcutProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: DialogShortcutState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
 
     return (
         <UiSdkDrawerShortcut
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkDrawerShortcut>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
+            {...(domProps as unknown as UiSdkDrawerShortcutComponentProps)}
+            className={resolvedClassName}
+            style={style}
         >
             {children}
         </UiSdkDrawerShortcut>

@@ -1,6 +1,8 @@
-import { Field, Icon, Input, VStack } from "@/ui";
+import { Button, Field, HStack, Icon, Input, VStack, createInputController } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
+import { useState } from "react";
 import { BiSearch } from "react-icons/bi";
+import { LuX } from "react-icons/lu";
 
 export default {
     title: "Input"
@@ -125,5 +127,61 @@ export function UsageWithField() {
             <Input placeholder="Enter your username" />
             <Field.Hint>Username should not contain special characters.</Field.Hint>
         </Field.Root>
+    );
+}
+
+export function ClearableGroup() {
+    return (
+        <Input.Group>
+            <Input.Prefix>https://</Input.Prefix>
+            <Input
+                defaultValue="dreamy-ui.com"
+                placeholder="example.com"
+            />
+            <Input.Clear aria-label="Clear website">
+                <LuX aria-hidden="true" />
+            </Input.Clear>
+        </Input.Group>
+    );
+}
+
+export function Controller() {
+    const [controller] = useState(() => createInputController());
+
+    return (
+        <VStack
+            align="start"
+            gap={3}
+            w="sm"
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.setValue("On my way!")}
+                    size="xs"
+                    variant="outline"
+                >
+                    Quick Reply
+                </Button>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Clear
+                </Button>
+                <Button
+                    onClick={() => controller.focus()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Focus
+                </Button>
+            </HStack>
+            <Input
+                aria-label="Message"
+                controller={controller}
+                placeholder="Type a message..."
+            />
+        </VStack>
     );
 }

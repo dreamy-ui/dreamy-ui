@@ -1,5 +1,7 @@
-import { Button, FileUpload, Text } from "@/ui";
+import { Button, Field, FileUpload, HStack, Text, VStack } from "@/ui";
+import { createFileInputController } from "@dreamy-ui/components/file-upload";
 import type { Meta } from "@storybook/react-vite";
+import { useRef, useState } from "react";
 
 export default {
     title: "File Upload"
@@ -45,6 +47,101 @@ export function Dropzone() {
                 clearable
                 showSize
             />
+        </FileUpload.Root>
+    );
+}
+
+export function ExternalTriggerAndValidation() {
+    const [controller] = useState(() => createFileInputController());
+    const [rejectedCount, setRejectedCount] = useState(0);
+
+    return (
+        <VStack
+            align="start"
+            gap={3}
+            maxW="md"
+        >
+            <HStack gap={2}>
+                <FileUpload.Trigger
+                    controller={controller}
+                    render={<Button size="sm" variant="outline" />}
+                >
+                    External Trigger
+                </FileUpload.Trigger>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="sm"
+                    variant="ghost"
+                >
+                    Clear
+                </Button>
+            </HStack>
+            <Field.Root>
+                <Field.Label>Documents</Field.Label>
+                <FileUpload.Root
+                    accept={["image/*", ".pdf"]}
+                    controller={controller}
+                    maxFiles={3}
+                    multiple
+                    onReject={(rejected) => setRejectedCount(rejected.length)}
+                >
+                    <FileUpload.Dropzone>
+                        {(state) => (
+                            <Text>
+                                {state.dragReject
+                                    ? "File type not accepted"
+                                    : state.dragAccept
+                                      ? "Release to upload"
+                                      : "Drop images or PDFs here"}
+                            </Text>
+                        )}
+                    </FileUpload.Dropzone>
+                    <FileUpload.List
+                        clearable
+                        showSize
+                    />
+                </FileUpload.Root>
+                {rejectedCount > 0 ? (
+                    <Field.Hint>{rejectedCount} file(s) rejected.</Field.Hint>
+                ) : null}
+            </Field.Root>
+        </VStack>
+    );
+}
+
+export function CustomKeyboardList() {
+    const messageRef = useRef<HTMLTextAreaElement>(null);
+
+    return (
+        <FileUpload.Root
+            maxW="md"
+            multiple
+        >
+            <FileUpload.Dropzone pasteTarget={() => messageRef.current}>
+                <FileUpload.DropzoneContent>
+                    <Text>Drop or paste files from the textarea below</Text>
+                    <textarea
+                        aria-label="Message"
+                        placeholder="Paste an image here..."
+                        ref={messageRef}
+                        rows={2}
+                        style={{ width: "100%", padding: 8 }}
+                    />
+                </FileUpload.DropzoneContent>
+                <FileUpload.Trigger render={<Button size="sm" variant="outline" />}>
+                    Attach files
+                </FileUpload.Trigger>
+            </FileUpload.Dropzone>
+            <FileUpload.List aria-label="Attachments">
+                <FileUpload.Item>
+                    {({ file, index }) => (
+                        <>
+                            <Text flex={1}>{`${index + 1}. ${file.name}`}</Text>
+                            <FileUpload.ItemDeleteTrigger file={file} />
+                        </>
+                    )}
+                </FileUpload.Item>
+            </FileUpload.List>
         </FileUpload.Root>
     );
 }

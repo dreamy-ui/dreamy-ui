@@ -48,7 +48,7 @@ export default function BasicDrawer() {
 
 ### Automatic overlay stacking
 
-Drawer uses the shared [Portal](/docs/components/portal) stack at the `modal` layer (1400), same as [Modal](/docs/components/modal). Portalled controls inside it stay above the Drawer automatically.
+Drawer renders in the browser's top layer via UI SDK, so popovers, selects, menus, and nested drawers stack cleanly without manual z-index or Portal workarounds. Use `container` on `Drawer.Content` only when mounting into a custom root such as a shadow DOM or iframe.
 
 ### Variants
 
@@ -252,3 +252,118 @@ export function ScrollableInsideDrawer() {
     );
 }
 ```
+
+### Snap Points & Grabber Demo
+
+Drag the sheet, press the handle, or use Arrow keys / `Home` / `End` on the handle to move between snap points (`0.25`, `0.5`, `1`). `expandOnScroll` lets dragging up on scrollable content expand the sheet first.
+
+<Wrapper>
+	<SnapPointsDrawer />
+</Wrapper>
+
+### Controlled Open & Snap Point
+
+Control `open` with `onOpenChange` and `snapPoint` with `onSnapPointChange` independently. Cancel a proposed change with `details.cancel()`, and react to settled transitions via `onOpenChangeComplete`.
+
+<Wrapper>
+	<ControlledSnapDrawer />
+</Wrapper>
+
+```tsx
+<Drawer.Root
+    open={open}
+    onOpenChange={(next, details) => setOpen(next)}
+    snapPoints={[0.25, 0.5, 1]}
+    snapPoint={snapPoint}
+    onSnapPointChange={(next, details) => setSnapPoint(next)}
+>
+    ...
+</Drawer.Root>
+```
+
+### Non-Dismissible Drawer
+
+Set `dismissible={false}` to prevent Escape, outside presses, and swipes from closing the drawer. `onDismissAttempt` fires so you can offer an explicit discard option.
+
+<Wrapper>
+	<NonDismissibleDrawer />
+</Wrapper>
+
+### Modal Above a Snap Point
+
+Set `modalAbove` to keep the page behind interactive and undimmed at or below that snap point (for example, a map sheet). `Drawer.Content` receives `state.interactive` and `data-interactive`.
+
+<Wrapper>
+	<NonModalMapDrawer />
+</Wrapper>
+
+### Nested Drawers
+
+Nesting a `Drawer.Root` inside another joins its stack. Escape closes the topmost sheet first, and the parent receives `data-nested-open` and `--drawer-stack` to scale back cleanly.
+
+<Wrapper>
+	<NestedDrawers />
+</Wrapper>
+
+### Outlets
+
+Wrap background UI in `Drawer.Outlet` with `keyframes` (such as `{ scale: [1, 0.94], borderRadius: ["0px", "24px"] }`) to animate it smoothly in sync with `--drawer-progress`.
+
+<Wrapper>
+	<OutletDrawer />
+</Wrapper>
+
+### Opening from Anywhere & Action Sheets
+
+Connect external `Drawer.Trigger` buttons (which can live outside `Drawer.Root`), `Drawer.Outlet`, and programmatic `controller.open({ payload })` calls via `Drawer.createDrawerController<Payload, Result>()`. `Drawer.Close` supports `value` and async `action`.
+
+<Wrapper>
+	<ActionSheetControllerDrawer />
+</Wrapper>
+
+### Driver, Physics & Page Integration
+
+- `driver`: `"auto"` (default), `"pointer"`, or `"scroll-snap"`.
+- `physics`: override `Drawer.sheetPhysics.ios` (`response`, `dampingRatio`, `momentumDampingRatio`, `rubberBand`).
+- `themeColor`: dims `<meta name="theme-color">` with the backdrop.
+- `preventEdgeSwipe`: prevents iOS Safari edge back/forward navigation on horizontal drawers.
+- `shortcut` on `Drawer.Trigger` + `<Drawer.Shortcut />`: binds global shortcuts and displays platform keys.
+
+## Styling & Data Attributes
+
+- `[data-slot="drawer-trigger"]`: `data-open`, `data-closed`, `data-disabled`
+- `[data-slot="drawer-backdrop"]`: `data-open`, `data-closed`, `data-interactive`, `data-starting-style`, `data-ending-style`, `data-dragging`
+- `[data-slot="drawer-viewport"]`: `data-side`, `data-open`, `data-closed`, `data-keyboard`
+- `[data-slot="drawer-content"]`: `data-open`, `data-closed`, `data-side` (`"top" | "right" | "bottom" | "left"`), `data-snap-point`, `data-interactive`, `data-nested-open`, `data-starting-style`, `data-ending-style`, `data-driver`, `data-expanded`, `data-dragging`
+- `[data-slot="drawer-handle"]`: `data-snap-point`, `data-expanded`
+- `[data-slot="drawer-close"]`: `data-disabled`, `data-pending`
+- `[data-slot="drawer-outlet"]`: `data-open`, `data-closed`
+- CSS variables: `--drawer-progress`, `--drawer-dim`, `--drawer-expand`, `--drawer-stack`, `--keyboard-inset`, `--visual-viewport-width`, `--visual-viewport-height`, `--visual-viewport-top`
+
+## API Reference
+
+| Prop / Part | Type | Description |
+| --- | --- | --- |
+| `Drawer.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `side`, `placement`, `snapPoints`, `snapPoint`, `defaultSnapPoint`, `onSnapPointChange`, `modal`, `modalAbove`, `closeOnOutsidePress`, `dismissible`, `onDismissAttempt`, `persistentElements`, `pendingAnnouncement`, `driver`, `expandOnScroll`, `physics`, `themeColor`, `preventEdgeSwipe`, `controller`, `container`, `variant`, `size`, `scrollBehavior`, `reduceMotion`, `debug` | Root drawer controller and Dreamy variants |
+| `Drawer.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button (works outside `Drawer.Root` with `controller`) |
+| `Drawer.Content<Payload>` | `initialFocus`, `finalFocus`, `keepMounted`, `container`, `render`, `children` | Sheet surface with generic payload state function |
+| `Drawer.Grabber` / `Drawer.Handle` | `render`, `children` | Keyboard & pointer snap-point resize handle |
+| `Drawer.Outlet` | `keyframes`, `controller`, `render`, `children` | Syncs background element animations with drawer progress |
+| `Drawer.Title`, `Drawer.Description` | `render`, `children` | Accessible heading (`aria-labelledby`) and description (`aria-describedby`) |
+| `Drawer.Close`, `Drawer.CloseButton` | `value`, `action`, `render`, `children` | Dismiss buttons with optional async `action` |
+| `Drawer.Shortcut` | `shortcut`, `render`, `children` | Displays the formatted keyboard shortcut |
+
+Controller (`Drawer.createDrawerController<Payload, Result>()`): `open(options?)`, `close(options?)`, `setOpen(open, options?)`, `toggle(options?)`, `isOpen()`, `getPayload()`, `focus()`, `getSnapPoint()`, `setSnapPoint(snapPoint, options?)`.
+Change `details.reason` values: `trigger-press`, `close-press`, `outside-press`, `escape-key`, `parent-close`, `back`, `action`, `shortcut`, `swipe`, `imperative`, `handle-press`, `handle-key`, `content-resize`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) when modal (`aria-modal`, inert page, focus trap, focus restoration).
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` | On `Drawer.Trigger`, opens the drawer; on `Drawer.Grabber`, moves to the next snap point |
+| Axis Arrow keys | On `Drawer.Grabber`, steps one snap point without wrapping |
+| `Home`, `End` | On `Drawer.Grabber`, moves to the smallest or largest snap point |
+| `Tab`, `Shift+Tab` | Moves through sheet controls (trapped while modal) |
+| `Escape` | Closes the topmost dismissible drawer |

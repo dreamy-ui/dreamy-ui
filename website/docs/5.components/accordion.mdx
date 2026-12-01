@@ -66,27 +66,26 @@ Set `multiple` to allow more than one panel to stay open.
 
 ### Collapsible
 
-Use `collapsible` so the open panel can be closed again when only one panel is allowed.
+By default, an open item can be collapsed again (`collapsible={true}`). Set `collapsible={false}` when one open item should always stay open until another item replaces it, paired with `defaultValue` so a panel starts open.
 
 <Wrapper>
-	<Accordion.Root collapsible>
-		{["item-1", "item-2", "item-3"].map((value, index) => (
-			<Accordion.Item key={value} value={value}>
-				<Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
-				<Accordion.Content>Hi!</Accordion.Content>
-			</Accordion.Item>
-		))}
-	</Accordion.Root>
+	<CollapsibleAccordion />
 </Wrapper>
 
 ```tsx
-<Accordion.Root collapsible>
-	{["item-1", "item-2", "item-3"].map((value, index) => (
-		<Accordion.Item key={value} value={value}>
-			<Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
-			<Accordion.Content>Hi!</Accordion.Content>
-		</Accordion.Item>
-	))}
+<Accordion.Root collapsible={false} defaultValue={["overview"]}>
+	<Accordion.Item value="overview">
+		<Accordion.Trigger>Overview</Accordion.Trigger>
+		<Accordion.Content>A summary of the project, its goals and its owners.</Accordion.Content>
+	</Accordion.Item>
+	<Accordion.Item value="timeline">
+		<Accordion.Trigger>Timeline</Accordion.Trigger>
+		<Accordion.Content>Kickoff in March, beta in June and launch in September.</Accordion.Content>
+	</Accordion.Item>
+	<Accordion.Item value="budget">
+		<Accordion.Trigger>Budget</Accordion.Trigger>
+		<Accordion.Content>Approved for two engineers and one designer for six months.</Accordion.Content>
+	</Accordion.Item>
 </Accordion.Root>
 ```
 
@@ -144,7 +143,7 @@ Pass custom elements such as icons inside `Accordion.Trigger` alongside the labe
 		<Accordion.Item key={value} value={value}>
 			<Accordion.Trigger>
 				<HStack>
-					<Icon as={PiConfetti} color="fg.medium" />
+					<Icon color="fg.medium"><PiConfetti /></Icon>
 					<Text>Item {index + 1}</Text>
 				</HStack>
 			</Accordion.Trigger>
@@ -163,6 +162,18 @@ You can change the variant of the Accordion by using the `variant` prop.
 		<Flex col gap={2} full>
 			<Text bold>Outline</Text>
 			<Accordion.Root multiple variant="outline">
+				{["item-1", "item-2", "item-3"].map((value, index) => (
+					<Accordion.Item key={value} value={value}>
+						<Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
+						<Accordion.Content>Hi!</Accordion.Content>
+					</Accordion.Item>
+				))}
+			</Accordion.Root>
+		</Flex>
+
+		<Flex col gap={2} full>
+			<Text bold>Cards</Text>
+			<Accordion.Root multiple variant="cards">
 				{["item-1", "item-2", "item-3"].map((value, index) => (
 					<Accordion.Item key={value} value={value}>
 						<Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
@@ -203,6 +214,18 @@ You can change the variant of the Accordion by using the `variant` prop.
 	<Flex col gap={2}>
 		<Text bold>Outline</Text>
 		<Accordion.Root multiple variant="outline">
+			{["item-1", "item-2", "item-3"].map((value, index) => (
+				<Accordion.Item key={value} value={value}>
+					<Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
+					<Accordion.Content>Hi!</Accordion.Content>
+				</Accordion.Item>
+			))}
+		</Accordion.Root>
+	</Flex>
+
+	<Flex col gap={2}>
+		<Text bold>Cards</Text>
+		<Accordion.Root multiple variant="cards">
 			{["item-1", "item-2", "item-3"].map((value, index) => (
 				<Accordion.Item key={value} value={value}>
 					<Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
@@ -305,3 +328,209 @@ You can change the size of the Accordion by using the `size` prop.
 	))}
 </Accordion.Root>
 ```
+
+### Disabled
+
+Set `disabled` on an `Accordion.Item`, `Accordion.Trigger`, or on `Accordion.Root` to prevent expanding or collapsing. Disabled triggers remain in the tab order for discoverability.
+
+<Wrapper>
+	<DisabledAccordion />
+</Wrapper>
+
+```tsx
+<Accordion.Root disabled={allDisabled}>
+	<Accordion.Item value="access">
+		<Accordion.Trigger>Can I access my account history?</Accordion.Trigger>
+		<Accordion.Content>Yes. Every order and payment from the last five years is in your account.</Accordion.Content>
+	</Accordion.Item>
+	<Accordion.Item disabled value="premium">
+		<Accordion.Trigger>Premium feature information</Accordion.Trigger>
+		<Accordion.Content>Premium includes priority support and early access to new features.</Accordion.Content>
+	</Accordion.Item>
+</Accordion.Root>
+```
+
+### Keep Mounted
+
+Closed panels unmount by default. Add `keepMounted` to `Accordion.Root` or an individual `Accordion.Content` to preserve local state such as a draft inside a form field.
+
+<Wrapper>
+	<KeepMountedAccordion />
+</Wrapper>
+
+```tsx
+<Accordion.Root defaultValue={["reply"]}>
+	<Accordion.Item value="reply">
+		<Accordion.Trigger>Reply to this thread</Accordion.Trigger>
+		<Accordion.Content keepMounted>
+			<Field.Root>
+				<Field.Label>Message</Field.Label>
+				<Textarea rows={3} placeholder="Write a reply…" />
+			</Field.Root>
+		</Accordion.Content>
+	</Accordion.Item>
+</Accordion.Root>
+```
+
+### Find in Page & Deep Links
+
+Add `hiddenUntilFound` so closed panels stay searchable with the browser's Find command or hash links (`#id`). A match opens the item immediately with `details.reason === "find-in-page"`.
+
+<Wrapper>
+	<FindInPageAccordion />
+</Wrapper>
+
+```tsx
+<Accordion.Root hiddenUntilFound onValueChange={(next, details) => console.log(next, details.reason)}>
+	<Accordion.Item value="refunds">
+		<Accordion.Trigger>Refunds</Accordion.Trigger>
+		<Accordion.Content>
+			<Text id="refund-timeline">Timeline: 5 to 7 business days.</Text>
+		</Accordion.Content>
+	</Accordion.Item>
+</Accordion.Root>
+```
+
+### Imperative Controller & Cancellation
+
+Create a controller with `Accordion.createAccordionController()` to call `open()`, `close()`, `toggle()`, `openAll()`, `closeAll()`, `setValue()`, and `focus()` from anywhere. Call `details.cancel()` inside `onOpenChange` or `onValueChange` to reject a transition.
+
+<Wrapper>
+	<ControllerAccordion />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Accordion.createAccordionController());
+
+<Accordion.Root controller={controller} multiple>
+	<Accordion.Item
+		value="security"
+		onOpenChange={(open, details) => {
+			if (!open && lockSecurity) details.cancel();
+		}}
+	>
+		<Accordion.Trigger>Security</Accordion.Trigger>
+		<Accordion.Content>Two-factor authentication and passkeys.</Accordion.Content>
+	</Accordion.Item>
+</Accordion.Root>
+```
+
+### Nested Accordions
+
+Nest an `Accordion.Root` inside an `Accordion.Content`. Use `Accordion.Header` with `render={<h4 />}` on inner items so heading levels follow document hierarchy.
+
+<Wrapper>
+	<NestedAccordion />
+</Wrapper>
+
+```tsx
+<Accordion.Item value="notifications">
+	<Accordion.Trigger>Notifications</Accordion.Trigger>
+	<Accordion.Content>
+		<Accordion.Root multiple variant="subtle">
+			<Accordion.Item value="email">
+				<Accordion.Header render={<h4 />}>
+					<Accordion.Trigger>Email</Accordion.Trigger>
+				</Accordion.Header>
+				<Accordion.Content>A weekly digest, and mentions as they happen.</Accordion.Content>
+			</Accordion.Item>
+		</Accordion.Root>
+	</Accordion.Content>
+</Accordion.Item>
+```
+
+### FAQ Search
+
+Combine a search input with a controlled accordion to filter questions and expand matching items automatically.
+
+<Wrapper>
+	<SearchAccordion />
+</Wrapper>
+
+```tsx
+<Accordion.Root multiple value={value} onValueChange={setValue}>
+	{results.map((item) => (
+		<Accordion.Item key={item.value} value={item.value}>
+			<Accordion.Trigger>{item.question}</Accordion.Trigger>
+			<Accordion.Content>{item.answer}</Accordion.Content>
+		</Accordion.Item>
+	))}
+</Accordion.Root>
+```
+
+### Custom Rendering
+
+Use `Accordion.Header`, `render`, and state-function `children` on `Accordion.Trigger` and `Accordion.Content` to customize elements or render state-driven labels.
+
+<Wrapper>
+	<CustomRenderAccordion />
+</Wrapper>
+
+```tsx
+<Accordion.Item value="install">
+	<Accordion.Header render={<h4 />}>
+		<Accordion.Trigger
+			icon={null}
+			render={(props, state) => (
+				<button {...props}>
+					<span>{String(state.index + 1).padStart(2, "0")} Install</span>
+					<span>{state.open ? "Hide" : "Show"}</span>
+				</button>
+			)}
+		/>
+	</Accordion.Header>
+	<Accordion.Content>
+		{(state) => `Open: ${state.open}`}
+	</Accordion.Content>
+</Accordion.Item>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="accordion"]` (`Accordion.Root`):
+  - `data-disabled`: Present when the entire accordion is disabled.
+- `[data-slot="accordion-item"]`, `[data-slot="accordion-header"]`, `[data-slot="accordion-trigger"]`:
+  - `data-open`: Present while the item is open.
+  - `data-closed`: Present while the item is closed.
+  - `data-disabled`: Present when the item or trigger is disabled.
+- `[data-slot="accordion-panel"]` (`Accordion.Content`):
+  - `data-open`, `data-closed`, `data-disabled`, `data-starting-style`, `data-ending-style`.
+  - CSS variables: `--accordion-panel-height` and `--accordion-panel-width`.
+
+## API Reference
+
+### Accordion.Root
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string[]` | Controlled or initial open item values |
+| `onValueChange` | `(value: string[], details) => void` | Runs when items open or close; call `details.cancel()` to prevent |
+| `multiple` | `boolean` | Allows multiple items open simultaneously |
+| `collapsible` | `boolean` | Whether the open item can close when `multiple` is false (default `true`) |
+| `disabled` | `boolean` | Disables all items (`data-disabled` on root) |
+| `keepMounted` | `boolean` | Keeps closed panels mounted in the DOM |
+| `hiddenUntilFound` | `boolean` | Uses `hidden="until-found"` on closed panels for Find-in-Page and hash links |
+| `controller` | `AccordionController` | Imperative controller from `Accordion.createAccordionController()` |
+| `variant`, `size` | Recipe variants | `outline` \| `cards` \| `solid` \| `subtle` and `sm` \| `md` \| `lg` |
+| `debug` | `boolean` | Logs state transitions in development builds |
+
+### Accordion.Item / Header / Trigger / Content
+
+| Part | Key Props |
+| --- | --- |
+| `Accordion.Item` | `value: string`, `disabled?`, `onOpenChange?`, `onOpenChangeComplete?`, `render?` |
+| `Accordion.Header` | `render?`, `children?` (defaults to `<h3>`; prevents duplicate nested headings around `Accordion.Trigger`) |
+| `Accordion.Trigger` | `headingTag?`, `icon?`, `iconProps?`, `disabled?`, `render?`, `children?: ReactNode \| ((state: AccordionTriggerState) => ReactNode)` |
+| `Accordion.Content` | `keepMounted?`, `hiddenUntilFound?`, `collapseProps?`, `render?`, `children?: ReactNode \| ((state: AccordionPanelState) => ReactNode)` |
+
+Controller methods: `getValue()`, `setValue(value, options?)`, `isOpen(value)`, `open(value, options?)`, `close(value, options?)`, `toggle(value, options?)`, `openAll(options?)`, `closeAll(options?)`, `focus(value?)`.
+Change `details.reason` values: `trigger-press`, `find-in-page`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Accordion Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/). Each trigger is a `<button>` inside a heading, controlling a `role="region"` panel labelled by its trigger.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move focus between triggers and into open panels (disabled triggers remain focusable) |
+| `Enter` / `Space` | Toggle the focused trigger's panel |

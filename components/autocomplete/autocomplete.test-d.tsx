@@ -1,13 +1,15 @@
 import type { ChangeDetails } from "@ui-sdk/core";
-import type {
-    ComboboxOpenChangeReason,
-    ComboboxValueChangeReason
-} from "@ui-sdk/react/combobox";
 import { assertType } from "vitest";
-import type {
-    AutocompleteContentProps,
-    AutocompleteInputProps,
-    AutocompleteProps
+import {
+    type AutocompleteContentProps,
+    type AutocompleteInputProps,
+    type AutocompleteItem,
+    type AutocompleteProps,
+    type ComboboxController,
+    type ComboboxOpenChangeReason,
+    type ComboboxQueryChangeReason,
+    type ComboboxValueChangeReason,
+    createComboboxController
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -114,3 +116,25 @@ assertType<AutocompleteProps>({
     // @ts-expect-error invalid variant
     variant: "ghost"
 });
+
+assertType<AutocompleteProps<true>>({
+    multiple: true,
+    maxSelected: 3,
+    keepQuery: true,
+    defaultValue: ["a"],
+    onValueChange: (values) => {
+        assertType<string[]>(values);
+    }
+});
+
+assertType<AutocompleteItem>({
+    value: "de",
+    label: "Germany",
+    keywords: ["deutschland"]
+});
+
+const _comboController = createComboboxController<string>();
+assertType<ComboboxController<string>>(_comboController);
+assertType<ComboboxValueChangeReason>("item-press");
+assertType<ComboboxOpenChangeReason>("input-change");
+assertType<ComboboxQueryChangeReason>("clear-press");

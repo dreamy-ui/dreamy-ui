@@ -1,0 +1,15 @@
+@layer reset, base, tokens, recipes, utilities;
+
+html,
+body {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  background-color: #ffffff;
+  color: #111827;
+
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+    background-color: #030712;
+    color: #f3f4f6;
+  }
+}

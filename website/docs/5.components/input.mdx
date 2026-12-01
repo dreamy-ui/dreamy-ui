@@ -14,7 +14,7 @@ bunx dreamy add input
 
 ## Usage
 
-`Input` is powered by [UI SDK Input](https://ui-sdk.dev/docs/components/input) and supports controlled or uncontrolled values (`value`, `defaultValue`, `onValueChange`) as well as native input attributes and `Field.Root` context.
+`Input` is powered by [UI SDK Input](https://ui-sdk.dev/docs/react/components/input) and supports controlled or uncontrolled values (`value`, `defaultValue`, `onValueChange`), `Input.Group` with `Input.Clear`, change cancellation, imperative controllers, and `Field.Root` integration.
 
 <Wrapper>
 	<Input placeholder="Enter your username" />
@@ -82,6 +82,7 @@ Pass `aria-invalid` prop to the `Input` to show the error state.
 		<Input placeholder="Enter your username" variant="filledOutline" aria-invalid />
 	</VStack>
 </Wrapper>
+
 ```tsx
 <VStack w="full">
 	<Input placeholder="Enter your username" variant="outline" aria-invalid />
@@ -93,12 +94,13 @@ Pass `aria-invalid` prop to the `Input` to show the error state.
 
 ### Input Group
 
-Combine `Input` with `Input.Group` to attach prefix/suffix segments or place icons inside the field.
+Combine `Input` with `Input.Group` to attach prefix/suffix segments, place icons inside the field, or add `Input.Clear`. Clicking non-interactive prefix, suffix, or addon segments focuses the input automatically.
 
 - `Input.Prefix` / `Input.Suffix` — attached segments joined to the input border (e.g. `$`, `https://`, `.com`)
 - `Input.StartAddon` / `Input.EndAddon` — content positioned inside the field (e.g. search icon)
+- `Input.Clear` — clear button shown while the input has text
 
-Due to specificity of the `Input` component, space for addons won't be added automatically, so you will need to add padding on the inline start (`ps`) or end (`pe`) side of the `Input` to make space for `Input.StartAddon` or `Input.EndAddon`.
+Due to specificity of the `Input` component, space for `Input.StartAddon` and `Input.EndAddon` should be added with padding on the inline start (`ps`) or end (`pe`) side of the `Input`.
 
 <Wrapper>
 	<Input.Group>
@@ -140,18 +142,121 @@ Due to specificity of the `Input` component, space for addons won't be added aut
 </Input.Group>	
 ```
 
-### Controlled
+### Clear Button
 
-Use `value` and `onValueChange` (which receives the string value and change details) to control the input state.
+`Input.Clear` renders while the input inside `Input.Group` holds text. Pressing it empties the value, reports `details.reason === "clear-press"`, and returns focus to the input.
+
+<Wrapper>
+	<ClearableInput />
+</Wrapper>
 
 ```tsx
-const [value, setValue] = useState("");
+<Field.Root name="website">
+	<Field.Label>Website</Field.Label>
+	<Input.Group w="full">
+		<Input.Prefix>https://</Input.Prefix>
+		<Input
+			defaultValue="hollisgrant.com"
+			onValueChange={(value, details) => console.log(value, details.reason)}
+			placeholder="example.com"
+		/>
+		<Input.Clear aria-label="Clear website">
+			<LuX aria-hidden="true" />
+		</Input.Clear>
+	</Input.Group>
+	<Field.Hint>Shown on your public profile.</Field.Hint>
+</Field.Root>
+```
+
+### Disabled & Read Only
+
+- `disabled` prevents editing, removes the input from tab order, and omits its value from form submissions.
+- `readOnly` keeps the input focusable, selectable, and included in form submissions.
+
+<Wrapper>
+	<DisabledAndReadOnlyInputs />
+</Wrapper>
+
+```tsx
+<Field.Root disabled>
+	<Field.Label>Email</Field.Label>
+	<Input type="email" defaultValue="hollis@example.com" />
+</Field.Root>
+
+<Field.Root>
+	<Field.Label>Profile URL</Field.Label>
+	<Input readOnly value="example.com/hollis" />
+</Field.Root>
+```
+
+### Validation
+
+Use native constraints (`required`, `type="email"`, `pattern`) inside `Field.Root`, or pass `invalid` for application/server errors.
+
+<Wrapper>
+	<ValidationInput />
+</Wrapper>
+
+```tsx
+<Field.Root name="email" invalid={emailTaken ? true : undefined}>
+	<Field.Label>Email</Field.Label>
+	<Input type="email" required onValueChange={() => setEmailTaken(false)} />
+	<Field.Error match="valueMissing">Enter your email address.</Field.Error>
+	<Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
+	{emailTaken ? <Field.Error match>That email is already in use.</Field.Error> : null}
+</Field.Root>
+```
+
+### Controlled
+
+Use `value` and `onValueChange` (which receives the string value and `{ reason, event, cancel }`) to control the input state.
+
+<Wrapper>
+	<ControlledInput />
+</Wrapper>
+
+```tsx
+const [name, setName] = useState("Hollis Grant");
 
 <Input
-	placeholder="Enter your username"
-	value={value}
-	onValueChange={(nextValue) => setValue(nextValue)}
+	value={name}
+	onValueChange={(value, details) => setName(value)}
 />
+```
+
+### Filtering What's Typed
+
+Call `details.cancel()` inside `onValueChange` to reject a change and restore the previous text and caret position.
+
+<Wrapper>
+	<FilteredInput />
+</Wrapper>
+
+```tsx
+<Input
+	inputMode="numeric"
+	maxLength={6}
+	onValueChange={(value, details) => {
+		if (!/^\d*$/.test(value)) details.cancel();
+	}}
+/>
+```
+
+### Controller
+
+Use `createInputController()` to read, set, clear, or focus the input imperatively. Its methods run through `onValueChange` with `details.reason === "imperative"`.
+
+<Wrapper>
+	<ControllerInput />
+</Wrapper>
+
+```tsx
+const [message] = useState(() => createInputController());
+
+<Input controller={message} aria-label="Message" />
+<Button onClick={() => message.setValue("On my way!")}>Quick Reply</Button>
+<Button onClick={() => message.clear()}>Clear</Button>
+<Button onClick={() => message.focus()}>Focus</Button>
 ```
 
 ### Usage with Field
@@ -173,3 +278,41 @@ Combine `Input` with `Field` to wire accessible labels, hints, and error states 
 	<Field.Hint>Username should not contain special characters.</Field.Hint>
 </Field.Root>
 ```
+
+### Custom Rendering
+
+`Input`, `Input.Group`, and `Input.Clear` accept `render` to render a custom element or `(props, state) => ReactNode`.
+
+## Styling & Data Attributes
+
+- `[data-slot="input"]`:
+  - `data-filled`: Present while the input holds any text.
+  - `data-disabled`: Present when disabled by its own prop or `Field.Root`.
+  - `data-readonly`: Present when read-only.
+  - `data-required`: Present when required.
+  - `data-invalid`: Present when invalid.
+- `[data-slot="input-group"]` and `[data-slot="input-clear"]`:
+  - `data-filled`: Present while the input in the group holds any text.
+  - `data-disabled`: Present when the input in the group is disabled.
+  - `data-readonly`: Present when the input in the group is read-only.
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string` | Controlled or initial input value |
+| `onValueChange` | `(value: string, details: ChangeDetails<InputValueChangeReason>) => void` | Runs on input change, clear, reset, or controller call |
+| `controller` | `InputController` | Imperative controller from `createInputController()` |
+| `disabled`, `readOnly`, `required` | `boolean` | Native interactive and validation states |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Input size variant |
+| `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Visual input variant |
+| `render` | `RenderProp<InputState>` | Custom element or render function |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Controller methods: `getValue()`, `setValue(value, options?)`, `clear(options?)`, `focus()`.
+Change `details.reason` values: `input-change`, `clear-press`, `reset`, `imperative`.
+Re-exported types: `InputController`, `InputValueChangeReason`, `InputState`, `InputGroupState`, `InputOptions`, `InputGroupOptions`.
+
+## Accessibility & Keyboard
+
+`Input` renders a native `<input>` element, preserving native text editing, selection, autocomplete, and form submission. Provide a visible `Field.Label` or `aria-label`, and give `Input.Clear` an accessible `aria-label`. Clicking non-interactive segments of `Input.Group` moves focus to the input.

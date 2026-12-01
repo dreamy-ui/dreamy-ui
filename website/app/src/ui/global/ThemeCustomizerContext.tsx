@@ -1,0 +1,128 @@
+"use client";
+
+import {
+    type PropsWithChildren,
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
+import { useRouteLoaderData } from "react-router";
+import type { Route } from "../../../+types/root";
+import {
+    DEFAULT_THEME_CUSTOMIZER,
+    THEME_CUSTOMIZER_COOKIE,
+    type ThemeCustomizerState,
+    buildRuntimeThemeCss,
+    isDefaultThemeState,
+    serializeThemeCustomizerCookie
+} from "~/src/theme/presets";
+
+const STYLE_TAG_ID = "dreamy-runtime-theme";
+
+export interface ThemeCustomizerContextValue {
+    theme: ThemeCustomizerState;
+    isModified: boolean;
+    isOpen: boolean;
+    setIsOpen: (open: boolean) => void;
+    openCustomizer: () => void;
+    updateTheme: (patch: Partial<ThemeCustomizerState>) => void;
+    resetTheme: () => void;
+}
+
+const ThemeCustomizerContext = createContext<ThemeCustomizerContextValue | null>(null);
+
+function applyRuntimeThemeToDocument(state: ThemeCustomizerState) {
+    if (typeof document === "undefined") return;
+
+    const cssText = buildRuntimeThemeCss(state);
+    let styleEl = document.getElementById(STYLE_TAG_ID) as HTMLStyleElement | null;
+    if (!styleEl) {
+        styleEl = document.createElement("style");
+        styleEl.id = STYLE_TAG_ID;
+        document.head.appendChild(styleEl);
+    }
+
+    if (styleEl.textContent !== cssText) {
+        styleEl.textContent = cssText;
+    }
+
+    if (isDefaultThemeState(state)) {
+        delete document.documentElement.dataset.customTheme;
+    } else {
+        document.documentElement.dataset.customTheme = `${state.font}:${state.primary}:${state.secondary}:${state.radius}`;
+    }
+}
+
+function persistThemeCookie(state: ThemeCustomizerState) {
+    if (typeof document === "undefined") return;
+
+    if (isDefaultThemeState(state)) {
+        document.cookie = `${THEME_CUSTOMIZER_COOKIE}=; max-age=0; path=/; SameSite=Lax`;
+    } else {
+        const value = encodeURIComponent(serializeThemeCustomizerCookie(state));
+        document.cookie = `${THEME_CUSTOMIZER_COOKIE}=${value}; max-age=31536000; path=/; SameSite=Lax`;
+    }
+}
+
+export function ThemeCustomizerProvider({ children }: PropsWithChildren) {
+    const rootData = useRouteLoaderData<Route.ComponentProps["loaderData"]>("root");
+    const [theme, setTheme] = useState<ThemeCustomizerState>(
+        () => rootData?.customTheme ?? DEFAULT_THEME_CUSTOMIZER
+    );
+    const [isOpen, setIsOpen] = useState(false);
+    const isInitialMount = useRef(true);
+
+    useEffect(() => {
+        applyRuntimeThemeToDocument(theme);
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+        persistThemeCookie(theme);
+    }, [theme]);
+
+    const openCustomizer = useCallback(() => {
+        setIsOpen(true);
+    }, []);
+
+    const updateTheme = useCallback((patch: Partial<ThemeCustomizerState>) => {
+        setTheme((prev) => ({ ...prev, ...patch }));
+    }, []);
+
+    const resetTheme = useCallback(() => {
+        setTheme(DEFAULT_THEME_CUSTOMIZER);
+    }, []);
+
+    const isModified = useMemo(() => !isDefaultThemeState(theme), [theme]);
+
+    const value = useMemo<ThemeCustomizerContextValue>(
+        () => ({
+            theme,
+            isModified,
+            isOpen,
+            setIsOpen,
+            openCustomizer,
+            updateTheme,
+            resetTheme
+        }),
+        [isModified, isOpen, openCustomizer, resetTheme, theme, updateTheme]
+    );
+
+    return (
+        <ThemeCustomizerContext.Provider value={value}>
+            {children}
+        </ThemeCustomizerContext.Provider>
+    );
+}
+
+export function useThemeCustomizer(): ThemeCustomizerContextValue {
+    const context = useContext(ThemeCustomizerContext);
+    if (!context) {
+        throw new Error("useThemeCustomizer must be used within a ThemeCustomizerProvider");
+    }
+    return context;
+}

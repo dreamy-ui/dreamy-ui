@@ -3,16 +3,21 @@ import { defineRecipe } from "@pandacss/dev";
 
 const parts = defineParts({
     root: { selector: "&" },
-    leftIcon: { selector: '& > [data-part="icon-left"]' },
+    statusStack: { selector: '& > [data-part="status-stack"]' },
+    content: { selector: '& > [data-part="status-stack"] > [data-part="content"]' },
+    status: { selector: '& > [data-part="status-stack"] > [data-part="status"]' },
+    leftIcon: { selector: '& [data-part="icon-left"]' },
     rightIcon: { selector: '& [data-part="icon-right"]' },
     ripple: { selector: '& [data-part="ripple"]' },
     rippleContainer: { selector: '& > [data-part="ripple-container"]' },
     icons: {
         selector: '& [data-part="icon-left"], & [data-part="icon-right"]'
     },
-    spinner: { selector: '& [data-spinner]' },
+    spinner: { selector: "& [data-spinner]" },
     successIcon: { selector: "& [data-success-icon]" },
-    successCheck: { selector: "& [data-success-check]" }
+    successCheck: { selector: "& [data-success-check]" },
+    errorIcon: { selector: "& [data-error-icon]" },
+    errorMark: { selector: "& [data-error-mark]" }
 });
 
 export { parts as buttonParts };
@@ -21,7 +26,7 @@ export { parts as buttonParts };
  * Lives inside every variant (not `base`) so it outranks the variant's own styles,
  * since `base` is emitted in a lower cascade sublayer.
  */
-const successRoot = {
+const statusRoot = {
     "&[data-success]": {
         bg: "success",
         color: "{colors.success.fg}",
@@ -31,13 +36,23 @@ const successRoot = {
             bg: "success/90",
             borderColor: "transparent"
         }
+    },
+    "&[data-error]": {
+        bg: "error",
+        color: "{colors.error.fg}",
+        borderColor: "transparent",
+        outlineColor: "error",
+        _hover: {
+            bg: "error/90",
+            borderColor: "transparent"
+        }
     }
 };
 
 export const button = defineRecipe({
     className: "button",
     description:
-        "An interactive button for primary actions, forms, and toolbars, also used by IconButton and CloseButton. primary and secondary are solid filled buttons; solid uses a subtle currentColor tint; outline has a transparent background with a border; filledOutline combines a tinted fill with a border; ghost is borderless with a hover tint; link looks like inline text with no padding or ripple. The success state (data-success) turns any variant into a filled success button with an animated check icon.",
+        "An interactive button for primary actions, forms, and toolbars, also used by IconButton and CloseButton. primary and secondary are solid filled buttons; solid uses a subtle currentColor tint; outline has a transparent background with a border; filledOutline combines a tinted fill with a border; ghost is borderless with a hover tint; link looks like inline text with no padding or ripple. The success state (data-success) turns any variant into a filled success button with an animated check icon, and the error state (data-error) turns any variant into a filled error button with an animated error icon.",
     staticCss: ["*"],
     jsx: [
         "Button",
@@ -67,17 +82,46 @@ export const button = defineRecipe({
                 cursor: "not-allowed",
                 opacity: 0.5
             },
+            "&[data-pending]": {
+                cursor: "wait",
+                opacity: 0.7
+            },
+            "&:not([data-pending]) [data-show='pending']": {
+                display: "none"
+            },
+            "&[data-pending] [data-show='idle']": {
+                display: "none"
+            },
             "&[data-type='icon-button']": {
                 px: "0 !important",
                 py: "0 !important",
                 aspectRatio: 1
-            },
-            "& > [data-spinner]:not([data-has-loading-text])": {
-                position: "absolute"
-            },
-            "& > [data-success-icon]:not([data-has-success-text])": {
-                position: "absolute"
             }
+        },
+        statusStack: {
+            display: "inline-grid",
+            alignItems: "center",
+            justifyItems: "center",
+            gap: "inherit",
+            maxWidth: "100%"
+        },
+        content: {
+            gridArea: "1 / 1",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "inherit",
+            "&[data-hidden]": {
+                opacity: 0,
+                pointerEvents: "none"
+            }
+        },
+        status: {
+            gridArea: "1 / 1",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "inherit"
         },
         icons: {
             display: "flex",
@@ -107,6 +151,18 @@ export const button = defineRecipe({
             width: "1.25em",
             height: "1.25em"
         },
+        errorIcon: {
+            display: "inline-flex",
+            alignSelf: "center",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+            lineHeight: 0
+        },
+        errorMark: {
+            width: "1.25em",
+            height: "1.25em"
+        },
         rippleContainer: {
             position: "absolute",
             top: 0,
@@ -131,7 +187,7 @@ export const button = defineRecipe({
                     _hover: {
                         bg: "{colors.primary.hover}"
                     },
-                    ...successRoot
+                    ...statusRoot
                 }
             }),
             secondary: parts({
@@ -142,7 +198,7 @@ export const button = defineRecipe({
                     _hover: {
                         bg: "{colors.secondary.hover}"
                     },
-                    ...successRoot
+                    ...statusRoot
                 }
             }),
             solid: parts({
@@ -152,7 +208,7 @@ export const button = defineRecipe({
                     _hover: {
                         bg: "currentColor/10"
                     },
-                    ...successRoot
+                    ...statusRoot
                 }
             }),
             outline: parts({
@@ -166,7 +222,7 @@ export const button = defineRecipe({
                         bg: "currentColor/04",
                         borderColor: "border.hover"
                     },
-                    ...successRoot
+                    ...statusRoot
                 }
             }),
             filledOutline: parts({
@@ -180,7 +236,7 @@ export const button = defineRecipe({
                         bg: "currentColor/10",
                         borderColor: "border.hover"
                     },
-                    ...successRoot
+                    ...statusRoot
                 }
             }),
             ghost: parts({
@@ -190,7 +246,7 @@ export const button = defineRecipe({
                     _hover: {
                         bg: "currentColor/08"
                     },
-                    ...successRoot
+                    ...statusRoot
                 }
             }),
             link: parts({
@@ -209,6 +265,12 @@ export const button = defineRecipe({
                         color: "success",
                         _hover: {
                             color: "success"
+                        }
+                    },
+                    "&[data-error]": {
+                        color: "error",
+                        _hover: {
+                            color: "error"
                         }
                     }
                 },

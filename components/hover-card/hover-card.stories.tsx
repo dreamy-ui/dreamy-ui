@@ -134,3 +134,39 @@ export function States() {
         </HStack>
     );
 }
+
+export function SharedController() {
+    type Person = { handle: string; name: string; bio: string };
+    const [controller] = useState(() => HoverCard.createHoverCardController<Person>());
+    const people: Person[] = [
+        { handle: "@hollis", name: "Hollis Grant", bio: "Design engineer on the payments team." },
+        { handle: "@ines", name: "Ines Moreau", bio: "Product designer leading checkout." }
+    ];
+
+    return (
+        <HStack gap={4}>
+            {people.map((person) => (
+                <HoverCard.Trigger
+                    controller={controller}
+                    href={`https://example.com/${person.handle}`}
+                    key={person.handle}
+                    payload={person}
+                >
+                    {person.handle}
+                </HoverCard.Trigger>
+            ))}
+            <HoverCard.Root controller={controller}>
+                <HoverCard.Content<Person>>
+                    {(state) => (
+                        <>
+                            <HoverCard.Header>{state.payload?.name}</HoverCard.Header>
+                            <HoverCard.Body>
+                                <Text fontSize="sm">{state.payload?.bio}</Text>
+                            </HoverCard.Body>
+                        </>
+                    )}
+                </HoverCard.Content>
+            </HoverCard.Root>
+        </HStack>
+    );
+}

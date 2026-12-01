@@ -111,3 +111,244 @@ Tooltip uses UI SDK's top-layer positioning and renders in place without requiri
 	<Text>Hover me</Text>
 </Tooltip>
 ```
+
+### Keyboard shortcut & compound API
+
+In addition to the monolithic `<Tooltip content="..." />` API, you can compose `TooltipRoot`, `TooltipTrigger`, `TooltipContent`, `TooltipArrow`, and `TooltipShortcut` for rich layouts, multiple shortcut badges, or custom `render` functions. Setting `shortcut="mod+s"` on `TooltipRoot` (or `Tooltip`) formats `⌘S` on Apple devices and `Ctrl+S` elsewhere inside `TooltipShortcut` and exposes `aria-keyshortcuts` on the trigger.
+
+<Wrapper>
+	<CompoundShortcutTooltip />
+</Wrapper>
+
+```tsx
+<TooltipRoot shortcut="mod+s">
+	<TooltipTrigger
+		render={
+			<Button size="sm" variant="outline">
+				<LuSave /> Save
+			</Button>
+		}
+	/>
+	<TooltipContent>
+		<HStack gap={2}>
+			<span>Save document</span>
+			<TooltipShortcut />
+		</HStack>
+	</TooltipContent>
+</TooltipRoot>
+```
+
+### Side & arrow offsets
+
+Use `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, and `arrowPadding` to control alignment and spacing around the trigger.
+
+```tsx
+<Tooltip content="Aligned right" side="right" align="start" sideOffset={8}>
+	<Button>Details</Button>
+</Tooltip>
+```
+
+### Anchor
+
+Point the tooltip at a different element than the trigger with `anchor` (an element reference or getter function).
+
+<Wrapper>
+	<AnchorTooltip />
+</Wrapper>
+
+```tsx
+const badgeRef = useRef<HTMLDivElement>(null);
+
+<Tooltip anchor={() => badgeRef.current} content="Anchored elsewhere" side="bottom">
+	<Button>Hover or focus me</Button>
+</Tooltip>
+<Box ref={badgeRef}>Status Target</Box>
+```
+
+### Disabled buttons
+
+Native disabled `<button>` elements do not fire pointer or focus events. Pass `shouldWrapChildren` so `Tooltip` wraps the trigger in a focusable `<span>` (`tabIndex={0}`), allowing keyboard and pointer users to inspect why an action is unavailable.
+
+<Wrapper>
+	<DisabledButtonTooltip />
+</Wrapper>
+
+```tsx
+<Tooltip content="Upgrade your plan to export PDFs" shouldWrapChildren>
+	<Button disabled>Export PDF</Button>
+</Tooltip>
+```
+
+### Keep open on press
+
+Set `closeOnPress={false}` when pressing the trigger updates feedback inside the tooltip — such as a copy button switching from `"Copy link"` to `"Copied!"`.
+
+<Wrapper>
+	<KeepOpenCopyTooltip />
+</Wrapper>
+
+```tsx
+<Tooltip
+	closeOnPress={false}
+	content={copied ? "Copied to clipboard!" : "Copy share link"}
+	onOpenChange={(open) => {
+		if (!open) setCopied(false);
+	}}
+>
+	<Button onClick={() => setCopied(true)}>Copy</Button>
+</Tooltip>
+```
+
+### Truncated text
+
+Use `onOpenChange` with `details.cancel()` to open a tooltip only when the underlying label actually overflows its container.
+
+<Wrapper>
+	<TruncatedTextTooltip />
+</Wrapper>
+
+```tsx
+<Tooltip
+	content={fullText}
+	onOpenChange={(open, details) => {
+		if (open && textRef.current && textRef.current.scrollWidth <= textRef.current.clientWidth) {
+			details.cancel();
+		}
+	}}
+>
+	<Text ref={textRef} tabIndex={0} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+		{fullText}
+	</Text>
+</Tooltip>
+```
+
+### Controlled
+
+Control visibility with `open` and `onOpenChange`. `details.reason` identifies why it changed (`"trigger-hover"`, `"trigger-focus"`, `"trigger-press"`, `"focus-out"`, `"escape-key"`, `"outside-press"`, `"imperative"`, etc.), and `onOpenChangeComplete` fires after exit animations finish.
+
+<Wrapper>
+	<ControlledTooltipDemo />
+</Wrapper>
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Tooltip
+	open={open}
+	onOpenChange={(next, details) => {
+		setOpen(next);
+		console.log(details.reason);
+	}}
+	onOpenChangeComplete={(next) => console.log("settled:", next)}
+	content="Controlled tooltip"
+>
+	<Button>More info</Button>
+</Tooltip>
+```
+
+### Shared tooltip (controller & payload)
+
+For dense toolbars or tables, create a single shared controller with `createTooltipController<Payload>()` and attach external `<TooltipTrigger controller={controller} payload={...} />` elements to one `<TooltipRoot controller={controller}>`. Hovering between triggers transitions smoothly with zero group delay and updates `state.payload` dynamically.
+
+<Wrapper>
+	<SharedControllerTooltip />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => createTooltipController<{ label: string; shortcut?: string }>());
+
+<TooltipTrigger controller={controller} payload={{ label: "Bold", shortcut: "mod+b" }} render={<Button>B</Button>} />
+<TooltipTrigger controller={controller} payload={{ label: "Italic", shortcut: "mod+i" }} render={<Button>I</Button>} />
+
+<TooltipRoot controller={controller}>
+	<TooltipContent<{ label: string; shortcut?: string }>>
+		{(state) => (
+			<HStack gap={2}>
+				<span>{state.payload?.label}</span>
+				{state.payload?.shortcut ? <TooltipShortcut shortcut={state.payload.shortcut} /> : null}
+			</HStack>
+		)}
+	</TooltipContent>
+</TooltipRoot>
+```
+
+### Delay, grouping & animation
+
+Tooltip groups nearby hover opens automatically: when one tooltip is open (or just closed), hovering another opens immediately (`data-instant` is set on `TooltipContent` and `state.instant` becomes `true`), allowing Dreamy UI to skip entry motion delays automatically.
+
+### Custom rendering
+
+Use `render` on `TooltipTrigger` or `TooltipContent`, or pass a render function `(state) => ReactNode` to `TooltipContent` children to react to `state.open`, `state.instant`, and `state.payload`.
+
+<Wrapper>
+	<CustomRenderTooltipDemo />
+</Wrapper>
+
+```tsx
+<TooltipRoot delay={150}>
+	<TooltipTrigger
+		render={(props, state) => (
+			<Button {...props} variant={state.open ? "primary" : "outline"}>
+				{state.open ? "Tooltip open" : "Hover custom trigger"}
+			</Button>
+		)}
+	/>
+	<TooltipContent>
+		{(state) => (
+			<Text fontSize="xs">
+				{state.instant ? "Instant group open" : "Standard delayed open"}
+			</Text>
+		)}
+	</TooltipContent>
+</TooltipRoot>
+```
+
+## Styling & Data Attributes
+
+| Attribute | Element | Description |
+| :--- | :--- | :--- |
+| `data-open` | `Trigger`, `Content`, `Arrow` | Present while the tooltip is open. |
+| `data-closed` | `Trigger`, `Content`, `Arrow` | Present while the tooltip is closed. |
+| `data-instant` | `Content` | Present when opened immediately via tooltip grouping or controller without delay animation. |
+| `data-side` | `Content`, `Arrow` | Resolved placement side (`"top"`, `"right"`, `"bottom"`, `"left"`). |
+| `data-align` | `Content`, `Arrow` | Resolved alignment (`"start"`, `"center"`, `"end"`). |
+| `data-slot` | `Content`, `Arrow`, `Shortcut` | UI SDK part slot (`"tooltip-content"`, `"tooltip-arrow"`, `"tooltip-shortcut"`). |
+
+## API Reference
+
+### `Tooltip` / `TooltipRoot`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | — | Controlled open state. |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean, details) => void` | — | Called when open state changes; call `details.cancel()` to prevent it. |
+| `onOpenChangeComplete` | `(open: boolean) => void` | — | Called once open/close animation completes. |
+| `onPayloadChange` | `(payload: unknown, details) => void` | — | Called when shared controller payload changes. |
+| `delay` | `number` | `600` | Delay in ms before opening on hover. |
+| `closeDelay` | `number` | `0` | Delay in ms before closing after pointer leaves. |
+| `disabled` | `boolean` | `false` | Prevents the tooltip from opening. |
+| `toggleable` | `boolean` | `false` | Allows pressing the trigger to toggle visibility (useful for touch info buttons). |
+| `closeOnPress` | `boolean` | `true` | Closes the tooltip when the trigger is pressed. |
+| `type` | `"label" \| "description"` | auto | Controls whether the tooltip acts as `aria-labelledby` or `aria-describedby`. |
+| `shortcut` | `string` | — | Shortcut hint (e.g. `"mod+s"`) displayed by `TooltipShortcut` and exposed as `aria-keyshortcuts`. |
+| `controller` | `TooltipController<Payload>` | — | Controller created with `createTooltipController()`. |
+| `container` | `Element \| null \| (() => Element \| null)` | — | Optional custom mount container when rendering in a shadow root or iframe. |
+| `reduceMotion` | `boolean` | — | Disables entry/exit transitions. |
+
+Monolithic `<Tooltip>` additionally accepts `content`, `aria-label`, `shouldWrapChildren`, `hasArrow` (default `true`), `arrowSize` (default `8`), `positioning`, `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, and `anchor`.
+
+### `TooltipTrigger`, `TooltipContent`, `TooltipArrow`, `TooltipShortcut`
+
+- **`TooltipTrigger`**: `controller`, `payload`, `render`, and button/host props.
+- **`TooltipContent<Payload>`**: `side` (`"top"`), `align` (`"center"`), `sideOffset` (`6`), `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `container`, `hasArrow`, `arrowSize`, `render`, and `(state: TooltipContentState<Payload>) => ReactNode` children.
+- **`TooltipShortcut`**: `shortcut` (optional override; defaults to root `shortcut`) and `render`/state-class props.
+
+## Accessibility & Keyboard
+
+| Key / Interaction | Behavior |
+| :--- | :--- |
+| `Hover` / `Focus` | Opens the tooltip after `delay` (or immediately when grouped). |
+| `Escape` | Closes the active tooltip immediately. |
+| `aria-labelledby` / `aria-describedby` | Automatically chosen based on `type` or whether the trigger already has an accessible name. |
+| `aria-keyshortcuts` | Automatically set on the trigger when `shortcut` is provided. |

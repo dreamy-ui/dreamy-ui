@@ -1,4 +1,4 @@
-import { Field, Flex, Text, TimeInput, VStack } from "@/ui";
+import { Button, Field, Flex, HStack, Text, TimeInput, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -88,6 +88,60 @@ export function MinuteStep() {
             hourCycle={12}
             minuteStep={5}
         />
+    );
+}
+
+export function MinAndMax() {
+    return (
+        <TimeInput.AIO
+            defaultValue="08:30"
+            hourCycle={24}
+            max="17:30"
+            min="09:00"
+        />
+    );
+}
+
+export function ReadOnly() {
+    return (
+        <TimeInput.AIO
+            defaultValue="10:30"
+            hourCycle={12}
+            readOnly
+        />
+    );
+}
+
+export function WithController() {
+    const [controller] = useState(() => TimeInput.createTimeInputController());
+
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.setValue("09:00")}
+                    size="sm"
+                    variant="outline"
+                >
+                    9:00 AM
+                </Button>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="sm"
+                    variant="outline"
+                >
+                    Clear
+                </Button>
+            </HStack>
+            <TimeInput.AIO
+                controller={controller}
+                defaultValue="14:30"
+                hourCycle={12}
+            />
+        </VStack>
     );
 }
 

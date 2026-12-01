@@ -90,7 +90,11 @@ const AccordionItemMotionContext = createContext<AccordionItemMotionContextValue
 export interface AccordionProps
     extends AccordionOptions<string>,
         AccordionVariantProps,
-        DreamyHostProps<HTMLDreamyProps<"div">, AccordionOptions<string>, "onChange" | "size"> {
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            AccordionOptions<string>,
+            "onChange" | "size" | "children" | "render"
+        > {
     render?: RenderProp<AccordionState<string>>;
     children?: ReactNode | ((state: AccordionState<string>) => ReactNode);
 }

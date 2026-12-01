@@ -1,14 +1,24 @@
 import type { ChangeDetails } from "@ui-sdk/core";
-import type { PopoverOpenChangeReason } from "@ui-sdk/react/popover";
+import type {
+    PopoverContentState,
+    PopoverController,
+    PopoverOpenChangeReason
+} from "@ui-sdk/react/popover";
 import type { RefObject } from "react";
 import { assertType } from "vitest";
-import type {
-    PopoverBodyProps,
-    PopoverCloseButtonProps,
-    PopoverContentProps,
-    PopoverFooterProps,
-    PopoverHeaderProps,
-    PopoverProps
+import {
+    type PopoverBodyProps,
+    type PopoverCloseButtonProps,
+    type PopoverCloseProps,
+    type PopoverContentProps,
+    type PopoverDescriptionProps,
+    type PopoverFooterProps,
+    type PopoverHeaderProps,
+    type PopoverProps,
+    type PopoverShortcutProps,
+    type PopoverTitleProps,
+    type PopoverTriggerProps,
+    createPopoverController
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -82,4 +92,36 @@ assertType<PopoverProps>({
 assertType<PopoverProps>({
     // @ts-expect-error invalid placement token shape is not a string
     positioning: "top"
+});
+
+type MemberPayload = { name: string };
+const _popoverController = createPopoverController<MemberPayload>();
+assertType<PopoverController<MemberPayload>>(_popoverController);
+
+assertType<PopoverContentProps<MemberPayload>>({
+    inline: true,
+    children: (state: PopoverContentState<MemberPayload>) => state.payload?.name
+});
+
+assertType<PopoverTriggerProps>({
+    shortcut: "mod+i",
+    children: (state) => (state.open ? "Hide" : "Show")
+});
+
+assertType<PopoverCloseProps>({
+    render: <a href="#done" />,
+    children: "Done"
+});
+
+assertType<PopoverTitleProps>({
+    render: <h3 />
+});
+
+assertType<PopoverDescriptionProps>({
+    render: <span />
+});
+
+assertType<PopoverShortcutProps>({
+    shortcut: "mod+i",
+    children: (state) => state.text
 });

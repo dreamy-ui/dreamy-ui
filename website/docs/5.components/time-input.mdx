@@ -26,7 +26,7 @@ Click the control to open the time popover. Use up and down arrows to step the f
 
 ### 12-hour format
 
-Pass `hourCycle={12}` to show an AM/PM segment and a 1–12 hour wheel, or `hourCycle={24}` for 24-hour time.
+Pass `hourCycle={12}` to show an AM/PM segment and a 1–12 hour wheel, or `hourCycle={24}` for 24-hour time. When omitted, `TimeInput` follows the locale's clock automatically.
 
 <Wrapper>
     <TimeInput.AIO hourCycle={12} />
@@ -66,6 +66,34 @@ Control the ISO time string (`"HH:mm"` or `"HH:mm:ss"`, or `null`) with `value` 
 const [value, setValue] = useState<string | null>("14:30");
 
 <TimeInput.AIO hourCycle={12} value={value} onValueChange={(next) => setValue(next)} />
+```
+
+### Min and Max
+
+Use `min` and `max` (24-hour ISO times like `"09:00"` and `"17:30"`) to mark out-of-range times invalid (`data-invalid`) and prevent form submission.
+
+<Wrapper>
+    <TimeInput.AIO defaultValue="08:30" hourCycle={24} min="09:00" max="17:30" />
+</Wrapper>
+
+```tsx
+<TimeInput.AIO defaultValue="08:30" hourCycle={24} min="09:00" max="17:30" />
+```
+
+### Disabled and Read Only
+
+`disabled` prevents focusing and editing, while `readOnly` keeps segments focusable for inspection without opening the popover or mutating the value.
+
+<Wrapper>
+    <HStack alignItems="flex-start" wrapped>
+        <TimeInput.AIO defaultValue="09:00" disabled hourCycle={12} />
+        <TimeInput.AIO defaultValue="10:30" readOnly hourCycle={12} />
+    </HStack>
+</Wrapper>
+
+```tsx
+<TimeInput.AIO defaultValue="09:00" disabled hourCycle={12} />
+<TimeInput.AIO defaultValue="10:30" readOnly hourCycle={12} />
 ```
 
 ### Sizes
@@ -120,17 +148,58 @@ Use `minuteStep` and `secondStep` to snap wheel columns (for example every 5 min
 <TimeInput.AIO defaultValue="14:30:00" granularity="second" secondStep={15} />
 ```
 
-### Compound API
+### Events and Cancellation
 
-Compose the parts yourself when you need custom layout.
+`onValueChange` receives `(value, details)` where `details.reason` identifies the source (`"input-change"`, `"step-key"`, `"paste"`, `"reset"`, `"restore"`, `"imperative"`) and `details.cancel()` keeps the previous value.
 
 <Wrapper>
-    <TimeInput.Root defaultValue="16:45:00" granularity="second" hourCycle={12}>
-        <TimeInput.Trigger />
-        <TimeInput.Content>
-            <TimeInput.Columns />
-        </TimeInput.Content>
-    </TimeInput.Root>
+    <TimeInputEventsAndCancel />
+</Wrapper>
+
+```tsx
+<TimeInput.AIO
+    defaultValue="14:30"
+    hourCycle={24}
+    onValueChange={(next, details) => {
+        if (blockChanges) {
+            details.cancel();
+        }
+    }}
+/>
+```
+
+### Controller
+
+Drive the time input from anywhere using `TimeInput.createTimeInputController()`.
+
+<Wrapper>
+    <TimeInputControllerDemo />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => TimeInput.createTimeInputController());
+
+<TimeInput.AIO
+    controller={controller}
+    defaultValue="14:30"
+    hourCycle={12}
+/>
+```
+
+### Compound API
+
+Compose the parts yourself when you need custom layout, or pass a render function to `TimeInput.Trigger` using `TimeInput.Segment`, `TimeInput.Separator`, and `TimeInput.Indicator`.
+
+<Wrapper>
+    <VStack alignItems="flex-start" gap={4}>
+        <TimeInput.Root defaultValue="16:45:00" granularity="second" hourCycle={12}>
+            <TimeInput.Trigger />
+            <TimeInput.Content>
+                <TimeInput.Columns />
+            </TimeInput.Content>
+        </TimeInput.Root>
+        <TimeInputCustomSegments />
+    </VStack>
 </Wrapper>
 
 ```tsx
@@ -142,22 +211,65 @@ Compose the parts yourself when you need custom layout.
 </TimeInput.Root>
 ```
 
-### With Field
+### Forms & Field
 
-Combine `TimeInput` with `Field` to associate a label, hint, and validation state.
+Combine `TimeInput` with `Field` and `name`, `form`, `required` to associate labels, hints, and native form submission/reset (`defaultValue` is restored on reset).
 
 <Wrapper>
-    <Field.Root>
-        <Field.Label>Appointment time</Field.Label>
-        <TimeInput.AIO hourCycle={12} name="appointmentTime" />
-        <Field.Hint>Scroll the wheels or type each segment</Field.Hint>
-    </Field.Root>
+    <TimeInputFormDemo />
 </Wrapper>
 
 ```tsx
-<Field.Root>
-    <Field.Label>Appointment time</Field.Label>
-    <TimeInput.AIO hourCycle={12} name="appointmentTime" />
-    <Field.Hint>Scroll the wheels or type each segment</Field.Hint>
-</Field.Root>
+<form onSubmit={handleSubmit}>
+    <Field.Root required>
+        <Field.Label>Meeting time</Field.Label>
+        <TimeInput.AIO defaultValue="09:30" hourCycle={12} name="meetingTime" />
+        <Field.Hint>Always submits a 24-hour ISO time string.</Field.Hint>
+    </Field.Root>
+</form>
 ```
+
+## Data Attributes
+
+| Selector | Attribute | Description |
+| --- | --- | --- |
+| `[data-slot="time-input"]` | `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty`, `data-open` | Root group and trigger interaction/validation states |
+| `[data-slot="time-input-segment"]` | `data-type` (`hour`, `minute`, `second`, `dayPeriod`, `literal`), `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty`, `data-focused` | Individual spinbutton segment state |
+
+## API Reference
+
+### TimeInput.Root
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` / `defaultValue` | `string \| null` | Controlled or initial 24-hour time (`"HH:mm"` or `"HH:mm:ss"`) |
+| `onValueChange` | `(value: string \| null, details: ChangeDetails<TimeInputValueChangeReason>) => void` | Fires when complete or cleared; `details.cancel()` rejects change |
+| `granularity` | `"hour" \| "minute" \| "second"` | Smallest unit shown (`"minute"` default) |
+| `hourCycle` | `12 \| 24` | 12- or 24-hour clock (defaults to locale's clock) |
+| `minuteStep` / `secondStep` | `number` | Snap step for wheel columns (`1` default) |
+| `min` / `max` | `string` | Earliest and latest valid 24-hour ISO times |
+| `locale` | `string` | BCP 47 locale tag for separators and clock |
+| `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interactive and validation states |
+| `name` / `form` | `string` | Hidden input field name and external form id |
+| `controller` / `debug` | `TimeInputController` / `boolean` | Imperative controller and dev state logging |
+| `open` / `defaultOpen` / `onOpenChange` | `boolean` / `PopoverOpenChangeHandler` | Controlled or uncontrolled wheel popover state |
+| `size` / `variant` | `"sm" \| "md" \| "lg"` / `"outline" \| "solid" \| "filledOutline"` | Trigger size and visual variant |
+
+### Controller & Reasons
+
+`TimeInput.createTimeInputController()` returns `{ getValue(), setValue(value, options?), clear(options?), focus(segment?) }`.
+Change `details.reason` values: `input-change`, `step-key`, `paste`, `reset`, `restore`, `imperative`.
+
+## Accessibility & Keyboard
+
+Each unit renders as a `role="spinbutton"` inside a `role="group"` labelled by `Field.Label` or `aria-label`.
+
+| Key | Action |
+| --- | --- |
+| `0`–`9` | Type digits into the focused segment and auto-advance |
+| `ArrowUp` / `ArrowDown` | Step the focused segment up / down |
+| `PageUp` / `PageDown` | Step by larger increments |
+| `Home` / `End` | Jump to segment's minimum / maximum value |
+| `ArrowLeft` / `ArrowRight` | Move focus between segments |
+| `Backspace` | Clear the focused segment or move back |
+| `Escape` | Close the scroll-wheel popover |

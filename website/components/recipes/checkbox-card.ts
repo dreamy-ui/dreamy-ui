@@ -33,6 +33,15 @@ export const checkboxCard = defineSlotRecipe({
                 cursor: "not-allowed",
                 opacity: 0.6
             },
+            "&[data-readonly]": {
+                cursor: "default"
+            },
+            "&[data-invalid]": {
+                borderColor: "{colors.error}"
+            },
+            "&[data-invalid] [data-part=control]": {
+                borderColor: "{colors.error}"
+            },
             _hover: {
                 borderColor: "border.hover"
             },
@@ -71,6 +80,15 @@ export const checkboxCard = defineSlotRecipe({
             _disabled: {
                 cursor: "not-allowed",
                 opacity: 0.6
+            },
+            "&[data-readonly]": {
+                cursor: "default"
+            },
+            "&[data-invalid]": {
+                borderColor: "{colors.error}"
+            },
+            "&[data-invalid] [data-part=control]": {
+                borderColor: "{colors.error}"
             },
             "& [data-part=control]": {
                 position: "relative",
@@ -172,6 +190,20 @@ export const checkboxCard = defineSlotRecipe({
                             borderColor: "var(--checkbox-bg)"
                         }
                     },
+                    "&[data-indeterminate]": {
+                        borderColor: "var(--checkbox-bg)",
+                        boxShadow: "0 0 0 0.5px var(--checkbox-bg)",
+                        _hover: {
+                            borderColor: "var(--checkbox-bg)"
+                        }
+                    },
+                    "&[data-invalid]": {
+                        borderColor: "{colors.error}",
+                        boxShadow: "0 0 0 0.5px {colors.error}",
+                        _hover: {
+                            borderColor: "{colors.error}"
+                        }
+                    },
                     _focusVisible: {
                         borderColor: "border.hover",
                         boxShadow: "0 0 0 1.5px {colors.primary}"
@@ -183,6 +215,12 @@ export const checkboxCard = defineSlotRecipe({
                     borderWidth: "0px",
                     _checked: {
                         bg: "var(--checkbox-bg)/18"
+                    },
+                    "&[data-indeterminate]": {
+                        bg: "var(--checkbox-bg)/18"
+                    },
+                    "&[data-invalid]": {
+                        boxShadow: "0 0 0 1px {colors.error}"
                     },
                     _focusVisible: {
                         bg: "var(--checkbox-bg)/18"
@@ -199,11 +237,15 @@ export const checkboxCard = defineSlotRecipe({
                     }
                 },
                 root: {
-                    "&[data-checked] [data-part=control]": {
-                        borderColor: "var(--checkbox-bg)"
-                    },
+                    "&[data-checked] [data-part=control], &[data-indeterminate] [data-part=control]":
+                        {
+                            borderColor: "var(--checkbox-bg)"
+                        },
                     "&:is(:active, [data-active]) [data-part=control]": {
                         borderColor: "var(--checkbox-bg)"
+                    },
+                    "&[data-invalid] [data-part=control]": {
+                        borderColor: "{colors.error}"
                     }
                 }
             },
@@ -214,13 +256,17 @@ export const checkboxCard = defineSlotRecipe({
                     }
                 },
                 root: {
-                    "&[data-checked] [data-part=control]": {
-                        background: "var(--checkbox-bg)",
-                        borderColor: "var(--checkbox-bg)"
-                    },
+                    "&[data-checked] [data-part=control], &[data-indeterminate] [data-part=control]":
+                        {
+                            background: "var(--checkbox-bg)",
+                            borderColor: "var(--checkbox-bg)"
+                        },
                     "&:is(:active, [data-active]) [data-part=control]": {
                         background: "var(--checkbox-bg)/50",
                         borderColor: "var(--checkbox-bg)"
+                    },
+                    "&[data-invalid] [data-part=control]": {
+                        borderColor: "{colors.error}"
                     }
                 }
             }
@@ -234,9 +280,11 @@ export const checkboxCard = defineSlotRecipe({
                             ? "{colors.primary.fg}"
                             : scheme === "secondary"
                               ? "{colors.secondary.fg}"
-                              : scheme === "success" || scheme === "warning" || scheme === "info"
-                                ? "black/87"
-                                : "white/87"
+                              : scheme === "success"
+                                ? "{colors.success.fg}"
+                                : scheme === "warning" || scheme === "info"
+                                  ? "black/87"
+                                  : "white/87"
                 };
             },
             "root"

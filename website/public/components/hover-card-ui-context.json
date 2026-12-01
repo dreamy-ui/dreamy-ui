@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "npmDependencies": [],
+  "fileDependencies": [],
+  "id": "hover-card-ui-context",
+  "file": {
+    "name": "hover-card-ui-context.tsx",
+    "content": "\"use client\";\n\nimport type { PositioningProps, UiSdkMotionController } from \"@dreamy-ui/react\";\nimport { createContext, useContext } from \"react\";\n\nexport interface HoverCardUiContextValue {\n    hasArrow: boolean;\n    arrowSize?: number;\n    reduceMotion: boolean;\n    motion: UiSdkMotionController;\n    positioning?: PositioningProps;\n}\n\nconst HoverCardUiContext = createContext<HoverCardUiContextValue | null>(null);\n\nexport function HoverCardUiProvider({\n    value,\n    children\n}: {\n    value: HoverCardUiContextValue;\n    children: React.ReactNode;\n}) {\n    return <HoverCardUiContext.Provider value={value}>{children}</HoverCardUiContext.Provider>;\n}\n\nexport function useHoverCardUi() {\n    const context = useContext(HoverCardUiContext);\n    if (!context) {\n        throw new Error(\"useHoverCardUi must be used within HoverCard.Root\");\n    }\n    return context;\n}\n"
+  },
+  "component": "HoverCardUiContext",
+  "hasRecipe": false,
+  "hasPattern": false
+}

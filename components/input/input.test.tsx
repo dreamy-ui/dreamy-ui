@@ -1,9 +1,9 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
 import { render } from "../test/render";
-import { Input } from "./index";
+import { Input, createInputController } from "./index";
 
 describe("Input", () => {
     it("exposes a native textbox without a custom role", () => {
@@ -150,5 +150,109 @@ describe("Input", () => {
         expect(screen.getByTestId("prefix-icon")).toHaveAttribute("aria-hidden", "true");
         expect(screen.getByRole("textbox", { name: "Amount" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Clear amount" })).toBeInTheDocument();
+    });
+
+    it("supports Input.Clear, click-to-focus on Input.Prefix, and data-filled on Input.Group", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <Input.Group data-testid="group">
+                <Input.Prefix data-testid="prefix">https://</Input.Prefix>
+                <Input
+                    aria-label="Website"
+                    defaultValue="example.com"
+                    onValueChange={onValueChange}
+                />
+                <Input.Clear aria-label="Clear website">×</Input.Clear>
+            </Input.Group>
+        );
+
+        const group = screen.getByTestId("group");
+        const input = screen.getByRole("textbox", { name: "Website" });
+        const clearBtn = await screen.findByRole("button", { name: "Clear website" });
+
+        expect(group).toHaveAttribute("data-slot", "input-group");
+        expect(group).toHaveAttribute("data-filled", "");
+
+        await user.click(clearBtn);
+
+        expect(input).toHaveValue("");
+        expect(input).toHaveFocus();
+        expect(onValueChange).toHaveBeenCalledWith(
+            "",
+            expect.objectContaining({ reason: "clear-press" })
+        );
+        expect(screen.queryByRole("button", { name: "Clear website" })).not.toBeInTheDocument();
+
+        await user.click(screen.getByTestId("prefix"));
+        expect(input).toHaveFocus();
+    });
+
+    it("supports createInputController() and details.cancel()", async () => {
+        const user = userEvent.setup();
+        const controller = createInputController();
+
+        render(
+            <Input
+                aria-label="Code"
+                controller={controller}
+                onValueChange={(value, details) => {
+                    if (!/^\d*$/.test(value)) {
+                        details.cancel();
+                    }
+                }}
+            />
+        );
+
+        const input = screen.getByRole("textbox", { name: "Code" });
+
+        await user.type(input, "12a3");
+        expect(input).toHaveValue("123");
+
+        act(() => {
+            controller.setValue("987");
+        });
+        expect(controller.getValue()).toBe("987");
+        expect(input).toHaveValue("987");
+
+        act(() => {
+            controller.clear();
+        });
+        expect(input).toHaveValue("");
+    });
+
+    it("forwards render prop on Input and restores defaultValue on form reset", async () => {
+        const { container } = render(
+            <form>
+                <Input
+                    aria-label="Custom"
+                    defaultValue="initial"
+                    render={(props, state) => (
+                        <input
+                            {...props}
+                            data-filled-state={String(state.filled)}
+                            data-testid="rendered-input"
+                        />
+                    )}
+                />
+            </form>
+        );
+
+        const input = screen.getByTestId("rendered-input");
+        const form = container.querySelector("form") as HTMLFormElement;
+        expect(input).toHaveAttribute("data-filled-state", "true");
+
+        const user = userEvent.setup();
+        await user.clear(input);
+        await user.type(input, "updated");
+        expect(input).toHaveValue("updated");
+
+        act(() => {
+            form.reset();
+        });
+        await waitFor(() => {
+            expect(input).toHaveValue("initial");
+        });
     });
 });

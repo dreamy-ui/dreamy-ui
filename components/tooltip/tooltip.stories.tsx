@@ -1,4 +1,16 @@
-import { Button, HStack, Text, Tooltip, VStack } from "@/ui";
+import {
+    Button,
+    HStack,
+    Text,
+    Tooltip,
+    TooltipArrow,
+    TooltipContent,
+    TooltipRoot,
+    TooltipShortcut,
+    TooltipTrigger,
+    VStack,
+    createTooltipController
+} from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -145,6 +157,49 @@ export function States() {
                     Reduced motion
                 </Button>
             </Tooltip>
+        </HStack>
+    );
+}
+
+export function CompoundAndShortcut() {
+    return (
+        <TooltipRoot shortcut="mod+s">
+            <TooltipTrigger render={<Button variant="outline" />}>Save</TooltipTrigger>
+            <TooltipContent>
+                <TooltipArrow />
+                Save changes <TooltipShortcut />
+            </TooltipContent>
+        </TooltipRoot>
+    );
+}
+
+export function SharedController() {
+    const [controller] = useState(() => createTooltipController<string>());
+    const formats = ["Bold", "Italic", "Underline"];
+
+    return (
+        <HStack>
+            {formats.map((format) => (
+                <TooltipTrigger
+                    controller={controller}
+                    key={format}
+                    payload={format}
+                    render={
+                        <Button
+                            size="sm"
+                            variant="outline"
+                        />
+                    }
+                >
+                    {format}
+                </TooltipTrigger>
+            ))}
+            <TooltipRoot
+                controller={controller}
+                delay={200}
+            >
+                <TooltipContent<string>>{(state) => state.payload}</TooltipContent>
+            </TooltipRoot>
         </HStack>
     );
 }

@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "npmDependencies": [],
+  "fileDependencies": [],
+  "id": "autocomplete-ui-context",
+  "file": {
+    "name": "autocomplete-ui-context.tsx",
+    "content": "\"use client\";\n\nimport type { PositioningProps, UiSdkMotionController } from \"@dreamy-ui/react\";\nimport { createContext, useContext } from \"react\";\n\nexport interface AutocompleteItem {\n    value: string;\n    label: string;\n    keywords?: string[];\n    disabled?: boolean;\n}\n\nexport interface AutocompleteUiContextValue {\n    items: AutocompleteItem[];\n    size: \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\";\n    triggerVariant: string;\n    clearable: boolean;\n    reduceMotion: boolean;\n    motion: UiSdkMotionController;\n    positioning?: PositioningProps;\n    inputFieldProps: React.InputHTMLAttributes<HTMLInputElement>;\n    registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;\n}\n\nconst AutocompleteUiContext = createContext<AutocompleteUiContextValue | null>(null);\n\nexport function AutocompleteUiProvider({\n    value,\n    children\n}: {\n    value: AutocompleteUiContextValue;\n    children: React.ReactNode;\n}) {\n    return (\n        <AutocompleteUiContext.Provider value={value}>{children}</AutocompleteUiContext.Provider>\n    );\n}\n\nexport function useAutocompleteUi() {\n    const context = useContext(AutocompleteUiContext);\n    if (!context) {\n        throw new Error(\"useAutocompleteUi must be used within Autocomplete.Root\");\n    }\n    return context;\n}\n"
+  },
+  "component": "AutocompleteUiContext",
+  "hasRecipe": false,
+  "hasPattern": false
+}

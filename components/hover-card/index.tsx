@@ -14,11 +14,28 @@ import {
     HoverCard as UiSdkHoverCard,
     HoverCardArrow as UiSdkHoverCardArrow,
     HoverCardContent as UiSdkHoverCardContent,
+    HoverCardTrigger as UiSdkHoverCardTrigger,
+    type HoverCardApi,
+    type HoverCardArrowState,
+    type HoverCardContentState,
+    type HoverCardController,
+    type HoverCardOpenChangeReason,
+    type HoverCardOptions,
+    type HoverCardPayloadChangeReason,
+    type HoverCardPrimitive,
     type HoverCardProps as UiSdkHoverCardProps,
-    HoverCardTrigger as UiSdkHoverCardTrigger
+    type HoverCardTriggerState,
+    createHoverCardController
 } from "@ui-sdk/react/hover-card";
 import type React from "react";
-import { Children, type CSSProperties, type ReactElement, type ReactNode, useMemo } from "react";
+import {
+    Children,
+    type CSSProperties,
+    type ReactElement,
+    type ReactNode,
+    isValidElement,
+    useMemo
+} from "react";
 import { css, cx } from "styled-system/css";
 import {
     type HTMLDreamyProps,
@@ -35,6 +52,19 @@ import { HoverCardUiProvider, useHoverCardUi } from "./hover-card-ui-context";
 const { withContext, withRootProvider } = createStyleContext(hoverCard, {
     forwardVariants: ["size"]
 });
+
+export { createHoverCardController };
+export type {
+    HoverCardApi,
+    HoverCardArrowState,
+    HoverCardContentState,
+    HoverCardController,
+    HoverCardOpenChangeReason,
+    HoverCardOptions,
+    HoverCardPayloadChangeReason,
+    HoverCardPrimitive,
+    HoverCardTriggerState
+};
 
 export interface HoverCardProps
     extends Omit<UiSdkHoverCardProps, "children">,
@@ -121,7 +151,12 @@ function HoverCardRoot(props: HoverCardProps) {
  */
 export const Root = withRootProvider(HoverCardRoot);
 
-export interface HoverCardArrowProps extends HTMLDreamyProps<"div"> {}
+type UiSdkHoverCardArrowComponentProps = React.ComponentProps<typeof UiSdkHoverCardArrow>;
+
+export interface HoverCardArrowProps extends Omit<HTMLDreamyProps<"div">, "children"> {
+    render?: UiSdkHoverCardArrowComponentProps["render"];
+    children?: UiSdkHoverCardArrowComponentProps["children"];
+}
 
 interface HoverCardArrowStyle extends CSSProperties {
     "--arrow-size"?: string;
@@ -133,7 +168,9 @@ interface HoverCardArrowStyle extends CSSProperties {
  */
 export const Arrow = withContext(function HoverCardArrow(props: HoverCardArrowProps) {
     const { arrowSize } = useHoverCardUi();
-    const { className, style, ...rest } = props;
+    const { className, style, "data-slot": _dataSlot, ...rest } = props as HoverCardArrowProps & {
+        "data-slot"?: string;
+    };
     const [cssProps, domProps] = splitCssProps(rest);
     const mergedClassName = cx(className as string | undefined, css(cssProps));
 
@@ -145,16 +182,18 @@ export const Arrow = withContext(function HoverCardArrow(props: HoverCardArrowPr
 
     return (
         <UiSdkHoverCardArrow
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkHoverCardArrow>)}
+            {...(domProps as unknown as UiSdkHoverCardArrowComponentProps)}
             className={mergedClassName}
             style={arrowStyle}
         />
     );
 }, "arrow");
 
-type UiSdkHoverCardContentProps = React.ComponentProps<typeof UiSdkHoverCardContent>;
+type UiSdkHoverCardContentComponentProps<Payload = unknown> = React.ComponentProps<
+    typeof UiSdkHoverCardContent<Payload>
+>;
 type UiSdkHoverCardContentPickedProps = Pick<
-    UiSdkHoverCardContentProps,
+    UiSdkHoverCardContentComponentProps,
     | "side"
     | "align"
     | "sideOffset"
@@ -166,60 +205,58 @@ type UiSdkHoverCardContentPickedProps = Pick<
     | "keepMounted"
 >;
 
-export interface HoverCardContentProps
-    extends DreamyHostProps<HTMLDreamyProps<"div">, UiSdkHoverCardContentPickedProps, "children">,
+export interface HoverCardContentProps<Payload = unknown>
+    extends DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            UiSdkHoverCardContentPickedProps,
+            "children" | "render"
+        >,
         UiSdkHoverCardContentPickedProps {
-    children?: ReactNode;
+    render?: UiSdkHoverCardContentComponentProps<Payload>["render"];
+    children?: ReactNode | ((state: HoverCardContentState<Payload>) => ReactNode);
     arrowProps?: HoverCardArrowProps;
 }
 
 /**
  * Hover Card Content — positioned panel revealed on hover or focus.
  */
-export const Content = withContext(function HoverCardContent(props: HoverCardContentProps) {
-    const {
-        children,
-        className,
-        style,
-        arrowProps,
-        side,
-        align,
-        sideOffset,
-        alignOffset,
-        collisionPadding,
-        arrowPadding,
-        anchor,
-        container,
-        keepMounted,
-        ...rest
-    } = props;
+export const Content = withContext(
+    function HoverCardContent<Payload = unknown>(props: HoverCardContentProps<Payload>) {
+        const {
+            children,
+            className,
+            style,
+            arrowProps,
+            side,
+            align,
+            sideOffset,
+            alignOffset,
+            collisionPadding,
+            arrowPadding,
+            anchor,
+            container,
+            keepMounted,
+            render,
+            "data-slot": _dataSlot,
+            ...rest
+        } = props as HoverCardContentProps<Payload> & { "data-slot"?: string };
 
-    const ui = useHoverCardUi();
-    const { popover: popoverVariants } = useMotionVariants();
-    const mapped = mapUiSdkPositioning(ui.positioning);
-    const [cssProps, domProps] = splitCssProps(rest);
-    const mergedClassName = cx(className as string | undefined, css(cssProps));
+        const ui = useHoverCardUi();
+        const { popover: popoverVariants } = useMotionVariants();
+        const mapped = mapUiSdkPositioning(ui.positioning);
+        const [cssProps, domProps] = splitCssProps(rest);
+        const mergedClassName = cx(className as string | undefined, css(cssProps));
 
-    return (
-        <UiSdkHoverCardContent
-            {...(domProps as unknown as UiSdkHoverCardContentProps)}
-            align={align ?? mapped.align}
-            alignOffset={alignOffset ?? mapped.alignOffset}
-            anchor={anchor}
-            arrowPadding={arrowPadding ?? mapped.arrowPadding}
-            className={mergedClassName}
-            collisionPadding={collisionPadding ?? mapped.collisionPadding}
-            container={container}
-            data-reduce-motion={ui.reduceMotion ? "" : undefined}
-            keepMounted={keepMounted}
-            render={(partProps, state) => {
+        const resolvedRender: UiSdkHoverCardContentComponentProps<Payload>["render"] =
+            render ??
+            ((partProps, state) => {
                 const {
                     ref: partRef,
                     style: partStyle,
                     children: partChildren,
                     ...restPartProps
                 } = partProps as React.ComponentPropsWithRef<"div">;
-                const isOpen = (state as { open?: boolean })?.open ?? ui.motion.isOpen;
+                const isOpen = (state as HoverCardContentState<Payload> | undefined)?.open ?? ui.motion.isOpen;
 
                 return (
                     <MotionBox
@@ -240,16 +277,47 @@ export const Content = withContext(function HoverCardContent(props: HoverCardCon
                         {partChildren}
                     </MotionBox>
                 );
-            }}
-            side={side ?? mapped.side ?? "bottom"}
-            sideOffset={sideOffset ?? mapped.sideOffset ?? 8}
-            style={style as CSSProperties | undefined}
-        >
-            {ui.hasArrow ? <Arrow {...arrowProps} /> : null}
-            {children}
-        </UiSdkHoverCardContent>
-    );
-}, "content");
+            });
+
+        const contentChildren =
+            typeof children === "function"
+                ? (state: HoverCardContentState<Payload>) => (
+                      <>
+                          {ui.hasArrow ? <Arrow {...arrowProps} /> : null}
+                          {children(state)}
+                      </>
+                  )
+                : (
+                      <>
+                          {ui.hasArrow ? <Arrow {...arrowProps} /> : null}
+                          {children}
+                      </>
+                  );
+
+        return (
+            <UiSdkHoverCardContent<Payload>
+                {...(domProps as unknown as UiSdkHoverCardContentComponentProps<Payload>)}
+                align={align ?? mapped.align}
+                alignOffset={alignOffset ?? mapped.alignOffset}
+                anchor={anchor}
+                arrowPadding={arrowPadding ?? mapped.arrowPadding}
+                className={mergedClassName}
+                collisionPadding={collisionPadding ?? mapped.collisionPadding}
+                container={container}
+                data-reduce-motion={ui.reduceMotion ? "" : undefined}
+                keepMounted={keepMounted}
+                render={resolvedRender}
+                side={side ?? mapped.side ?? "bottom"}
+                sideOffset={sideOffset ?? mapped.sideOffset ?? 8}
+                style={style as CSSProperties | undefined}
+            >
+                {contentChildren}
+            </UiSdkHoverCardContent>
+        );
+    },
+    "content",
+    { forwardProps: ["container"] } as never
+) as <Payload = unknown>(props: HoverCardContentProps<Payload>) => React.JSX.Element | null;
 
 export interface HoverCardHeaderProps extends HTMLDreamyProps<"header"> {}
 
@@ -280,22 +348,53 @@ export interface HoverCardFooterProps extends HTMLDreamyProps<"footer"> {}
  */
 export const Footer = withContext(dreamy.footer, "footer");
 
+type UiSdkHoverCardTriggerComponentProps = React.ComponentProps<typeof UiSdkHoverCardTrigger>;
+
 export interface HoverCardTriggerProps
-    extends Omit<React.ComponentProps<typeof UiSdkHoverCardTrigger>, "render" | "children"> {
-    children: ReactNode;
+    extends Omit<UiSdkHoverCardTriggerComponentProps, "className" | "style">,
+        Omit<
+            HTMLDreamyProps<"a">,
+            | keyof UiSdkHoverCardTriggerComponentProps
+            | "children"
+            | "className"
+            | "style"
+        > {
+    className?: UiSdkHoverCardTriggerComponentProps["className"];
+    style?: UiSdkHoverCardTriggerComponentProps["style"];
 }
 
 /**
  * Hover Card Trigger — interactive element that opens the hover card.
  */
 export function Trigger(props: HoverCardTriggerProps) {
-    const { children, ...rest } = props;
-    const child = Children.only(children) as ReactElement<Record<string, unknown>>;
+    const { children, render, className, style, ...rest } = props;
+    const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: HoverCardTriggerState) => cx(className(state), css(cssProps))
+            : cx(className as string | undefined, css(cssProps));
+
+    if (render === undefined && isValidElement(children)) {
+        const child = Children.only(children) as ReactElement<Record<string, unknown>>;
+
+        return (
+            <UiSdkHoverCardTrigger
+                {...(domProps as unknown as UiSdkHoverCardTriggerComponentProps)}
+                className={resolvedClassName}
+                render={child}
+                style={style}
+            />
+        );
+    }
 
     return (
         <UiSdkHoverCardTrigger
-            {...rest}
-            render={child}
-        />
+            {...(domProps as unknown as UiSdkHoverCardTriggerComponentProps)}
+            className={resolvedClassName}
+            render={render}
+            style={style}
+        >
+            {children}
+        </UiSdkHoverCardTrigger>
     );
 }

@@ -1,7 +1,16 @@
 import type { ChangeDetails } from "@ui-sdk/core";
-import type { SelectValueChangeReason } from "@ui-sdk/react/select";
 import { assertType } from "vitest";
-import type { SelectProps, SelectTriggerProps } from "./index";
+import {
+    type ListData,
+    type SelectController,
+    type SelectItemData,
+    type SelectOpenChangeReason,
+    type SelectProps,
+    type SelectQueryChangeReason,
+    type SelectTriggerProps,
+    type SelectValueChangeReason,
+    createSelectController
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -112,3 +121,25 @@ assertType<SingleSelectProps>({
     // @ts-expect-error invalid variant
     variant: "ghost"
 });
+
+// Declarative Select without items prop and new UI SDK props
+assertType<SingleSelectProps>({
+    virtualFocus: true,
+    emptyItems: [{ value: "recent", label: "Recent" }],
+    itemToValue: (v) => v,
+    itemToLabel: (v) => v,
+    isItemEqualToValue: (a, b) => a === b
+});
+
+assertType<SelectItemData>({
+    value: "pro",
+    label: "Pro",
+    keywords: ["team", "paid"]
+});
+
+const _selectController = createSelectController<string>();
+assertType<SelectController<string>>(_selectController);
+assertType<ListData>([{ value: "a", label: "A" }, { type: "separator" }]);
+assertType<SelectOpenChangeReason>("item-press");
+assertType<SelectQueryChangeReason>("input-change");
+assertType<SelectValueChangeReason>("clear-press");

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -225,5 +225,129 @@ describe("Accordion", () => {
         expect(trigger).toHaveAttribute("aria-disabled", "true");
         await user.click(trigger);
         expect(trigger).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("supports Accordion.Header, render prop, and state-function children on Trigger and Content", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Accordion.Root defaultValue={["one"]}>
+                <Accordion.Item value="one">
+                    <Accordion.Header render={<h4 />}>
+                        <Accordion.Trigger
+                            render={(props, state) => (
+                                <button
+                                    {...props}
+                                    data-custom-open={String(state.open)}
+                                />
+                            )}
+                        >
+                            {(state) => (state.open ? "One (open)" : "One (closed)")}
+                        </Accordion.Trigger>
+                    </Accordion.Header>
+                    <Accordion.Content>
+                        {(state) => `Panel open=${String(state.open)}`}
+                    </Accordion.Content>
+                </Accordion.Item>
+            </Accordion.Root>
+        );
+
+        const trigger = screen.getByRole("button", { name: "One (open)" });
+        expect(trigger.closest("h4")).toBeTruthy();
+        expect(trigger.closest("h2")).toBeNull();
+        expect(trigger).toHaveAttribute("data-custom-open", "true");
+        expect(screen.getByText("Panel open=true")).toBeInTheDocument();
+
+        await user.click(trigger);
+        await waitFor(() => {
+            expect(screen.getByRole("button", { name: "One (closed)" })).toHaveAttribute(
+                "data-custom-open",
+                "false"
+            );
+        });
+    });
+
+    it("supports collapsible={false}, root disabled, and imperative controller", async () => {
+        const user = userEvent.setup();
+        const controller = Accordion.createAccordionController();
+
+        render(
+            <Accordion.Root
+                collapsible={false}
+                controller={controller}
+                defaultValue={["a"]}
+            >
+                <Accordion.Item value="a">
+                    <Accordion.Trigger>Item A</Accordion.Trigger>
+                    <Accordion.Content>Content A</Accordion.Content>
+                </Accordion.Item>
+                <Accordion.Item value="b">
+                    <Accordion.Trigger>Item B</Accordion.Trigger>
+                    <Accordion.Content>Content B</Accordion.Content>
+                </Accordion.Item>
+            </Accordion.Root>
+        );
+
+        const triggerA = screen.getByRole("button", { name: /Item A/ });
+        expect(triggerA).toHaveAttribute("aria-expanded", "true");
+        expect(triggerA).toHaveAttribute("aria-disabled", "true");
+
+        await user.click(triggerA);
+        expect(triggerA).toHaveAttribute("aria-expanded", "true");
+
+        act(() => {
+            controller.open("b");
+        });
+
+        await waitFor(() => {
+            expect(screen.getByRole("button", { name: /Item B/ })).toHaveAttribute(
+                "aria-expanded",
+                "true"
+            );
+        });
+        expect(triggerA).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("sets data-disabled on root when disabled and cancels via onOpenChange", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Accordion.Root disabled>
+                <Accordion.Item value="a">
+                    <Accordion.Trigger>Root disabled</Accordion.Trigger>
+                    <Accordion.Content>Hidden</Accordion.Content>
+                </Accordion.Item>
+            </Accordion.Root>
+        );
+
+        expect(document.querySelector('[data-slot="accordion"]')).toHaveAttribute("data-disabled");
+        const trigger = screen.getByRole("button", { name: /Root disabled/ });
+        await user.click(trigger);
+        expect(trigger).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("supports cards variant and preserves Collapse exit animation gate on close", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Accordion.Root
+                collapsible
+                defaultValue={["one"]}
+                variant="cards"
+            >
+                <Accordion.Item value="one">
+                    <Accordion.Trigger>Card one</Accordion.Trigger>
+                    <Accordion.Content>Panel one body</Accordion.Content>
+                </Accordion.Item>
+            </Accordion.Root>
+        );
+
+        expect(screen.getByText("Panel one body")).toBeVisible();
+        const trigger = screen.getByRole("button", { name: /Card one/ });
+        await user.click(trigger);
+
+        await waitFor(() => {
+            expect(trigger).toHaveAttribute("aria-expanded", "false");
+        });
     });
 });

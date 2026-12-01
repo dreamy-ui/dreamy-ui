@@ -216,7 +216,10 @@ export function createColorTokens() {
                 }
             },
             fg: {
-                value: "black/87"
+                value: {
+                    _light: "white",
+                    _dark: "rgba(0, 0, 0, 0.87)"
+                }
             }
         },
         warning: {
@@ -227,7 +230,7 @@ export function createColorTokens() {
                 }
             },
             fg: {
-                value: "black/87"
+                value: "rgba(0, 0, 0, 0.87)"
             }
         },
         error: {
@@ -238,7 +241,10 @@ export function createColorTokens() {
                 }
             },
             fg: {
-                value: "white/87"
+                value: {
+                    _light: "white",
+                    _dark: "rgba(0, 0, 0, 0.87)"
+                }
             }
         },
         info: {
@@ -249,7 +255,7 @@ export function createColorTokens() {
                 }
             },
             fg: {
-                value: "black/87"
+                value: "rgba(0, 0, 0, 0.87)"
             }
         },
         border: {

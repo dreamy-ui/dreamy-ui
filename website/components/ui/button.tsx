@@ -1,7 +1,13 @@
 "use client";
 
-import { Button as UiSdkButton, type ButtonActionDetails } from "@ui-sdk/react/button";
 import {
+    Button as UiSdkButton,
+    type ButtonActionDetails,
+    type ButtonOptions,
+    type ButtonState
+} from "@ui-sdk/react/button";
+import {
+    type ButtonErrorIconPart,
     type ButtonSuccessIconPart,
     dataAttr,
     defaultMotionVariants,
@@ -27,6 +33,8 @@ import { Ripple } from "./ripple";
 import { Span } from "./span";
 import { Spinner } from "./spinner";
 
+export type { ButtonActionDetails, ButtonOptions, ButtonState };
+
 const StyledButton = dreamy(UiSdkButton, button);
 
 export interface UniversalButtonProps extends ButtonSpinnerOptions {
@@ -51,12 +59,22 @@ export interface UniversalButtonProps extends ButtonSpinnerOptions {
      * The icon to be displayed instead of the default animated check icon in the success state
      */
     successIcon?: React.ReactNode;
+    /**
+     * Transforms the button into an error state with an error background and an animated error icon.
+     * `isLoading` and `isSuccess` take precedence when multiple are set.
+     */
+    isError?: boolean;
+    /**
+     * The icon to be displayed instead of the default animated error icon in the error state
+     */
+    errorIcon?: React.ReactNode;
 }
 
 export interface ButtonProps
-    extends Omit<HTMLDreamyProps<"button">, "onClick" | "type">,
+    extends Omit<HTMLDreamyProps<"button">, "onClick" | "type" | "children">,
         ButtonVariantProps,
         UniversalButtonProps {
+    children?: React.ReactNode | ((state: ButtonState) => React.ReactNode);
     /**
      * Runs when the button is pressed. Return a Promise and the button stays
      * pending — `aria-busy`, `aria-disabled` and `data-pending` — until it
@@ -100,6 +118,10 @@ export interface ButtonProps
      * The text to be displayed next to the check icon in the success state
      */
     successText?: React.ReactNode;
+    /**
+     * The text to be displayed next to the error icon in the error state
+     */
+    errorText?: React.ReactNode;
 }
 
 /**
@@ -118,6 +140,9 @@ export function Button({
     isSuccess,
     successText,
     successIcon,
+    isError,
+    errorText,
+    errorIcon,
     rightIcon,
     leftIcon,
     children,
@@ -156,8 +181,16 @@ export function Button({
     const isDisabled = disabled || isLoading;
 
     const showSuccess = !!isSuccess && !isLoading;
-    const isContentHidden = isLoading || showSuccess;
-    const statusText = isLoading ? loadingText : showSuccess ? successText : undefined;
+    const showError = !!isError && !isLoading && !showSuccess;
+    const isStatusActive = Boolean(isLoading || showSuccess || showError);
+    const statusText = isLoading
+        ? loadingText
+        : showSuccess
+          ? successText
+          : showError
+            ? errorText
+            : undefined;
+    const hasStatusText = statusText != null && statusText !== false && statusText !== "";
 
     const handleClick = useCallback(
         (event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => {
@@ -227,9 +260,109 @@ export function Button({
         [rightIcon]
     );
 
+    const renderContent = (state?: ButtonState) => {
+        const content =
+            typeof resolvedChildren === "function"
+                ? resolvedChildren(
+                      state ?? {
+                          disabled: Boolean(isDisabled),
+                          pending: false,
+                          error: undefined
+                      }
+                  )
+                : resolvedChildren;
+
+        return (
+            <>
+                {isStatusActive ? (
+                    <span data-part="status-stack">
+                        <span
+                            aria-hidden={hasStatusText ? true : undefined}
+                            data-hidden=""
+                            data-part="content"
+                        >
+                            {LeftIcon}
+                            {content}
+                            {RightIcon}
+                        </span>
+                        <span data-part="status">
+                            {isLoading && spinnerPlacement !== "end" && (
+                                <ButtonSpinner
+                                    loadingText={loadingText}
+                                    spinnerPlacement={spinnerPlacement}
+                                >
+                                    {spinner}
+                                </ButtonSpinner>
+                            )}
+
+                            {showSuccess && (
+                                <ButtonIcon
+                                    data-has-success-text={dataAttr(hasStatusText)}
+                                    data-success-icon=""
+                                >
+                                    {successIcon ?? <ButtonSuccessCheckIcon />}
+                                </ButtonIcon>
+                            )}
+
+                            {showError && (
+                                <ButtonIcon
+                                    data-error-icon=""
+                                    data-has-error-text={dataAttr(hasStatusText)}
+                                >
+                                    {errorIcon ?? <ButtonErrorIcon />}
+                                </ButtonIcon>
+                            )}
+
+                            {hasStatusText ? statusText : null}
+
+                            {isLoading && spinnerPlacement === "end" && (
+                                <ButtonSpinner
+                                    loadingText={loadingText}
+                                    spinnerPlacement={"end"}
+                                >
+                                    {spinner}
+                                </ButtonSpinner>
+                            )}
+                        </span>
+                    </span>
+                ) : (
+                    <>
+                        {LeftIcon}
+                        {content}
+                        {RightIcon}
+                    </>
+                )}
+
+                {!disableRipple && (
+                    <div data-part="ripple-container">
+                        <div
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                position: "relative"
+                            }}
+                        >
+                            <Ripple
+                                currentRipple={currentRipple}
+                                onClear={onClearRipple}
+                                ripples={ripples}
+                            />
+                        </div>
+                    </div>
+                )}
+            </>
+        );
+    };
+
+    const childrenProp = (
+        typeof resolvedChildren === "function"
+            ? (state: ButtonState) => renderContent(state)
+            : renderContent()
+    ) as unknown as React.ReactNode;
+
     return (
         <StyledButton
-            data-disabled={dataAttr(disabled === true)}
+            data-error={dataAttr(showError)}
             data-loading={dataAttr(isLoading)}
             data-success={dataAttr(showSuccess)}
             debug={debug}
@@ -238,67 +371,13 @@ export function Button({
             pendingAnnouncement={pendingAnnouncement}
             render={resolvedRender}
             {...rest}
-            // Scheme compound styles would override the success colors
-            scheme={showSuccess ? undefined : scheme}
+            // Scheme compound styles would override the status colors
+            scheme={showSuccess || showError ? undefined : scheme}
             onClick={handleClick}
             onPointerDown={onPointerDown}
             type={type ?? "button"}
         >
-            {leftIcon &&
-                !statusText &&
-                (isContentHidden ? <span style={{ opacity: 0 }}>{LeftIcon}</span> : LeftIcon)}
-
-            {isLoading && spinnerPlacement !== "end" && (
-                <ButtonSpinner
-                    loadingText={loadingText}
-                    spinnerPlacement={spinnerPlacement}
-                >
-                    {spinner}
-                </ButtonSpinner>
-            )}
-
-            {showSuccess && (
-                <ButtonIcon
-                    data-has-success-text={dataAttr(!!successText)}
-                    data-success-icon=""
-                >
-                    {successIcon ?? <ButtonSuccessCheckIcon />}
-                </ButtonIcon>
-            )}
-
-            {isContentHidden
-                ? statusText || <span style={{ opacity: 0 }}>{resolvedChildren}</span>
-                : resolvedChildren}
-
-            {isLoading && spinnerPlacement === "end" && (
-                <ButtonSpinner
-                    loadingText={loadingText}
-                    spinnerPlacement={"end"}
-                >
-                    {spinner}
-                </ButtonSpinner>
-            )}
-            {rightIcon &&
-                !statusText &&
-                (isContentHidden ? <span style={{ opacity: 0 }}>{RightIcon}</span> : RightIcon)}
-
-            {!disableRipple && (
-                <div data-part="ripple-container">
-                    <div
-                        style={{
-                            width: "100%",
-                            height: "100%",
-                            position: "relative"
-                        }}
-                    >
-                        <Ripple
-                            currentRipple={currentRipple}
-                            onClear={onClearRipple}
-                            ripples={ripples}
-                        />
-                    </div>
-                </div>
-            )}
+            {childrenProp}
         </StyledButton>
     );
 }
@@ -392,6 +471,46 @@ function ButtonSuccessCheckIcon() {
             <m.path
                 custom={"check" satisfies ButtonSuccessIconPart}
                 d="m7.75 12.25 2.75 2.75 5.75-6"
+                variants={variants}
+            />
+        </m.svg>
+    );
+}
+
+function ButtonErrorIcon() {
+    const motionVariants = useMotionVariants();
+    const reduceMotion = useReducedMotion();
+    const variants = motionVariants.buttonErrorIcon ?? defaultMotionVariants.buttonErrorIcon;
+
+    return (
+        <m.svg
+            animate="animate"
+            aria-hidden
+            custom={"root" satisfies ButtonErrorIconPart}
+            data-error-mark=""
+            fill="none"
+            focusable={false}
+            initial={reduceMotion ? false : "initial"}
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2.25}
+            variants={variants}
+            viewBox="0 0 24 24"
+        >
+            <m.path
+                custom={"circle" satisfies ButtonErrorIconPart}
+                d="M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20"
+                variants={variants}
+            />
+            <m.path
+                custom={"cross1" satisfies ButtonErrorIconPart}
+                d="m8.75 8.75 6.5 6.5"
+                variants={variants}
+            />
+            <m.path
+                custom={"cross2" satisfies ButtonErrorIconPart}
+                d="m15.25 8.75-6.5 6.5"
                 variants={variants}
             />
         </m.svg>

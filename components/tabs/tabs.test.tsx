@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -249,5 +249,89 @@ describe("Tabs", () => {
             expect(nextTabs[2]).toHaveFocus();
             expect(nextTabs[2]).toHaveAttribute("aria-selected", "true");
         });
+    });
+
+    it("auto-selects the first enabled tab when defaultValue is omitted", () => {
+        render(
+            <Tabs.Root>
+                <Tabs.List>
+                    <Tabs.Tab disabled>Disabled First</Tabs.Tab>
+                    <Tabs.Tab>Enabled Second</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panels>
+                    <Tabs.Panel>First panel</Tabs.Panel>
+                    <Tabs.Panel>Second panel</Tabs.Panel>
+                </Tabs.Panels>
+            </Tabs.Root>
+        );
+
+        const tabs = screen.getAllByRole("tab");
+        expect(tabs[0]).toHaveAttribute("aria-selected", "false");
+        expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByText("Second panel")).toBeInTheDocument();
+    });
+
+    it("supports TabIcon with mirror, state-function children, render, and controller", async () => {
+        const user = userEvent.setup();
+        const controller = Tabs.createTabsController();
+
+        render(
+            <Tabs.Root
+                controller={controller}
+                defaultValue="one"
+                loop={false}
+            >
+                <Tabs.List aria-label="Views">
+                    <Tabs.Tab
+                        render={(props, state) => (
+                            <button
+                                {...props}
+                                data-custom-tab={String(state.selected)}
+                            />
+                        )}
+                        value="one"
+                    >
+                        {(state) => (
+                            <>
+                                <Tabs.TabIcon mirror>
+                                    <span aria-hidden="true">→</span>
+                                </Tabs.TabIcon>
+                                {state.selected ? "One *" : "One"}
+                            </>
+                        )}
+                    </Tabs.Tab>
+                    <Tabs.Tab value="two">Two</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panels>
+                    <Tabs.Panel value="one">
+                        {(state) => `Panel 1 selected=${String(state.selected)}`}
+                    </Tabs.Panel>
+                    <Tabs.Panel value="two">Panel 2</Tabs.Panel>
+                </Tabs.Panels>
+            </Tabs.Root>
+        );
+
+        const iconSlot = document.querySelector('[data-slot="tabs-tab-icon"]');
+        expect(iconSlot).toHaveAttribute("data-mirror");
+        expect(screen.getByRole("tab", { name: "One *" })).toHaveAttribute(
+            "data-custom-tab",
+            "true"
+        );
+        expect(screen.getByText("Panel 1 selected=true")).toBeInTheDocument();
+
+        act(() => {
+            controller.select("two");
+        });
+
+        await waitFor(() => {
+            expect(screen.getByRole("tab", { name: "Two" })).toHaveAttribute(
+                "aria-selected",
+                "true"
+            );
+        });
+
+        screen.getByRole("tab", { name: "Two" }).focus();
+        await user.keyboard("{ArrowRight}");
+        expect(screen.getByRole("tab", { name: "Two" })).toHaveFocus();
     });
 });

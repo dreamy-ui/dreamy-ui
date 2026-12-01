@@ -132,7 +132,7 @@ export function ProgressCircular(props: ProgressCircularProps) {
             }
             value={progressValue}
         >
-            <div>
+            <div data-part="circleContainer">
                 <svg
                     aria-hidden="true"
                     data-indeterminate={dataAttr(isIndeterminate)}

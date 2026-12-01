@@ -50,6 +50,54 @@ Use `defaultValue`, `value`, and `onValueChange` in `<RadioGroup />` to control 
 </RadioGroup>
 ```
 
+### Description
+
+Put each `Radio` in its own `Field.Root` with `Field.Hint` when an option needs extra explanation, inside an outer `Field.Root` that names the group.
+
+<Wrapper>
+	<DescriptionRadios />
+</Wrapper>
+
+```tsx
+<Field.Root>
+	<Field.Label>Email notifications</Field.Label>
+	<RadioGroup defaultValue="daily" gap={3}>
+		<Field.Root gap={0.5}>
+			<Radio value="instant">Instantly</Radio>
+			<Field.Hint ps={7}>An email right away.</Field.Hint>
+		</Field.Root>
+		<Field.Root gap={0.5}>
+			<Radio value="daily">Daily digest</Radio>
+			<Field.Hint ps={7}>One email each morning.</Field.Hint>
+		</Field.Root>
+	</RadioGroup>
+</Field.Root>
+```
+
+### Fieldset and Legend
+
+Use `Fieldset.Root` and `Fieldset.Legend` to describe a set of choices together, connecting `aria-labelledby` and `aria-describedby` to `RadioGroup`.
+
+<Wrapper>
+	<FieldsetLegendRadios />
+</Wrapper>
+
+```tsx
+<Fieldset.Root>
+	<Fieldset.Legend id="billing-legend">Billing period</Fieldset.Legend>
+	<Text id="billing-desc">Yearly billing gets you two months free.</Text>
+	<Fieldset.Content>
+		<RadioGroup
+			aria-describedby="billing-desc"
+			aria-labelledby="billing-legend"
+			defaultValue="monthly"
+		>
+			<Radio value="monthly">Monthly ($12 per month)</Radio>
+			<Radio value="yearly">Yearly ($120 per year)</Radio>
+		</RadioGroup>
+	</Fieldset.Content>
+</Fieldset.Root>
+```
 
 ### Scheme
 
@@ -99,9 +147,9 @@ Change the Radio size.
 </RadioGroup>
 ```
 
-### Disabled
+### Disabled & Read-Only
 
-Pass `disabled` to `RadioGroup` to disable all radios in the group, or to an individual `Radio`.
+Pass `disabled` to `RadioGroup` or an individual `Radio` to prevent focus, changes, and form submission. Set `readOnly` on `RadioGroup` to keep items focusable and submitted while blocking selection changes.
 
 <Wrapper>
 	<RadioGroup defaultValue="1" disabled>
@@ -110,10 +158,19 @@ Pass `disabled` to `RadioGroup` to disable all radios in the group, or to an ind
 	</RadioGroup>
 </Wrapper>
 
+<Wrapper>
+	<DisabledReadOnlyRadios />
+</Wrapper>
+
 ```tsx
-<RadioGroup defaultValue="1" disabled>
-	<Radio value="1">First</Radio>
-	<Radio value="2">Second</Radio>
+<RadioGroup defaultValue="daily">
+	<Radio value="hourly" disabled>Hourly</Radio>
+	<Radio value="daily">Daily</Radio>
+</RadioGroup>
+
+<RadioGroup defaultValue="pro" readOnly>
+	<Radio value="free">Free</Radio>
+	<Radio value="pro">Pro</Radio>
 </RadioGroup>
 ```
 
@@ -141,3 +198,158 @@ export function ControlledRadios() {
     );
 }
 ```
+
+### Controller & Reasons
+
+Use `createRadioGroupController()` to programmatically set the checked radio or move focus from outside the group. `onValueChange` receives `(value, details)` where `details.reason` identifies the trigger and `details.cancel()` prevents the update.
+
+<Wrapper>
+	<ControllerRadios />
+</Wrapper>
+
+```tsx
+const [planGroup] = useState(() => createRadioGroupController<string>());
+
+<Button onClick={() => planGroup.setValue("team")}>Choose Team</Button>
+<RadioGroup
+	controller={planGroup}
+	value={value}
+	onValueChange={(next, details) => {
+		setValue(next);
+		log(`${next} (${details.reason})`);
+	}}
+>
+	<Radio value="starter">Starter</Radio>
+	<Radio value="pro">Pro</Radio>
+	<Radio value="team">Team</Radio>
+</RadioGroup>
+```
+
+### Form
+
+Set `name` on `RadioGroup` (or a standalone `Radio`) to participate in native `FormData` and form reset. Use `form` to associate with an external `<form>` by id.
+
+<Wrapper>
+	<FormRadios />
+</Wrapper>
+
+```tsx
+<RadioGroup name="shipping" form="checkout" required defaultValue="standard">
+	<Radio value="standard">Standard</Radio>
+	<Radio value="express">Express</Radio>
+</RadioGroup>
+<form id="checkout" onSubmit={handleSubmit}>
+	<Button type="submit">Continue</Button>
+	<Button type="reset">Reset</Button>
+</form>
+```
+
+### Validation
+
+Wrap a `required` `RadioGroup` inside `Field.Root` with `Field.Error` to display native constraint validation messages on submit.
+
+<Wrapper>
+	<ValidationRadios />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+	<Field.Root required>
+		<Field.Label>Order updates</Field.Label>
+		<RadioGroup name="updates" required>
+			<Radio value="email">Email only</Radio>
+			<Radio value="sms">SMS only</Radio>
+		</RadioGroup>
+		<Field.Error match="valueMissing">Choose how to get order updates.</Field.Error>
+	</Field.Root>
+	<Button type="submit">Save</Button>
+</form>
+```
+
+### Loop
+
+Arrow keys wrap from the last radio to the first by default. Set `loop={false}` to stop at the ends.
+
+```tsx
+<RadioGroup defaultValue="low" loop={false}>
+	<Radio value="low">Low</Radio>
+	<Radio value="high">High</Radio>
+</RadioGroup>
+```
+
+### Custom Rendering
+
+Both `RadioGroup` and `Radio` accept a `render` prop—either a React element or a function `(props, state) => ReactElement`. Spread `props` onto the interactive element to preserve ARIA roles, roving tabindex, and keyboard handling.
+
+<Wrapper>
+	<CustomRenderRadios />
+</Wrapper>
+
+```tsx
+<Radio
+	value="mentions"
+	render={(props, state) => (
+		<Button {...props} variant={state.checked ? "solid" : "outline"}>
+			Mentions {state.checked && <LuCheck />}
+		</Button>
+	)}
+/>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="radio-group"]`:
+  - `data-disabled`: Present when the group is disabled.
+  - `data-readonly`: Present when the group is read-only.
+  - `data-required`: Present when the group is required.
+  - `data-invalid`: Present when `isInvalid` or inside an invalid `Field.Root`.
+- `[data-part="wrapper"]` / `[data-slot="radio"]` / `[data-slot="radio-indicator"]`:
+  - `data-checked`: Present when checked.
+  - `data-unchecked`: Present when unchecked.
+  - `data-disabled`: Present when disabled.
+  - `data-readonly`: Present when read-only.
+  - `data-required`: Present when required.
+  - `data-invalid`: Present when invalid.
+
+## API Reference
+
+### RadioGroup
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string \| null` | Controlled or initial checked value (`null` checks nothing) |
+| `onValueChange` | `(value: string \| null, details) => void` | Runs on user interaction, reset, or controller update |
+| `disabled`, `readOnly`, `required` | `boolean` | Interactive and native form constraint states |
+| `isInvalid` | `boolean` | Marks the group and radios as invalid |
+| `name`, `form` | `string` | Native form field name and external form association |
+| `loop` | `boolean` | Whether arrow keys wrap at the ends (default `true`) |
+| `controller` | `RadioGroupController<string>` | Imperative controller from `createRadioGroupController()` |
+| `render` | `RenderProp<RadioGroupState>` | Custom element or render function for the group container |
+| `scheme`, `size`, `variant` | Recipe variants | Inherited by child `Radio` items |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Controller methods: `getValue()`, `setValue(value, details?)`, `focus()`.
+Change `details.reason` values: `item-press`, `list-navigation`, `reset`, `restore`, `imperative`.
+
+### Radio
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` | `string` | Value submitted when checked |
+| `checked`, `defaultChecked`, `onCheckedChange` | `boolean` / callback | Standalone control outside `RadioGroup` |
+| `disabled`, `readOnly`, `required` | `boolean` | Item-level or standalone interactive state |
+| `isInvalid` | `boolean` | Marks the item as invalid |
+| `name`, `form` | `string` | Standalone form participation |
+| `render` | `RenderProp<RadioState>` | Custom element or render function for the radio widget |
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). Each `Radio` renders an interactive `role="radio"` control paired with a hidden native `<input type="radio">` for form submission.
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves focus into or out of the group (to the checked radio or first enabled item) |
+| `ArrowUp` / `ArrowLeft` | Moves to and checks the previous enabled radio |
+| `ArrowDown` / `ArrowRight` | Moves to and checks the next enabled radio |
+| `Space` | Checks the focused radio |
+| `Enter` | Submits the surrounding form |

@@ -14,7 +14,7 @@ bunx dreamy add select
 
 ## Usage
 
-Pass options as an `items` array on `Select.Root`. Each item requires `value` and `label`.
+Pass options as an `items` array on `Select.Root` (each item requires `value` and `label`), or omit `items` and compose `Select.Group`, `Select.GroupLabel`, `Select.Separator`, and `Select.Item` declaratively inside `Select.Content`.
 
 <Wrapper>
 	<Select.Root
@@ -65,6 +65,55 @@ Select dropdown behavior is powered by [UI SDK Select](https://ui-sdk.dev/docs/c
 <Select.Root items={fruits}>
     <Select.Trigger placeholder="Select a favorite fruit" />
     <Select.Content side="bottom" align="start" />
+</Select.Root>
+```
+
+### Groups
+
+Compose related items declaratively using `Select.Group`, `Select.GroupLabel`, `Select.Separator`, and `Select.Item` without passing `items`.
+
+<Wrapper>
+    <GroupedSelect />
+</Wrapper>
+
+```tsx
+<Select.Root placeholder="Select a font">
+    <Select.Trigger />
+    <Select.Content>
+        <Select.Group>
+            <Select.GroupLabel>Sans serif</Select.GroupLabel>
+            <Select.Item value="inter">Inter</Select.Item>
+            <Select.Item value="geist">Geist</Select.Item>
+        </Select.Group>
+        <Select.Separator />
+        <Select.Group>
+            <Select.GroupLabel>Monospace</Select.GroupLabel>
+            <Select.Item value="geist-mono">Geist Mono</Select.Item>
+        </Select.Group>
+    </Select.Content>
+</Select.Root>
+```
+
+### Icons
+
+Use `Select.ItemIcon` inside items (kept out of accessible names and typeahead) and `Select.ValueIcon` inside `Select.Trigger` to mirror the selected item's icon. Add `mirror` to directional icons for RTL layouts.
+
+<Wrapper>
+    <IconsSelect />
+</Wrapper>
+
+```tsx
+<Select.Root defaultValue="start">
+    <Select.Trigger>
+        <Select.ValueIcon />
+        <Select.Value />
+    </Select.Trigger>
+    <Select.Content>
+        <Select.Item value="start" label="Start">
+            <Select.ItemIcon mirror><LuAlignLeft /></Select.ItemIcon>
+            <Select.ItemText>Start</Select.ItemText>
+        </Select.Item>
+    </Select.Content>
 </Select.Root>
 ```
 
@@ -299,6 +348,31 @@ export function ControlledSelect() {
 }
 ```
 
+### Controller & Reasons
+
+Use `Select.createSelectController()` to open, close, read, set, or clear the select imperatively. `onValueChange` and `onOpenChange` pass `(valueOrOpen, details)` with `details.reason` and `details.cancel()`.
+
+<Wrapper>
+    <ControllerSelect />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Select.createSelectController<string>());
+
+<Button onClick={() => controller.setValue("orange")}>Select Orange</Button>
+<Select.Root
+    controller={controller}
+    items={fruits}
+    onValueChange={(next, details) => {
+        setValue(next);
+        log(`value=${next} (${details.reason})`);
+    }}
+>
+    <Select.Trigger placeholder="Select a fruit" />
+    <Select.Content />
+</Select.Root>
+```
+
 ### Selected Strategy
 
 You can customize how the selected value is marked as selected using `selectedStrategy` (`"both"`, `"checkmark"`, or `"background"`).
@@ -354,7 +428,7 @@ Single icon is useful if you want to have a global icon for the trigger, instead
 
 ### Clearable
 
-Pass `clearable` prop to enable a clear button on the trigger.
+Pass `clearable` prop to enable a clear button on the trigger, or compose `Select.Clear` beside `Select.Trigger`.
 
 <Wrapper>
     <Select.Root width="xs" clearable items={[
@@ -397,6 +471,39 @@ You can use the `multiple` prop to allow multiple selections. `onValueChange` re
 // Trigger shows: "Strawberry, Banana" (truncated with ellipsis when too long)
 ```
 
+### Select All & Max Labels
+
+Add `Select.SelectAll` inside `Select.Content` (or inside a `Select.Group`) to toggle all enabled items. Use `maxLabels` and `getMoreLabel` on `Select.Value` to summarize large selections.
+
+<Wrapper>
+    <SelectAllSelect />
+</Wrapper>
+
+```tsx
+<Select.Root multiple defaultValue={["us-east", "europe", "asia-pacific"]}>
+    <Select.Trigger>
+        <Select.Value maxLabels={2} getMoreLabel={(count) => `${count} more`} />
+    </Select.Trigger>
+    <Select.Content>
+        <Select.SelectAll>
+            {(state) => (
+                <>
+                    <span>Select all</span>
+                    {state.checked && <LuCheck />}
+                    {state.indeterminate && <LuMinus />}
+                </>
+            )}
+        </Select.SelectAll>
+        <Select.Separator />
+        {regions.map((region) => (
+            <Select.Item key={region.value} value={region.value}>
+                {region.label}
+            </Select.Item>
+        ))}
+    </Select.Content>
+</Select.Root>
+```
+
 ### Custom Multiple Selected Text
 
 Use `multipleSelectedText` on `Select.Trigger` to override the default comma-separated labels.
@@ -420,6 +527,62 @@ Use `multipleSelectedText` on `Select.Trigger` to override the default comma-sep
     placeholder="Select a favorite fruit"
     multipleSelectedText={(selected) => `${selected.length} selected`}
 />
+```
+
+### Search with Groups
+
+Add `Select.Input`, `Select.Empty`, and `Select.List` inside `Select.Content` to filter options while keeping the search input pinned above the scrollable list. Groups with no matches hide automatically, and `Select.ItemText` exposes matched `segments`. You can also pass `emptyItems` on `Select.Root` to display recent choices before typing.
+
+<Wrapper>
+    <SearchGroupsSelect />
+</Wrapper>
+
+```tsx
+<Select.Root placeholder="Select a country">
+    <Select.Trigger />
+    <Select.Content>
+        <Select.Input aria-label="Search countries" placeholder="Search countries…" />
+        <Select.Empty>No countries found.</Select.Empty>
+        <Select.List>
+            {regions.map((group) => (
+                <Select.Group key={group.label}>
+                    <Select.GroupLabel>{group.label}</Select.GroupLabel>
+                    {group.items.map((item) => (
+                        <Select.Item key={item.value} value={item.value} label={item.label}>
+                            <Select.ItemText />
+                        </Select.Item>
+                    ))}
+                </Select.Group>
+            ))}
+        </Select.List>
+    </Select.Content>
+</Select.Root>
+```
+
+### Async Search
+
+Use `filter={false}` with `query`, `onQueryChange`, `status`, `Select.Status`, and `onLoadMore` when filtering happens on a server.
+
+<Wrapper>
+    <AsyncSearchSelect />
+</Wrapper>
+
+```tsx
+<Select.Root
+    items={items}
+    filter={false}
+    query={query}
+    onQueryChange={setQuery}
+    status={status}
+>
+    <Select.Trigger />
+    <Select.Content>
+        <Select.Input aria-label="Search countries" />
+        <Select.Empty>No results</Select.Empty>
+        <Select.List />
+        <Select.Status>{(s) => (s.loading ? "Loading…" : `${s.count} shown`)}</Select.Status>
+    </Select.Content>
+</Select.Root>
 ```
 
 ### Async loading
@@ -458,9 +621,66 @@ export function AsyncSelect() {
 }
 ```
 
+### Disabled & Read-Only
+
+Set `disabled` to prevent focus and exclude the value from forms, `readOnly` to keep it focusable and submitted without allowing changes, or `disabled` on individual items.
+
+<Wrapper>
+    <DisabledReadOnlySelect />
+</Wrapper>
+
+```tsx
+<Select.Root defaultValue="fr" disabled items={countries}>
+    <Select.Trigger />
+    <Select.Content />
+</Select.Root>
+<Select.Root defaultValue="fr" readOnly items={countries}>
+    <Select.Trigger />
+    <Select.Content />
+</Select.Root>
+```
+
+### Validation & Forms
+
+Use `name`, `form`, `autoComplete`, and `required` for native `FormData` submission, constraint validation with `Field.Error`, and form reset to `defaultValue`.
+
+<Wrapper>
+    <ValidationFormSelect />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+    <Field.Root required>
+        <Field.Label>Shipping method</Field.Label>
+        <Select.Root name="shipping" required items={methods}>
+            <Select.Trigger placeholder="Select a shipping method" />
+            <Select.Content />
+        </Select.Root>
+        <Field.Error match="valueMissing">Choose a shipping method.</Field.Error>
+    </Field.Root>
+    <Button type="submit">Continue</Button>
+    <Button type="reset">Reset</Button>
+</form>
+```
+
+### Sheet Presentation
+
+Set `presentation="sheet"` to open options in a swipeable bottom sheet, or `"auto"` for sheets on small touch screens.
+
+<Wrapper>
+    <SheetPresentationSelect />
+</Wrapper>
+
+```tsx
+<Select.Root defaultValue="todo" presentation="sheet" items={statuses}>
+    <Select.Trigger />
+    <Select.Content />
+</Select.Root>
+```
+
 ### Virtualized
 
-For better performance with large lists (100+ items), use `Select.VirtualContent` instead of `Select.Content`. It only renders visible items.
+For better performance with large lists (100+ items), use `Select.VirtualContent` instead of `Select.Content`. It only renders visible items and automatically scrolls highlighted items into view during keyboard navigation.
 
 <Wrapper>
     <Select.Root
@@ -548,13 +768,13 @@ export function SelectInModal() {
 
 ### Keep open on select
 
-Single-select closes automatically when an option is selected, while `multiple` keeps the menu open. To keep a single-select open after selection, intercept `onOpenChange` and call `details.cancel()` when `details.reason === "select"` (or control `open` and ignore `"select"` reasons).
+Single-select closes automatically when an option is selected, while `multiple` keeps the menu open. To keep a single-select open after selection, intercept `onOpenChange` and call `details.cancel()` when `details.reason === "item-press"` (or control `open` and ignore `"item-press"` reasons).
 
 <Wrapper>
     <Select.Root
         width="xs"
         onOpenChange={(nextOpen, details) => {
-            if (!nextOpen && details.reason === "select") {
+            if (!nextOpen && details.reason === "item-press") {
                 details.cancel();
             }
         }}
@@ -573,7 +793,7 @@ Single-select closes automatically when an option is selected, while `multiple` 
 <Select.Root
     items={fruits}
     onOpenChange={(nextOpen, details) => {
-        if (!nextOpen && details.reason === "select") {
+        if (!nextOpen && details.reason === "item-press") {
             details.cancel();
         }
     }}
@@ -604,3 +824,45 @@ You can disable the animation of the Select by setting the `reduceMotion` prop t
     <Select.Content />
 </Select.Root>
 ```
+
+## Styling & Data Attributes
+
+- `[data-slot="select-trigger"]`: `data-open`, `data-closed`, `data-disabled`, `data-readonly`, `data-required`, `data-placeholder`, `data-invalid`.
+- `[data-slot="select-content"]`: `data-open`, `data-closed`, `data-presentation` (`"popover" | "sheet"`), `data-side`, `data-align`, `data-modality` (`"keyboard" | "pointer"`), `data-has-icons`, `data-starting-style`, `data-ending-style`.
+- `[data-slot="select-item"]`: `data-selected`, `data-highlighted`, `data-disabled`, `data-has-icon`.
+- `[data-slot="select-item-text"]`: `data-matched` (with `<mark>` segments).
+- `[data-slot="select-select-all"]`: `data-checked`, `data-indeterminate`, `data-unchecked`, `data-highlighted`, `data-disabled`.
+- `[data-slot="select-empty"]` / `[data-slot="select-status"]`: `data-loading`, `data-empty`.
+
+## API Reference
+
+| Prop (`Select.Root`) | Type | Description |
+| --- | --- | --- |
+| `items`, `emptyItems` | `Item[]`, `ListData` | Data items and optional empty-query items (supports `keywords?: string[]`) |
+| `value`, `defaultValue`, `onValueChange` | `string \| null` or `string[]` | Single or multiple selection state and change callback |
+| `multiple` | `boolean` | Enables multi-select (keeps menu open on item press) |
+| `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete` | `boolean` / callbacks | Popup open state and lifecycle hooks |
+| `query`, `defaultQuery`, `onQueryChange`, `filter` | `string` / `ListFilter` | Controlled or uncontrolled search query and filtering mode (`false` for async) |
+| `status`, `onLoadMore`, `announcement` | `AsyncOptionsStatus` / callbacks | Async loading status, infinite scroll trigger, and SR announcements |
+| `itemToValue`, `itemToLabel`, `isItemEqualToValue` | functions | Object value identification, label mapping, and equality |
+| `virtualFocus` | `boolean` | Keeps focus on trigger via `aria-activedescendant` while open |
+| `presentation`, `modal`, `loop`, `dismissible` | popup options | `"popover" \| "sheet" \| "auto"`, modality, wrap navigation, dismissal |
+| `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive and form validation states |
+| `name`, `form`, `autoComplete` | `string` | Native form participation and autofill |
+| `controller` | `SelectController` | Imperative controller from `Select.createSelectController()` |
+| `selectedStrategy`, `clearable`, `reduceMotion` | Dreamy options | Selection indicator mode, clear button, reduced motion |
+| `size`, `variant`, `triggerVariant`, `selectedItemBackgroundScheme` | Recipe variants | Visual size, menu layout, trigger style, and highlight scheme |
+
+Parts: `Select.Root`, `Select.Label`, `Select.Trigger`, `Select.Value`, `Select.ValueIcon`, `Select.Clear`, `Select.Content`, `Select.VirtualContent`, `Select.Input`, `Select.List`, `Select.Group`, `Select.GroupLabel`, `Select.Separator`, `Select.Item`, `Select.ItemText`, `Select.ItemIcon`, `Select.ItemIndicator`, `Select.SelectAll`, `Select.Empty`, `Select.Status`, `Select.Arrow`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Select-Only Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/).
+
+| Key | Action |
+| --- | --- |
+| `Enter` / `Space` / `ArrowDown` | Opens the list from the trigger (or selects highlighted option when open) |
+| `ArrowUp` / `ArrowDown` | Moves highlight/focus through enabled options |
+| `Home` / `End` | Moves to the first or last enabled option (when not in `Select.Input`) |
+| `Escape` | Closes the list without changing selection and returns focus to the trigger |
+| Typing (closed or open without `Select.Input`) | Typeahead jumps to the matching option |

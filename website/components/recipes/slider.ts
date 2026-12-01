@@ -37,14 +37,28 @@ export const slider = defineSlotRecipe({
             height: "full",
             cursor: "pointer",
             touchAction: "none",
+            boxSizing: "border-box",
+            bg: "alpha.100",
+            borderRadius: "full",
+            borderStyle: "solid",
+            borderColor: "transparent",
+            borderWidth: 0,
             "[data-orientation=horizontal] &": {
                 width: "full",
-                height: "var(--slider-track-size)"
+                height: "var(--slider-track-size)",
+                borderXWidth: "calc(var(--slider-thumb-size) / 2)",
+                borderInlineStartColor: "var(--slider-color)"
             },
             "[data-orientation=vertical] &": {
                 width: "var(--slider-track-size)",
                 height: "full",
-                flex: 1
+                flex: 1,
+                borderYWidth: "calc(var(--slider-thumb-size) / 2)",
+                borderBottomColor: "var(--slider-color)"
+            },
+            "[data-hide-thumb] &": {
+                borderWidth: "0",
+                overflow: "hidden"
             },
             "[data-disabled] &": {
                 cursor: "not-allowed"
@@ -54,22 +68,7 @@ export const slider = defineSlotRecipe({
             position: "relative",
             width: "full",
             height: "full",
-            bg: "alpha.100",
-            borderRadius: "full",
-            "[data-orientation=horizontal] &": {
-                borderXColor: "transparent",
-                borderXWidth: "calc(var(--slider-thumb-size) / 2)",
-                borderInlineStartColor: "var(--slider-color)"
-            },
-            "[data-orientation=vertical] &": {
-                borderYColor: "transparent",
-                borderYWidth: "calc(var(--slider-thumb-size) / 2)",
-                borderBottomColor: "var(--slider-color)"
-            },
-            "[data-hide-thumb] &": {
-                borderWidth: "0",
-                overflow: "hidden"
-            }
+            bg: "transparent"
         },
         trackFilled: {
             position: "absolute",
@@ -118,15 +117,6 @@ export const slider = defineSlotRecipe({
             },
             "[data-disabled] &": {
                 cursor: "not-allowed"
-            },
-            // Ark already shifts the thumb along the track axis, so only center it on the cross axis.
-            "[data-orientation=horizontal] &": {
-                top: "50%",
-                translate: "0 -50%"
-            },
-            "[data-orientation=vertical] &": {
-                left: "50%",
-                translate: "-50% 0"
             },
             "[data-hide-thumb] &": {
                 display: "none",

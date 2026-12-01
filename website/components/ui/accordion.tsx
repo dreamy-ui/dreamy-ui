@@ -11,15 +11,25 @@ import {
 } from "@dreamy-ui/react";
 import {
     Accordion as UiSdkAccordion,
+    type AccordionChangeOptions,
+    type AccordionController,
     AccordionHeader as UiSdkAccordionHeader,
+    type AccordionHeaderProps as UiSdkAccordionHeaderProps,
+    type AccordionHeaderState,
     AccordionItem as UiSdkAccordionItem,
-    AccordionPanel as UiSdkAccordionPanel,
-    AccordionTrigger as UiSdkAccordionTrigger,
     type AccordionItemProps as UiSdkAccordionItemProps,
+    type AccordionItemState,
     type AccordionOptions,
+    AccordionPanel as UiSdkAccordionPanel,
     type AccordionPanelProps as UiSdkAccordionPanelProps,
+    type AccordionPanelState,
+    type AccordionState,
+    AccordionTrigger as UiSdkAccordionTrigger,
+    type AccordionTriggerState,
+    type AccordionValueChangeReason,
     createAccordionController
 } from "@ui-sdk/react/accordion";
+import { type RenderProp, renderElement } from "@ui-sdk/react/primitive";
 import type React from "react";
 import {
     type CSSProperties,
@@ -45,6 +55,18 @@ import { Collapse, type CollapseProps } from "./transitions";
 const { withProvider, withContext } = createStyleContext(accordion);
 
 export { createAccordionController };
+export type {
+    AccordionChangeOptions,
+    AccordionController,
+    AccordionHeaderState,
+    AccordionItemState,
+    AccordionPanelState,
+    AccordionState,
+    AccordionTriggerState,
+    AccordionValueChangeReason
+};
+
+const AccordionHasHeaderContext = createContext(false);
 
 interface AccordionRootMotionContextValue {
     value: string[] | undefined;
@@ -68,8 +90,13 @@ const AccordionItemMotionContext = createContext<AccordionItemMotionContextValue
 export interface AccordionProps
     extends AccordionOptions<string>,
         AccordionVariantProps,
-        DreamyHostProps<HTMLDreamyProps<"div">, AccordionOptions<string>, "onChange" | "size"> {
-    children?: ReactNode;
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            AccordionOptions<string>,
+            "onChange" | "size" | "children" | "render"
+        > {
+    render?: RenderProp<AccordionState<string>>;
+    children?: ReactNode | ((state: AccordionState<string>) => ReactNode);
 }
 
 function AccordionRoot(props: AccordionProps) {
@@ -84,6 +111,7 @@ function AccordionRoot(props: AccordionProps) {
         hiddenUntilFound,
         controller,
         debug,
+        render,
         className,
         style,
         children,
@@ -117,6 +145,7 @@ function AccordionRoot(props: AccordionProps) {
                 keepMounted={keepMounted}
                 multiple={multiple}
                 onValueChange={onValueChange}
+                render={render}
                 style={style as CSSProperties | undefined}
                 value={value}
             >
@@ -141,7 +170,8 @@ export interface AccordionItemProps
         Omit<HTMLDreamyProps<"div">, "children" | "value" | "disabled"> {
     value: string;
     disabled?: boolean;
-    children?: ReactNode;
+    render?: RenderProp<AccordionItemState>;
+    children?: ReactNode | ((state: AccordionItemState) => ReactNode);
 }
 
 /**
@@ -153,6 +183,7 @@ export const Item = withContext(function AccordionItem(props: AccordionItemProps
         disabled,
         onOpenChange,
         onOpenChangeComplete,
+        render,
         className,
         style,
         children,
@@ -185,18 +216,50 @@ export const Item = withContext(function AccordionItem(props: AccordionItemProps
                 disabled={disabled}
                 onOpenChange={handleOpenChange}
                 onOpenChangeComplete={onOpenChangeComplete}
+                render={render}
                 style={style as CSSProperties | undefined}
                 value={value}
             >
-                <UiSdkMotionSync
-                    controller={itemMotion}
-                    open={controlledOpen}
-                />
-                {children}
+                {(state: AccordionItemState) => (
+                    <>
+                        <UiSdkMotionSync
+                            controller={itemMotion}
+                            open={controlledOpen}
+                        />
+                        {typeof children === "function" ? children(state) : children}
+                    </>
+                )}
             </UiSdkAccordionItem>
         </AccordionItemMotionContext.Provider>
     );
 }, "item");
+
+export interface AccordionHeaderProps
+    extends UiSdkAccordionHeaderProps,
+        Omit<HTMLDreamyProps<"h3">, "children"> {
+    render?: RenderProp<AccordionHeaderState>;
+    children?: ReactNode | ((state: AccordionHeaderState) => ReactNode);
+}
+
+/**
+ * Accordion Header — standalone heading wrapper around `Accordion.Trigger`.
+ */
+export function Header({ className, style, render, children, ...rest }: AccordionHeaderProps) {
+    const [cssProps, domProps] = splitCssProps(rest);
+
+    return (
+        <AccordionHasHeaderContext.Provider value={true}>
+            <UiSdkAccordionHeader
+                {...(domProps as unknown as React.ComponentProps<typeof UiSdkAccordionHeader>)}
+                className={cx(className as string | undefined, css(cssProps))}
+                render={render}
+                style={style as CSSProperties | undefined}
+            >
+                {children}
+            </UiSdkAccordionHeader>
+        </AccordionHasHeaderContext.Provider>
+    );
+}
 
 const ItemTrigger = withContext(function AccordionItemTrigger(
     props: React.ComponentProps<typeof UiSdkAccordionTrigger>
@@ -214,7 +277,8 @@ export interface AccordionContentProps
      * Props passed to the underlying `Collapse` component.
      */
     collapseProps?: Omit<CollapseProps, "isOpen">;
-    children?: ReactNode;
+    render?: RenderProp<AccordionPanelState>;
+    children?: ReactNode | ((state: AccordionPanelState) => ReactNode);
 }
 
 /**
@@ -226,6 +290,7 @@ export const Content = withContext(function AccordionContent(props: AccordionCon
         collapseProps,
         keepMounted,
         hiddenUntilFound,
+        render,
         className,
         style,
         ...rest
@@ -243,26 +308,37 @@ export const Content = withContext(function AccordionContent(props: AccordionCon
             className={cx(className as string | undefined, css(cssProps))}
             hiddenUntilFound={hiddenUntilFound}
             keepMounted={keepMounted}
-            render={(partProps) => {
+            render={(partProps, state) => {
                 const { ref: partRef, ...restPartProps } =
                     partProps as React.ComponentPropsWithRef<"div">;
+                const mergedRef = mergeMotionRefs(partRef, (el) => {
+                    itemMotionCtx?.motion.register("panel", el as HTMLElement | null);
+                });
+                if (render) {
+                    return renderElement(
+                        "div",
+                        { ...restPartProps, ref: mergedRef },
+                        render,
+                        state
+                    );
+                }
                 return (
                     <div
                         {...restPartProps}
-                        ref={mergeMotionRefs(partRef, (el) => {
-                            itemMotionCtx?.motion.register("panel", el as HTMLElement | null);
-                        })}
+                        ref={mergedRef}
                     />
                 );
             }}
             style={style as CSSProperties | undefined}
         >
-            {(state: { open: boolean }) => {
+            {(state: AccordionPanelState) => {
                 const skipInitialEnter =
                     isFirstMountRef.current &&
                     Boolean(itemMotionCtx?.wasInitiallyOpen) &&
                     state.open;
                 const reduceMotion = itemMotionCtx?.motion.reduceMotion ?? false;
+                const resolvedChildren =
+                    typeof children === "function" ? children(state) : children;
 
                 return (
                     <Collapse
@@ -276,7 +352,7 @@ export const Content = withContext(function AccordionContent(props: AccordionCon
                         }}
                         {...collapseProps}
                     >
-                        <Body>{children}</Body>
+                        <Body>{resolvedChildren}</Body>
                     </Collapse>
                 );
             }}
@@ -298,7 +374,9 @@ export interface AccordionTriggerProps extends Omit<HTMLDreamyProps<"button">, "
      * Props to pass to the default icon.
      */
     iconProps?: IconProps;
-    children?: ReactNode;
+    disabled?: boolean;
+    render?: RenderProp<AccordionTriggerState>;
+    children?: ReactNode | ((state: AccordionTriggerState) => ReactNode);
 }
 
 /**
@@ -309,32 +387,45 @@ export function Trigger({
     children,
     icon,
     iconProps,
+    disabled,
+    render,
     className,
     style,
     ...rest
 }: AccordionTriggerProps) {
     const [cssProps, domProps] = splitCssProps(rest);
+    const hasHeader = useContext(AccordionHasHeaderContext);
 
-    return (
-        <UiSdkAccordionHeader render={<HeadingTag />}>
-            <ItemTrigger
-                {...(domProps as unknown as React.ComponentProps<typeof UiSdkAccordionTrigger>)}
-                className={cx(className as string | undefined, css(cssProps))}
-                style={style as CSSProperties | undefined}
-            >
-                {(state: { open: boolean }) => (
+    const triggerEl = (
+        <ItemTrigger
+            {...(domProps as unknown as React.ComponentProps<typeof UiSdkAccordionTrigger>)}
+            className={cx(className as string | undefined, css(cssProps))}
+            disabled={disabled}
+            render={render}
+            style={style as CSSProperties | undefined}
+        >
+            {(state: AccordionTriggerState) => {
+                const resolvedChildren =
+                    typeof children === "function" ? children(state) : children;
+                return (
                     <>
-                        {children}
+                        {resolvedChildren}
                         {icon ?? (
                             <IconSlot data-open={dataAttr(state.open)}>
                                 <AccordionIcon {...iconProps} />
                             </IconSlot>
                         )}
                     </>
-                )}
-            </ItemTrigger>
-        </UiSdkAccordionHeader>
+                );
+            }}
+        </ItemTrigger>
     );
+
+    if (hasHeader) {
+        return triggerEl;
+    }
+
+    return <UiSdkAccordionHeader render={<HeadingTag />}>{triggerEl}</UiSdkAccordionHeader>;
 }
 
 export interface AccordionIconProps extends HTMLDreamyProps<"svg"> {}

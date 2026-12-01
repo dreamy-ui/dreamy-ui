@@ -3,31 +3,37 @@
 import {
     Avatar as UiSdkAvatar,
     AvatarFallback as UiSdkAvatarFallback,
+    type AvatarFallbackProps as UiSdkAvatarFallbackProps,
     AvatarImage as UiSdkAvatarImage,
     type AvatarLoadingStatus,
-    type AvatarLoadingStatusChangeReason
+    type AvatarLoadingStatusChangeReason,
+    type AvatarState
 } from "@ui-sdk/react/avatar";
+import { type RenderProp } from "@ui-sdk/react/primitive";
 import type { ChangeDetails } from "@ui-sdk/core";
 import {
-    callAllHandlers,
     compact,
-    dataAttr,
     getValidChildren,
     initials
 } from "@dreamy-ui/react";
-import { cloneElement, useEffect, useState } from "react";
-import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
+import { type CSSProperties, Children, cloneElement, isValidElement } from "react";
+import { css, cx } from "styled-system/css";
+import { type HTMLDreamyProps, dreamy, splitCssProps } from "styled-system/jsx";
 import { type AvatarVariantProps, avatar } from "styled-system/recipes";
 import type { SystemProperties } from "styled-system/types";
 import { Box } from "../box";
 import { Flex, type FlexProps } from "../flex";
 import { Icon } from "../icon";
 
+export type { AvatarLoadingStatus, AvatarLoadingStatusChangeReason, AvatarState };
+
 export interface AvatarOptions {
     name?: string;
-    children?: React.ReactNode;
+    children?: React.ReactNode | ((state: AvatarState) => React.ReactNode);
     src?: string;
     srcSet?: string;
+    alt?: string;
+    sizes?: string;
     loading?: "eager" | "lazy";
     borderColor?: SystemProperties["borderColor"];
     onError?: () => void;
@@ -40,8 +46,22 @@ export interface AvatarOptions {
         details: ChangeDetails<AvatarLoadingStatusChangeReason>
     ) => void;
     icon?: React.ReactElement;
+    /**
+     * Custom fallback content or state function rendered inside `AvatarFallback`.
+     */
+    fallback?: React.ReactNode | ((state: AvatarState) => React.ReactNode);
+    /**
+     * Delay in milliseconds before showing the fallback while the image loads.
+     */
+    delay?: number;
+    /**
+     * Alias for `delay`.
+     */
+    fallbackDelay?: number;
     getInitials?: (name: string) => string;
     referrerPolicy?: React.HTMLAttributeReferrerPolicy;
+    render?: RenderProp<AvatarState>;
+    debug?: boolean;
 }
 
 function GenericAvatarIcon(props: HTMLDreamyProps<"svg">) {
@@ -65,7 +85,10 @@ function GenericAvatarIcon(props: HTMLDreamyProps<"svg">) {
 }
 
 export interface AvatarProps
-    extends Omit<HTMLDreamyProps<"span">, "onError" | keyof AvatarOptions | keyof AvatarVariantProps>,
+    extends Omit<
+            HTMLDreamyProps<"span">,
+            "onError" | "children" | "render" | keyof AvatarOptions | keyof AvatarVariantProps
+        >,
         AvatarOptions,
         AvatarVariantProps {
     crossOrigin?: "" | "anonymous" | "use-credentials";
@@ -74,9 +97,81 @@ export interface AvatarProps
 
 const StyledAvatar = dreamy(UiSdkAvatar, avatar);
 
+export interface AvatarImageProps
+    extends Omit<HTMLDreamyProps<"img">, "children" | "render" | "className" | "style"> {
+    render?: RenderProp<AvatarState>;
+    className?: string | ((state: AvatarState) => string | undefined);
+    style?: React.CSSProperties | ((state: AvatarState) => React.CSSProperties | undefined);
+}
+
+/**
+ * AvatarImage — renders the underlying `<img>` inside `Avatar`.
+ */
+export function AvatarImage({ className, style, render, ...rest }: AvatarImageProps) {
+    const [cssProps, domProps] = splitCssProps(rest);
+    const extraClass = css(cssProps);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: AvatarState) => cx(className(state), extraClass)
+            : cx(className, extraClass);
+
+    return (
+        <UiSdkAvatarImage
+            data-part="image"
+            {...(domProps as unknown as React.ComponentProps<typeof UiSdkAvatarImage>)}
+            className={resolvedClassName}
+            render={render}
+            style={style}
+        />
+    );
+}
+
+export interface AvatarFallbackProps
+    extends UiSdkAvatarFallbackProps,
+        Omit<HTMLDreamyProps<"span">, "children" | "render" | "className" | "style"> {
+    render?: RenderProp<AvatarState>;
+    children?: React.ReactNode | ((state: AvatarState) => React.ReactNode);
+    className?: string | ((state: AvatarState) => string | undefined);
+    style?: React.CSSProperties | ((state: AvatarState) => React.CSSProperties | undefined);
+}
+
+/**
+ * AvatarFallback — renders initials, icon, or custom fallback while no image is loaded.
+ */
+export function AvatarFallback({
+    className,
+    style,
+    delay,
+    render,
+    children,
+    ...rest
+}: AvatarFallbackProps) {
+    const [cssProps, domProps] = splitCssProps(rest);
+    const extraClass = css(cssProps);
+    const resolvedClassName =
+        typeof className === "function"
+            ? (state: AvatarState) => cx(className(state), extraClass)
+            : cx(className, extraClass);
+
+    return (
+        <UiSdkAvatarFallback
+            data-part="name"
+            {...(domProps as unknown as React.ComponentProps<typeof UiSdkAvatarFallback>)}
+            className={resolvedClassName}
+            delay={delay}
+            render={render}
+            style={style as CSSProperties | undefined}
+        >
+            {children}
+        </UiSdkAvatarFallback>
+    );
+}
+
 export function Avatar({
     src,
     srcSet,
+    alt,
+    sizes,
     name,
     onError,
     onLoad: onLoadProp,
@@ -84,57 +179,90 @@ export function Avatar({
     getInitials = initials,
     icon = <GenericAvatarIcon />,
     iconLabel = " avatar",
+    fallback,
+    delay,
+    fallbackDelay,
     loading,
     children,
     crossOrigin,
     referrerPolicy,
+    render,
+    debug,
     ...rest
 }: AvatarProps) {
-    const [isLoaded, setIsLoaded] = useState(false);
+    const resolvedDelay = delay ?? fallbackDelay;
 
-    useEffect(() => {
-        setIsLoaded(false);
-    }, [src]);
+    const childArray = typeof children === "function" ? [] : Children.toArray(children);
+    const hasCustomParts = childArray.some(
+        (child) =>
+            isValidElement(child) &&
+            (child.type === AvatarImage ||
+                child.type === AvatarFallback ||
+                child.type === UiSdkAvatarImage ||
+                child.type === UiSdkAvatarFallback)
+    );
+
+    const renderAutoParts = () => (
+        <>
+            <UiSdkAvatarFallback
+                aria-label={name ? name : iconLabel}
+                data-part="name"
+                delay={resolvedDelay}
+                role="img"
+            >
+                {fallback !== undefined
+                    ? fallback
+                    : name
+                      ? getInitials(name)
+                      : icon}
+            </UiSdkAvatarFallback>
+            {src ? (
+                <UiSdkAvatarImage
+                    alt={alt ?? name}
+                    crossOrigin={crossOrigin}
+                    data-part="image"
+                    loading={loading}
+                    onLoad={onLoadProp as React.ReactEventHandler<HTMLImageElement> | undefined}
+                    referrerPolicy={referrerPolicy}
+                    sizes={sizes}
+                    src={src}
+                    srcSet={srcSet}
+                />
+            ) : null}
+        </>
+    );
 
     return (
         <StyledAvatar
             {...rest}
-            data-loaded={dataAttr(isLoaded)}
             data-part="root"
+            debug={debug}
             onLoadingStatusChange={(
                 status: AvatarLoadingStatus,
                 details: ChangeDetails<AvatarLoadingStatusChangeReason>
             ) => {
-                setIsLoaded(status === "loaded");
                 if (status === "error") {
                     onError?.();
                 }
                 onLoadingStatusChange?.(status, details);
             }}
+            render={render}
         >
-            <UiSdkAvatarFallback
-                aria-label={name ? name : iconLabel}
-                data-part="name"
-                role="img"
-            >
-                {name ? getInitials(name) : icon}
-            </UiSdkAvatarFallback>
-            {src ? (
-                <UiSdkAvatarImage
-                    alt={name}
-                    crossOrigin={crossOrigin}
-                    data-part="image"
-                    loading={loading}
-                    onLoad={callAllHandlers(
-                        onLoadProp as React.ReactEventHandler<HTMLImageElement> | undefined,
-                        () => setIsLoaded(true)
+            {typeof children === "function"
+                ? (((state: AvatarState) => (
+                      <>
+                          {renderAutoParts()}
+                          {children(state)}
+                      </>
+                  )) as unknown as React.ReactNode)
+                : hasCustomParts
+                  ? children
+                  : (
+                        <>
+                            {renderAutoParts()}
+                            {children}
+                        </>
                     )}
-                    referrerPolicy={referrerPolicy}
-                    src={src}
-                    srcSet={srcSet}
-                />
-            ) : null}
-            {children}
         </StyledAvatar>
     );
 }

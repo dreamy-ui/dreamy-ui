@@ -5,6 +5,7 @@ import {
     dataAttr,
     useFieldProps
 } from "@dreamy-ui/react";
+import { useFieldControl } from "@ui-sdk/react/field";
 import {
     FileInput as UiSdkFileInput,
     FileInputDropzone as UiSdkFileInputDropzone,
@@ -14,14 +15,19 @@ import {
     FileInputTrigger as UiSdkFileInputTrigger,
     type FileInputController,
     type FileInputDropzoneProps,
+    type FileInputDropzoneState,
+    type FileInputItemState,
     type FileInputOptions,
+    type FileInputState,
+    type FileInputValueChangeDetails,
+    type FileRejection,
     createFileInputController,
-    formatFileSize
+    formatFileSize,
+    relativePath
 } from "@ui-sdk/react/file-input";
 import type React from "react";
 import {
     type CSSProperties,
-    type ReactElement,
     type ReactNode,
     createContext,
     useContext,
@@ -40,7 +46,17 @@ import { fileUpload } from "styled-system/recipes";
 
 const { withProvider, withContext } = createStyleContext(fileUpload);
 
-export { createFileInputController, formatFileSize };
+export {
+    createFileInputController,
+    formatFileSize,
+    relativePath,
+    type FileInputController,
+    type FileInputDropzoneState,
+    type FileInputItemState,
+    type FileInputState,
+    type FileInputValueChangeDetails,
+    type FileRejection
+};
 
 export interface FileUploadUiState {
     files: readonly File[];
@@ -67,9 +83,14 @@ export function useFileUploadUi(): FileUploadUiState {
 
 export interface FileUploadRootProps
     extends FileInputOptions,
-        DreamyHostProps<HTMLDreamyProps<"div">, FileInputOptions, "onChange" | "onSelect" | "onDrop"> {
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            FileInputOptions,
+            "onChange" | "onSelect" | "onDrop" | "children" | "render"
+        > {
     invalid?: boolean;
-    children?: ReactNode;
+    render?: React.ComponentProps<typeof UiSdkFileInput>["render"];
+    children?: ReactNode | ((state: FileInputState) => ReactNode);
 }
 
 /**
@@ -99,6 +120,7 @@ export const Root = withProvider(function FileUploadRoot(props: FileUploadRootPr
         announcement,
         controller: controllerProp,
         debug,
+        render,
         id,
         className,
         style,
@@ -151,6 +173,7 @@ export const Root = withProvider(function FileUploadRoot(props: FileUploadRootPr
             name={name}
             onReject={onReject}
             onValueChange={onValueChange}
+            render={render}
             required={resolvedRequired}
             style={style as CSSProperties | undefined}
             validate={validate}
@@ -169,7 +192,7 @@ export const Root = withProvider(function FileUploadRoot(props: FileUploadRootPr
                         ariaDescribedBy
                     }}
                 >
-                    {children}
+                    {typeof children === "function" ? children(state) : children}
                 </FileUploadUiContext.Provider>
             )}
         </UiSdkFileInput>
@@ -197,22 +220,26 @@ export const Label = withContext(function FileUploadLabel(props: FileUploadLabel
 
 export interface FileUploadDropzoneProps
     extends FileInputDropzoneProps,
-        Omit<HTMLDreamyProps<"div">, "children"> {
-    children?: ReactNode;
+        Omit<HTMLDreamyProps<"div">, "children" | "render"> {
+    render?: React.ComponentProps<typeof UiSdkFileInputDropzone>["render"];
+    children?: ReactNode | ((state: FileInputDropzoneState) => ReactNode);
 }
 
 /**
  * File Upload Dropzone — drag-and-drop and paste area for uploading files.
  */
 export const Dropzone = withContext(function FileUploadDropzone(props: FileUploadDropzoneProps) {
-    const { target, pasteTarget, className, style, children, ...rest } = props;
+    const { target, pasteTarget, render, className, style, children, ...rest } = props;
+    const ui = useContext(FileUploadUiContext);
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkFileInputDropzone
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkFileInputDropzone>)}
             className={cx(className as string | undefined, css(cssProps))}
+            data-invalid={dataAttr(ui?.invalid)}
             pasteTarget={pasteTarget}
+            render={render}
             style={style as CSSProperties | undefined}
             target={target}
         >
@@ -231,34 +258,55 @@ export const DropzoneContent = withContext(dreamy.div, "dropzoneContent");
 // ─── Trigger ─────────────────────────────────────────────────────────────────
 
 export interface FileUploadTriggerProps
-    extends Omit<HTMLDreamyProps<"button">, "children" | "name" | "form" | "value" | "asChild"> {
+    extends Omit<
+        HTMLDreamyProps<"button">,
+        "children" | "name" | "form" | "value" | "asChild" | "render"
+    > {
     controller?: FileInputController;
-    render?: ReactElement;
-    children?: ReactNode;
+    render?: React.ComponentProps<typeof UiSdkFileInputTrigger>["render"];
+    children?: ReactNode | ((state: FileInputState) => ReactNode);
 }
 
 /**
  * File Upload Trigger — button that opens the file picker dialog.
  */
-export const Trigger = withContext(function FileUploadTrigger(props: FileUploadTriggerProps) {
-    const { controller, render, className, style, children, id, ...rest } = props;
-    const ui = useFileUploadUi();
+export function Trigger(props: FileUploadTriggerProps) {
+    const {
+        controller,
+        render,
+        className,
+        style,
+        children,
+        id,
+        "aria-describedby": ariaDescribedByProp,
+        "aria-invalid": ariaInvalidProp,
+        ...rest
+    } = props;
+    const ui = useContext(FileUploadUiContext);
+    const hasSdkField = Boolean(useFieldControl());
     const [cssProps, domProps] = splitCssProps(rest);
+    const styles = fileUpload();
 
     return (
         <UiSdkFileInputTrigger
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkFileInputTrigger>)}
-            aria-invalid={ui.invalid || undefined}
-            className={cx(className as string | undefined, css(cssProps))}
+            aria-describedby={
+                (ariaDescribedByProp as string | undefined) ??
+                (hasSdkField ? undefined : ui?.ariaDescribedBy)
+            }
+            aria-invalid={ariaInvalidProp ?? (ui?.invalid ? true : undefined)}
+            className={cx(styles.trigger, className as string | undefined, css(cssProps))}
             controller={controller}
-            id={id ?? ui.fieldId}
+            data-invalid={dataAttr(ui?.invalid)}
+            data-slot="trigger"
+            id={id ?? ui?.fieldId}
             render={render}
             style={style as CSSProperties | undefined}
         >
             {children}
         </UiSdkFileInputTrigger>
     );
-}, "trigger");
+}
 
 // ─── ItemGroup ───────────────────────────────────────────────────────────────
 
@@ -269,16 +317,17 @@ export const ItemGroup = withContext(dreamy.ul, "itemGroup");
 
 // ─── Item ────────────────────────────────────────────────────────────────────
 
-export interface FileUploadItemProps extends Omit<HTMLDreamyProps<"li">, "children"> {
+export interface FileUploadItemProps extends Omit<HTMLDreamyProps<"li">, "children" | "render"> {
     file?: File;
-    children?: ReactNode | ((state: { file: File }) => ReactNode);
+    render?: React.ComponentProps<typeof UiSdkFileInputItem>["render"];
+    children?: ReactNode | ((state: FileInputItemState) => ReactNode);
 }
 
 /**
  * File Upload Item — single uploaded file in the list.
  */
 export const Item = withContext(function FileUploadItem(props: FileUploadItemProps) {
-    const { file, className, style, children, ...rest } = props;
+    const { file, render, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
@@ -287,7 +336,7 @@ export const Item = withContext(function FileUploadItem(props: FileUploadItemPro
             className={cx(className as string | undefined, css(cssProps))}
             data-file={file?.name}
             file={file}
-            render={<li />}
+            render={render ?? <li />}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -529,16 +578,18 @@ export function Items(props: FileUploadItemsProps) {
     );
 }
 
-export interface FileUploadListProps extends Omit<HTMLDreamyProps<"ul">, "children"> {
+export interface FileUploadListProps extends Omit<HTMLDreamyProps<"ul">, "children" | "render"> {
     showSize?: boolean;
     clearable?: boolean;
+    render?: React.ComponentProps<typeof UiSdkFileInputList>["render"];
+    children?: ReactNode;
 }
 
 /**
  * File Upload List — UI SDK file list containing all accepted files.
  */
 export const List = withContext(function FileUploadList(props: FileUploadListProps) {
-    const { showSize, clearable, className, style, ...rest } = props;
+    const { showSize, clearable, render, children, className, style, ...rest } = props;
     const ui = useFileUploadUi();
     const [cssProps, domProps] = splitCssProps(rest);
 
@@ -548,28 +599,30 @@ export const List = withContext(function FileUploadList(props: FileUploadListPro
         <UiSdkFileInputList
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkFileInputList>)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={<ul />}
+            render={render ?? <ul />}
             style={style as CSSProperties | undefined}
         >
-            <Item>
-                {(state) => (
-                    <>
-                        <ItemPreview />
-                        {showSize ? (
-                            <ItemContent>
-                                <ItemName file={state.file} />
-                                <ItemSizeText file={state.file} />
-                            </ItemContent>
-                        ) : (
-                            <ItemName
-                                data-grow={dataAttr(true)}
-                                file={state.file}
-                            />
-                        )}
-                        {clearable ? <ItemDeleteTrigger file={state.file} /> : null}
-                    </>
-                )}
-            </Item>
+            {children ?? (
+                <Item>
+                    {(state) => (
+                        <>
+                            <ItemPreview />
+                            {showSize ? (
+                                <ItemContent>
+                                    <ItemName file={state.file} />
+                                    <ItemSizeText file={state.file} />
+                                </ItemContent>
+                            ) : (
+                                <ItemName
+                                    data-grow={dataAttr(true)}
+                                    file={state.file}
+                                />
+                            )}
+                            {clearable ? <ItemDeleteTrigger file={state.file} /> : null}
+                        </>
+                    )}
+                </Item>
+            )}
         </UiSdkFileInputList>
     );
 }, "itemGroup");

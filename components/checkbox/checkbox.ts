@@ -30,11 +30,13 @@ const schemeVariants = getColorSchemes(
                     ? "{colors.primary.fg}"
                     : scheme === "secondary"
                       ? "{colors.secondary.fg}"
-                      : scheme === "success" || scheme === "warning" || scheme === "info"
-                        ? "black/87"
-                        : scheme === "none"
-                          ? "var(--colors-bg)"
-                          : "white/87"
+                      : scheme === "success"
+                        ? "{colors.success.fg}"
+                        : scheme === "warning" || scheme === "info"
+                          ? "black/87"
+                          : scheme === "none"
+                            ? "var(--colors-bg)"
+                            : "white/87"
         };
     },
     "root"
@@ -58,7 +60,7 @@ export const checkbox = defineRecipe({
             cursor: "pointer",
             WebkitTapHighlightColor: "transparent",
             maxWidth: "fit-content",
-            "&[data-disabled]": {
+            "&[data-disabled], &:has([data-part=control][data-disabled])": {
                 cursor: "not-allowed",
                 opacity: 0.6
             },
@@ -139,9 +141,10 @@ export const checkbox = defineRecipe({
                     "&:is(:active, [data-active]) [data-part=control]": {
                         borderColor: "var(--checkbox-bg)"
                     },
-                    "&[data-invalid] [data-part=control]": {
-                        borderColor: "error"
-                    }
+                    "&[data-invalid] [data-part=control], & [data-part=control][data-invalid], & [data-part=control][aria-invalid='true']":
+                        {
+                            borderColor: "error"
+                        }
                 }
             }),
             solid: parts({
@@ -158,9 +161,10 @@ export const checkbox = defineRecipe({
                         background: "var(--checkbox-bg)/50",
                         borderColor: "var(--checkbox-bg)"
                     },
-                    "&[data-invalid] [data-part=control]": {
-                        borderColor: "error"
-                    }
+                    "&[data-invalid] [data-part=control], & [data-part=control][data-invalid], & [data-part=control][aria-invalid='true']":
+                        {
+                            borderColor: "error"
+                        }
                 }
             })
         },

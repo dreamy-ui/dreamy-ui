@@ -1,6 +1,7 @@
-import { Box, Flex, Tabs, Text } from "@/ui";
+import { Box, Button, Flex, HStack, Tabs, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
+import { LuInbox, LuReply, LuSend } from "react-icons/lu";
 
 export default {
     title: "Tabs"
@@ -171,5 +172,105 @@ export function Overflow() {
                 </Tabs.Panels>
             </Tabs.Root>
         </Box>
+    );
+}
+
+export function ManualAndDisabled() {
+    return (
+        <Tabs.Root activation="manual">
+            <Tabs.List aria-label="Dashboard">
+                <Tabs.Tab value="overview">Overview</Tabs.Tab>
+                <Tabs.Tab
+                    disabled
+                    value="reports"
+                >
+                    Reports (Disabled)
+                </Tabs.Tab>
+                <Tabs.Tab value="settings">Settings</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panels>
+                <Tabs.Panel value="overview">Overview content</Tabs.Panel>
+                <Tabs.Panel value="reports">Reports content</Tabs.Panel>
+                <Tabs.Panel value="settings">Settings content</Tabs.Panel>
+            </Tabs.Panels>
+        </Tabs.Root>
+    );
+}
+
+export function WithIconsAndLinks() {
+    return (
+        <Tabs.Root defaultValue="inbox">
+            <Tabs.List aria-label="Mail">
+                <Tabs.Tab value="inbox">
+                    <Tabs.TabIcon>
+                        <LuInbox />
+                    </Tabs.TabIcon>
+                    Inbox
+                </Tabs.Tab>
+                <Tabs.Tab value="replies">
+                    <Tabs.TabIcon mirror>
+                        <LuReply />
+                    </Tabs.TabIcon>
+                    Replies
+                </Tabs.Tab>
+                <Tabs.Tab
+                    render={<a href="#sent" />}
+                    value="sent"
+                >
+                    <Tabs.TabIcon>
+                        <LuSend />
+                    </Tabs.TabIcon>
+                    Sent
+                </Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panels>
+                <Tabs.Panel value="inbox">Inbox messages</Tabs.Panel>
+                <Tabs.Panel value="replies">Replies messages</Tabs.Panel>
+                <Tabs.Panel value="sent">Sent messages</Tabs.Panel>
+            </Tabs.Panels>
+        </Tabs.Root>
+    );
+}
+
+export function ImperativeController() {
+    const [controller] = useState(() => Tabs.createTabsController());
+
+    return (
+        <VStack
+            align="start"
+            gap={3}
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.select("inbox")}
+                    size="sm"
+                    variant="outline"
+                >
+                    Select Inbox
+                </Button>
+                <Button
+                    onClick={() => controller.select("sent")}
+                    size="sm"
+                    variant="outline"
+                >
+                    Select Sent
+                </Button>
+            </HStack>
+            <Tabs.Root
+                controller={controller}
+                defaultValue="inbox"
+            >
+                <Tabs.List aria-label="Mail">
+                    <Tabs.Tab value="inbox">Inbox</Tabs.Tab>
+                    <Tabs.Tab value="drafts">Drafts</Tabs.Tab>
+                    <Tabs.Tab value="sent">Sent</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panels>
+                    <Tabs.Panel value="inbox">Inbox view</Tabs.Panel>
+                    <Tabs.Panel value="drafts">Drafts view</Tabs.Panel>
+                    <Tabs.Panel value="sent">Sent view</Tabs.Panel>
+                </Tabs.Panels>
+            </Tabs.Root>
+        </VStack>
     );
 }

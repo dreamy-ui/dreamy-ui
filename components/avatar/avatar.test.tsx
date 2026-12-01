@@ -1,7 +1,7 @@
-import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
-import { Avatar, AvatarGroup } from "./index";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "./index";
 
 describe("Avatar", () => {
     it("exposes an accessible name via initials fallback when src is missing", () => {
@@ -68,5 +68,58 @@ describe("Avatar", () => {
         const root = screen.getByTestId("avatar-root");
         expect(root.tagName).toBe("SPAN");
         expect(root).toHaveClass("custom-avatar");
+    });
+
+    it("supports AvatarImage, AvatarFallback, alt, sizes, state-function fallback, and loading status without data-loaded", async () => {
+        const onStatus = vi.fn();
+
+        render(
+            <Avatar
+                data-testid="compound-avatar"
+                onLoadingStatusChange={onStatus}
+                render={<button type="button" aria-label="User profile" />}
+            >
+                <AvatarImage
+                    alt="Ada Lovelace"
+                    sizes="40px"
+                    src="https://example.com/ada.png"
+                />
+                <AvatarFallback>
+                    {(state) => (state.loadingStatus === "error" ? "?" : "AL")}
+                </AvatarFallback>
+            </Avatar>
+        );
+
+        const root = screen.getByRole("button", { name: "User profile" });
+        expect(root).not.toHaveAttribute("data-loaded");
+        expect(root).toHaveAttribute("data-loading-status", "loading");
+        expect(screen.getByText("AL")).toBeInTheDocument();
+
+        const img = document.querySelector("img")!;
+        expect(img).toHaveAttribute("alt", "Ada Lovelace");
+        expect(img).toHaveAttribute("sizes", "40px");
+
+        fireEvent.error(img);
+        await waitFor(() => {
+            expect(root).toHaveAttribute("data-loading-status", "error");
+            expect(screen.getByText("?")).toBeInTheDocument();
+        });
+        expect(onStatus).toHaveBeenCalledWith("error", expect.anything());
+    });
+
+    it("delays fallback rendering when delay / fallbackDelay is set", async () => {
+        render(
+            <Avatar
+                fallbackDelay={80}
+                name="Ada Lovelace"
+                src="https://example.com/slow.png"
+            />
+        );
+
+        expect(screen.queryByText("AL")).not.toBeInTheDocument();
+
+        await waitFor(() => {
+            expect(screen.getByText("AL")).toBeInTheDocument();
+        });
     });
 });

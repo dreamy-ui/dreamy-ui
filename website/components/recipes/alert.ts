@@ -76,24 +76,7 @@ export const alert = defineRecipe({
             height: "5",
             mr: 2,
             flexShrink: 0,
-            "[data-status=success]&": {
-                color: "var(--alert-color)",
-                fill: "var(--alert-color)",
-                stroke: "var(--alert-color)"
-            },
-            "[data-status=warning]&": {
-                color: "var(--alert-color)",
-                fill: "var(--alert-color)"
-            },
-            "[data-status=error]&": {
-                color: "var(--alert-color)",
-                fill: "var(--alert-color)"
-            },
-            "[data-status=info]&": {
-                color: "var(--alert-color)",
-                fill: "var(--alert-color)",
-                stroke: "var(--alert-color)"
-            }
+            color: "var(--alert-color)"
         }
     }),
     variants: {

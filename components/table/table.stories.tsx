@@ -33,7 +33,7 @@ export function Base() {
 export function Variants() {
     return (
         <>
-            {(["simple", "line"] as const).map(function mapVariant(variant) {
+            {(["simple", "line", "bordered"] as const).map(function mapVariant(variant) {
                 return (
                     <div key={variant}>
                         <Text size="lg">{variant}</Text>
@@ -72,7 +72,7 @@ export function Variants() {
 export function WithBackground() {
     return (
         <>
-            {(["simple", "line"] as const).map(function mapVariant(variant) {
+            {(["simple", "line", "bordered"] as const).map(function mapVariant(variant) {
                 return (
                     <div key={variant}>
                         <Text size="lg">{variant}</Text>

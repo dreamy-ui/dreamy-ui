@@ -70,3 +70,18 @@ assertType<ToastComponentProps>({
         position: "middle"
     }
 });
+
+assertType<ToastComponentProps>({
+    toast: {
+        id: "toast-actions",
+        status: "info",
+        position: "bottom-right",
+        action: { label: "Undo", onAction: () => {} },
+        cancel: { label: "Dismiss", onCancel: () => {} },
+        dismissible: false,
+        priority: "assertive",
+        onDismiss: (details) => {
+            details.cancel();
+        }
+    }
+});

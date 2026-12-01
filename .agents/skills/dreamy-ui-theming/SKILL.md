@@ -98,7 +98,7 @@ Use `theme.extend` for anything beyond preset options:
 - **Breakpoints** — e.g. `"3xl": "1800px"`
 - **Keyframes** — custom animations
 
-Prefer semantic tokens for UI; add raw tokens only for new design primitives.
+Prefer semantic tokens for UI; add raw tokens only for new design primitives. Notice `bg.panel` is reserved exclusively for floating overlays (Modal, Drawer, Popover, Select, Autocomplete, Menu, Toast) — never use `bg.panel` for cards or static surfaces (use `bg.subtle` or `bg.muted`).
 
 ---
 

@@ -1,0 +1,16 @@
+{
+  "type": "component",
+  "npmDependencies": [],
+  "fileDependencies": [],
+  "id": "flex",
+  "file": {
+    "name": "flex.tsx",
+    "content": "import { splitProps } from \"@dreamy-ui/react/rsc\";\r\n\r\nimport { cx } from \"styled-system/css\";\r\nimport { type HTMLDreamyProps, dreamy } from \"styled-system/jsx\";\r\nimport { type FlexProperties, flex } from \"styled-system/patterns\";\r\n\r\nexport interface FlexProps\r\n    extends Omit<HTMLDreamyProps<\"div\">, keyof FlexProperties>,\r\n        FlexProperties {}\r\n\r\n/**\r\n * Flex component — flexbox layout container.\r\n *\r\n * @see Docs https://dreamy-ui.com/docs/components/flex\r\n *\r\n * @example\r\n * ```tsx\r\n * <Flex gap=\"4\" align=\"center\">\r\n *   <Box>Item</Box>\r\n * </Flex>\r\n * ```\r\n */\r\nexport function Flex(props: FlexProps) {\r\n    const [patternProps, { className, ...restProps }] = splitProps(props, [\r\n        \"align\",\r\n        \"justify\",\r\n        \"direction\",\r\n        \"wrap\",\r\n        \"basis\",\r\n        \"grow\",\r\n        \"shrink\"\r\n    ]);\r\n\r\n    return (\r\n        <dreamy.div\r\n            className={cx(flex(patternProps), className as string | undefined)}\r\n            {...restProps}\r\n        />\r\n    );\r\n}\r\n"
+  },
+  "component": "Flex",
+  "hasRecipe": false,
+  "hasPattern": true,
+  "patternIds": [
+    "flex"
+  ]
+}

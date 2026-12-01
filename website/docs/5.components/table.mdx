@@ -64,10 +64,10 @@ Compose accessible data tables using `Table.Root`, `Table.Table`, `Table.Header`
 
 ### Variants
 
-Use the `variant` prop on `Table.Root` to switch between `simple` and `line` styles.
+Use the `variant` prop on `Table.Root` to switch between `simple`, `line`, and `bordered` styles.
 
 <Wrapper>
-  {["simple", "line"].map((variant) => (
+  {["simple", "line", "bordered"].map((variant) => (
     <Box key={variant} w="full">
       <Text size={"lg"}>{variant}</Text>
       <Table.Root w="full" variant={variant}>
@@ -95,7 +95,7 @@ Use the `variant` prop on `Table.Root` to switch between `simple` and `line` sty
 </Wrapper>
 
 ```tsx
-{["simple", "line"].map((variant) => (
+{["simple", "line", "bordered"].map((variant) => (
   <Box key={variant} w="full">
     <Text size={"lg"}>{variant}</Text>
     <Table.Root w="full" variant={variant}>

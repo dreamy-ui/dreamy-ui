@@ -58,9 +58,74 @@ while (true) {
     }
 }
 
-setTimeout(() => {
+await main();
+
+try {
     runAddAllComponents();
-}, 250);
+} catch (error) {
+    console.error("❌ Initial component sync failed:", error);
+}
+
+const pendingChanges = new Map<string, RegistryChange>();
+let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let isFlushing = false;
+
+function scheduleFlush() {
+    if (debounceTimer) {
+        clearTimeout(debounceTimer);
+    }
+    debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        void flushPendingChanges();
+    }, 250);
+}
+
+async function flushPendingChanges() {
+    if (isFlushing || pendingChanges.size === 0) {
+        return;
+    }
+
+    isFlushing = true;
+    try {
+        while (pendingChanges.size > 0) {
+            const batch = Array.from(pendingChanges.values());
+            pendingChanges.clear();
+
+            const summary = batch.map((item) => `${item.kind}:${item.id}`).join(", ");
+            console.log(`🔄 Processing ${summary}`);
+
+            await main();
+            await setTimeoutPromise(150);
+
+            const affectedSet = new Set<string>();
+            let hasRecipeOrPattern = false;
+            for (const change of batch) {
+                if (change.kind !== "component") {
+                    hasRecipeOrPattern = true;
+                }
+                for (const id of getAffectedComponents(change)) {
+                    affectedSet.add(id);
+                }
+            }
+
+            const affectedComponents = Array.from(affectedSet);
+            if (!affectedComponents.length) {
+                console.log("ℹ️ No affected components detected; skipping add command");
+                continue;
+            }
+
+            runAddComponents(affectedComponents, hasRecipeOrPattern ? "recipe" : "component");
+            console.log(`✅ Components synced (${affectedComponents.join(", ")})`);
+        }
+    } catch (error) {
+        console.error("❌ Failed to sync components:", error);
+    } finally {
+        isFlushing = false;
+        if (pendingChanges.size > 0) {
+            scheduleFlush();
+        }
+    }
+}
 
 // chokidar v4 no longer supports globs; watch the registry directory recursively
 chokidar
@@ -75,22 +140,14 @@ chokidar
     .on("change", onRegistryFileEvent)
     .on("add", onRegistryFileEvent);
 
-async function onRegistryFileEvent(filePath: string) {
+function onRegistryFileEvent(filePath: string) {
     const changed = parseRegistryChange(filePath);
     if (!changed) {
         return;
     }
 
-    console.log(`🔄 Processing ${changed.kind}: ${changed.id}`);
-    await main();
-    await setTimeoutPromise(250);
-    const affectedComponents = getAffectedComponents(changed);
-    if (!affectedComponents.length) {
-        console.log("ℹ️ No affected components detected; skipping add command");
-        return;
-    }
-    runAddComponents(affectedComponents, changed.kind);
-    console.log(`✅ Components synced (${affectedComponents.join(", ")})`);
+    pendingChanges.set(`${changed.kind}:${changed.id}`, changed);
+    scheduleFlush();
 }
 
 function parseRegistryChange(filePath: string): RegistryChange | null {

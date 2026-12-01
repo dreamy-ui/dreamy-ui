@@ -1,12 +1,18 @@
 import type { ChangeDetails } from "@ui-sdk/core";
-import type { HoverCardOpenChangeReason } from "@ui-sdk/react/hover-card";
-import { assertType } from "vitest";
 import type {
-    HoverCardBodyProps,
-    HoverCardContentProps,
-    HoverCardFooterProps,
-    HoverCardHeaderProps,
-    HoverCardProps
+    HoverCardContentState,
+    HoverCardController,
+    HoverCardOpenChangeReason
+} from "@ui-sdk/react/hover-card";
+import { assertType } from "vitest";
+import {
+    type HoverCardBodyProps,
+    type HoverCardContentProps,
+    type HoverCardFooterProps,
+    type HoverCardHeaderProps,
+    type HoverCardProps,
+    type HoverCardTriggerProps,
+    createHoverCardController
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -72,4 +78,19 @@ assertType<HoverCardProps>({
 assertType<HoverCardProps>({
     // @ts-expect-error legacy usePortal prop removed
     usePortal: true
+});
+
+type PersonPayload = { name: string };
+const _hcController = createHoverCardController<PersonPayload>();
+assertType<HoverCardController<PersonPayload>>(_hcController);
+
+assertType<HoverCardContentProps<PersonPayload>>({
+    children: (state: HoverCardContentState<PersonPayload>) => state.payload?.name
+});
+
+assertType<HoverCardTriggerProps>({
+    href: "https://example.com",
+    controller: _hcController,
+    payload: { name: "Hollis" },
+    children: "@hollis"
 });

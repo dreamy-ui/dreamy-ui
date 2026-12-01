@@ -1,6 +1,20 @@
-import type { FileInputValueChangeDetails } from "@ui-sdk/react/file-input";
 import { assertType } from "vitest";
-import type { FileUploadRootProps, FileUploadTriggerProps } from "./index";
+import {
+    type FileInputController,
+    type FileInputDropzoneState,
+    type FileInputItemState,
+    type FileInputState,
+    type FileInputValueChangeDetails,
+    type FileRejection,
+    type FileUploadDropzoneProps,
+    type FileUploadItemProps,
+    type FileUploadListProps,
+    type FileUploadRootProps,
+    type FileUploadTriggerProps,
+    createFileInputController,
+    formatFileSize,
+    relativePath
+} from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -81,4 +95,36 @@ assertType<FileUploadRootProps>({
 assertType<FileUploadRootProps>({
     // @ts-expect-error maxFiles must be a number
     maxFiles: "many"
+});
+
+const _fileController = createFileInputController();
+assertType<FileInputController>(_fileController);
+assertType<(file: File) => string>(relativePath);
+assertType<(bytes: number) => string>(formatFileSize);
+assertType<FileRejection>({ file: {} as File, reasons: ["file-type"] });
+assertType<FileInputState>({
+    value: [],
+    disabled: false,
+    required: false,
+    dragging: false
+});
+assertType<FileInputDropzoneState>({
+    dragging: false,
+    dragAccept: false,
+    dragReject: false,
+    disabled: false
+});
+assertType<FileInputItemState>({
+    file: {} as File,
+    index: 0,
+    disabled: false
+});
+assertType<FileUploadDropzoneProps>({
+    children: (state) => (state.dragAccept ? "Drop" : "Drag")
+});
+assertType<FileUploadItemProps>({
+    children: (state) => state.file.name
+});
+assertType<FileUploadListProps>({
+    children: null
 });

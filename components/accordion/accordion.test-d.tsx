@@ -2,10 +2,18 @@ import type { ChangeDetails } from "@ui-sdk/core";
 import type { AccordionValueChangeReason } from "@ui-sdk/react/accordion";
 import { assertType } from "vitest";
 import type {
+    AccordionChangeOptions,
     AccordionContentProps,
+    AccordionController,
+    AccordionHeaderProps,
+    AccordionHeaderState,
     AccordionItemProps,
+    AccordionItemState,
+    AccordionPanelState,
     AccordionProps,
-    AccordionTriggerProps
+    AccordionState,
+    AccordionTriggerProps,
+    AccordionTriggerState
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -79,3 +87,27 @@ assertType<AccordionTriggerProps>({
     // @ts-expect-error invalid heading tag
     headingTag: "div"
 });
+
+assertType<AccordionTriggerProps>({
+    children: (state: AccordionTriggerState) => (state.open ? "Open" : "Closed"),
+    render: (props, state) => <button {...props} data-index={state.index} />
+});
+
+assertType<AccordionContentProps>({
+    children: (state: AccordionPanelState) => (state.open ? "Shown" : "Hidden"),
+    render: (props, state) => <div {...props} data-open={state.open} />
+});
+
+assertType<AccordionHeaderProps>({
+    render: <h4 />,
+    children: (state: AccordionHeaderState) => (state.open ? "Open" : "Closed")
+});
+
+assertType<AccordionProps>({
+    controller: {} as AccordionController,
+    children: (state: AccordionState) => (state.multiple ? null : null)
+});
+
+type _ChangeOptions = AccordionChangeOptions;
+type _ItemState = AccordionItemState;
+void (undefined as unknown as _ChangeOptions | _ItemState);

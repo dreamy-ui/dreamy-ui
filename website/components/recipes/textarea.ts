@@ -18,7 +18,6 @@ export const textarea = defineRecipe({
         transitionDuration: "normal",
         transitionProperty: "box-shadow, border-color, background",
         transitionTimingFunction: "default",
-        width: "fit-content",
         _disabled: {
             opacity: 0.4,
             cursor: "not-allowed"

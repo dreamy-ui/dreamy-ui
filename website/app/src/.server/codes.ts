@@ -10,7 +10,7 @@ import { Button, Card, Flex, Heading, Text } from "@/ui";
 export function AgentPreview() {
     return (
         <Card.Root
-            bg="bg.panel"
+            bg="bg.subtle"
             border="1px solid"
             borderColor="border"
             p={6}

@@ -1,15 +1,23 @@
 import type { ChangeDetails } from "@ui-sdk/core";
 import type { PaginationPageChangeReason } from "@ui-sdk/react/pagination";
 import { assertType } from "vitest";
-import type {
-    PaginationEllipsisProps,
-    PaginationFirstTriggerProps,
-    PaginationItemProps,
-    PaginationLastTriggerProps,
-    PaginationNextTriggerProps,
-    PaginationPageTextProps,
-    PaginationPrevTriggerProps,
-    PaginationRootProps
+import {
+    type PaginationChangeOptions,
+    type PaginationController,
+    type PaginationEllipsisProps,
+    type PaginationFirstTriggerProps,
+    type PaginationItemProps,
+    type PaginationLastTriggerProps,
+    type PaginationLinkState,
+    type PaginationNextTriggerProps,
+    type PaginationPageTextProps,
+    type PaginationPrevTriggerProps,
+    type PaginationRangeItem,
+    type PaginationRangeOptions,
+    type PaginationRootProps,
+    type PaginationState,
+    type PaginationStepState,
+    paginationRange
 } from "./index";
 
 type ExpectTrue<T extends true> = T;
@@ -116,3 +124,25 @@ assertType<PaginationRootProps>({
     // @ts-expect-error invalid size
     size: "3xl"
 });
+
+assertType<PaginationRootProps>({
+    pageCount: 10,
+    disabled: true,
+    controller: {} as PaginationController,
+    render: (props, state: PaginationState) => <nav {...props} data-page={state.page} />
+});
+
+assertType<PaginationItemProps>({
+    page: 1,
+    children: (state: PaginationLinkState) => (state.current ? `Page ${state.page}` : state.page),
+    render: (props, state) => <a {...props} data-current={state.current} />
+});
+
+assertType<PaginationNextTriggerProps>({
+    children: (state: PaginationStepState) => (state.disabled ? "End" : `Page ${state.page}`),
+    render: (props, state) => <button {...props} data-disabled={state.disabled} />
+});
+
+assertType<PaginationRangeItem[]>(paginationRange({ page: 1, pageCount: 10 } as PaginationRangeOptions));
+type _ChangeOpts = PaginationChangeOptions;
+void (undefined as unknown as _ChangeOpts);

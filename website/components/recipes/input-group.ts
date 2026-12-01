@@ -5,7 +5,14 @@ export const inputGroup = defineSlotRecipe({
     description:
         "An input group that attaches prefix/suffix blocks or inline addons to a text input. Prefix and suffix use a soft tinted background and border merged with the input's border radius — no variant options.",
     slots: ["root", "prefix", "suffix", "startAddon", "endAddon"],
-    jsx: ["Input.Group", "Input.Prefix", "Input.Suffix", "Input.StartAddon", "Input.EndAddon"],
+    jsx: [
+        "Input.Group",
+        "Input.Prefix",
+        "Input.Suffix",
+        "Input.StartAddon",
+        "Input.EndAddon",
+        "Input.Clear"
+    ],
     base: {
         root: {
             display: "flex",
@@ -15,6 +22,35 @@ export const inputGroup = defineSlotRecipe({
             isolation: "isolate",
             "& > input, & > textarea": {
                 flex: 1
+            },
+            "& [data-part='clear'], & [data-slot='input-clear']": {
+                position: "absolute",
+                top: "50%",
+                insetInlineEnd: 1.5,
+                transform: "translateY(-50%)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "6",
+                height: "6",
+                borderRadius: "l1",
+                color: "fg.medium",
+                cursor: "pointer",
+                bg: "transparent",
+                border: "none",
+                zIndex: 1,
+                _hover: {
+                    color: "fg",
+                    bg: "alpha.100"
+                },
+                _focusVisible: {
+                    outline: "2px solid {colors.primary}",
+                    outlineOffset: "1px"
+                },
+                _disabled: {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                }
             }
         },
         prefix: {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
@@ -273,5 +273,230 @@ describe("Select", () => {
             );
         });
         expect(screen.queryByRole("button", { name: "Clear selection" })).not.toBeInTheDocument();
+    });
+
+    it("supports declarative Group, Item, Label, and Separator without items prop", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <Select.Root
+                onValueChange={onValueChange}
+                placeholder="Select a font"
+                reduceMotion
+            >
+                <Select.Label>Font</Select.Label>
+                <Select.Trigger />
+                <Select.Content>
+                    <Select.Group>
+                        <Select.GroupLabel>Sans serif</Select.GroupLabel>
+                        <Select.Item value="inter">Inter</Select.Item>
+                    </Select.Group>
+                    <Select.Separator />
+                    <Select.Group>
+                        <Select.GroupLabel>Monospace</Select.GroupLabel>
+                        <Select.Item value="geist-mono">Geist Mono</Select.Item>
+                    </Select.Group>
+                </Select.Content>
+            </Select.Root>
+        );
+
+        const trigger = screen.getByRole("combobox", { name: "Font" });
+        await user.click(trigger);
+
+        expect(screen.getByText("Sans serif")).toBeInTheDocument();
+        expect(screen.getByText("Monospace")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("option", { name: "Geist Mono" }));
+
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith("geist-mono", expect.anything());
+        });
+        expect(trigger).toHaveTextContent("Geist Mono");
+    });
+
+    it("supports searchable Select.Content with Input, Empty, List, keywords, and emptyItems", async () => {
+        const user = userEvent.setup();
+        const plans = [
+            { value: "free", label: "Free", keywords: ["hobby"] },
+            { value: "pro", label: "Pro", keywords: ["team"] },
+            { value: "enterprise", label: "Enterprise", keywords: ["custom"] }
+        ];
+        const recent = [{ value: "pro", label: "Pro" }];
+
+        render(
+            <Select.Root
+                emptyItems={recent}
+                items={plans}
+                reduceMotion
+            >
+                <Select.Trigger
+                    aria-label="Plan"
+                    placeholder="Select a plan"
+                />
+                <Select.Content>
+                    <Select.Input
+                        aria-label="Search plans"
+                        placeholder="Search..."
+                    />
+                    <Select.Empty>No plans found.</Select.Empty>
+                    <Select.List />
+                    <Select.Status>{(state) => `${state.count} shown`}</Select.Status>
+                </Select.Content>
+            </Select.Root>
+        );
+
+        await user.click(screen.getByRole("combobox", { name: "Plan" }));
+
+        const search = await screen.findByLabelText("Search plans");
+        expect(screen.getAllByRole("option")).toHaveLength(1);
+
+        await user.type(search, "hobby");
+        await waitFor(() => {
+            expect(screen.getByRole("option", { name: "Free" })).toBeInTheDocument();
+        });
+
+        await user.clear(search);
+        await user.type(search, "zzz");
+        expect(await screen.findByText("No plans found.")).toBeInTheDocument();
+    });
+
+    it("supports SelectAll in multiple mode and ItemIcon with ValueIcon", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <Select.Root
+                defaultValue={["start"]}
+                multiple
+                onValueChange={onValueChange}
+                reduceMotion
+            >
+                <Select.Trigger aria-label="Align">
+                    <Select.ValueIcon />
+                    <Select.Value placeholder="Choose" />
+                </Select.Trigger>
+                <Select.Content>
+                    <Select.SelectAll>
+                        {(state) => (
+                            <span>
+                                {state.checked
+                                    ? "All selected"
+                                    : state.indeterminate
+                                      ? "Some selected"
+                                      : "Select all"}
+                            </span>
+                        )}
+                    </Select.SelectAll>
+                    <Select.Item
+                        label="Start"
+                        value="start"
+                    >
+                        <Select.ItemIcon>
+                            <span data-testid="icon-start">S</span>
+                        </Select.ItemIcon>
+                        <Select.ItemText>Start</Select.ItemText>
+                    </Select.Item>
+                    <Select.Item
+                        label="End"
+                        value="end"
+                    >
+                        <Select.ItemIcon mirror>
+                            <span data-testid="icon-end">E</span>
+                        </Select.ItemIcon>
+                        <Select.ItemText>End</Select.ItemText>
+                    </Select.Item>
+                </Select.Content>
+            </Select.Root>
+        );
+
+        const trigger = screen.getByRole("combobox", { name: "Align" });
+        expect(trigger).toHaveTextContent("S");
+        expect(trigger).toHaveTextContent("Start");
+
+        await user.click(trigger);
+        const selectAll = screen.getByText("Some selected");
+        await user.click(selectAll);
+
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(["start", "end"], expect.anything());
+        });
+    });
+
+    it("supports createSelectController and virtualFocus", async () => {
+        const user = userEvent.setup();
+        const controller = Select.createSelectController<string>();
+        const onValueChange = vi.fn();
+
+        render(
+            <Select.Root
+                controller={controller}
+                items={fruits}
+                onValueChange={onValueChange}
+                reduceMotion
+                virtualFocus
+            >
+                <Select.Trigger
+                    aria-label="Fruit"
+                    placeholder="Select a fruit"
+                />
+                <Select.Content />
+            </Select.Root>
+        );
+
+        act(() => {
+            controller.setValue("orange");
+        });
+        expect(controller.getValue()).toBe("orange");
+        expect(onValueChange).toHaveBeenCalledWith(
+            "orange",
+            expect.objectContaining({ reason: "imperative" })
+        );
+
+        const trigger = screen.getByRole("combobox", { name: "Fruit" });
+        trigger.focus();
+        await user.keyboard("{ArrowDown}");
+
+        expect(trigger).toHaveAttribute("aria-expanded", "true");
+        expect(trigger).toHaveFocus();
+        expect(trigger.getAttribute("aria-activedescendant")).toBeTruthy();
+
+        act(() => {
+            controller.close();
+        });
+        await waitFor(() => {
+            expect(controller.isOpen()).toBe(false);
+        });
+    });
+
+    it("fires onHighlight with item index inside VirtualContent", async () => {
+        const user = userEvent.setup();
+        const onHighlight = vi.fn();
+        const manyItems = Array.from({ length: 50 }, (_, index) => ({
+            value: `item-${index}`,
+            label: `Item ${index}`
+        }));
+
+        render(
+            <Select.Root
+                items={manyItems}
+                onHighlight={onHighlight}
+                reduceMotion
+            >
+                <Select.Trigger
+                    aria-label="Many items"
+                    placeholder="Select"
+                />
+                <Select.VirtualContent />
+            </Select.Root>
+        );
+
+        await user.click(screen.getByRole("combobox", { name: "Many items" }));
+        await screen.findByRole("listbox");
+        await user.keyboard("{ArrowDown}");
+
+        await waitFor(() => {
+            expect(onHighlight).toHaveBeenCalled();
+        });
     });
 });

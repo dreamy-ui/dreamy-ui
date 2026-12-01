@@ -304,3 +304,169 @@ export function ControlledHoverCard() {
     );
 }
 ```
+
+### Link trigger (`href` & plain text)
+
+`HoverCard.Trigger` supports inline links and plain text directly — pass `href` (or plain text children) without wrapping in a nested button, or pass a single child element or `render` function when you need custom trigger markup.
+
+<Wrapper>
+    <HrefLinkHoverCard />
+</Wrapper>
+
+```tsx
+<HoverCard.Root>
+    <HoverCard.Trigger href="https://dreamy-ui.com" color="primary" fontWeight="medium">
+        @dreamy-ui/react
+    </HoverCard.Trigger>
+    <HoverCard.Content>
+        <HoverCard.Header>
+            <HoverCard.Title>@dreamy-ui/react</HoverCard.Title>
+        </HoverCard.Header>
+        <HoverCard.Body>
+            <Text color="fg.medium" fontSize="sm">
+                Core hooks, motion utilities, and accessible primitives powering Dreamy UI.
+            </Text>
+        </HoverCard.Body>
+    </HoverCard.Content>
+</HoverCard.Root>
+```
+
+### Controlled & event reasons
+
+Listen to `onOpenChange(open, details)` to inspect `details.reason` (`"trigger-hover"`, `"trigger-focus"`, `"escape-key"`, `"outside-press"`, `"focus-out"`, `"imperative"`) or cancel transitions with `details.cancel()`, and use `onOpenChangeComplete` to react after exit animations complete.
+
+<Wrapper>
+    <ControlledEventsHoverCard />
+</Wrapper>
+
+```tsx
+<HoverCard.Root
+    open={open}
+    onOpenChange={(next, details) => {
+        setOpen(next);
+        console.log(details.reason);
+    }}
+    onOpenChangeComplete={(next) => console.log("complete:", next)}
+>
+    <HoverCard.Trigger href="#events">Hover or focus @dreamy_ui</HoverCard.Trigger>
+    <HoverCard.Content>
+        <HoverCard.Body>...</HoverCard.Body>
+    </HoverCard.Content>
+</HoverCard.Root>
+```
+
+### Shared hover card (controller & payload)
+
+Create one `HoverCard.createHoverCardController<Payload>()` and share a single `<HoverCard.Root controller={controller}>` across multiple `<HoverCard.Trigger controller={controller} payload={...}>` mentions, table cells, or external imperative triggers (`controller.open({ anchor, payload })`, `controller.close()`).
+
+<Wrapper>
+    <SharedControllerHoverCard />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() =>
+    HoverCard.createHoverCardController<ContributorPayload>()
+);
+
+{contributors.map((person) => (
+    <HoverCard.Trigger
+        key={person.handle}
+        controller={controller}
+        payload={person}
+        href={`#${person.handle.slice(1)}`}
+    >
+        {person.handle}
+    </HoverCard.Trigger>
+))}
+
+<HoverCard.Root controller={controller}>
+    <HoverCard.Content<ContributorPayload>>
+        {(state) => (
+            <>
+                <HoverCard.Header>
+                    <HoverCard.Title>{state.payload?.name}</HoverCard.Title>
+                </HoverCard.Header>
+                <HoverCard.Body>
+                    <Text fontSize="sm">{state.payload?.bio}</Text>
+                </HoverCard.Body>
+            </>
+        )}
+    </HoverCard.Content>
+</HoverCard.Root>
+```
+
+### Custom rendering
+
+Pass `render={(props, state) => ...}` on `HoverCard.Trigger` or `HoverCard.Content`, or pass a state function `(state) => ReactNode` as `HoverCard.Content` children.
+
+<Wrapper>
+    <CustomRenderHoverCard />
+</Wrapper>
+
+```tsx
+<HoverCard.Root delay={150}>
+    <HoverCard.Trigger
+        href="#custom-render"
+        render={(props, state) => (
+            <a {...props} style={{ fontWeight: 600 }}>
+                {state.open ? "Previewing @dreamy" : "Hover @dreamy"}
+            </a>
+        )}
+    />
+    <HoverCard.Content>
+        {(state) => (
+            <HoverCard.Body>
+                <Text fontSize="sm">State open: {String(state.open)}</Text>
+            </HoverCard.Body>
+        )}
+    </HoverCard.Content>
+</HoverCard.Root>
+```
+
+## Styling & Data Attributes
+
+| Attribute | Element | Description |
+| :--- | :--- | :--- |
+| `data-open` | `Trigger`, `Content`, `Arrow` | Present while the hover card is open. |
+| `data-closed` | `Trigger`, `Content`, `Arrow` | Present while the hover card is closed. |
+| `data-side` | `Content`, `Arrow` | Resolved placement side (`"top"`, `"right"`, `"bottom"`, `"left"`). |
+| `data-align` | `Content`, `Arrow` | Resolved alignment (`"start"`, `"center"`, `"end"`). |
+| `data-slot` | `Content`, `Arrow` | UI SDK slot name (`"hover-card-content"`, `"hover-card-arrow"`). |
+
+## API Reference
+
+### `HoverCard.Root`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | — | Controlled open state. |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean, details) => void` | — | Fired on open/close; supports `details.reason` and `details.cancel()`. |
+| `onOpenChangeComplete` | `(open: boolean) => void` | — | Fired after entry/exit animation finishes. |
+| `onPayloadChange` | `(payload: unknown, details) => void` | — | Fired when shared controller payload changes. |
+| `delay` | `number` | `300` | Delay in ms before opening on hover. |
+| `closeDelay` | `number` | `300` | Delay in ms before closing after pointer leaves. |
+| `hasArrow` | `boolean` | `true` | Displays `HoverCard.Arrow`. |
+| `arrowSize` | `number` | `8` | Arrow size in pixels (`--arrow-size`). |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Panel width and padding variant. |
+| `positioning` | `PositioningProps` | — | Dreamy positioning config mapped to `side`/`align`/offsets. |
+| `controller` | `HoverCardController<Payload>` | — | Controller created via `HoverCard.createHoverCardController()`. |
+| `reduceMotion` | `boolean` | — | Disables open/close transitions. |
+
+### `HoverCard.Trigger`, `HoverCard.Content`, `HoverCard.Arrow`
+
+- **`HoverCard.Trigger`**: `controller`, `payload`, `href`, `render`, single React element, or inline text/anchor props.
+- **`HoverCard.Content<Payload>`**: `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `container`, `render`, and `(state: HoverCardContentState<Payload>) => ReactNode` children.
+- **`HoverCard.Arrow`**: `render` and custom CSS props.
+
+### `HoverCard.Header`, `HoverCard.Title`, `HoverCard.Body`, `HoverCard.Footer`
+
+Layout slots styled by the `hoverCard` recipe for card headers, titles, body content, and footer actions.
+
+## Accessibility & Keyboard
+
+| Key / Interaction | Behavior |
+| :--- | :--- |
+| `Hover` / `Focus` | Opens the hover card after `delay` without stealing keyboard focus. |
+| `Tab` | Moves focus from the trigger into focusable elements inside the card when open, or out to close. |
+| `Escape` | Dismisses the open hover card. |

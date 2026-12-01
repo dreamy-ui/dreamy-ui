@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -228,5 +228,124 @@ describe("Drawer", () => {
         expect(screen.getByTestId("drawer-overlay")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Resize drawer" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "OK" })).toBeInTheDocument();
+    });
+
+    it("supports external Drawer.Trigger via createDrawerController, typed payload, and side prop", async () => {
+        const user = userEvent.setup();
+        type FileItem = { name: string };
+        const controller = Drawer.createDrawerController<FileItem, "share">();
+
+        render(
+            <>
+                <Drawer.Trigger
+                    controller={controller}
+                    payload={{ name: "Roadmap.pdf" }}
+                    shortcut="mod+k"
+                >
+                    Share file
+                    <Drawer.Shortcut />
+                </Drawer.Trigger>
+                <Drawer.Root
+                    controller={controller}
+                    side="bottom"
+                >
+                    <Drawer.Overlay />
+                    <Drawer.Content<FileItem> data-testid="drawer-content">
+                        {(state) => (
+                            <>
+                                <Drawer.Title render={<h3 />}>
+                                    Share {state.payload?.name}
+                                </Drawer.Title>
+                                <Drawer.Description>Side: {state.side}</Drawer.Description>
+                                <Drawer.Close value="share">Share now</Drawer.Close>
+                            </>
+                        )}
+                    </Drawer.Content>
+                </Drawer.Root>
+            </>
+        );
+
+        const trigger = screen.getByRole("button", { name: /Share file/ });
+        expect(trigger).toHaveAttribute("aria-keyshortcuts");
+        await user.click(trigger);
+
+        const content = await screen.findByTestId("drawer-content");
+        expect(content).toHaveAttribute("data-side", "bottom");
+        expect(screen.getByRole("heading", { name: "Share Roadmap.pdf" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Share now" }));
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+
+        let openPromise!: Promise<{ reason: string; returnValue?: "share" }>;
+        await act(async () => {
+            openPromise = controller.open({ payload: { name: "Budget.xlsx" } });
+        });
+        expect(await screen.findByRole("heading", { name: "Share Budget.xlsx" })).toBeInTheDocument();
+
+        await act(async () => {
+            controller.close({ returnValue: "share" });
+        });
+        const result = await openPromise;
+        expect(result.returnValue).toBe("share");
+    });
+
+    it("forwards container and renders Drawer.Outlet with keyframes", async () => {
+        function Fixture() {
+            const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
+            return (
+                <>
+                    <div
+                        data-testid="drawer-container"
+                        ref={setContainer}
+                    />
+                    <Drawer.Root open>
+                        <Drawer.Outlet
+                            data-testid="drawer-outlet"
+                            keyframes={{ scale: [1, 0.94] }}
+                        >
+                            <span>Inbox</span>
+                        </Drawer.Outlet>
+                        <Drawer.Overlay />
+                        <Drawer.Content
+                            container={container}
+                            data-testid="contained-drawer"
+                        >
+                            <Drawer.Title>Compose</Drawer.Title>
+                            <Drawer.Close>Close</Drawer.Close>
+                        </Drawer.Content>
+                    </Drawer.Root>
+                </>
+            );
+        }
+
+        render(<Fixture />);
+
+        const drawer = await screen.findByTestId("contained-drawer");
+        expect(screen.getByTestId("drawer-container")).toContainElement(drawer);
+        expect(screen.getByTestId("drawer-outlet")).toHaveAttribute("data-slot", "drawer-outlet");
+    });
+
+    it("renders default grabberIndicator inside Drawer.Handle when children are omitted", async () => {
+        render(
+            <Drawer.Root
+                open
+                side="bottom"
+                snapPoints={[0.4, 0.8]}
+            >
+                <Drawer.Overlay />
+                <Drawer.Content>
+                    <Drawer.Handle />
+                    <Drawer.Title>Sheet</Drawer.Title>
+                </Drawer.Content>
+            </Drawer.Root>
+        );
+
+        const grabber = await screen.findByRole("button", { name: "Resize drawer" });
+        const indicator = grabber.querySelector("[data-slot='grabberIndicator']");
+        expect(indicator).toBeTruthy();
+        expect(indicator).toHaveAttribute("aria-hidden", "true");
     });
 });

@@ -42,14 +42,22 @@ export const rangeSlider = defineSlotRecipe({
             height: "full",
             cursor: "pointer",
             touchAction: "none",
+            boxSizing: "border-box",
+            bg: "alpha.100",
+            borderRadius: "full",
+            borderStyle: "solid",
+            borderColor: "transparent",
+            borderWidth: 0,
             "[data-orientation=horizontal] &": {
                 width: "full",
-                height: "var(--range-slider-track-size)"
+                height: "var(--range-slider-track-size)",
+                borderXWidth: "calc(var(--range-slider-thumb-size) / 2)"
             },
             "[data-orientation=vertical] &": {
                 width: "var(--range-slider-track-size)",
                 height: "full",
-                flex: 1
+                flex: 1,
+                borderYWidth: "calc(var(--range-slider-thumb-size) / 2)"
             },
             "[data-disabled] &": {
                 cursor: "not-allowed"
@@ -59,16 +67,7 @@ export const rangeSlider = defineSlotRecipe({
             position: "relative",
             width: "full",
             height: "full",
-            bg: "alpha.100",
-            borderRadius: "full",
-            "[data-orientation=horizontal] &": {
-                borderXColor: "transparent",
-                borderXWidth: "calc(var(--range-slider-thumb-size) / 2)"
-            },
-            "[data-orientation=vertical] &": {
-                borderYColor: "transparent",
-                borderYWidth: "calc(var(--range-slider-thumb-size) / 2)"
-            }
+            bg: "transparent"
         },
         trackFilled: {
             position: "absolute",
@@ -114,15 +113,6 @@ export const rangeSlider = defineSlotRecipe({
             },
             "[data-disabled] &": {
                 cursor: "not-allowed"
-            },
-            // Ark already shifts the thumb along the track axis, so only center it on the cross axis.
-            "[data-orientation=horizontal] &": {
-                top: "50%",
-                translate: "0 -50%"
-            },
-            "[data-orientation=vertical] &": {
-                left: "50%",
-                translate: "-50% 0"
             }
         },
         marker: {}

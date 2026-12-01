@@ -1,5 +1,14 @@
 import { assertType } from "vitest";
-import type { TextareaNoAutoSizeProps, TextareaProps } from "./index";
+import type {
+    InputController,
+    InputValueChangeReason,
+    TextareaNoAutoSizeProps,
+    TextareaOptions,
+    TextareaProps,
+    TextareaState,
+    TextareaSubmitDetails
+} from "./index";
+import { createInputController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 
@@ -59,11 +68,21 @@ assertType<TextareaProps>({
     p: 2,
     m: 1,
     w: "full",
-    h: "auto"
+    h: "auto",
+    render: (props, _state: TextareaState) => <textarea {...props} />
 });
 
 assertType<TextareaNoAutoSizeProps>({
     onValueChange: () => {},
     size: "sm",
-    variant: "outline"
+    variant: "outline",
+    render: (props, _state: TextareaState) => <textarea {...props} />
 });
+
+const _ctrl: InputController = createInputController();
+assertType<InputValueChangeReason>("input-change");
+assertType<TextareaOptions>({ autoResize: true, submitShortcut: "mod+enter" });
+assertType<((value: string, details: TextareaSubmitDetails) => void) | undefined>(
+    {} as TextareaProps["onSubmit"]
+);
+void _ctrl;

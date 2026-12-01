@@ -1,14 +1,5 @@
 "use client";
 
-import type { ChangeDetails } from "@ui-sdk/core";
-import {
-    Checkbox as UiSdkCheckbox,
-    CheckboxGroup as UiSdkCheckboxGroup,
-    CheckboxIndicator as UiSdkCheckboxIndicator,
-    type CheckboxController,
-    type CheckedState,
-    type CheckboxCheckedChangeReason
-} from "@ui-sdk/react/checkbox";
 import {
     type DreamyHostProps,
     TRANSITION_EASINGS,
@@ -19,20 +10,51 @@ import {
     useMotionVariants,
     useReducedMotion
 } from "@dreamy-ui/react";
+import { splitProps } from "@dreamy-ui/react/rsc";
+import type { ChangeDetails } from "@ui-sdk/core";
+import { mergeProps } from "@ui-sdk/react/primitive";
+import {
+    type CheckboxCheckedChangeReason,
+    type CheckboxController,
+    type CheckboxGroupController,
+    type CheckboxGroupState,
+    type CheckboxGroupValueChangeReason,
+    type CheckboxState,
+    type CheckedState,
+    Checkbox as UiSdkCheckbox,
+    CheckboxGroup as UiSdkCheckboxGroup,
+    CheckboxIndicator as UiSdkCheckboxIndicator,
+    createCheckboxController,
+    createCheckboxGroupController
+} from "@ui-sdk/react/checkbox";
 import { type SVGMotionProps, m } from "motion/react";
 import {
+    type ComponentProps,
     type FocusEvent,
     type PointerEvent,
     type ReactElement,
+    type ReactNode,
     cloneElement,
     useCallback,
     useMemo,
     useState
 } from "react";
-import { cx } from "styled-system/css";
-import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
+import { css, cx } from "styled-system/css";
+import { type HTMLDreamyProps, dreamy, splitCssProps } from "styled-system/jsx";
+import { flex } from "styled-system/patterns";
 import { type CheckboxVariantProps, checkbox } from "styled-system/recipes";
 import { Flex, type FlexProps } from "./flex";
+
+export { createCheckboxController, createCheckboxGroupController };
+export type {
+    CheckboxCheckedChangeReason,
+    CheckboxController,
+    CheckboxGroupController,
+    CheckboxGroupState,
+    CheckboxGroupValueChangeReason,
+    CheckboxState,
+    CheckedState
+};
 
 const StyledCheckbox = dreamy("label", checkbox);
 
@@ -60,6 +82,7 @@ export interface CheckboxProps
             | "isReadOnly"
             | "isRequired"
             | "isIndeterminate"
+            | "children"
         > {
     /**
      * Whether the checkbox is checked. Pass `"indeterminate"` for a partly
@@ -117,6 +140,14 @@ export interface CheckboxProps
      */
     controller?: CheckboxController;
     debug?: boolean;
+    /**
+     * Renders the checkbox as a custom element, or a function receiving the part's props and state.
+     */
+    render?: ComponentProps<typeof UiSdkCheckbox>["render"];
+    /**
+     * Label content, or a function of checkbox state when `render` is used.
+     */
+    children?: ComponentProps<typeof UiSdkCheckbox>["children"];
     icon?: React.ReactNode | ((props: CheckboxIconProps) => React.ReactNode);
     reduceMotion?: boolean;
     animationTime?: number;
@@ -151,23 +182,39 @@ export function Checkbox(props: CheckboxProps) {
         id: idProp,
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
+        "aria-describedby": ariaDescribedbyProp,
         name,
         value,
         form,
         parent,
         controller,
         debug,
+        render,
         onPointerDown,
         onPointerUp,
         onPointerLeave,
         ...rest
     } = props;
 
-    const field = useFieldProps(props);
-    const isDisabled = disabledProp ?? field.isDisabled ?? groupContext?.isDisabled;
-    const isReadOnly = readOnlyProp ?? field.isReadOnly ?? groupContext?.isReadOnly;
-    const isRequired = requiredProp ?? field.isRequired ?? groupContext?.isRequired;
-    const isInvalid = isInvalidProp ?? groupContext?.isInvalid ?? field.isInvalid;
+    const rawField = useFieldProps(props);
+    const field = groupContext ? undefined : rawField;
+    const ariaInvalid = rest["aria-invalid"];
+    const dataInvalid = (rest as Record<string, unknown>)["data-invalid"];
+    const hasExplicitInvalid = ariaInvalid !== undefined || dataInvalid !== undefined;
+    const invalidFromAttributes =
+        dataInvalid !== undefined ||
+        (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
+
+    const isDisabled = disabledProp ?? field?.isDisabled ?? groupContext?.isDisabled;
+    const isReadOnly = readOnlyProp ?? field?.isReadOnly ?? groupContext?.isReadOnly;
+    const isRequired = requiredProp ?? field?.isRequired;
+    const isInvalid =
+        isInvalidProp ??
+        (hasExplicitInvalid ? invalidFromAttributes : undefined) ??
+        groupContext?.isInvalid ??
+        field?.isInvalid;
+    const ariaDescribedBy =
+        (ariaDescribedbyProp as string | undefined) ?? field?.["aria-describedby"];
     const reduceMotion = reduceMotionProp ?? groupContext?.reduceMotion ?? reduceMotionGlobal ?? false;
     const isInteractionDisabled = isDisabled || isReadOnly;
 
@@ -204,6 +251,37 @@ export function Checkbox(props: CheckboxProps) {
         [icon, active, reduceMotion, animationTime, pathProps]
     );
 
+    if (render) {
+        const [cssProps, domProps] = splitCssProps(rest);
+        return (
+            <UiSdkCheckbox
+                {...(domProps as Record<string, unknown>)}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={isInvalid ? true : undefined}
+                aria-label={ariaLabel as string | undefined}
+                aria-labelledby={ariaLabelledby as string | undefined}
+                checked={checked}
+                className={cx(className as string | undefined, css(cssProps))}
+                controller={controller}
+                data-invalid={dataAttr(isInvalid)}
+                debug={debug}
+                defaultChecked={defaultChecked}
+                disabled={isDisabled}
+                form={form}
+                id={(idProp ?? field?.id) as string | undefined}
+                name={name}
+                onCheckedChange={handleCheckedChange}
+                parent={parent}
+                readOnly={isReadOnly}
+                render={render}
+                required={isRequired}
+                value={value}
+            >
+                {children}
+            </UiSdkCheckbox>
+        );
+    }
+
     return (
         <StyledCheckbox
             {...rest}
@@ -236,7 +314,7 @@ export function Checkbox(props: CheckboxProps) {
             }}
         >
             <UiSdkCheckbox
-                aria-describedby={field["aria-describedby"]}
+                aria-describedby={ariaDescribedBy}
                 aria-invalid={isInvalid ? true : undefined}
                 aria-label={ariaLabel as string | undefined}
                 aria-labelledby={ariaLabelledby as string | undefined}
@@ -248,14 +326,14 @@ export function Checkbox(props: CheckboxProps) {
                 defaultChecked={defaultChecked}
                 disabled={isDisabled}
                 form={form}
-                id={(idProp ?? field.id) as string | undefined}
+                id={(idProp ?? field?.id) as string | undefined}
                 name={name}
                 onBlur={(event: FocusEvent<HTMLButtonElement>) => {
-                    field.onBlur?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    field?.onBlur?.(event as unknown as FocusEvent<HTMLLabelElement>);
                 }}
                 onCheckedChange={handleCheckedChange}
                 onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-                    field.onFocus?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    field?.onFocus?.(event as unknown as FocusEvent<HTMLLabelElement>);
                 }}
                 parent={parent}
                 readOnly={isReadOnly}
@@ -270,7 +348,9 @@ export function Checkbox(props: CheckboxProps) {
                     {renderIcon}
                 </UiSdkCheckboxIndicator>
             </UiSdkCheckbox>
-            {children ? <span data-part="label">{children as React.ReactNode}</span> : null}
+            {typeof children === "function" ? null : children ? (
+                <span data-part="label">{children as ReactNode}</span>
+            ) : null}
         </StyledCheckbox>
     );
 }
@@ -327,7 +407,14 @@ function CheckIcon(props: CheckboxIconProps) {
 }
 
 function IndeterminateIcon(props: CheckboxIconProps) {
-    const { isChecked, reduceMotion, animationTime = 0.2, ...otherProps } = props;
+    const {
+        isChecked,
+        active: _active,
+        pathProps: _pathProps,
+        reduceMotion,
+        animationTime = 200,
+        ...otherProps
+    } = props;
 
     return (
         <svg
@@ -385,14 +472,16 @@ type UiSdkCheckboxGroupPickedProps = Pick<
     | "form"
     | "controller"
     | "debug"
+    | "render"
 >;
 
 export interface CheckboxGroupProps
     extends CheckboxVariantProps,
         UiSdkCheckboxGroupPickedProps,
-        DreamyHostProps<FlexProps, UiSdkCheckboxGroupPickedProps, "onChange"> {
+        DreamyHostProps<FlexProps, UiSdkCheckboxGroupPickedProps, "onChange" | "children"> {
     isInvalid?: boolean;
     reduceMotion?: boolean;
+    children?: ComponentProps<typeof UiSdkCheckboxGroup>["children"];
 }
 
 export function CheckboxGroup(props: CheckboxGroupProps) {
@@ -415,44 +504,98 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
         form,
         controller,
         debug,
+        render,
+        id: idProp,
+        "aria-describedby": ariaDescribedbyProp,
         ...rest
     } = props;
+
+    const field = useFieldProps({
+        isDisabled: disabled,
+        isInvalid,
+        isReadOnly: readOnly,
+        isRequired: required,
+        id: idProp as string | undefined,
+        "aria-describedby": ariaDescribedbyProp as string | undefined
+    });
+
+    const resolvedDisabled = disabled ?? field.isDisabled;
+    const resolvedReadOnly = readOnly ?? field.isReadOnly;
+    const resolvedRequired = required ?? field.isRequired;
+    const resolvedInvalid = isInvalid ?? field.isInvalid;
+    const resolvedAriaDescribedBy = field["aria-describedby"];
 
     const providerValue = useMemo<CheckboxGroupContextValue>(
         () => ({
             size,
             scheme,
             variant,
-            isInvalid,
-            isDisabled: disabled,
-            isReadOnly: readOnly,
-            isRequired: required,
+            isInvalid: resolvedInvalid,
+            isDisabled: resolvedDisabled,
+            isReadOnly: resolvedReadOnly,
             reduceMotion
         }),
-        [size, scheme, variant, isInvalid, disabled, readOnly, required, reduceMotion]
+        [size, scheme, variant, resolvedInvalid, resolvedDisabled, resolvedReadOnly, reduceMotion]
     );
+
+    const [flexPatternProps, flexRest] = splitProps(rest, [
+        "align",
+        "justify",
+        "direction",
+        "wrap",
+        "basis",
+        "grow",
+        "shrink"
+    ]);
+
+    const renderGroup = (): ComponentProps<typeof UiSdkCheckboxGroup>["render"] => {
+        if (!render) {
+            return (
+                <Flex
+                    {...flexRest}
+                    className={cx(
+                        "dreamy-checkbox-group",
+                        flex(flexPatternProps),
+                        className as string | undefined
+                    )}
+                />
+            );
+        }
+        const [cssProps, domProps] = splitCssProps(rest);
+        const extraProps = {
+            ...domProps,
+            className: cx("dreamy-checkbox-group", className as string | undefined, css(cssProps))
+        };
+        if (typeof render === "function") {
+            return (groupProps, state) => render(mergeProps(groupProps, extraProps), state);
+        }
+        return cloneElement(
+            render,
+            mergeProps(extraProps, render.props as Record<string, unknown>)
+        );
+    };
 
     return (
         <CheckboxGroupProvider value={providerValue}>
             <UiSdkCheckboxGroup
                 allValues={allValues}
+                aria-describedby={resolvedAriaDescribedBy}
+                aria-invalid={resolvedInvalid ? true : undefined}
                 controller={controller}
+                data-invalid={dataAttr(resolvedInvalid)}
                 debug={debug}
                 defaultValue={defaultValue}
-                disabled={disabled}
+                disabled={resolvedDisabled}
                 form={form}
+                id={idProp as string | undefined}
                 name={name}
                 onValueChange={onValueChange}
-                readOnly={readOnly}
-                required={required}
+                readOnly={resolvedReadOnly}
+                render={renderGroup()}
+                required={resolvedRequired}
                 value={value}
             >
-                <Flex
-                    {...rest}
-                    className={cx("dreamy-checkbox-group", className as string)}
-                >
-                    {children}
-                </Flex>
+                {children}
             </UiSdkCheckboxGroup>
         </CheckboxGroupProvider>
     );

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { rename, unlink, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { consola } from "consola";
 import { ensureDirSync } from "fs-extra";
@@ -476,9 +476,29 @@ export async function main() {
     ensureDirSync(join(publicDir, "patterns"));
 
     const allFiles = [...registryCompositions, indexFile, ...recipes, ...patterns];
-    const promises = allFiles.map(({ path, data }) => {
+    const promises = allFiles.map(async ({ path, data }) => {
         const content = JSON.stringify(data, null, 2);
-        return writeFile(path, content);
+        if (existsSync(path)) {
+            try {
+                if (readFileSync(path, "utf-8") === content) {
+                    return;
+                }
+            } catch {
+                // Fall through and rewrite if reading fails.
+            }
+        }
+        const tempPath = `${path}.${process.pid}.${Date.now()}.tmp`;
+        try {
+            await writeFile(tempPath, content);
+            await rename(tempPath, path);
+        } catch {
+            try {
+                await unlink(tempPath);
+            } catch {
+                // Ignore temp cleanup errors.
+            }
+            await writeFile(path, content);
+        }
     });
 
     await Promise.all(promises);
@@ -490,7 +510,15 @@ export async function main() {
     );
 }
 
-main().catch((err) => {
-    consola.error(err);
-    process.exit(1);
-});
+const isMainModule =
+    (import.meta as { main?: boolean }).main === true ||
+    (typeof process !== "undefined" &&
+        Boolean(process.argv[1]) &&
+        basename(process.argv[1]).replace(/\.(ts|js|mjs|cjs)$/, "") === "components");
+
+if (isMainModule) {
+    main().catch((err) => {
+        consola.error(err);
+        process.exit(1);
+    });
+}

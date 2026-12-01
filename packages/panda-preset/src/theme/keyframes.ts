@@ -54,6 +54,14 @@ export const keyframes = defineKeyframes({
 	"bg-position": {
 		from: { backgroundPosition: "var(--animate-from, 1rem) 0" },
 		to: { backgroundPosition: "var(--animate-to, 0) 0" }
+	},
+	"otp-caret-blink": {
+		"0%, 70%, 100%": {
+			opacity: 1
+		},
+		"20%, 50%": {
+			opacity: 0
+		}
 	}
 });
 

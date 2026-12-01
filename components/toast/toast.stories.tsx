@@ -224,3 +224,65 @@ export function UpdateToast() {
         </HStack>
     );
 }
+
+export function ActionAndCancel() {
+    const { toast } = useToast();
+
+    return (
+        <HStack gap={2}>
+            <Button
+                onClick={() =>
+                    toast({
+                        title: "Message archived",
+                        description: "Moved to Archive.",
+                        action: {
+                            label: "Undo",
+                            onAction: () => {}
+                        },
+                        cancel: {
+                            label: "Dismiss"
+                        }
+                    })
+                }
+            >
+                Action + Cancel
+            </Button>
+            <Button
+                onClick={() =>
+                    toast({
+                        title: "Invoice sent",
+                        description: "Hollis Grant · $240.00",
+                        action: {
+                            label: "View",
+                            href: "#invoice"
+                        }
+                    })
+                }
+                variant="outline"
+            >
+                Action Link
+            </Button>
+        </HStack>
+    );
+}
+
+export function PromiseToast() {
+    const { promise } = useToast();
+
+    return (
+        <Button
+            onClick={() =>
+                promise(
+                    () => new Promise<string>((resolve) => setTimeout(() => resolve("report.pdf"), 1200)),
+                    {
+                        loading: "Uploading report.pdf...",
+                        success: (file) => `${file} uploaded`,
+                        error: "Upload failed"
+                    }
+                )
+            }
+        >
+            Run Promise Toast
+        </Button>
+    );
+}

@@ -14,7 +14,7 @@ bunx dreamy add textarea
 
 ## Usage
 
-Textarea is powered by [UI SDK Textarea](https://ui-sdk.dev/docs/components/textarea) and resizes automatically as its content grows.
+Textarea is powered by [UI SDK Textarea](https://ui-sdk.dev/docs/react/components/textarea) and resizes automatically as its content grows.
 
 <Wrapper>
 	<Textarea placeholder="Enter your bio" />
@@ -142,6 +142,22 @@ Combine `Textarea` with `Field` to create a nice looking form element.
 </Field.Root>	
 ```
 
+### Auto Resize
+
+`autoResize` is enabled by default on `Textarea` (and bounded with `minRows`/`maxRows` or CSS `min-height`/`max-height`). Past the maximum height, text scrolls inside the field.
+
+<Wrapper>
+	<AutoResizeTextarea />
+</Wrapper>
+
+```tsx
+<Field.Root>
+	<Field.Label>Notes</Field.Label>
+	<Textarea autoResize minRows={2} maxRows={6} placeholder="Add notes for the delivery driver…" />
+	<Field.Hint>Grows with its text up to 6 rows, then scrolls.</Field.Hint>
+</Field.Root>
+```
+
 ### No auto resize
 
 If you want to disable the auto resize of the textarea, simply use `TextareaNoAutoSize` component.
@@ -153,3 +169,122 @@ If you want to disable the auto resize of the textarea, simply use `TextareaNoAu
 ```tsx
 <TextareaNoAutoSize placeholder="Enter your bio" />
 ```
+
+### Controlled
+
+Keep `value` in state and update it via `onValueChange`. Native `maxLength` enforces a character limit and `details.cancel()` can reject unwanted edits.
+
+<Wrapper>
+	<ControlledTextarea />
+</Wrapper>
+
+```tsx
+const [bio, setBio] = useState("Product designer in Lisbon.");
+
+<Field.Root name="bio">
+	<Field.Label>Bio</Field.Label>
+	<Textarea value={bio} onValueChange={(value) => setBio(value)} maxLength={160} />
+	<Field.Hint>{bio.length} / 160 characters</Field.Hint>
+</Field.Root>
+```
+
+### Form & Controller
+
+`Textarea` submits under its own `name` or its surrounding `Field.Root` `name`. Use `createInputController()` to read, set, clear, or focus the textarea from outside.
+
+<Wrapper>
+	<FormControllerTextarea />
+</Wrapper>
+
+```tsx
+const [message] = useState(() => createInputController());
+
+<form onSubmit={handleSubmit}>
+	<Field.Root name="message">
+		<Field.Label>Message</Field.Label>
+		<Textarea controller={message} required placeholder="Write a reply…" />
+		<Field.Error match="valueMissing">Enter a message before sending.</Field.Error>
+	</Field.Root>
+	<Button type="submit">Send Message</Button>
+</form>
+```
+
+### Disabled & Invalid
+
+Use `disabled` on `Textarea` or `Field.Root` to prevent editing and omit the field from form submission, and `invalid` with `Field.Error` to display validation errors.
+
+<Wrapper>
+	<DisabledAndInvalidTextarea />
+</Wrapper>
+
+```tsx
+<Field.Root disabled>
+	<Field.Label>Reply</Field.Label>
+	<Textarea defaultValue="Replies are closed for this thread." />
+</Field.Root>
+
+<Field.Root invalid>
+	<Field.Label>Review</Field.Label>
+	<Textarea defaultValue="Great." />
+	<Field.Error match>Write at least 20 characters.</Field.Error>
+</Field.Root>
+```
+
+### Submit Shortcut
+
+Set `submitShortcut` to `"mod+enter"` (Command/Control + Enter submits; Enter inserts a newline) or `"enter"` (Enter submits; Shift + Enter inserts a newline). Pass `onSubmit` on `Textarea` to handle the shortcut yourself instead of submitting the parent form. Neither submits while an IME is composing.
+
+<Wrapper>
+	<SubmitShortcutTextarea />
+</Wrapper>
+
+```tsx
+<Textarea
+	submitShortcut="mod+enter"
+	onSubmit={(value, details) => console.log(value, details.key)}
+	placeholder="Press Cmd/Ctrl + Enter to submit…"
+/>
+```
+
+### Custom Rendering
+
+Both `Textarea` and `TextareaNoAutoSize` accept `render` to render a custom element or `(props, state) => ReactNode`.
+
+## Styling & Data Attributes
+
+- `[data-slot="textarea"]`:
+  - `data-filled`: Present while the textarea holds any text.
+  - `data-disabled`: Present when disabled by its own prop or `Field.Root`.
+  - `data-readonly`: Present when read-only.
+  - `data-required`: Present when required.
+  - `data-invalid`: Present when invalid.
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string` | Controlled or initial value |
+| `onValueChange` | `(value: string, details: ChangeDetails<InputValueChangeReason>) => void` | Runs on input change, reset, or controller write |
+| `autoResize` | `boolean` | Automatically grows/shrinks with content (defaults to `true` on `Textarea`) |
+| `minRows`, `maxRows` | `number` | Derives CSS `minHeight` and `maxHeight` bounds |
+| `submitShortcut` | `"enter" \| "mod+enter"` | Keyboard shortcut to submit form or invoke `onSubmit` |
+| `onSubmit` | `(value: string, details: TextareaSubmitDetails) => void` | Handles the submit shortcut directly |
+| `controller` | `InputController` | Imperative controller from `createInputController()` |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Textarea size variant |
+| `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Visual variant |
+| `render` | `RenderProp<TextareaState>` | Custom element or render function |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Controller methods: `getValue()`, `setValue(value, options?)`, `clear(options?)`, `focus()`.
+Change `details.reason` values: `input-change`, `clear-press`, `reset`, `imperative`.
+Re-exported types: `InputController`, `InputValueChangeReason`, `TextareaSubmitDetails`, `TextareaOptions`, `TextareaState`.
+
+## Accessibility & Keyboard
+
+`Textarea` renders a native `<textarea>` element, preserving standard text editing, selection, spell checking, and form behavior. Provide a visible `Field.Label` or `aria-label`.
+
+| Key | Action |
+| --- | --- |
+| `Enter` | Inserts a newline (or submits when `submitShortcut="enter"`) |
+| `Shift + Enter` | Inserts a newline when `submitShortcut="enter"` |
+| `Cmd/Ctrl + Enter` | Submits when `submitShortcut="mod+enter"` |

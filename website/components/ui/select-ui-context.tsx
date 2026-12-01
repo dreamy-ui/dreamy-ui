@@ -6,6 +6,7 @@ import { createContext, useContext } from "react";
 export interface SelectItemData {
     value: string;
     label: string;
+    keywords?: string[];
     disabled?: boolean;
 }
 
@@ -19,6 +20,7 @@ export interface SelectUiContextValue {
     motion: UiSdkMotionController;
     positioning?: PositioningProps;
     triggerFieldProps: React.HTMLAttributes<HTMLElement>;
+    registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;
 }
 
 const SelectUiContext = createContext<SelectUiContextValue | null>(null);

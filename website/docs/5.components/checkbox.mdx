@@ -14,7 +14,7 @@ bunx dreamy add checkbox
 
 ## Usage
 
-Checkbox behavior and keyboard interaction are powered by [UI SDK Checkbox](https://ui-sdk.dev/docs/components/checkbox), with Dreamy recipes, `CheckboxGroup`, and indicator motion. Use `checked`, `defaultChecked`, and `onCheckedChange` for single checkboxes, and `value`, `defaultValue`, and `onValueChange` on `CheckboxGroup`.
+Checkbox behavior and keyboard interaction are powered by [UI SDK Checkbox](https://ui-sdk.dev/docs/react/components/checkbox), with Dreamy recipes, `CheckboxGroup`, and indicator motion. Use `checked`, `defaultChecked`, and `onCheckedChange` for single checkboxes, and `value`, `defaultValue`, and `onValueChange` on `CheckboxGroup`.
 
 Checkbox allows users to select multiple options from a list. Use it for multi-selection scenarios and boolean preferences.
 
@@ -26,6 +26,26 @@ Checkbox allows users to select multiple options from a list. Use it for multi-s
 <Checkbox>
 	Default
 </Checkbox>
+```
+
+### Description
+
+Pair `Checkbox` with `Field.Root`, `Field.Label`, and `Field.Hint` when an option needs additional explanation.
+
+<Wrapper>
+	<DescriptionCheckbox />
+</Wrapper>
+
+```tsx
+<Field.Root maxW="md">
+	<HStack align="start" gap={3}>
+		<Checkbox />
+		<VStack align="start" gap={0.5}>
+			<Field.Label>Accept terms and conditions</Field.Label>
+			<Field.Hint>By clicking this checkbox, you agree to the terms and conditions.</Field.Hint>
+		</VStack>
+	</HStack>
+</Field.Root>
 ```
 
 ### Scheme
@@ -82,6 +102,36 @@ Change the checkbox size.
 <Checkbox size={"lg"}>Large</Checkbox>
 ```
 
+### Disabled & Read-Only
+
+- `disabled` prevents focus and changes, and omits the checkbox from form submissions.
+- `readOnly` keeps the checkbox focusable and included in form submissions while preventing user changes.
+
+<Wrapper>
+	<DisabledAndReadOnlyCheckbox />
+</Wrapper>
+
+```tsx
+<Checkbox defaultChecked disabled>Security alerts (disabled)</Checkbox>
+<Checkbox name="two-factor" defaultChecked readOnly />
+```
+
+### Indeterminate
+
+Pass `checked="indeterminate"` or `defaultChecked="indeterminate"` to represent a mixed state (`aria-checked="mixed"`). Pressing an indeterminate checkbox checks it.
+
+<Wrapper>
+	<IndeterminateCheckbox />
+</Wrapper>
+
+```tsx
+const [checked, setChecked] = useState<CheckedState>("indeterminate");
+
+<Checkbox checked={checked} onCheckedChange={setChecked}>
+	Select all
+</Checkbox>
+```
+
 ### Controlled
 
 Use `checked` and `onCheckedChange` to control the checkbox.
@@ -106,6 +156,48 @@ export function ControlledCheckbox() {
         </>
     );
 }
+```
+
+### Controller
+
+Use `createCheckboxController()` to toggle, set, read, or focus a checkbox from outside.
+
+<Wrapper>
+	<ControllerCheckbox />
+</Wrapper>
+
+```tsx
+const [updates] = useState(() => createCheckboxController());
+const [checked, setChecked] = useState<CheckedState>(false);
+
+<Button onClick={() => updates.toggle()}>Toggle</Button>
+<Checkbox
+	checked={checked}
+	controller={updates}
+	onCheckedChange={(next, details) => {
+		setChecked(next);
+		console.log(next, details.reason);
+	}}
+>
+	Email me about product updates
+</Checkbox>
+```
+
+### Forms
+
+Set `name` and `value` to submit checked checkboxes in native `FormData` (default value `"on"`). `required` blocks form submission until checked, and form reset restores `defaultChecked`.
+
+<Wrapper>
+	<FormCheckbox />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+	<Checkbox name="terms" value="yes" required>Accept terms and conditions</Checkbox>
+	<Checkbox name="newsletter" value="weekly" defaultChecked>Send me the weekly newsletter</Checkbox>
+	<Button type="submit">Create Account</Button>
+	<Button type="reset">Reset</Button>
+</form>
 ```
 
 ### Checkbox group
@@ -137,3 +229,155 @@ function CheckboxGroupControl() {
     );
 }
 ```
+
+### Parent Checkbox
+
+Add a checkbox with `parent` inside `CheckboxGroup` to select or clear all items. Pass `allValues` on `CheckboxGroup` so the parent checkbox computes its initial state immediately (including during SSR).
+
+<Wrapper>
+	<ParentCheckboxGroup />
+</Wrapper>
+
+```tsx
+<CheckboxGroup
+	aria-label="Toppings"
+	defaultValue={["cheese", "olives"]}
+	allValues={["cheese", "mushrooms", "olives", "peppers"]}
+>
+	<Checkbox parent>Select all</Checkbox>
+	<Checkbox value="cheese">Cheese</Checkbox>
+	<Checkbox value="mushrooms">Mushrooms</Checkbox>
+	<Checkbox value="olives">Olives</Checkbox>
+	<Checkbox value="peppers">Peppers</Checkbox>
+</CheckboxGroup>
+```
+
+### Disabled Group
+
+Disable the entire `CheckboxGroup` with `disabled`, or disable individual items while letting a `parent` checkbox toggle only the enabled items.
+
+<Wrapper>
+	<DisabledCheckboxGroup />
+</Wrapper>
+
+```tsx
+<CheckboxGroup aria-label="Backups" defaultValue={["photos"]} disabled>
+	<Checkbox value="photos">Photos</Checkbox>
+	<Checkbox value="documents">Documents</Checkbox>
+</CheckboxGroup>
+```
+
+### Controlled Group & Controller
+
+Use `createCheckboxGroupController()` to update or focus a `CheckboxGroup` from outside.
+
+<Wrapper>
+	<ControllerCheckboxGroup />
+</Wrapper>
+
+```tsx
+const [schedule] = useState(() => createCheckboxGroupController<string>());
+const [value, setValue] = useState<string[]>(["mon", "tue"]);
+
+<Button onClick={() => schedule.setValue(["mon", "tue", "wed", "thu", "fri"])}>
+	Select Weekdays
+</Button>
+<CheckboxGroup controller={schedule} value={value} onValueChange={setValue}>
+	<Checkbox value="mon">Monday</Checkbox>
+	<Checkbox value="tue">Tuesday</Checkbox>
+</CheckboxGroup>
+```
+
+### Group in a Form
+
+Set `name` and `required` on `CheckboxGroup` inside `Field.Root` to validate that at least one option is chosen and submit all checked values under that name.
+
+<Wrapper>
+	<FormCheckboxGroup />
+</Wrapper>
+
+```tsx
+<Field.Root>
+	<Field.Label>Notifications</Field.Label>
+	<Field.Hint>Choose how we tell you about your orders.</Field.Hint>
+	<CheckboxGroup name="notifications" required>
+		<Checkbox value="email">Email</Checkbox>
+		<Checkbox value="sms">SMS</Checkbox>
+		<Checkbox value="push">Push notifications</Checkbox>
+	</CheckboxGroup>
+	<Field.Error>Choose at least one way to be notified.</Field.Error>
+</Field.Root>
+```
+
+### Custom Rendering
+
+Both `Checkbox` and `CheckboxGroup` accept `render` (a custom element or `(props, state) => ReactNode`) to replace the underlying element while preserving ARIA role, keyboard behavior, and form submission.
+
+<Wrapper>
+	<CustomRenderCheckbox />
+</Wrapper>
+
+```tsx
+<Checkbox
+	name="topics"
+	value="design"
+	defaultChecked
+	render={(props, state) => (
+		<Button {...props} variant={state.checked ? "solid" : "outline"}>
+			{state.checked ? <LuCheck /> : <LuPlus />}
+			Design
+		</Button>
+	)}
+/>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="checkbox"]` / `[data-part="control"]` / `[data-slot="checkbox-indicator"]`:
+  - `data-checked`: Present while checked.
+  - `data-unchecked`: Present while unchecked.
+  - `data-indeterminate`: Present while `"indeterminate"`.
+  - `data-disabled`: Present when disabled.
+  - `data-readonly`: Present when read-only.
+  - `data-required`: Present when required.
+  - `data-invalid`: Present when `isInvalid` or inside an invalid `Field.Root`.
+- `[data-slot="checkbox-group"]`:
+  - `data-disabled`: Present when the group is disabled.
+  - `data-required`: Present when at least one checkbox is required.
+
+## API Reference
+
+| Component | Prop | Type | Description |
+| --- | --- | --- | --- |
+| `Checkbox` | `checked`, `defaultChecked` | `CheckedState` (`boolean \| "indeterminate"`) | Controlled or initial checked state |
+| `Checkbox` | `onCheckedChange` | `(checked: CheckedState, details) => void` | Runs on toggle, reset, or controller write |
+| `Checkbox` | `parent` | `boolean` | Makes this checkbox control all items in its `CheckboxGroup` |
+| `Checkbox` | `controller` | `CheckboxController` | Imperative controller from `createCheckboxController()` |
+| `Checkbox` | `disabled`, `readOnly`, `required`, `isInvalid` | `boolean` | Interactive and validation states |
+| `Checkbox` | `name`, `value`, `form` | `string` | Native form participation |
+| `Checkbox` | `icon` | `ReactNode \| ((props) => ReactNode)` | Custom indicator icon |
+| `Checkbox` | `reduceMotion`, `animationTime`, `pathProps` | Motion options | Controls check/indeterminate SVG animation |
+| `Checkbox` | `scheme`, `size`, `variant` | Recipe variants | Color scheme, size (`sm`–`lg`), variant (`outline` \| `solid`) |
+| `Checkbox` | `render` | `RenderProp<CheckboxState>` | Custom element or render function |
+| `CheckboxGroup` | `value`, `defaultValue` | `string[]` | Controlled or initial checked values |
+| `CheckboxGroup` | `onValueChange` | `(value: string[], details) => void` | Runs when group selection changes |
+| `CheckboxGroup` | `allValues` | `string[]` | Complete list of values for `parent` checkbox state |
+| `CheckboxGroup` | `controller` | `CheckboxGroupController` | Imperative controller from `createCheckboxGroupController()` |
+| `CheckboxGroup` | `render` | `RenderProp<CheckboxGroupState>` | Custom element or render function |
+
+Controller methods:
+- `createCheckboxController()`: `toggle(details?)`, `getChecked()`, `setChecked(checked, details?)`, `focus()`.
+- `createCheckboxGroupController()`: `getValue()`, `setValue(value, details?)`, `focus()`.
+
+Change `details.reason` values: `press` (single), `item-press` (group), `reset`, `restore`, `imperative`.
+Re-exported types: `CheckedState`, `CheckboxController`, `CheckboxGroupController`, `CheckboxCheckedChangeReason`, `CheckboxGroupValueChangeReason`, `CheckboxState`, `CheckboxGroupState`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Checkbox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) and [Mixed Checkbox Example](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/examples/checkbox-mixed/). Renders a `<button role="checkbox">` paired with a hidden native `<input type="checkbox">` for form submission.
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves focus to the next checkbox |
+| `Space` | Toggles checked/unchecked, or checks an indeterminate checkbox |
+| `Enter` | Submits the surrounding form without toggling |

@@ -378,3 +378,33 @@ export function HideCheckbox() {
         </Group>
     );
 }
+
+export function IndeterminateAndReadOnly() {
+    return (
+        <Group
+            full
+            wrapped
+        >
+            <CheckboxCardOption
+                checked="indeterminate"
+                description="Partially selected state"
+                full
+                title="Indeterminate"
+            />
+            <CheckboxCardOption
+                defaultChecked
+                description="Focusable and submitted, cannot toggle"
+                full
+                readOnly
+                title="Read-only"
+            />
+            <CheckboxCardOption
+                defaultChecked
+                description="Disabled state"
+                disabled
+                full
+                title="Disabled"
+            />
+        </Group>
+    );
+}

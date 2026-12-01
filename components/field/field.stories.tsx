@@ -88,3 +88,38 @@ export function Horizontal() {
         </Field.Root>
     );
 }
+
+export function FieldSetStory() {
+    return (
+        <Field.Set maxW="md">
+            <Field.Legend>Address</Field.Legend>
+            <Field.Hint>We need your address to deliver your order.</Field.Hint>
+            <Field.Group>
+                <Field.Root name="street">
+                    <Field.Label>Street address</Field.Label>
+                    <Input autoComplete="street-address" />
+                </Field.Root>
+                <Field.Root name="city">
+                    <Field.Label>City</Field.Label>
+                    <Input autoComplete="address-level2" />
+                </Field.Root>
+            </Field.Group>
+        </Field.Set>
+    );
+}
+
+export function FieldControlSelect() {
+    return (
+        <Field.Root
+            maxW="sm"
+            name="department"
+        >
+            <Field.Label>Department</Field.Label>
+            <Field.Control render={<select />}>
+                <option value="design">Design</option>
+                <option value="engineering">Engineering</option>
+            </Field.Control>
+            <Field.Hint>Select your department.</Field.Hint>
+        </Field.Root>
+    );
+}

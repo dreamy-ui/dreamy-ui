@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useToast } from "@dreamy-ui/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import { ToastProvider } from "../toast-provider";
 
@@ -180,5 +180,114 @@ describe("Toast", () => {
         await user.click(screen.getByRole("button", { name: "Custom" }));
         expect(await screen.findByTestId("custom-toast")).toHaveTextContent("Custom message");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("renders UI SDK action, link action, cancel button, and calls onDismiss", async () => {
+        const onAction = vi.fn();
+        const onCancel = vi.fn();
+        const onDismiss = vi.fn();
+
+        function ActionToastButtons() {
+            const { toast } = useToast();
+            return (
+                <>
+                    <button
+                        onClick={() =>
+                            toast({
+                                title: "Message archived",
+                                duration: Number.POSITIVE_INFINITY,
+                                action: { label: "Undo", onAction },
+                                cancel: { label: "Dismiss", onCancel },
+                                onDismiss
+                            })
+                        }
+                        type="button"
+                    >
+                        Show action
+                    </button>
+                    <button
+                        onClick={() =>
+                            toast({
+                                title: "Invoice sent",
+                                duration: Number.POSITIVE_INFINITY,
+                                action: { label: "View", href: "#invoice" }
+                            })
+                        }
+                        type="button"
+                    >
+                        Show link
+                    </button>
+                </>
+            );
+        }
+
+        const user = userEvent.setup();
+        render(
+            <ToastProvider>
+                <ActionToastButtons />
+            </ToastProvider>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Show action" }));
+        const undo = await screen.findByRole("button", { name: "Undo" });
+        expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+
+        fireEvent.click(undo);
+        expect(onAction).toHaveBeenCalledTimes(1);
+        await waitFor(() => {
+            expect(onDismiss).toHaveBeenCalled();
+            expect(screen.queryByText("Message archived")).not.toBeInTheDocument();
+        });
+
+        await user.click(screen.getByRole("button", { name: "Show link" }));
+        const viewLink = await screen.findByRole("link", { name: "View" });
+        expect(viewLink).toHaveAttribute("href", "#invoice");
+    });
+
+    it("allows onDismiss to cancel dismissal and respects cancel onCancel", async () => {
+        const onCancel = vi.fn();
+        let allowClose = false;
+
+        function CancelableToastButton() {
+            const { toast } = useToast();
+            return (
+                <button
+                    onClick={() =>
+                        toast({
+                            title: "Protected",
+                            duration: Number.POSITIVE_INFINITY,
+                            cancel: { label: "Keep/Close", onCancel },
+                            onDismiss: (details) => {
+                                if (!allowClose) {
+                                    details.cancel();
+                                }
+                            }
+                        })
+                    }
+                    type="button"
+                >
+                    Show protected
+                </button>
+            );
+        }
+
+        const user = userEvent.setup();
+        render(
+            <ToastProvider>
+                <CancelableToastButton />
+            </ToastProvider>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Show protected" }));
+        const btn = await screen.findByRole("button", { name: "Keep/Close" });
+        fireEvent.click(btn);
+        expect(onCancel).toHaveBeenCalledTimes(1);
+        expect(screen.getByText("Protected")).toBeInTheDocument();
+
+        allowClose = true;
+        fireEvent.click(btn);
+        await waitFor(() => {
+            expect(screen.queryByText("Protected")).not.toBeInTheDocument();
+        });
     });
 });

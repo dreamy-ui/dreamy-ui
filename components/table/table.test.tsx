@@ -97,4 +97,32 @@ describe("Table", () => {
         await user.keyboard("{Enter}");
         expect(edit).toBeInTheDocument();
     });
+
+    it("supports bordered variant", () => {
+        render(
+            <Table.Root
+                data-testid="bordered-table"
+                size="lg"
+                variant="bordered"
+            >
+                <Table.Table aria-label="Bordered">
+                    <Table.Header>
+                        <Table.Row>
+                            <Table.ColumnHeader>Col 1</Table.ColumnHeader>
+                            <Table.ColumnHeader>Col 2</Table.ColumnHeader>
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        <Table.Row>
+                            <Table.Cell>A</Table.Cell>
+                            <Table.Cell>B</Table.Cell>
+                        </Table.Row>
+                    </Table.Body>
+                </Table.Table>
+            </Table.Root>
+        );
+
+        expect(screen.getByTestId("bordered-table")).toBeInTheDocument();
+        expect(screen.getByRole("table", { name: "Bordered" })).toBeInTheDocument();
+    });
 });

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { CheckboxGroup } from "../checkbox";
@@ -166,5 +166,109 @@ describe("CheckboxCard", () => {
         );
 
         expect(screen.getByRole("checkbox", { name: /analytics/i })).toBeInTheDocument();
+    });
+
+    it("supports indeterminate, readOnly, and controllers", async () => {
+        const user = userEvent.setup();
+        const cardCtrl = CheckboxCard.createCheckboxController();
+        const groupCtrl = CheckboxCard.createCheckboxGroupController<string>();
+
+        render(
+            <>
+                <CheckboxCard.Root
+                    checked="indeterminate"
+                    data-testid="indeterminate-card"
+                >
+                    <CheckboxCard.Header>
+                        <CheckboxCard.Title>Mixed</CheckboxCard.Title>
+                        <CheckboxCard.Checkbox />
+                    </CheckboxCard.Header>
+                </CheckboxCard.Root>
+                <CheckboxCard.Root
+                    controller={cardCtrl}
+                    defaultChecked
+                    readOnly
+                >
+                    <CheckboxCard.Header>
+                        <CheckboxCard.Title>ReadOnly</CheckboxCard.Title>
+                        <CheckboxCard.Checkbox />
+                    </CheckboxCard.Header>
+                </CheckboxCard.Root>
+                <CheckboxGroup
+                    aria-label="Cards"
+                    controller={groupCtrl}
+                    defaultValue={["one"]}
+                >
+                    <CheckboxCard.Root value="one">
+                        <CheckboxCard.Header>
+                            <CheckboxCard.Title>One</CheckboxCard.Title>
+                            <CheckboxCard.Checkbox />
+                        </CheckboxCard.Header>
+                    </CheckboxCard.Root>
+                    <CheckboxCard.Root value="two">
+                        <CheckboxCard.Header>
+                            <CheckboxCard.Title>Two</CheckboxCard.Title>
+                            <CheckboxCard.Checkbox />
+                        </CheckboxCard.Header>
+                    </CheckboxCard.Root>
+                </CheckboxGroup>
+            </>
+        );
+
+        const indeterminateCard = screen.getByTestId("indeterminate-card");
+        expect(indeterminateCard).toHaveAttribute("aria-checked", "mixed");
+        expect(indeterminateCard).toHaveAttribute("data-indeterminate", "");
+
+        const readOnlyCard = screen.getByRole("checkbox", { name: /readonly/i });
+        expect(readOnlyCard).toHaveAttribute("data-readonly", "");
+        await user.click(readOnlyCard);
+        expect(readOnlyCard).toHaveAttribute("aria-checked", "true");
+
+        act(() => {
+            groupCtrl.setValue(["one", "two"]);
+        });
+        expect(groupCtrl.getValue()).toEqual(["one", "two"]);
+        expect(screen.getByRole("checkbox", { name: /two/i })).toHaveAttribute(
+            "aria-checked",
+            "true"
+        );
+    });
+
+    it("skips duplicate field id and required when inside Field.Root + CheckboxGroup", async () => {
+        render(
+            <form>
+                <Field.Root id="addons-field">
+                    <Field.Label>Add-ons</Field.Label>
+                    <CheckboxGroup
+                        name="addons"
+                        required
+                    >
+                        <CheckboxCard.Root value="a">
+                            <CheckboxCard.Header>
+                                <CheckboxCard.Title>Card A</CheckboxCard.Title>
+                                <CheckboxCard.Checkbox />
+                            </CheckboxCard.Header>
+                        </CheckboxCard.Root>
+                        <CheckboxCard.Root value="b">
+                            <CheckboxCard.Header>
+                                <CheckboxCard.Title>Card B</CheckboxCard.Title>
+                                <CheckboxCard.Checkbox />
+                            </CheckboxCard.Header>
+                        </CheckboxCard.Root>
+                    </CheckboxGroup>
+                </Field.Root>
+            </form>
+        );
+
+        const cardA = screen.getByRole("checkbox", { name: /card a/i });
+        const cardB = screen.getByRole("checkbox", { name: /card b/i });
+
+        expect(cardA).not.toHaveAttribute("id", "addons-field");
+        expect(cardB).not.toHaveAttribute("id", "addons-field");
+        expect(cardA.id).not.toBe(cardB.id);
+        expect(cardA).not.toHaveAttribute("aria-required", "true");
+        await waitFor(() => {
+            expect(cardB).not.toHaveAttribute("aria-required", "true");
+        });
     });
 });

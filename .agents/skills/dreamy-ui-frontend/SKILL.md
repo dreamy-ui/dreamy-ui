@@ -34,7 +34,7 @@ import { Button, EmptyState, Flex, Text } from "@/ui";
 Style Dreamy components with **JSX style props** (Panda props on the component):
 
 ```tsx
-<Flex bg="bg.panel" p={4} gap={3} rounded="l2" border="1px solid" borderColor="border">
+<Flex bg="bg.subtle" p={4} gap={3} rounded="l2" border="1px solid" borderColor="border">
   <Text color="fg">Title</Text>
 </Flex>
 ```
@@ -57,7 +57,7 @@ Prefer **semantic tokens** over raw design tokens or hardcoded values. Semantic 
 
 ```tsx
 <Flex
-  bg="bg.panel"
+  bg="bg.subtle"
   border="default"
   gap={4}
   p={4}
@@ -124,8 +124,8 @@ If unsure whether a token exists, call the **Panda CSS MCP** (`get_semantic_toke
 | `fg.medium` | Secondary / muted text |
 | `fg.disabled` | Disabled text |
 | `bg` | Page / app background |
-| `bg.panel` | Cards, panels, elevated surfaces |
-| `bg.subtle` / `bg.muted` | Quieter surface fills |
+| `bg.panel` | Floating overlay surfaces **only** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, Toast). **Never** use for cards or inline sections. |
+| `bg.subtle` / `bg.muted` | Cards, inline containers, and quieter surface fills |
 | `primary` / `primary.hover` / `primary.active` | Brand primary |
 | `primary.fg` | Text on primary |
 | `secondary` / `secondary.hover` / `secondary.active` | Brand secondary |
@@ -161,7 +161,7 @@ For **app-level** custom multi-variant styles, prefer **atomic recipes (`cva`)**
 import { cva } from "styled-system/css";
 
 const cardRecipe = cva({
-  base: { p: 4, rounded: "l2", bg: "bg.panel" },
+  base: { p: 4, rounded: "l2", bg: "bg.subtle" },
   variants: {
     tone: {
       quiet: { borderWidth: "1px", borderColor: "border.muted" },

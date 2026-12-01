@@ -36,6 +36,10 @@ export const pagination = defineSlotRecipe({
             "&[data-current]": {
                 color: "primary.fg"
             },
+            "&[data-disabled]": {
+                opacity: 0.4,
+                cursor: "not-allowed"
+            },
             "& [data-part='indicator']": {
                 position: "absolute",
                 inset: 0,

@@ -1,5 +1,6 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 import React from "react";
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import {
     type HstackProperties,
@@ -44,12 +45,12 @@ export interface StackProps
  * </Stack>
  * ```
  */
-export function Stack({ separator, children, ...props }: StackProps) {
+export function Stack({ separator, children, className, ...props }: StackProps) {
     const [patternProps, restProps] = splitProps(props, ["direction", "gap", "align", "justify"]);
 
     return (
         <dreamy.div
-            className={stack(patternProps)}
+            className={cx(stack(patternProps), className as string | undefined)}
             {...restProps}
         >
             {renderSeparator(separator, children)}
@@ -74,12 +75,12 @@ export interface HStackProps
  * </HStack>
  * ```
  */
-export function HStack({ children, separator, ...props }: HStackProps) {
+export function HStack({ children, separator, className, ...props }: HStackProps) {
     const [patternProps, restProps] = splitProps(props, ["gap", "justify", "align"]);
 
     return (
         <dreamy.div
-            className={hstack(patternProps)}
+            className={cx(hstack(patternProps), className as string | undefined)}
             {...restProps}
         >
             {renderSeparator(separator, children)}
@@ -105,12 +106,12 @@ export interface VStackProps
  * </VStack>
  * ```
  */
-export function VStack({ children, separator, ...props }: VStackProps) {
+export function VStack({ children, separator, className, ...props }: VStackProps) {
     const [patternProps, restProps] = splitProps(props, ["gap", "justify", "align"]);
 
     return (
         <dreamy.div
-            className={vstack(patternProps)}
+            className={cx(vstack(patternProps), className as string | undefined)}
             {...restProps}
         >
             {renderSeparator(separator, children)}

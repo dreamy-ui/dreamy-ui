@@ -14,7 +14,7 @@ bunx dreamy add checkbox-card
 
 ## Usage
 
-Checkbox Card is a multipart component. The hidden checkbox input is rendered automatically inside `CheckboxCard.Root` — pass all checkbox props to `Root`.
+Checkbox Card is a multipart component powered by [UI SDK Checkbox](https://ui-sdk.dev/docs/react/components/checkbox). The hidden checkbox input is rendered automatically inside `CheckboxCard.Root` — pass all checkbox props (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`, `required`, `invalid`, `controller`, `name`, `value`, `form`) to `CheckboxCard.Root`.
 
 <Wrapper>
 	<CheckboxCard.Root>
@@ -278,11 +278,9 @@ export function ControlledCheckboxCard() {
 
 Use `CheckboxGroup` to compose multiple checkboxes or checkbox cards.
 
-
 <Wrapper>
 	<CheckboxCardGroupControl />
 </Wrapper>
-
 
 ```tsx
 function CheckboxCardGroupControl() {
@@ -319,9 +317,71 @@ function CheckboxCardGroupControl() {
 					</CheckboxCard.Root>
 				</Group>
 			</CheckboxGroup>
-		 </>
+		</>
 	);
 }
+```
+
+### Disabled & Read-Only
+
+Use `disabled` to prevent interaction and omit from form submissions, or `readOnly` to keep the card focusable and submitted without allowing changes.
+
+<Wrapper>
+	<CheckboxCardDisabledAndReadOnly />
+</Wrapper>
+
+```tsx
+<CheckboxCard.Root defaultChecked disabled full>
+	<CheckboxCard.Header>
+		<CheckboxCard.Title>Disabled card</CheckboxCard.Title>
+		<CheckboxCard.Checkbox />
+	</CheckboxCard.Header>
+	<CheckboxCard.Description>Cannot be focused or toggled.</CheckboxCard.Description>
+</CheckboxCard.Root>
+
+<CheckboxCard.Root defaultChecked readOnly full>
+	<CheckboxCard.Header>
+		<CheckboxCard.Title>Read-only card</CheckboxCard.Title>
+		<CheckboxCard.Checkbox />
+	</CheckboxCard.Header>
+	<CheckboxCard.Description>Focusable and submitted, but locked.</CheckboxCard.Description>
+</CheckboxCard.Root>
+```
+
+### Indeterminate
+
+Pass `checked="indeterminate"` or `defaultChecked="indeterminate"` on `CheckboxCard.Root` (or `parent` inside a `CheckboxGroup`) for a mixed selection card.
+
+<Wrapper>
+	<CheckboxCardIndeterminate />
+</Wrapper>
+
+```tsx
+<CheckboxCard.Root checked={checked} onCheckedChange={setChecked}>
+	<CheckboxCard.Header>
+		<CheckboxCard.Title>Team Permissions</CheckboxCard.Title>
+		<CheckboxCard.Checkbox />
+	</CheckboxCard.Header>
+	<CheckboxCard.Description>Mixed state until explicitly toggled.</CheckboxCard.Description>
+</CheckboxCard.Root>
+```
+
+### Controller
+
+Use `createCheckboxController()` for a single card or `createCheckboxGroupController()` for a group of cards.
+
+<Wrapper>
+	<CheckboxCardController />
+</Wrapper>
+
+```tsx
+const [addons] = useState(() => createCheckboxGroupController<string>());
+
+<Button onClick={() => addons.setValue(["analytics", "backups"])}>Select All</Button>
+<CheckboxGroup controller={addons} value={value} onValueChange={setValue}>
+	<CheckboxCard.Root value="analytics">...</CheckboxCard.Root>
+	<CheckboxCard.Root value="backups">...</CheckboxCard.Root>
+</CheckboxGroup>
 ```
 
 ### With icon
@@ -435,3 +495,42 @@ Omit `CheckboxCard.Checkbox` to hide the checkbox indicator.
 	</CheckboxCard.Header>
 </CheckboxCard.Root>
 ```
+
+## Styling & Data Attributes
+
+- `CheckboxCard.Root` (`[role="checkbox"]`) and `CheckboxCard.Checkbox` (`[data-part="control"]`):
+  - `data-checked`: Present while checked.
+  - `data-unchecked`: Present while unchecked.
+  - `data-indeterminate`: Present while `"indeterminate"`.
+  - `data-disabled`: Present when disabled.
+  - `data-readonly`: Present when read-only.
+  - `data-required`: Present when required.
+  - `data-invalid`: Present when `invalid` or inside an invalid `Field.Root`.
+  - `data-active`: Present while pressed.
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `checked`, `defaultChecked` | `CheckedState` (`boolean \| "indeterminate"`) | Controlled or initial checked state |
+| `onCheckedChange` | `(checked: CheckedState, details) => void` | Runs on toggle, reset, or controller write |
+| `parent` | `boolean` | Controls all items in an enclosing `CheckboxGroup` |
+| `controller` | `CheckboxController` | Imperative controller from `createCheckboxController()` |
+| `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive and validation states |
+| `name`, `value`, `form` | `string` | Native form participation |
+| `icon` | `ReactNode \| ((props) => ReactNode)` | Custom indicator icon |
+| `reduceMotion`, `animationTime`, `pathProps` | Motion options | Controls check/indeterminate SVG animation |
+| `variant`, `checkboxVariant`, `scheme`, `size` | Recipe variants | Card & inner checkbox styles (`outline` \| `subtle`, `solid` \| `outline`, `sm`–`lg`) |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Re-exported controllers & types: `createCheckboxController`, `createCheckboxGroupController`, `CheckedState`, `CheckboxController`, `CheckboxGroupController`, `CheckboxCheckedChangeReason`.
+
+## Accessibility & Keyboard
+
+`CheckboxCard.Root` renders a single `<button role="checkbox">` enclosing the card's title and description, with a decorative `aria-hidden="true"` `CheckboxCard.Checkbox` indicator and a hidden native `<input type="checkbox">` for form submission.
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves focus to the checkbox card |
+| `Space` | Toggles checked/unchecked, or checks an indeterminate card |
+| `Enter` | Submits the surrounding form without toggling |

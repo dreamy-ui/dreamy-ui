@@ -5,7 +5,9 @@ import express from "express";
 import "react-router";
 import type { ServerBuild } from "react-router";
 import { createServer } from "vite";
-import { clearCache } from "~/src/.server/cache";
+
+process.env.NODE_ENV ??= "development";
+const { clearCache } = await import("~/src/.server/cache");
 
 const PORT = Number.parseInt(process.env.PORT || "3002", 10);
 const HOST = process.env.HOST || "0.0.0.0";

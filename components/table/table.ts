@@ -4,7 +4,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const table = defineSlotRecipe({
     className: "table",
     description:
-        "A data table for displaying rows and columns with optional caption and selection state. variant simple gives column headers a tinted rounded background bar; line uses horizontal bottom borders on headers and cells; interactive adds row hover tint, striped alternates row backgrounds, showColumnBorder adds vertical dividers, and withBackground tints the table container.",
+        "A data table for displaying rows and columns with optional caption and selection state. variant simple gives column headers a tinted rounded background bar; line uses horizontal bottom borders on headers and cells; bordered wraps the table in a rounded outer border with full row and column grid dividers; interactive adds row hover tint, striped alternates row backgrounds, showColumnBorder adds vertical dividers, and withBackground tints the table container.",
     slots: ["root", "table", "body", "header", "row", "cell", "columnHeader", "caption"],
     jsx: [
         "Table.Root",
@@ -113,6 +113,40 @@ export const table = defineSlotRecipe({
                 cell: {
                     borderBottomWidth: "1px",
                     borderColor: "border"
+                }
+            },
+            bordered: {
+                root: {
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: "border",
+                    overflow: "hidden"
+                },
+                table: {
+                    borderCollapse: "separate",
+                    borderSpacing: 0
+                },
+                columnHeader: {
+                    bg: "alpha.50",
+                    borderBottom: "1px solid",
+                    borderColor: "border",
+                    "&:not(:last-child)": {
+                        borderInlineEnd: "1px solid",
+                        borderColor: "border"
+                    }
+                },
+                cell: {
+                    borderBottom: "1px solid",
+                    borderColor: "border",
+                    "&:not(:last-child)": {
+                        borderInlineEnd: "1px solid",
+                        borderColor: "border"
+                    }
+                },
+                body: {
+                    "& tr:last-child td": {
+                        borderBottomWidth: 0
+                    }
                 }
             }
         },

@@ -26,7 +26,12 @@ export const tooltip = defineSlotRecipe({
             zIndex: "{zIndex.tooltip}",
             position: "relative",
             overflow: "visible",
-            transformOrigin: "var(--transform-origin, center)"
+            transformOrigin: "var(--transform-origin, center)",
+            "& [data-slot='tooltip-shortcut']": {
+                marginInlineStart: 1.5,
+                opacity: 0.75,
+                fontSize: "xs"
+            }
         },
         arrow: {
             "--arrow-size": "8px",

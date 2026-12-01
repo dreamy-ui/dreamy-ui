@@ -6,8 +6,8 @@ import {
     Field,
     Flex,
     Grid,
-    Heading,
     HStack,
+    Heading,
     PinInput,
     Select,
     Slider,
@@ -115,7 +115,7 @@ function ComponentCard({ title, delay = 0, children }: ComponentCardProps) {
                 col
                 full
                 p={4}
-                rounded={"xl"}
+                rounded={"l3"}
                 transition={"border-color 0.2s"}
             >
                 <Card.Body
@@ -211,7 +211,7 @@ export default function FloatingComponents() {
                 p={4}
                 pos={"relative"}
                 ref={sandboxRef}
-                rounded={"2xl"}
+                rounded={"p-4"}
                 w={"full"}
             >
                 {/* Pointer-reactive spotlight overlay */}
@@ -441,7 +441,7 @@ export default function FloatingComponents() {
                                         max={100}
                                         min={0}
                                         onValueChange={(val) => setSliderVal(val)}
-                                        size={"md"}
+                                        size={"lg"}
                                         value={sliderVal}
                                     >
                                         <Slider.Track>
@@ -506,7 +506,7 @@ export default function FloatingComponents() {
                             border={"1px solid"}
                             borderColor={"border"}
                             p={4}
-                            rounded={"xl"}
+                            rounded={"l3"}
                             transition={"border-color 0.2s"}
                             w={"full"}
                         >
@@ -558,7 +558,7 @@ export default function FloatingComponents() {
                                     pos={"relative"}
                                     px={4}
                                     py={3}
-                                    rounded={"lg"}
+                                    rounded={"l2"}
                                 >
                                     {/* Tactile slider-driven glow & accent bar */}
                                     <Box

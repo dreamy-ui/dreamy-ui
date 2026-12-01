@@ -306,4 +306,26 @@ describe("RangeSlider", () => {
             expect(new FormData(form).get("price")).toBe("200/800");
         });
     });
+
+    it("renders thumbs inside slider track so 0%-100% stays within track bounds", () => {
+        const { container } = render(
+            <RangeSlider.Root
+                aria-label={["Minimum", "Maximum"]}
+                defaultValue={[20, 80]}
+            >
+                <RangeSlider.Track>
+                    <RangeSlider.FilledTrack />
+                    <RangeSlider.Thumb index={0} />
+                    <RangeSlider.Thumb index={1} />
+                </RangeSlider.Track>
+            </RangeSlider.Root>
+        );
+
+        const track = container.querySelector('[data-slot="slider-track"]');
+        const thumbs = container.querySelectorAll('[data-slot="slider-thumb"]');
+        expect(track).toBeTruthy();
+        expect(thumbs).toHaveLength(2);
+        expect(track?.contains(thumbs[0])).toBe(true);
+        expect(track?.contains(thumbs[1])).toBe(true);
+    });
 });

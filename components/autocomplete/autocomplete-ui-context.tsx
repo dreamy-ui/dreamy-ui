@@ -6,6 +6,7 @@ import { createContext, useContext } from "react";
 export interface AutocompleteItem {
     value: string;
     label: string;
+    keywords?: string[];
     disabled?: boolean;
 }
 
@@ -18,6 +19,7 @@ export interface AutocompleteUiContextValue {
     motion: UiSdkMotionController;
     positioning?: PositioningProps;
     inputFieldProps: React.InputHTMLAttributes<HTMLInputElement>;
+    registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;
 }
 
 const AutocompleteUiContext = createContext<AutocompleteUiContextValue | null>(null);

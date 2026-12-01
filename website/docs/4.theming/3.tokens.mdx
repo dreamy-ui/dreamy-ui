@@ -230,7 +230,7 @@ Prefer **semantic tokens** over raw design tokens or hardcoded values. Semantic 
 
 ```tsx
 <Flex
-    bg="bg.panel"
+    bg="bg.subtle"
     border="1px solid"
     borderColor="border"
     gap={4}
@@ -242,6 +242,8 @@ Prefer **semantic tokens** over raw design tokens or hardcoded values. Semantic 
     <Button variant="primary">Save changes</Button>
 </Flex>
 ```
+
+> **Note:** Reserve `bg.panel` for floating overlay components (`Modal`, `Drawer`, `Popover`, `Select`, `Autocomplete`, `HoverCard`, `Toast`, `ActionBar`). For cards and inline surface containers, use `bg.subtle` or `bg.muted`.
 
 This stays correct when you switch light/dark mode or change `primaryColor` / `backgrounds` in the preset.
 

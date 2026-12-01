@@ -2,9 +2,15 @@
 
 import { type DreamyHostProps, dataAttr, useFieldProps } from "@dreamy-ui/react";
 import {
+    type OTPInputChangeOptions,
+    type OTPInputController,
+    type OTPInputOptions,
+    type OTPInputPattern,
+    type OTPInputSlotState,
+    type OTPInputState,
+    type OTPInputValueChangeReason,
     OTPInput as UiSdkOTPInput,
     OTPInputGroup as UiSdkOTPInputGroup,
-    type OTPInputOptions,
     OTPInputSeparator as UiSdkOTPInputSeparator,
     OTPInputSlot as UiSdkOTPInputSlot,
     createOTPInputController
@@ -26,6 +32,14 @@ import { type HTMLDreamyProps, splitCssProps } from "styled-system/jsx";
 import { type InputVariantProps, input } from "styled-system/recipes";
 
 export { createOTPInputController };
+export type {
+    OTPInputChangeOptions,
+    OTPInputController,
+    OTPInputPattern,
+    OTPInputSlotState,
+    OTPInputState,
+    OTPInputValueChangeReason
+};
 
 interface PinInputUiContextValue {
     size?: InputVariantProps["size"];
@@ -199,7 +213,8 @@ export function Root(props: PinInputProps) {
 }
 
 export interface PinInputGroupProps extends Omit<HTMLDreamyProps<"div">, "children"> {
-    children?: ReactNode;
+    render?: React.ComponentProps<typeof UiSdkOTPInputGroup>["render"];
+    children?: React.ComponentProps<typeof UiSdkOTPInputGroup>["children"];
 }
 
 /**
@@ -221,7 +236,8 @@ export function Group(props: PinInputGroupProps) {
 }
 
 export interface PinInputSeparatorProps extends Omit<HTMLDreamyProps<"div">, "children"> {
-    children?: ReactNode;
+    render?: React.ComponentProps<typeof UiSdkOTPInputSeparator>["render"];
+    children?: React.ComponentProps<typeof UiSdkOTPInputSeparator>["children"];
 }
 
 /**
@@ -242,6 +258,8 @@ export function Separator(props: PinInputSeparatorProps) {
     );
 }
 
+type UiSdkOTPInputSlotProps = React.ComponentProps<typeof UiSdkOTPInputSlot>;
+
 export interface PinInputFieldProps
     extends Pick<InputVariantProps, "size" | "variant">,
         Omit<HTMLDreamyProps<"div">, "children" | "size"> {
@@ -249,6 +267,8 @@ export interface PinInputFieldProps
      * Zero-based slot index. Assigned automatically in render order when omitted.
      */
     index?: number;
+    render?: UiSdkOTPInputSlotProps["render"];
+    children?: UiSdkOTPInputSlotProps["children"];
 }
 
 /**
@@ -256,23 +276,29 @@ export interface PinInputFieldProps
  */
 export function Field(props: PinInputFieldProps) {
     const ui = useContext(PinInputUiContext);
-    const { index = 0, size, variant, className, style, ...rest } = props;
+    const { index = 0, size, variant, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
     const recipeClass = input({
         size: size ?? ui.size,
         variant: variant ?? ui.variant,
         inputType: "pin"
     });
+    const resolvedChildren =
+        children !== undefined
+            ? children
+            : ui.mask
+              ? (state: OTPInputSlotState) => (state.char ? "•" : null)
+              : undefined;
 
     return (
         <UiSdkOTPInputSlot
-            {...(domProps as unknown as React.ComponentProps<typeof UiSdkOTPInputSlot>)}
+            {...(domProps as unknown as UiSdkOTPInputSlotProps)}
             className={cx(recipeClass, className as string | undefined, css(cssProps))}
             data-invalid={dataAttr(ui.invalid)}
             index={index}
             style={style as CSSProperties | undefined}
         >
-            {ui.mask ? (state) => (state.char ? "•" : null) : undefined}
+            {resolvedChildren}
         </UiSdkOTPInputSlot>
     );
 }

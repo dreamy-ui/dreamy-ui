@@ -29,7 +29,17 @@ export const select = defineSlotRecipe({
             display: "flex",
             flexDirection: "column",
             gap: "1.5",
-            position: "relative"
+            position: "relative",
+            "& [data-slot='select-label']": {
+                fontSize: "sm",
+                fontWeight: "medium",
+                color: "fg",
+                userSelect: "none",
+                _disabled: {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                }
+            }
         },
         trigger: {
             position: "relative",
@@ -45,7 +55,7 @@ export const select = defineSlotRecipe({
             borderRadius: "l2",
             userSelect: "none",
             textAlign: "start",
-            "& [data-part='value']": {
+            "& [data-part='value'], & [data-slot='select-value']": {
                 flex: "1",
                 minW: "0",
                 overflow: "hidden",
@@ -54,6 +64,13 @@ export const select = defineSlotRecipe({
                 display: "flex",
                 alignItems: "center",
                 gap: "1"
+            },
+            "& [data-slot='select-value-icon']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                color: "fg.medium"
             },
             "&[data-placeholder], &[data-placeholder-shown]": {
                 color: "fg.medium"
@@ -117,12 +134,120 @@ export const select = defineSlotRecipe({
             borderRadius: "l2!",
             width: "var(--anchor-width)",
             minW: "0",
-            backgroundColor: "bg",
+            backgroundColor: "bg.panel",
+            backdropFilter: "blur({blurs.base})",
             boxShadow: "md",
             borderWidth: "1px",
             borderStyle: "solid",
             borderColor: "{colors.border}",
-            transformOrigin: "var(--transform-origin, center)"
+            transformOrigin: "var(--transform-origin, center)",
+            "&[data-presentation='sheet']": {
+                width: "full",
+                maxW: "full",
+                maxH: "85vh",
+                borderRadius: "0 !important",
+                borderTopRadius: "l3 !important",
+                pt: "3",
+                pb: "calc(env(safe-area-inset-bottom, 0px) + 1rem)",
+                boxShadow: "lg"
+            },
+            "& [data-slot='select-input']": {
+                width: "full",
+                px: "2.5",
+                py: "1.5",
+                mb: "1",
+                fontSize: "sm",
+                color: "fg",
+                bg: "transparent",
+                borderBottomWidth: "1px",
+                borderBottomStyle: "solid",
+                borderBottomColor: "{colors.border}",
+                outline: "none",
+                _placeholder: {
+                    color: "fg.medium"
+                }
+            },
+            "& [data-slot='select-list']": {
+                display: "flex",
+                flexDirection: "column",
+                overflowY: "auto",
+                flex: "1",
+                minH: "0"
+            },
+            "& [data-slot='select-group']": {
+                display: "flex",
+                flexDirection: "column"
+            },
+            "& [data-slot='select-group-label']": {
+                px: "2",
+                py: "1",
+                fontSize: "xs",
+                fontWeight: "semibold",
+                color: "fg.medium",
+                userSelect: "none"
+            },
+            "& [data-slot='select-separator']": {
+                my: "1",
+                height: "1px",
+                bg: "{colors.border}"
+            },
+            "& [data-slot='select-empty']": {
+                textAlign: "center",
+                fontSize: "sm",
+                color: "fg.medium",
+                "&[data-empty]": {
+                    py: "4",
+                    px: "2"
+                },
+                "&:not([data-empty])": {
+                    p: 0,
+                    m: 0,
+                    height: 0,
+                    minHeight: 0,
+                    overflow: "hidden",
+                    opacity: 0,
+                    pointerEvents: "none"
+                }
+            },
+            "& [data-slot='select-status']": {
+                px: "2.5",
+                py: "1.5",
+                borderTopWidth: "1px",
+                borderTopStyle: "solid",
+                borderTopColor: "{colors.border}",
+                fontSize: "xs",
+                color: "fg.medium"
+            },
+            "& [data-slot='select-select-all']": {
+                position: "relative",
+                userSelect: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "2",
+                px: "2",
+                py: "1.5",
+                borderRadius: "l1",
+                cursor: "pointer",
+                fontWeight: "medium",
+                outline: "none",
+                "&[data-highlighted]": {
+                    bg: "alpha.50"
+                },
+                _disabled: {
+                    pointerEvents: "none",
+                    opacity: 0.5
+                }
+            },
+            "& [data-slot='select-arrow']": {
+                width: "2.5",
+                height: "2.5",
+                bg: "bg.panel",
+                borderLeftWidth: "1px",
+                borderTopWidth: "1px",
+                borderColor: "{colors.border}",
+                transform: "rotate(45deg)"
+            }
         },
         item: {
             position: "relative",
@@ -136,6 +261,28 @@ export const select = defineSlotRecipe({
             textAlign: "start",
             width: "full",
             outline: "none",
+            "& [data-slot='select-item-text']": {
+                flex: "1",
+                minW: "0",
+                "& mark": {
+                    bg: "primary/20",
+                    color: "inherit",
+                    borderRadius: "xs",
+                    fontWeight: "semibold"
+                }
+            },
+            "& [data-slot='select-item-icon']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                color: "fg.medium",
+                "&[data-mirror]": {
+                    _rtl: {
+                        transform: "scaleX(-1)"
+                    }
+                }
+            },
             "&[data-focused], &[data-highlighted]": {
                 bg: "alpha.50"
             },
@@ -156,7 +303,23 @@ export const select = defineSlotRecipe({
             pos: "relative",
             width: "full",
             display: "flex",
-            alignItems: "center"
+            alignItems: "center",
+            "& [data-slot='select-clear']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "fg.medium",
+                cursor: "pointer",
+                p: "1.5",
+                borderRadius: "l1",
+                _hover: {
+                    color: "fg"
+                },
+                _disabled: {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                }
+            }
         }
     },
     variants: {

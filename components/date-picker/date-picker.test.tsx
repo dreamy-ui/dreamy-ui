@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
@@ -13,7 +13,11 @@ describe("DatePicker", () => {
             <DatePicker.Root defaultValue={new Date(2026, 0, 15)}>
                 <DatePicker.Input />
                 <DatePicker.Content>
-                    <DatePicker.Header />
+                    <DatePicker.Header>
+                        <DatePicker.Previous aria-label="Previous month" />
+                        <DatePicker.Heading />
+                        <DatePicker.Next aria-label="Next month" />
+                    </DatePicker.Header>
                     <DatePicker.Calendar />
                 </DatePicker.Content>
             </DatePicker.Root>
@@ -160,5 +164,309 @@ describe("DatePicker", () => {
 
         expect(container.querySelector("[data-input-group]")).toBeInTheDocument();
         expect(container.querySelector("#date-picker-end-addon")).toBeInTheDocument();
+    });
+
+    it("marks unavailable dates and prevents selecting them", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <DatePicker.Root
+                defaultMonth="2026-10"
+                onValueChange={onValueChange}
+                open
+                unavailable={[{ weekday: [0, 6] }]}
+            >
+                <DatePicker.Input />
+                <DatePicker.Content>
+                    <DatePicker.Header />
+                    <DatePicker.Calendar />
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        const saturday = await screen.findByRole("gridcell", {
+            name: /Saturday, October 17, 2026/i
+        });
+        expect(saturday).toHaveAttribute("data-unavailable");
+        expect(saturday).toHaveAttribute("aria-disabled", "true");
+
+        await user.click(saturday);
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("supports deselectable in single mode", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <DatePicker.Root
+                closeOnSelect={false}
+                defaultValue={new Date(2026, 9, 16)}
+                deselectable
+                onValueChange={onValueChange}
+                open
+            >
+                <DatePicker.Input />
+                <DatePicker.Content>
+                    <DatePicker.Header />
+                    <DatePicker.Calendar />
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        const cell = await screen.findByRole("gridcell", { name: /Friday, October 16, 2026/i });
+        await user.click(cell);
+
+        expect(onValueChange).toHaveBeenCalledWith(null);
+        expect(screen.getByPlaceholderText("Select date")).toHaveValue("");
+    });
+
+    it("renders multiple months side by side and pages by page", async () => {
+        const user = userEvent.setup();
+        const onMonthChange = vi.fn();
+
+        render(
+            <DatePicker.Root
+                defaultMonth="2026-10"
+                months={2}
+                onMonthChange={onMonthChange}
+                open
+                pageBy="page"
+            >
+                <DatePicker.Input />
+                <DatePicker.Content>
+                    <DatePicker.Header>
+                        <DatePicker.Previous aria-label="Previous month" />
+                        <DatePicker.Heading />
+                        <DatePicker.Next aria-label="Next month" />
+                    </DatePicker.Header>
+                    <DatePicker.Calendar />
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        const grids = await screen.findAllByRole("grid");
+        expect(grids).toHaveLength(2);
+        expect(grids[0]).toHaveAttribute("aria-label", "October 2026");
+        expect(grids[1]).toHaveAttribute("aria-label", "November 2026");
+
+        await user.click(screen.getByRole("button", { name: "Next month" }));
+
+        expect(onMonthChange).toHaveBeenCalledWith(
+            "2026-12",
+            expect.objectContaining({ reason: "next-press" })
+        );
+    });
+
+    it("supports MonthSelect, YearSelect, Clear, Preset, and custom renderDay", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <DatePicker.Root
+                closeOnSelect={false}
+                defaultValue={new Date(2026, 9, 16)}
+                maxDate={new Date(2028, 11, 31)}
+                minDate={new Date(2024, 0, 1)}
+                onValueChange={onValueChange}
+                open
+                unavailable={["2026-10-20"]}
+            >
+                <DatePicker.Input />
+                <DatePicker.Clear />
+                <DatePicker.Content>
+                    <DatePicker.Header>
+                        <DatePicker.Previous />
+                        <DatePicker.MonthSelect />
+                        <DatePicker.YearSelect />
+                        <DatePicker.Next />
+                    </DatePicker.Header>
+                    <DatePicker.Calendar
+                        renderDay={(state) => (
+                            <span data-testid={`day-${state.date}`}>{state.label}*</span>
+                        )}
+                    />
+                    <DatePicker.Preset value={new Date(2026, 9, 16)}>Oct 16</DatePicker.Preset>
+                    <DatePicker.Preset value={new Date(2026, 9, 20)}>Blocked</DatePicker.Preset>
+                    <DatePicker.Preset value={new Date(2026, 9, 25)}>Oct 25</DatePicker.Preset>
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        expect(await screen.findByTestId("day-2026-10-16")).toHaveTextContent("16*");
+
+        const activePreset = screen.getByRole("button", { name: "Oct 16" });
+        expect(activePreset).toHaveAttribute("aria-pressed", "true");
+        expect(activePreset).toHaveAttribute("data-selected");
+
+        expect(screen.getByRole("button", { name: "Blocked" })).toBeDisabled();
+
+        await user.click(screen.getByRole("button", { name: "Oct 25" }));
+        expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 9, 25));
+
+        const monthSelect = screen.getByLabelText("Month");
+        await user.selectOptions(monthSelect, "12");
+        expect(await screen.findByRole("grid")).toHaveAttribute("aria-label", "December 2026");
+
+        const yearSelect = screen.getByLabelText("Year");
+        await user.selectOptions(yearSelect, "2027");
+        expect(await screen.findByRole("grid")).toHaveAttribute("aria-label", "December 2027");
+
+        const clearBtn = screen.getByRole("button", { name: "Clear" });
+        await user.click(clearBtn);
+        expect(onValueChange).toHaveBeenCalledWith(null);
+        expect(clearBtn).toHaveAttribute("data-empty");
+    });
+
+    it("supports controller and dismissible={false} with onDismissAttempt", async () => {
+        const user = userEvent.setup();
+        const controller = DatePicker.createCalendarController();
+        const onDismissAttempt = vi.fn();
+
+        render(
+            <DatePicker.Root
+                controller={controller}
+                defaultMonth="2026-10"
+                dismissible={false}
+                onDismissAttempt={onDismissAttempt}
+                open
+            >
+                <DatePicker.Input />
+                <DatePicker.Content>
+                    <DatePicker.Header />
+                    <DatePicker.Calendar />
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        await waitFor(() => {
+            expect(screen.getByRole("grid")).toBeInTheDocument();
+        });
+
+        act(() => {
+            controller.setValue("2026-12-25");
+            controller.setMonth("2026-12");
+        });
+
+        await waitFor(() => {
+            expect(screen.getByPlaceholderText("Select date")).toHaveValue("Dec 25, 2026");
+            expect(screen.getByRole("grid")).toHaveAttribute("aria-label", "December 2026");
+        });
+
+        await user.keyboard("{Escape}");
+        expect(onDismissAttempt).toHaveBeenCalled();
+        expect(screen.getByRole("grid")).toBeInTheDocument();
+    });
+
+    it("submits hidden ISO input and restores defaultValue on form reset", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <form data-testid="date-form">
+                <DatePicker.Root
+                    defaultValue={new Date(2026, 9, 16)}
+                    name="dueDate"
+                    required
+                >
+                    <DatePicker.Input />
+                    <DatePicker.Clear />
+                    <DatePicker.Content>
+                        <DatePicker.Header />
+                        <DatePicker.Calendar />
+                    </DatePicker.Content>
+                </DatePicker.Root>
+            </form>
+        );
+
+        const form = screen.getByTestId("date-form") as HTMLFormElement;
+        expect(new FormData(form).get("dueDate")).toBe("2026-10-16");
+
+        await user.click(screen.getByRole("button", { name: "Clear" }));
+        expect(new FormData(form).get("dueDate")).toBe("");
+        expect(form.checkValidity()).toBe(false);
+
+        act(() => {
+            form.reset();
+        });
+
+        await waitFor(() => {
+            expect(new FormData(form).get("dueDate")).toBe("2026-10-16");
+            expect(screen.getByPlaceholderText("Select date")).toHaveValue("Oct 16, 2026");
+        });
+    });
+
+    it("wires Field hint, error, invalid, required, and readOnly attributes", () => {
+        render(
+            <Field.Root
+                invalid
+                readOnly
+                required
+            >
+                <Field.Label>Due date</Field.Label>
+                <DatePicker.Root>
+                    <DatePicker.Input />
+                    <DatePicker.Content>
+                        <DatePicker.Header />
+                        <DatePicker.Calendar />
+                    </DatePicker.Content>
+                </DatePicker.Root>
+                <Field.Hint>Select a due date</Field.Hint>
+                <Field.Error>Date is required</Field.Error>
+            </Field.Root>
+        );
+
+        const input = screen.getByPlaceholderText("Select date");
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(input).toHaveAttribute("aria-required", "true");
+        expect(input).toHaveAttribute("data-readonly");
+        expect(input).toHaveAttribute("aria-describedby");
+    });
+
+    it("supports modular Control (DateInput, TodayButton) and Footer (CancelButton, ApplyButton)", async () => {
+        const user = userEvent.setup();
+        const onApply = vi.fn();
+        const onCancel = vi.fn();
+        const onValueChange = vi.fn();
+
+        render(
+            <DatePicker.Root
+                onApply={onApply}
+                onCancel={onCancel}
+                onValueChange={onValueChange}
+                open
+            >
+                <DatePicker.Input />
+                <DatePicker.Content>
+                    <DatePicker.Header>
+                        <DatePicker.Previous aria-label="Poprzedni miesiąc" />
+                        <DatePicker.Heading />
+                        <DatePicker.Next aria-label="Następny miesiąc" />
+                    </DatePicker.Header>
+                    <DatePicker.Control>
+                        <DatePicker.DateInput aria-label="Date input" />
+                        <DatePicker.TodayButton>Dzisiaj</DatePicker.TodayButton>
+                    </DatePicker.Control>
+                    <DatePicker.Calendar />
+                    <DatePicker.Footer>
+                        <DatePicker.CancelButton>Anuluj</DatePicker.CancelButton>
+                        <DatePicker.ApplyButton>Zastosuj</DatePicker.ApplyButton>
+                    </DatePicker.Footer>
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        await waitFor(() => {
+            expect(screen.getByRole("grid")).toBeInTheDocument();
+        });
+
+        expect(screen.getByRole("button", { name: "Poprzedni miesiąc" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Następny miesiąc" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Dzisiaj" }));
+        expect(onValueChange).toHaveBeenCalled();
+
+        await user.click(screen.getByRole("button", { name: "Zastosuj" }));
+        expect(onApply).toHaveBeenCalledTimes(1);
     });
 });

@@ -1,4 +1,4 @@
-import { Button, Popover } from "@/ui";
+import { Button, HStack, Popover, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useCallback, useRef, useState } from "react";
 
@@ -186,6 +186,84 @@ export function ReduceMotion() {
                 </Popover.Body>
                 <Popover.Footer>
                     <Button variant="primary">Delete</Button>
+                </Popover.Footer>
+            </Popover.Content>
+        </Popover.Root>
+    );
+}
+
+export function HoverPopover() {
+    return (
+        <Popover.Root
+            closeDelay={150}
+            delay={200}
+            hasArrow
+            openOnHover
+        >
+            <Popover.Trigger render={<Button variant="outline" />}>@kofi</Popover.Trigger>
+            <Popover.Content sideOffset={8}>
+                <Popover.Title>Kofi Mensah</Popover.Title>
+                <Popover.Description>Engineering manager, platform team.</Popover.Description>
+            </Popover.Content>
+        </Popover.Root>
+    );
+}
+
+export function ControllerPayload() {
+    type Member = { name: string; role: string };
+    const [controller] = useState(() => Popover.createPopoverController<Member>());
+    const members: Member[] = [
+        { name: "Ines Moreau", role: "Editor" },
+        { name: "Kofi Mensah", role: "Viewer" }
+    ];
+
+    return (
+        <VStack align="start">
+            <HStack>
+                {members.map((member) => (
+                    <Popover.Trigger
+                        controller={controller}
+                        key={member.name}
+                        payload={member}
+                        render={
+                            <Button
+                                size="sm"
+                                variant="outline"
+                            />
+                        }
+                    >
+                        Edit {member.name}
+                    </Popover.Trigger>
+                ))}
+            </HStack>
+            <Popover.Root controller={controller}>
+                <Popover.Content<Member>>
+                    {(state) => (
+                        <>
+                            <Popover.Title>{state.payload?.name}</Popover.Title>
+                            <Popover.Description>Role: {state.payload?.role}</Popover.Description>
+                            <Popover.Footer>
+                                <Popover.Close render={<Button size="sm" />}>Done</Popover.Close>
+                            </Popover.Footer>
+                        </>
+                    )}
+                </Popover.Content>
+            </Popover.Root>
+        </VStack>
+    );
+}
+
+export function SheetPresentation() {
+    return (
+        <Popover.Root presentation="sheet">
+            <Popover.Trigger render={<Button variant="primary" />}>Add Reminder</Popover.Trigger>
+            <Popover.Content>
+                <Popover.Title>New reminder</Popover.Title>
+                <Popover.Description>
+                    Presents as a swipeable sheet on mobile or when requested.
+                </Popover.Description>
+                <Popover.Footer>
+                    <Popover.Close render={<Button variant="primary" />}>Save</Popover.Close>
                 </Popover.Footer>
             </Popover.Content>
         </Popover.Root>

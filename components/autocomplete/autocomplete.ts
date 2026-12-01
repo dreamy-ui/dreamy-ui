@@ -31,7 +31,113 @@ export const autocomplete = defineSlotRecipe({
             display: "flex",
             flexDirection: "column",
             gap: "1.5",
-            position: "relative"
+            position: "relative",
+            "& [data-slot='combobox-label']": {
+                fontSize: "sm",
+                fontWeight: "medium",
+                color: "fg",
+                userSelect: "none",
+                _disabled: {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                }
+            },
+            "& [data-slot='combobox-chips']": {
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "1.5",
+                px: "2",
+                py: "1.5",
+                minH: "9",
+                borderWidth: "1px",
+                borderStyle: "solid",
+                borderColor: "{colors.border}",
+                borderRadius: "l2",
+                bg: "transparent",
+                "&:focus-within": {
+                    borderColor: "{colors.border.hover}"
+                },
+                "& [data-slot='control']": {
+                    flex: "1",
+                    minW: "24",
+                    width: "auto"
+                },
+                "& [data-slot='combobox-input']": {
+                    border: "none",
+                    bg: "transparent",
+                    boxShadow: "none",
+                    minH: "6",
+                    height: "6",
+                    px: "1",
+                    py: "0"
+                }
+            },
+            "& [data-slot='combobox-chip']": {
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "1",
+                px: "2",
+                py: "0.5",
+                fontSize: "xs",
+                fontWeight: "medium",
+                borderRadius: "l1",
+                bg: "alpha.100",
+                color: "fg",
+                userSelect: "none"
+            },
+            "& [data-slot='combobox-chip-remove']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: "fg.medium",
+                borderRadius: "full",
+                _hover: {
+                    color: "fg"
+                },
+                _disabled: {
+                    cursor: "not-allowed",
+                    opacity: 0.4
+                }
+            },
+            "& [data-slot='combobox-chips-overflow']": {
+                fontSize: "xs",
+                color: "fg.medium",
+                px: "1"
+            },
+            "& [data-slot='combobox-value-icon']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                color: "fg.medium"
+            },
+            "& [data-slot='combobox-trigger']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: "fg.medium",
+                _disabled: {
+                    cursor: "not-allowed",
+                    opacity: 0.4
+                }
+            },
+            "& [data-slot='combobox-clear']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: "fg.medium",
+                _hover: {
+                    color: "fg"
+                },
+                _disabled: {
+                    cursor: "not-allowed",
+                    opacity: 0.4
+                }
+            }
         },
         control: {
             position: "relative",
@@ -106,12 +212,125 @@ export const autocomplete = defineSlotRecipe({
             borderRadius: "l2!",
             width: "var(--anchor-width)",
             minW: "0",
-            backgroundColor: "bg",
+            backgroundColor: "bg.panel",
+            backdropFilter: "blur({blurs.base})",
             boxShadow: "md",
             borderWidth: "1px",
             borderStyle: "solid",
             borderColor: "{colors.border}",
-            transformOrigin: "var(--transform-origin, center)"
+            transformOrigin: "var(--transform-origin, center)",
+            "&[data-presentation='sheet']": {
+                width: "full",
+                maxW: "full",
+                maxH: "85vh",
+                borderRadius: "0 !important",
+                borderTopRadius: "l3 !important",
+                pt: "3",
+                pb: "calc(env(safe-area-inset-bottom, 0px) + 1rem)",
+                boxShadow: "lg"
+            },
+            "& [data-slot='combobox-list']": {
+                display: "flex",
+                flexDirection: "column",
+                overflowY: "auto",
+                flex: "1",
+                minH: "0"
+            },
+            "& [data-slot='combobox-group']": {
+                display: "flex",
+                flexDirection: "column"
+            },
+            "& [data-slot='combobox-group-label']": {
+                px: "2",
+                py: "1",
+                fontSize: "xs",
+                fontWeight: "semibold",
+                color: "fg.medium",
+                userSelect: "none"
+            },
+            "& [data-slot='combobox-separator']": {
+                my: "1",
+                height: "1px",
+                bg: "{colors.border}"
+            },
+            "& [data-slot='combobox-empty']": {
+                textAlign: "center",
+                fontSize: "sm",
+                color: "fg.medium",
+                "&[data-empty]": {
+                    py: "4",
+                    px: "2"
+                },
+                "&:not([data-empty])": {
+                    p: 0,
+                    m: 0,
+                    height: 0,
+                    minHeight: 0,
+                    overflow: "hidden",
+                    opacity: 0,
+                    pointerEvents: "none"
+                }
+            },
+            "& [data-slot='combobox-status']": {
+                px: "2.5",
+                py: "1.5",
+                borderTopWidth: "1px",
+                borderTopStyle: "solid",
+                borderTopColor: "{colors.border}",
+                fontSize: "xs",
+                color: "fg.medium"
+            },
+            "& [data-slot='combobox-select-all']": {
+                position: "relative",
+                userSelect: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "2",
+                px: "2",
+                py: "1.5",
+                borderRadius: "l1",
+                cursor: "pointer",
+                fontWeight: "medium",
+                outline: "none",
+                "&[data-highlighted]": {
+                    bg: "alpha.50"
+                },
+                _disabled: {
+                    pointerEvents: "none",
+                    opacity: 0.5
+                }
+            },
+            "& [data-slot='combobox-create']": {
+                position: "relative",
+                userSelect: "none",
+                display: "flex",
+                alignItems: "center",
+                gap: "2",
+                px: "2",
+                py: "1.5",
+                borderRadius: "l1",
+                cursor: "pointer",
+                fontSize: "sm",
+                color: "fg",
+                outline: "none",
+                "&[data-highlighted]": {
+                    bg: "alpha.50"
+                },
+                "&[data-pending]": {
+                    opacity: 0.7,
+                    cursor: "wait"
+                }
+            },
+            "& [data-slot='combobox-arrow']": {
+                width: "2.5",
+                height: "2.5",
+                bg: "bg.panel",
+                borderLeftWidth: "1px",
+                borderTopWidth: "1px",
+                borderColor: "{colors.border}",
+                transform: "rotate(45deg)"
+            }
         },
         item: {
             position: "relative",
@@ -125,6 +344,28 @@ export const autocomplete = defineSlotRecipe({
             textAlign: "start",
             width: "full",
             outline: "none",
+            "& [data-slot='combobox-item-text']": {
+                flex: "1",
+                minW: "0",
+                "& mark": {
+                    bg: "primary/20",
+                    color: "inherit",
+                    borderRadius: "xs",
+                    fontWeight: "semibold"
+                }
+            },
+            "& [data-slot='combobox-item-icon']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                color: "fg.medium",
+                "&[data-mirror]": {
+                    _rtl: {
+                        transform: "scaleX(-1)"
+                    }
+                }
+            },
             _hover: {
                 "&:not([data-selected])": {
                     bg: "alpha.50"
@@ -150,9 +391,20 @@ export const autocomplete = defineSlotRecipe({
             alignItems: "center",
             justifyContent: "center",
             color: "fg.medium",
-            py: "4",
-            px: "2",
-            textAlign: "center"
+            textAlign: "center",
+            "&[data-empty]": {
+                py: "4",
+                px: "2"
+            },
+            "&:not([data-empty])": {
+                p: 0,
+                m: 0,
+                height: 0,
+                minHeight: 0,
+                overflow: "hidden",
+                opacity: 0,
+                pointerEvents: "none"
+            }
         }
     },
     variants: {

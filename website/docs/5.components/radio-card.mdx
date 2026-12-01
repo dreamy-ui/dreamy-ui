@@ -215,7 +215,7 @@ Change the color scheme of the Radio card.
 
 ### Size
 
-Change the Radio card size.
+Change the Radio card size. `RadioCard.Root` also inherits `size` and `scheme` from a parent `RadioGroup` when unset.
 
 <Wrapper>
 	<RadioGroup full defaultValue="sm">
@@ -290,6 +290,68 @@ export function ControlledRadioCards() {
         </RadioGroup>
     );
 }
+```
+
+### Disabled & Read-Only
+
+Set `disabled` on `RadioGroup` or an individual `RadioCard.Root` to skip it during navigation and exclude it from submission. Set `readOnly` to keep cards focusable and submitted without allowing changes.
+
+<Wrapper>
+	<DisabledReadOnlyRadioCards />
+</Wrapper>
+
+```tsx
+<RadioGroup defaultValue="pro" full>
+	<Group full wrapped>
+		<RadioCard.Root full value="pro">
+			<RadioCard.Header>
+				<RadioCard.Title>Pro</RadioCard.Title>
+				<RadioCard.Radio />
+			</RadioCard.Header>
+		</RadioCard.Root>
+		<RadioCard.Root full value="enterprise" disabled>
+			<RadioCard.Header>
+				<RadioCard.Title>Enterprise</RadioCard.Title>
+				<RadioCard.Radio />
+			</RadioCard.Header>
+		</RadioCard.Root>
+	</Group>
+</RadioGroup>
+```
+
+### Form & Validation
+
+Wrap `RadioGroup` + `RadioCard.Root` inside a `<form>` or `Field.Root` with `name` and `required` for native `FormData` submission, constraint validation, and reset to `defaultValue`. Standalone cards also support `form`.
+
+<Wrapper>
+	<FormRadioCards />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+	<Field.Root required>
+		<Field.Label>Choose a plan</Field.Label>
+		<RadioGroup name="plan" defaultValue="pro" required>
+			<Group full wrapped>
+				<RadioCard.Root full value="starter">
+					<RadioCard.Header>
+						<RadioCard.Title>Starter</RadioCard.Title>
+						<RadioCard.Radio />
+					</RadioCard.Header>
+				</RadioCard.Root>
+				<RadioCard.Root full value="pro">
+					<RadioCard.Header>
+						<RadioCard.Title>Pro</RadioCard.Title>
+						<RadioCard.Radio />
+					</RadioCard.Header>
+				</RadioCard.Root>
+			</Group>
+		</RadioGroup>
+		<Field.Error match="valueMissing">Select a plan to continue.</Field.Error>
+	</Field.Root>
+	<Button type="submit">Continue</Button>
+	<Button type="reset">Reset</Button>
+</form>
 ```
 
 ### With icon
@@ -407,3 +469,40 @@ Omit `RadioCard.Radio` to hide the radio indicator.
 	</RadioCard.Header>
 </RadioCard.Root>
 ```
+
+## Styling & Data Attributes
+
+- `RadioCard.Root` (`[data-slot="root"]`):
+  - `data-checked`: Present when selected.
+  - `data-unchecked`: Present when not selected.
+  - `data-disabled`: Present when disabled.
+  - `data-readonly`: Present when read-only.
+  - `data-required`: Present when required.
+  - `data-invalid`: Present when `invalid` or inside an invalid `Field.Root`.
+  - `data-active`: Present while pressed.
+
+## API Reference
+
+| Prop (`RadioCard.Root`) | Type | Description |
+| --- | --- | --- |
+| `value` | `string` | Value submitted when selected |
+| `checked`, `defaultChecked`, `onCheckedChange` | `boolean` / callback | Standalone control outside `RadioGroup` |
+| `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive, validation, and styling states |
+| `name`, `form` | `string` | Standalone form participation |
+| `variant` | `"outline" \| "subtle"` | Card border/tint variant |
+| `radioVariant` | `"solid"` | Inner radio indicator variant |
+| `scheme`, `size` | Recipe variants | Inherited from `RadioGroup` when unset |
+
+Parts: `RadioCard.Root`, `RadioCard.Header`, `RadioCard.Title`, `RadioCard.Description`, `RadioCard.Radio`, `RadioCard.Label`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). `RadioCard.Root` renders a single `role="radio"` interactive element per card while `RadioCard.Radio` remains purely decorative (`aria-hidden="true"`).
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves focus to the checked card or first enabled card |
+| `ArrowUp` / `ArrowLeft` | Moves to and selects the previous enabled card |
+| `ArrowDown` / `ArrowRight` | Moves to and selects the next enabled card |
+| `Space` | Selects the focused card |
+| `Enter` | Submits the surrounding form |

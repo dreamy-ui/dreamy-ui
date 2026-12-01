@@ -13,7 +13,7 @@ bunx dreamy add pin-input
 
 ## Usage
 
-`PinInput` wraps [UI SDK OTPInput](https://ui-sdk.dev/docs/components/otp-input) so screen readers and mobile autofill see a single real input while rendering individual `PinInput.Field` slots.
+`PinInput` wraps [UI SDK OTPInput](https://ui-sdk.dev/docs/react/components/otp-input) so screen readers and mobile autofill see a single real input (`autocomplete="one-time-code"`) while rendering individual `PinInput.Field` slots.
 
 <Wrapper>
     <PinInput.Root aria-label="Verification code" defaultValue="123">
@@ -33,7 +33,11 @@ bunx dreamy add pin-input
 
 ### Controlled
 
-Use `value` and `onValueChange` to control the code, `onValueCommit` to react when every slot is filled, or `createOTPInputController` for imperative control.
+Use `value` and `onValueChange` to control the code, `onValueCommit` to react when every slot is filled, or `createOTPInputController` for imperative control. Call `details.cancel()` inside `onValueChange` to reject an update.
+
+<Wrapper>
+    <ControlledPinInput />
+</Wrapper>
 
 ```tsx
 function ControlledPinInput() {
@@ -160,7 +164,7 @@ Use `variant` on `PinInput.Root` (`outline`, `filled`, `flushed`, or `filledOutl
 
 ### Invalid & Disabled
 
-Pass `invalid` or `disabled` to `PinInput.Root` (or inherit them from `Field.Root`).
+Pass `invalid`, `disabled`, or `readOnly` to `PinInput.Root` (or inherit them from `Field.Root`).
 
 <Wrapper>
     <VStack w="full">
@@ -228,6 +232,25 @@ Use `mask` to hide characters visually, and `pattern` (`"digits"`, `"letters"`, 
 </VStack>
 ```
 
+### Alphanumeric & Custom Pattern
+
+Set `pattern="alphanumeric"` for recovery codes or pass a custom `RegExp` (such as `/[0-9A-F]/i`) with `inputMode="text"`.
+
+<Wrapper>
+    <PinInputPattern />
+</Wrapper>
+
+```tsx
+<PinInput.Root maxLength={6} pattern={/[0-9A-F]/i} inputMode="text">
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+</PinInput.Root>
+```
+
 ### Split Fields
 
 Group slots with `PinInput.Group` and `PinInput.Separator`.
@@ -263,3 +286,169 @@ Group slots with `PinInput.Group` and `PinInput.Separator`.
     </PinInput.Group>
 </PinInput.Root>
 ```
+
+### Validation
+
+Inside `Field.Root`, pass `invalid` for application/server errors and display `Field.Error` below the slots.
+
+<Wrapper>
+    <PinInputValidation />
+</Wrapper>
+
+```tsx
+<Field.Root invalid={invalid}>
+    <Field.Label>Verification code</Field.Label>
+    <PinInput.Root defaultValue="482913" onValueChange={() => setInvalid(false)}>
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+    </PinInput.Root>
+    <Field.Error>That code has expired. Request a new one.</Field.Error>
+</Field.Root>
+```
+
+### On Complete
+
+`onValueCommit` runs whenever a change fills every slot (typing, paste, autofill, or controller write).
+
+<Wrapper>
+    <PinInputCommit />
+</Wrapper>
+
+```tsx
+<PinInput.Root
+    onValueCommit={(value, details) => console.log(value, details.reason)}
+>
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+</PinInput.Root>
+```
+
+### Forms
+
+Set `name` and `required` to participate in native `<form>` submission and validation, and `form` to associate a pin input outside the `<form>` element.
+
+<Wrapper>
+    <PinInputForm />
+</Wrapper>
+
+```tsx
+<form id="verify-sign-in" onSubmit={handleSubmit}>
+    <Field.Root>
+        <Field.Label>Verification code</Field.Label>
+        <PinInput.Root name="code" required>
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+        </PinInput.Root>
+        <Field.Error />
+    </Field.Root>
+</form>
+```
+
+### Controller
+
+Create an imperative controller with `PinInput.createOTPInputController()` to read, fill, clear, or focus the input from anywhere.
+
+<Wrapper>
+    <PinInputController />
+</Wrapper>
+
+```tsx
+const [code] = useState(() => PinInput.createOTPInputController());
+
+<Button onClick={() => code.setValue("123456")}>Fill</Button>
+<Button onClick={() => code.clear()}>Clear</Button>
+<Button onClick={() => code.focus()}>Focus</Button>
+<PinInput.Root controller={code} aria-label="Verification code">
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+    <PinInput.Field />
+</PinInput.Root>
+```
+
+### Custom Slot Rendering
+
+Pass `render` or a state-function `children` `(state: OTPInputSlotState) => ReactNode` to `PinInput.Field` to customize slot display using `{ char, active, hasFakeCaret, index, focused, disabled }`.
+
+<Wrapper>
+    <PinInputCustomSlot />
+</Wrapper>
+
+```tsx
+<PinInput.Root defaultValue="42">
+    {[0, 1, 2, 3].map((index) => (
+        <PinInput.Field key={index}>
+            {(state) => (
+                <Text fontWeight={state.char ? "bold" : "normal"} opacity={state.char ? 1 : 0.4}>
+                    {state.char ?? "•"}
+                </Text>
+            )}
+        </PinInput.Field>
+    ))}
+</PinInput.Root>
+```
+
+## Styling & Data Attributes
+
+- `[data-slot="otp-input"]` (`PinInput.Root`) and `[data-slot="otp-input-group"]` (`PinInput.Group`):
+  - `data-complete`: Present while every slot is filled.
+  - `data-filled`: Present while the code holds any character.
+  - `data-disabled`: Present when disabled.
+  - `data-focused`: Present while the input has focus.
+  - `data-invalid`: Present on `PinInput.Root` and `PinInput.Field` when `invalid` or inside an invalid `Field.Root`.
+- `[data-slot="otp-input-slot"]` (`PinInput.Field`):
+  - `data-filled`: Present while the slot holds a character.
+  - `data-disabled`: Present when disabled.
+  - `data-active`: Present on the active slot while focused.
+  - `data-fake-caret`: Present on the active empty slot (animates blinking caret unless `prefers-reduced-motion: reduce`).
+- `[data-slot="otp-input-separator"]` (`PinInput.Separator`):
+  - `data-disabled`: Present when disabled.
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string` | Controlled or initial code |
+| `onValueChange` | `(value: string, details: ChangeDetails<OTPInputValueChangeReason>) => void` | Runs when the code changes; `details.cancel()` reverts |
+| `onValueCommit` | `(value: string, details: CommitDetails<OTPInputValueChangeReason>) => void` | Runs when a change fills every slot |
+| `maxLength` | `number` | Number of characters (auto-inferred from `PinInput.Field` count when omitted) |
+| `pattern` | `"digits" \| "letters" \| "alphanumeric" \| RegExp` | Accepted characters (defaults to `"digits"`) |
+| `inputMode` | `"decimal" \| "none" \| "numeric" \| "tel" \| "text"` | Virtual keyboard hint |
+| `textAlign` | `"start" \| "center" \| "end"` | Native input caret alignment |
+| `autoComplete` | `string` | Defaults to `"one-time-code"` |
+| `mask` | `boolean` | Visually masks characters with `•` |
+| `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive and validation states |
+| `name`, `form` | `string` | Native form participation |
+| `controller` | `OTPInputController` | Imperative controller from `createOTPInputController()` |
+| `size`, `variant` | Recipe variants | Slot size (`sm`–`2xl`) and visual variant |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Controller methods: `getValue()`, `setValue(value, options?)`, `clear(options?)`, `focus()`.
+Change `details.reason` values: `input-change`, `paste`, `undo`, `redo`, `reset`, `restore`, `imperative`.
+Re-exported types: `OTPInputController`, `OTPInputPattern`, `OTPInputValueChangeReason`, `OTPInputSlotState`, `OTPInputState`, `OTPInputChangeOptions`.
+
+## Accessibility & Keyboard
+
+Screen readers encounter a single native `<input>` with the full code (`autocomplete="one-time-code"`), while visual slots, groups, and separators are hidden from assistive technologies.
+
+| Key | Action |
+| --- | --- |
+| `ArrowLeft` / `ArrowRight` | Move selection between slots |
+| `Home` / `End` | Jump to the start or end of the code |
+| `Backspace` | Delete the selected or previous character |
+| `Cmd/Ctrl + V` | Paste a code (separators such as `-` are stripped automatically) |
+| `Cmd/Ctrl + Z` | Undo changes |

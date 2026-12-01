@@ -1,6 +1,16 @@
-import type { CheckedState } from "@ui-sdk/react/checkbox";
 import { assertType } from "vitest";
-import type { CheckboxGroupProps, CheckboxProps } from "./index";
+import type {
+    CheckboxCheckedChangeReason,
+    CheckboxController,
+    CheckboxGroupController,
+    CheckboxGroupProps,
+    CheckboxGroupState,
+    CheckboxGroupValueChangeReason,
+    CheckboxProps,
+    CheckboxState,
+    CheckedState
+} from "./index";
+import { createCheckboxController, createCheckboxGroupController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 
@@ -95,5 +105,15 @@ assertType<CheckboxGroupProps>({
     name: "terms",
     variant: "outline",
     size: "sm",
-    scheme: "primary"
+    scheme: "primary",
+    render: (props, _state: CheckboxGroupState) => <div {...props} />
 });
+
+const _cbCtrl: CheckboxController = createCheckboxController();
+const _grpCtrl: CheckboxGroupController<string> = createCheckboxGroupController();
+assertType<CheckboxCheckedChangeReason>("press");
+assertType<CheckboxGroupValueChangeReason>("item-press");
+assertType<CheckboxProps>({
+    render: (props, _state: CheckboxState) => <button {...props} />
+});
+void (_cbCtrl && _grpCtrl);

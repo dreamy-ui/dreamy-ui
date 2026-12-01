@@ -72,10 +72,12 @@ export function useUiSdkMotion(options: UseUiSdkMotionOptions): UiSdkMotionContr
 
     const elementsRef = useRef(new Map<string, HTMLElement>());
     const gatesRef = useRef(new Map<string, Animation>());
+    const pendingDetachRef = useRef(new Set<string>());
     const isClosingRef = useRef(false);
 
     const cancelExit = useCallback(() => {
         isClosingRef.current = false;
+        pendingDetachRef.current.clear();
         for (const gate of gatesRef.current.values()) {
             try {
                 gate.cancel();
@@ -92,7 +94,7 @@ export function useUiSdkMotion(options: UseUiSdkMotionOptions): UiSdkMotionContr
             return;
         }
         for (const [key, el] of elementsRef.current.entries()) {
-            if (!el.isConnected || el.hasAttribute("data-instant")) {
+            if (!el.isConnected) {
                 continue;
             }
             const existing = gatesRef.current.get(key);
@@ -113,19 +115,27 @@ export function useUiSdkMotion(options: UseUiSdkMotionOptions): UiSdkMotionContr
 
     const register = useCallback((key: string, el: HTMLElement | null) => {
         if (el) {
+            pendingDetachRef.current.delete(key);
             elementsRef.current.set(key, el);
             return;
         }
-        elementsRef.current.delete(key);
-        const gate = gatesRef.current.get(key);
-        if (gate) {
-            try {
-                gate.cancel();
-            } catch {
-                // ignore
+        pendingDetachRef.current.add(key);
+        queueMicrotask(() => {
+            if (!pendingDetachRef.current.has(key)) {
+                return;
             }
-            gatesRef.current.delete(key);
-        }
+            pendingDetachRef.current.delete(key);
+            elementsRef.current.delete(key);
+            const gate = gatesRef.current.get(key);
+            if (gate) {
+                try {
+                    gate.cancel();
+                } catch {
+                    // ignore
+                }
+                gatesRef.current.delete(key);
+            }
+        });
     }, []);
 
     const notifyAnimationComplete = useCallback((key: string) => {

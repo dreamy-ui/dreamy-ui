@@ -46,6 +46,26 @@ export const modal = defineSlotRecipe({
             outline: "none",
             "&[data-scroll-behavior='outside']": {
                 overflowY: "auto"
+            },
+            "&[data-presentation='sheet']": {
+                "--sheet-backdrop": "rgba(0, 0, 0, 0.4)",
+                position: "relative",
+                inset: "auto",
+                margin: 0,
+                width: "100%",
+                maxWidth: "100%",
+                borderBottomLeftRadius: 0,
+                borderBottomRightRadius: 0,
+                maxHeight: "calc(100dvh - 2rem)"
+            },
+            "&[data-nested-open]": {
+                scale: "calc(1 - var(--dialog-stack, 0) * 0.04)",
+                filter: "brightness(0.92)",
+                transition: "scale 0.2s ease, filter 0.2s ease"
+            },
+            "& [data-slot='dialog-close'][data-pending]": {
+                opacity: 0.7,
+                cursor: "wait"
             }
         },
         header: {
@@ -78,7 +98,11 @@ export const modal = defineSlotRecipe({
         close: {
             position: "absolute",
             top: 2,
-            right: 2
+            right: 2,
+            "&[data-pending]": {
+                opacity: 0.7,
+                cursor: "wait"
+            }
         }
     },
     variants: {

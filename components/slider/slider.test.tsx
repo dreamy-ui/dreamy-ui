@@ -297,4 +297,24 @@ describe("Slider", () => {
         expect(screen.getByText("60%")).toBeInTheDocument();
         expect(screen.getByTestId("thumb-badge")).toHaveTextContent("60");
     });
+
+    it("renders Thumb inside slider track so 0%-100% stays within track bounds", () => {
+        const { container } = render(
+            <Slider.Root
+                aria-label="Volume"
+                defaultValue={50}
+            >
+                <Slider.Track>
+                    <Slider.FilledTrack />
+                    <Slider.Thumb />
+                </Slider.Track>
+            </Slider.Root>
+        );
+
+        const track = container.querySelector('[data-slot="slider-track"]');
+        const thumb = container.querySelector('[data-slot="slider-thumb"]');
+        expect(track).toBeTruthy();
+        expect(thumb).toBeTruthy();
+        expect(track?.contains(thumb)).toBe(true);
+    });
 });

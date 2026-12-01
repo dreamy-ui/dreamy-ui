@@ -1,4 +1,4 @@
-import { Button, Modal } from "@/ui";
+import { Button, HStack, Modal, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -193,5 +193,109 @@ export function Placement() {
                 </Modal.Content>
             </Modal.Root>
         </>
+    );
+}
+
+export function ControllerPayload() {
+    type Invoice = { id: string; customer: string; amount: string };
+    const [controller] = useState(() => Modal.createDialogController<Invoice, "send">());
+    const invoices: Invoice[] = [
+        { id: "INV-001", customer: "Acme", amount: "$250.00" },
+        { id: "INV-002", customer: "Globex", amount: "$150.00" }
+    ];
+
+    return (
+        <VStack align="start">
+            <HStack>
+                {invoices.map((invoice) => (
+                    <Modal.Trigger
+                        controller={controller}
+                        key={invoice.id}
+                        payload={invoice}
+                        render={<Button variant="outline" />}
+                    >
+                        Remind {invoice.customer}
+                    </Modal.Trigger>
+                ))}
+            </HStack>
+            <Modal.Root controller={controller}>
+                <Modal.Overlay />
+                <Modal.Content<Invoice>>
+                    {(state) => (
+                        <>
+                            <Modal.Header>Remind {state.payload?.customer}</Modal.Header>
+                            <Modal.CloseButton />
+                            <Modal.Body>
+                                <Text>
+                                    {state.payload?.id} for {state.payload?.amount} is due.
+                                </Text>
+                            </Modal.Body>
+                            <Modal.Footer>
+                                <Modal.Close render={<Button variant="ghost" />}>Cancel</Modal.Close>
+                                <Modal.Close
+                                    render={<Button variant="primary" />}
+                                    value="send"
+                                >
+                                    Send reminder
+                                </Modal.Close>
+                            </Modal.Footer>
+                        </>
+                    )}
+                </Modal.Content>
+            </Modal.Root>
+        </VStack>
+    );
+}
+
+export function SheetPresentation() {
+    return (
+        <Modal.Root presentation="sheet">
+            <Modal.Trigger render={<Button variant="primary" />}>Open as Sheet</Modal.Trigger>
+            <Modal.Overlay />
+            <Modal.Content>
+                <Modal.Header>Edit profile</Modal.Header>
+                <Modal.CloseButton />
+                <Modal.Body>
+                    <Text>Presents as a bottom sheet that can be swiped down.</Text>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Modal.Close render={<Button variant="primary" />}>Done</Modal.Close>
+                </Modal.Footer>
+            </Modal.Content>
+        </Modal.Root>
+    );
+}
+
+export function NestedDialogs() {
+    return (
+        <Modal.Root>
+            <Modal.Trigger render={<Button variant="primary" />}>Account</Modal.Trigger>
+            <Modal.Overlay />
+            <Modal.Content>
+                <Modal.Header>Account</Modal.Header>
+                <Modal.CloseButton />
+                <Modal.Body>
+                    <Modal.Root>
+                        <Modal.Trigger render={<Button variant="outline" />}>
+                            Change Password
+                        </Modal.Trigger>
+                        <Modal.Overlay />
+                        <Modal.Content>
+                            <Modal.Header>Change Password</Modal.Header>
+                            <Modal.CloseButton />
+                            <Modal.Body>Enter a new password.</Modal.Body>
+                            <Modal.Footer>
+                                <Modal.Close render={<Button variant="primary" />}>
+                                    Update
+                                </Modal.Close>
+                            </Modal.Footer>
+                        </Modal.Content>
+                    </Modal.Root>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Modal.Close render={<Button variant="primary" />}>Done</Modal.Close>
+                </Modal.Footer>
+            </Modal.Content>
+        </Modal.Root>
     );
 }
