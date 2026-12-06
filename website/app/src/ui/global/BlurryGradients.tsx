@@ -1,14 +1,33 @@
 import { Box } from "@/ui";
+import { useLocation } from "react-router";
 import useScroll from "~/src/hooks/useScroll";
 
 export default function BlurryGradients() {
-    const { scrollYProgress } = useScroll();
+    const { scrollY, scrollYProgress } = useScroll();
+    const { pathname } = useLocation();
+    const isLanding = pathname === "/";
+
+    const opacity = (() => {
+        if (!isLanding) return 1;
+        if (typeof window === "undefined") return 0;
+
+        const heroEnd = Math.min(820, window.innerHeight * 0.85);
+        const fadeStart = heroEnd * 0.65;
+        const fadeRange = heroEnd * 0.4;
+
+        return Math.min(1, Math.max(0, (scrollY - fadeStart) / fadeRange));
+    })();
 
     return (
         <Box
             inset={0}
             overflow={"hidden"}
+            pointerEvents={"none"}
             pos={"fixed"}
+            style={{
+                opacity,
+                transition: "opacity 0.2s ease-out"
+            }}
             zIndex={-10}
         >
             <Box

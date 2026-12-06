@@ -328,4 +328,98 @@ describe("RangeSlider", () => {
         expect(track?.contains(thumbs[0])).toBe(true);
         expect(track?.contains(thumbs[1])).toBe(true);
     });
+
+    it("reaches 0% and 100% when grabbing either thumb off-center", async () => {
+        const originalSetPointerCapture = Element.prototype.setPointerCapture;
+        const originalReleasePointerCapture = Element.prototype.releasePointerCapture;
+        const originalHasPointerCapture = Element.prototype.hasPointerCapture;
+        Element.prototype.setPointerCapture = () => {};
+        Element.prototype.releasePointerCapture = () => {};
+        Element.prototype.hasPointerCapture = () => false;
+
+        try {
+            const onValueChange = vi.fn();
+            const { container } = render(
+                <RangeSlider.Root
+                    aria-label={["Minimum", "Maximum"]}
+                    defaultValue={[20, 80]}
+                    onValueChange={onValueChange}
+                >
+                    <RangeSlider.Track>
+                        <RangeSlider.FilledTrack />
+                        <RangeSlider.Thumb index={0} />
+                        <RangeSlider.Thumb index={1} />
+                    </RangeSlider.Track>
+                </RangeSlider.Root>
+            );
+
+            const control = container.querySelector('[data-slot="slider-control"]') as HTMLElement;
+            const track = container.querySelector('[data-slot="slider-track"]') as HTMLElement;
+            const thumbs = container.querySelectorAll('[data-slot="slider-thumb"]');
+            const minThumbEl = thumbs[0] as HTMLElement;
+            const maxThumbEl = thumbs[1] as HTMLElement;
+            const minInput = screen.getByRole("slider", { name: "Minimum" }) as HTMLInputElement;
+            const maxInput = screen.getByRole("slider", { name: "Maximum" }) as HTMLInputElement;
+
+            // track 11..309 (width 298); 20% -> center 70.6; 80% -> center 249.4
+            control.getBoundingClientRect = () =>
+                ({ left: 0, right: 320, width: 320, top: 0, bottom: 16, height: 16, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+            track.getBoundingClientRect = () =>
+                ({ left: 11, right: 309, width: 298, top: 0, bottom: 16, height: 16, x: 11, y: 0, toJSON: () => ({}) }) as DOMRect;
+            minThumbEl.getBoundingClientRect = () =>
+                ({ left: 59.6, right: 81.6, width: 22, top: -3, bottom: 19, height: 22, x: 59.6, y: -3, toJSON: () => ({}) }) as DOMRect;
+            maxThumbEl.getBoundingClientRect = () =>
+                ({ left: 238.4, right: 260.4, width: 22, top: -3, bottom: 19, height: 22, x: 238.4, y: -3, toJSON: () => ({}) }) as DOMRect;
+
+            const dispatchPointer = (
+                target: EventTarget,
+                type: string,
+                clientX: number,
+                pointerId: number
+            ) => {
+                const ev = new MouseEvent(type, {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX,
+                    clientY: 8,
+                    button: 0,
+                    buttons: type === "pointerup" ? 0 : 1
+                });
+                Object.defineProperty(ev, "pointerId", { value: pointerId });
+                Object.defineProperty(ev, "isPrimary", { value: true });
+                Object.defineProperty(ev, "pointerType", { value: "mouse" });
+                act(() => {
+                    target.dispatchEvent(ev);
+                });
+            };
+
+            // Grab left edge of min thumb (-9px from 70.6 = 61.6) and drag to left edge (2) -> 0
+            dispatchPointer(minThumbEl, "pointerdown", 61.6, 1);
+            expect(minInput).toHaveValue("20");
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            dispatchPointer(control, "pointermove", 2, 1);
+            await waitFor(() => {
+                expect(minInput).toHaveValue("0");
+            });
+            dispatchPointer(window, "pointerup", 2, 1);
+
+            onValueChange.mockClear();
+
+            // Grab right edge of max thumb (+9px from 249.4 = 258.4) and drag to right edge (318) -> 100
+            dispatchPointer(maxThumbEl, "pointerdown", 258.4, 2);
+            expect(maxInput).toHaveValue("80");
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            dispatchPointer(control, "pointermove", 318, 2);
+            await waitFor(() => {
+                expect(maxInput).toHaveValue("100");
+            });
+            dispatchPointer(window, "pointerup", 318, 2);
+        } finally {
+            Element.prototype.setPointerCapture = originalSetPointerCapture;
+            Element.prototype.releasePointerCapture = originalReleasePointerCapture;
+            Element.prototype.hasPointerCapture = originalHasPointerCapture;
+        }
+    });
 });

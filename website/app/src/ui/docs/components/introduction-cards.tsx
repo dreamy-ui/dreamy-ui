@@ -3,7 +3,7 @@ import type { ElementType } from "react";
 import { useState } from "react";
 import { BiSolidComponent } from "react-icons/bi";
 import { HiColorSwatch } from "react-icons/hi";
-import { LuBot, LuChevronRight, LuTerminal } from "react-icons/lu";
+import { LuBot, LuChevronRight, LuLayers, LuSparkles, LuTerminal } from "react-icons/lu";
 import { Link } from "~/src/ui/global/Link";
 
 interface GuideCardItem {
@@ -17,29 +17,42 @@ interface GuideCardItem {
 const cards: GuideCardItem[] = [
     {
         title: "Installation",
-        description: "Set up Dreamy UI in minutes with the CLI or follow the manual install guide.",
+        description: "Set up Dreamy UI in under two minutes with the CLI or follow a framework guide.",
         href: "/docs/guide/installation",
         icon: LuTerminal,
         scheme: "success"
     },
     {
-        title: "AI Agents",
-        description:
-            "Connect LLMs, MCP servers, and skills so your agents can build with Dreamy UI.",
-        href: "/docs/ai-agents/llms",
-        icon: LuBot,
-        scheme: "primary"
+        title: "Styling & Utilities",
+        description: "Learn boolean style props, polymorphic rendering (as / asChild), and layout shortcuts.",
+        href: "/docs/guide/styling",
+        icon: LuSparkles,
+        scheme: "secondary"
     },
     {
-        title: "Theming",
-        description: "Customize tokens, recipes, and fonts to match your brand with Panda CSS.",
+        title: "Theming & Tokens",
+        description: "Customize semantic tokens, OKLCH color generation, fonts, and component recipes.",
         href: "/docs/theming/customization",
         icon: HiColorSwatch,
         scheme: "info"
     },
     {
+        title: "Frameworks",
+        description: "SSR-ready setup guides for Next.js, React Router v7, TanStack Start, and Vite.",
+        href: "/docs/frameworks/next.js",
+        icon: LuLayers,
+        scheme: "primary"
+    },
+    {
+        title: "AI Agents & MCP",
+        description: "Connect MCP servers, Agent Skills, and /llms.txt so coding agents write accurate UI.",
+        href: "/docs/ai-agents/mcp-server",
+        icon: LuBot,
+        scheme: "primary"
+    },
+    {
         title: "Components",
-        description: "Browse 60+ accessible, production-ready components with live examples.",
+        description: "Browse 60+ accessible, motion-ready components with interactive examples.",
         href: "/docs/components/accordion",
         icon: BiSolidComponent,
         scheme: "warning"

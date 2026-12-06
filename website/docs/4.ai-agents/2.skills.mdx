@@ -1,0 +1,35 @@
+---
+title: Agent Skills
+description: Install official Dreamy UI agent skills so coding assistants follow semantic tokens, composition rules, and Panda CSS conventions.
+---
+
+Agent skills are portable instruction packages that teach AI coding assistants (Cursor, Claude Code, Codex, Antigravity, Windsurf) how to write idiomatic Dreamy UI code without polluting your main prompt rules.
+
+## Installation
+
+Install all three official Dreamy UI skills with the CLI:
+
+```bash
+npx @dreamy-ui/cli add-skill
+```
+
+Or install directly via the `skills` CLI:
+
+```bash
+npx skills add dreamy-ui/dreamy-ui --skill dreamy-ui --skill dreamy-ui-frontend --skill dreamy-ui-theming
+```
+
+## Included Skills
+
+<ApiTable
+	headers={["Skill", "Scope"]}
+	rows={[
+		["dreamy-ui", "When to reach for Dreamy UI, library defaults, and Dreamy UI MCP + Panda CSS MCP workflow"],
+		["dreamy-ui-frontend", "Component imports (@/ui), JSX style props, semantic tokens, fallback composition, and cva recipes"],
+		["dreamy-ui-theming", "panda.config.ts setup, createDreamyPresets(), OKLCH colorTuning, fonts, and Motion customization"]
+	]}
+/>
+
+<Callout status="tip" title="Best paired with MCP">
+	Skills teach your assistant *how* Dreamy UI works; the [MCP Server](/docs/ai-agents/mcp-server) gives it *live* component props, variants, and examples so zero prop names are hallucinated.
+</Callout>

@@ -1,0 +1,141 @@
+---
+title: Vite
+description: Install and configure Dreamy UI in a Vite React application with Panda CSS PostCSS.
+---
+
+## Quick Start (Recommended)
+
+Run the automated CLI in your Vite project root:
+
+```bash
+npx @dreamy-ui/cli init
+```
+
+<Callout status="tip" title="What init configures for Vite">
+	Detects `vite.config.*`, registers `@pandacss/dev/postcss`, adds Panda CSS `@layer` rules to `src/index.css`, configures `@/ui` in `tsconfig.json`, and wraps `src/main.tsx` with `DreamyProvider`.
+</Callout>
+
+## Manual Installation
+
+<Steps>
+	<Step title="Install dependencies">
+		```bash
+		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
+		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		```
+	</Step>
+
+	<Step title="Configure Vite PostCSS">
+		Add `@pandacss/dev/postcss` to `vite.config.ts`:
+
+		```ts title="vite.config.ts"
+		import pandacss from "@pandacss/dev/postcss";
+		import react from "@vitejs/plugin-react";
+		import { defineConfig } from "vite";
+
+		export default defineConfig({
+			css: {
+				postcss: {
+					plugins: [pandacss]
+				}
+			},
+			plugins: [react()]
+		});
+		```
+	</Step>
+
+	<Step title="Add starter components & configure Panda CSS">
+		```bash
+		npx @dreamy-ui/cli add button flex text heading
+		```
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+		import { patterns } from "./components/patterns";
+		import { recipes as recipeDefinitions } from "./components/recipes";
+
+		const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
+
+		export default defineConfig({
+			preflight: true,
+			jsxFramework: "react",
+			jsxStyleProps: "all",
+			jsxFactory: "dreamy",
+			include: ["./src/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+			presets: createDreamyPresets(),
+			plugins: [dreamyPlugin()],
+			patterns: {
+				extend: patterns
+			},
+			theme: {
+				extend: {
+					recipes,
+					slotRecipes
+				}
+			}
+		});
+		```
+	</Step>
+
+	<Step title="Set up CSS layers & TypeScript">
+		Add Panda layers to `src/index.css` (and import it in `src/main.tsx`):
+
+		```css title="src/index.css"
+		@layer reset, base, tokens, recipes, utilities;
+		```
+
+		```json title="tsconfig.json"
+		{
+			"compilerOptions": {
+				"paths": {
+					"@/ui": ["./components/ui"]
+				}
+			},
+			"include": ["src", "styled-system/**/*"]
+		}
+		```
+	</Step>
+
+	<Step title="Wrap your app in DreamyProvider">
+		```tsx title="src/components/dreamy-provider.tsx"
+		import { DreamyProvider as BaseDreamyProvider } from "@dreamy-ui/react";
+		import { domMax } from "motion/react";
+
+		export function DreamyProvider({ children }: { children: React.ReactNode }) {
+			return (
+				<BaseDreamyProvider colorMode={undefined} motionFeatures={domMax}>
+					{children}
+				</BaseDreamyProvider>
+			);
+		}
+		```
+
+		```tsx title="src/main.tsx"
+		import ReactDOM from "react-dom/client";
+		import App from "./App";
+		import { DreamyProvider } from "./components/dreamy-provider";
+		import "./index.css";
+
+		ReactDOM.createRoot(document.getElementById("root")!).render(
+			<DreamyProvider>
+				<App />
+			</DreamyProvider>
+		);
+		```
+	</Step>
+
+	<Step title="Run codegen & start building">
+		```bash
+		npx panda codegen
+		```
+
+		```tsx title="src/App.tsx"
+		import { Button } from "@/ui";
+
+		export default function App() {
+			return <Button variant="primary">Hello Vite</Button>;
+		}
+		```
+	</Step>
+</Steps>

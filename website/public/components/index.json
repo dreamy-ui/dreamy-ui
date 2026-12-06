@@ -5,7 +5,7 @@
     "file": "accordion.tsx",
     "component": "Accordion",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./icon",
@@ -56,7 +56,7 @@
     "component": "Autocomplete",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk",
+      "@ui-sdk/react",
       "@tanstack/react-virtual"
     ],
     "fileDependencies": [
@@ -78,7 +78,7 @@
     "file": "avatar.tsx",
     "component": "Avatar",
     "npmDependencies": [
-      "@ui-sdk",
+      "@ui-sdk/react",
       "@ui-sdk/core"
     ],
     "fileDependencies": [
@@ -134,7 +134,7 @@
     "file": "button.tsx",
     "component": "Button",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./ripple",
@@ -167,7 +167,7 @@
     "component": "Checkbox",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./flex"
@@ -188,7 +188,7 @@
     "component": "CheckboxCard",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./checkbox"
@@ -218,7 +218,7 @@
     "component": "DatePicker",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk",
+      "@ui-sdk/react",
       "dayjs"
     ],
     "fileDependencies": [
@@ -246,7 +246,7 @@
     "component": "DateRangePicker",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk",
+      "@ui-sdk/react",
       "dayjs"
     ],
     "fileDependencies": [
@@ -296,7 +296,7 @@
     "file": "drawer.tsx",
     "component": "Drawer",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./close-button",
@@ -341,7 +341,7 @@
     "file": "field.tsx",
     "component": "Field",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./icon"
@@ -371,7 +371,7 @@
     "file": "file-upload.tsx",
     "component": "FileUpload",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -442,7 +442,7 @@
     "file": "hover-card.tsx",
     "component": "HoverCard",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./heading",
@@ -502,7 +502,7 @@
     "file": "input.tsx",
     "component": "Input",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -557,7 +557,7 @@
     "file": "menu.tsx",
     "component": "Menu",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./kbd",
@@ -576,7 +576,7 @@
     "file": "modal.tsx",
     "component": "Modal",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./close-button",
@@ -609,7 +609,7 @@
     "file": "pagination.tsx",
     "component": "Pagination",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./icon"
@@ -627,7 +627,7 @@
     "file": "pin-input.tsx",
     "component": "PinInput",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -642,7 +642,7 @@
     "file": "popover.tsx",
     "component": "Popover",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./close-button",
@@ -664,7 +664,7 @@
     "file": "progress.tsx",
     "component": "Progress",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -679,7 +679,7 @@
     "file": "progress-circular.tsx",
     "component": "ProgressCircular",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -695,7 +695,7 @@
     "component": "Radio",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./flex"
@@ -713,7 +713,7 @@
     "component": "RadioCard",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./radio"
@@ -730,7 +730,7 @@
     "file": "range-slider.tsx",
     "component": "RangeSlider",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./box"
@@ -760,7 +760,7 @@
     "component": "Select",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk",
+      "@ui-sdk/react",
       "@tanstack/react-virtual"
     ],
     "fileDependencies": [
@@ -793,7 +793,7 @@
     "file": "slider.tsx",
     "component": "Slider",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./box"
@@ -879,7 +879,7 @@
     "file": "stepper.tsx",
     "component": "Stepper",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -894,7 +894,7 @@
     "file": "switch.tsx",
     "component": "Switch",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -922,7 +922,7 @@
     "file": "tabs.tsx",
     "component": "Tabs",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./motion"
@@ -952,7 +952,7 @@
     "file": "textarea.tsx",
     "component": "Textarea",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": true,
@@ -981,7 +981,7 @@
     "component": "TimeInput",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./popover"
@@ -998,7 +998,7 @@
     "file": "toast.tsx",
     "component": "Toast",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./alert",
@@ -1019,7 +1019,7 @@
     "file": "toast-provider.tsx",
     "component": "ToastProvider",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./toast"
@@ -1033,7 +1033,7 @@
     "file": "tooltip.tsx",
     "component": "Tooltip",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./motion",
@@ -1102,7 +1102,7 @@
     "file": "date-adapters.ts",
     "component": "DateAdapters",
     "npmDependencies": [
-      "@ui-sdk",
+      "@ui-sdk/react",
       "dayjs"
     ],
     "fileDependencies": [],
@@ -1116,7 +1116,7 @@
     "component": "DatePickerUiContext",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": false,
@@ -1128,7 +1128,7 @@
     "file": "ui-sdk-calendar.tsx",
     "component": "UiSdkCalendar",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./box",
@@ -1166,7 +1166,7 @@
     "file": "map-positioning.ts",
     "component": "MapPositioning",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": false,
@@ -1178,7 +1178,7 @@
     "file": "popover-ui-context.tsx",
     "component": "PopoverUiContext",
     "npmDependencies": [
-      "@ui-sdk"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [],
     "hasRecipe": false,

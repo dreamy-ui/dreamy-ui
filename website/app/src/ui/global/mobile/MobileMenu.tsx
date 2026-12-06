@@ -29,6 +29,10 @@ const routes: Route[] = [
         link: "/docs"
     },
     {
+        name: "Theme Builder",
+        link: "/theme-builder"
+    },
+    {
         name: "Github",
         link: `https://github.com/${import.meta.env.VITE_SOURCE_REPO}`,
         isExternal: true

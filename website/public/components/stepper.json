@@ -1,7 +1,7 @@
 {
   "type": "component",
   "npmDependencies": [
-    "@ui-sdk"
+    "@ui-sdk/react"
   ],
   "fileDependencies": [],
   "id": "stepper",

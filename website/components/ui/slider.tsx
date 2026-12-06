@@ -15,7 +15,7 @@ import {
     type SliderValueCommitDetails,
     type SliderValueState
 } from "@ui-sdk/react/slider";
-import { dataAttr, useFieldProps } from "@dreamy-ui/react";
+import { dataAttr, useFieldProps, useSliderThumbDrag } from "@dreamy-ui/react";
 import { type CSSProperties, Children, createContext, isValidElement, useContext } from "react";
 import { css, cx } from "styled-system/css";
 import { type HTMLDreamyProps, createStyleContext, splitCssProps } from "styled-system/jsx";
@@ -239,14 +239,16 @@ const TrackBar = withContext(UiSdkSliderTrack, "track");
  * and pointer hit-testing always match the visible track.
  */
 export const Track = withContext(function Component(props: SliderTrackProps) {
-    const { children, className, style, ...rest } = props;
+    const { children, className, style, ref, ...rest } = props;
     const { trackChildren, thumbs } = splitTrackChildren(children as React.ReactNode);
     const [cssProps, domProps] = splitCssProps(rest);
+    const controlRef = useSliderThumbDrag(ref);
 
     return (
         <UiSdkSliderControl
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkSliderControl>)}
             className={cx(className as string | undefined, css(cssProps))}
+            ref={controlRef}
             style={style as CSSProperties | undefined}
         >
             <TrackBar>

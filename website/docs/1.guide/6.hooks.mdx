@@ -1,0 +1,299 @@
+---
+title: Hooks
+description: Utility, state, DOM, theme, and SSR-safe hooks exported by @dreamy-ui/react.
+source: /packages/react/src/hooks/index.ts
+---
+
+All Dreamy UI hooks are exported directly from `@dreamy-ui/react`:
+
+```tsx
+import {
+	useActionKey,
+	useCanUseDOM,
+	useClipboard,
+	useColorMode,
+	useControllable,
+	useControllableState,
+	useEventListener,
+	useFocusRing,
+	useReducedMotion,
+	useSafeLayoutEffect,
+	useSteps,
+	useUpdateEffect
+} from "@dreamy-ui/react";
+```
+
+## State & Control
+
+### `useControllable`
+
+Manage open, close, and toggle disclosure state in either controlled or uncontrolled mode, complete with `getButtonProps` and `getDisclosureProps` ARIA helpers.
+
+<Wrapper>
+	<UseControllable />
+</Wrapper>
+
+```tsx
+import { useControllable } from "@dreamy-ui/react";
+import { Button, Flex, Text } from "@/ui";
+
+export function DisclosureDemo() {
+	const { isOpen, onOpen, onClose, onToggle, isControlled } = useControllable({
+		defaultIsOpen: false
+	});
+
+	return (
+		<Flex col gap={2}>
+			<Flex gap={2} wrapped>
+				<Button onClick={onOpen}>Open</Button>
+				<Button onClick={onClose}>Close</Button>
+				<Button onClick={onToggle}>Toggle</Button>
+			</Flex>
+			<Text>Is open: {isOpen ? "Yes" : "No"}</Text>
+			<Text>Is controlled: {isControlled ? "Yes" : "No"}</Text>
+		</Flex>
+	);
+}
+```
+
+<ApiTable
+	headers={["Option / Return", "Type", "Description"]}
+	rows={[
+		["isOpen", "boolean | undefined", "Controlled open state"],
+		["defaultIsOpen", "boolean", "Initial uncontrolled state (default: false)"],
+		["onOpen / onClose", "() => void", "Callbacks invoked when state changes"],
+		["getButtonProps / getDisclosureProps", "(props?) => HTMLProps", "Returns aria-expanded, aria-controls, hidden, and id wiring"]
+	]}
+/>
+
+### `useControllableState`
+
+React state hook that seamlessly supports both controlled (`value` + `onChange`) and uncontrolled (`defaultValue`) component APIs.
+
+<Wrapper>
+	<UseControllableState />
+</Wrapper>
+
+```tsx
+import { useControllableState } from "@dreamy-ui/react";
+
+export function Counter({ value, defaultValue = 1, onChange }: {
+	value?: number;
+	defaultValue?: number;
+	onChange?: (next: number) => void;
+}) {
+	const [count, setCount] = useControllableState({
+		value,
+		defaultValue,
+		onChange
+	});
+
+	return <button onClick={() => setCount((c) => c + 1)}>Count: {count}</button>;
+}
+```
+
+### `useSteps`
+
+Manage multi-step flows (wizards, onboarding, `Stepper`) with bounds-checked navigation helpers.
+
+<Wrapper>
+	<UseSteps />
+</Wrapper>
+
+```tsx
+import { useSteps } from "@dreamy-ui/react";
+
+const { step, goToNext, goToPrev, goTo, isFirst, isLast, isComplete } = useSteps({
+	count: 3,
+	defaultStep: 0
+});
+```
+
+---
+
+## DOM & Events
+
+### `useClipboard`
+
+Copy text to the clipboard with automatic reset timeout and error tracking.
+
+<Wrapper>
+	<UseClipboard />
+</Wrapper>
+
+```tsx
+import { useClipboard } from "@dreamy-ui/react";
+
+export function CopySnippet() {
+	const { copy, copied, error, reset } = useClipboard({ timeout: 2000 });
+	return (
+		<button onClick={() => copy("Hello, world!")}>
+			{copied ? "Copied!" : "Copy"}
+		</button>
+	);
+}
+```
+
+<ApiTable
+	headers={["Option / Return", "Type", "Default / Description"]}
+	rows={[
+		["timeout", "number", "5000ms before copied resets to false"],
+		["copy", "(value: any) => void", "Writes text via navigator.clipboard"],
+		["copied", "boolean", "True while within timeout window"],
+		["error", "Error | null", "Clipboard API error if unsupported or denied"],
+		["reset", "() => void", "Resets copied and error state immediately"]
+	]}
+/>
+
+### `useEventListener`
+
+Attach an event listener to `document`, `window`, or a lazy target callback in an SSR-safe `useEffect` with automatic cleanup.
+
+<Wrapper>
+	<UseEventListener />
+</Wrapper>
+
+```tsx
+import { useEventListener } from "@dreamy-ui/react";
+import { useRef, useState } from "react";
+
+export function ClickCounter() {
+	const [count, setCount] = useState(0);
+	const ref = useRef<HTMLButtonElement>(null);
+
+	useEventListener("click", () => setCount((c) => c + 1), () => ref.current);
+
+	return <button ref={ref}>Clicked {count} times</button>;
+}
+```
+
+### `useActionKey`
+
+Returns the primary modifier label for the user's platform (`"⌘"` on Apple devices, `"Ctrl"` elsewhere), with an SSR-safe initial fallback and `getActionKeyCode()` helper (`"metaKey"` vs `"ctrlKey"`).
+
+<Wrapper>
+	<UseActionKey />
+</Wrapper>
+
+```tsx
+import { getActionKeyCode, useActionKey, useColorMode, useEventListener } from "@dreamy-ui/react";
+
+export function CommandShortcut() {
+	const actionKey = useActionKey("Ctrl");
+	const { toggleColorMode } = useColorMode();
+
+	useEventListener("keydown", (event) => {
+		if (event.key === "k" && event[getActionKeyCode()]) {
+			event.preventDefault();
+			toggleColorMode();
+		}
+	});
+
+	return <Kbd>{actionKey} K</Kbd>;
+}
+```
+
+### `useFocusRing`
+
+Re-exported from `@react-aria/focus` to detect keyboard-only focus (`isFocusVisible`) separately from mouse/touch clicks.
+
+<Wrapper>
+	<UseFocusRing />
+</Wrapper>
+
+```tsx
+import { useFocusRing } from "@dreamy-ui/react";
+
+const { isFocusVisible, focusProps } = useFocusRing();
+```
+
+---
+
+## Theme & Motion
+
+### `useColorMode`
+
+Read, set, or toggle the active color mode (`"light" | "dark"`) synced with `DreamyProvider` and cookies.
+
+<Wrapper>
+	<UseColorMode />
+</Wrapper>
+
+```tsx
+import { useColorMode } from "@dreamy-ui/react";
+
+const { colorMode, setColorMode, toggleColorMode } = useColorMode();
+```
+
+### `useReducedMotion`
+
+Reads the resolved reduced-motion boolean from `DreamyProvider` (respecting `"system"` preference after hydration).
+
+<Wrapper>
+	<UseReducedMotion />
+</Wrapper>
+
+```tsx
+import { useReducedMotion } from "@dreamy-ui/react";
+
+const prefersReducedMotion = useReducedMotion();
+```
+
+---
+
+## SSR & Lifecycle
+
+### `useCanUseDOM`
+
+Returns `false` during SSR and `true` once the component mounts on the client.
+
+<Wrapper>
+	<UseCanUseDOM />
+</Wrapper>
+
+```tsx
+import { useCanUseDOM } from "@dreamy-ui/react";
+
+export function ClientOnlyBanner() {
+	const canUseDOM = useCanUseDOM();
+	return <Text>Can use DOM: {canUseDOM ? "Yes" : "No"}</Text>;
+}
+```
+
+### `useSafeLayoutEffect`
+
+Uses `useLayoutEffect` in the browser and falls back to `useEffect` during SSR to avoid React hydration warnings.
+
+```tsx
+import { useSafeLayoutEffect } from "@dreamy-ui/react";
+
+useSafeLayoutEffect(() => {
+	// Measure DOM safely on client only
+}, []);
+```
+
+### `useUpdateEffect`
+
+Works like `useEffect` (with a matching `useUpdateLayoutEffect` variant), but skips the initial mount and runs only when dependencies update.
+
+<Wrapper>
+	<UseUpdateEffect />
+</Wrapper>
+
+```tsx
+import { useUpdateEffect } from "@dreamy-ui/react";
+
+useUpdateEffect(() => {
+	console.log("Ran only after dependency update:", value);
+}, [value]);
+```
+
+### `useCallbackRef`
+
+Keeps a stable function identity while always invoking the latest callback closure — useful inside custom hooks and event subscriptions.
+
+```tsx
+import { useCallbackRef } from "@dreamy-ui/react";
+
+const stableOnChange = useCallbackRef(onChange);
+```

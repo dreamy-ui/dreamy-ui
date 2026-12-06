@@ -1,0 +1,190 @@
+---
+title: TanStack Start
+description: Install and configure Dreamy UI with TanStack Start, Vite PostCSS, ?url CSS linking, and server-function SSR color mode.
+---
+
+## Quick Start (Recommended)
+
+Run the automated CLI in your TanStack Start project root:
+
+```bash
+npx @dreamy-ui/cli init
+```
+
+<Callout status="tip" title="What init configures for TanStack Start">
+	Detects `@tanstack/react-start`, adds `@pandacss/dev/postcss` to `vite.config.ts` (removing `@tailwindcss/vite` if present), updates `src/styles.css` with Panda layers (preserving `?url` linking in `src/routes/__root.tsx`), and wires SSR color mode with `createServerFn`.
+</Callout>
+
+## Manual Installation
+
+<Steps>
+	<Step title="Install dependencies">
+		```bash
+		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
+		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		```
+	</Step>
+
+	<Step title="Configure Vite PostCSS">
+		Add `@pandacss/dev/postcss` to `vite.config.ts` and remove `@tailwindcss/vite` if present:
+
+		```ts title="vite.config.ts"
+		import pandacss from "@pandacss/dev/postcss";
+		import { defineConfig } from "vite";
+
+		export default defineConfig({
+			css: {
+				postcss: {
+					plugins: [pandacss]
+				}
+			}
+		});
+		```
+	</Step>
+
+	<Step title="Add starter components & configure Panda CSS">
+		```bash
+		npx @dreamy-ui/cli add button flex text heading
+		```
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+		import { patterns } from "./components/patterns";
+		import { recipes as recipeDefinitions } from "./components/recipes";
+
+		const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
+
+		export default defineConfig({
+			preflight: true,
+			jsxFramework: "react",
+			jsxStyleProps: "all",
+			jsxFactory: "dreamy",
+			include: ["./src/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+			presets: createDreamyPresets(),
+			plugins: [dreamyPlugin()],
+			patterns: {
+				extend: patterns
+			},
+			theme: {
+				extend: {
+					recipes,
+					slotRecipes
+				}
+			}
+		});
+		```
+	</Step>
+
+	<Step title="Set up CSS layers & TypeScript">
+		Replace `src/styles.css` with Panda's cascade layers (keeping your existing `?url` link in `__root.tsx`):
+
+		```css title="src/styles.css"
+		@layer reset, base, tokens, recipes, utilities;
+		```
+
+		```json title="tsconfig.json"
+		{
+			"compilerOptions": {
+				"paths": {
+					"@/ui": ["./components/ui"]
+				}
+			},
+			"include": ["**/*.ts", "**/*.tsx", "styled-system/**/*"]
+		}
+		```
+	</Step>
+
+	<Step title="Create DreamyProvider & wire src/routes/__root.tsx">
+		```tsx title="components/dreamy-provider.tsx"
+		"use client";
+
+		import { DreamyProvider as BaseDreamyProvider, type ColorMode } from "@dreamy-ui/react";
+		import { getColorModeHTMLProps, getSSRColorMode } from "@dreamy-ui/react/rsc";
+
+		const domMax = () => import("motion/react").then((mod) => mod.domMax);
+
+		interface DreamyProviderProps {
+			children: React.ReactNode;
+			colorMode?: ColorMode;
+		}
+
+		export function DreamyProvider({ children, colorMode }: DreamyProviderProps) {
+			return (
+				<BaseDreamyProvider
+					colorMode={colorMode}
+					motionFeatures={domMax}
+					motionStrict
+					useUserPreferenceColorMode
+				>
+					{children}
+				</BaseDreamyProvider>
+			);
+		}
+
+		export { getColorModeHTMLProps, getSSRColorMode };
+		```
+
+		```tsx title="src/routes/__root.tsx"
+		import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+		import { createServerFn } from "@tanstack/react-start";
+		import { getRequest } from "@tanstack/react-start/server";
+		import {
+			DreamyProvider,
+			getColorModeHTMLProps,
+			getSSRColorMode
+		} from "../../components/dreamy-provider";
+		import appCss from "../styles.css?url";
+
+		const getColorMode = createServerFn({ method: "GET" }).handler(async () => {
+			return getSSRColorMode(getRequest());
+		});
+
+		export const Route = createRootRoute({
+			beforeLoad: async () => {
+				const colorMode = await getColorMode();
+				return { colorMode };
+			},
+			head: () => ({
+				links: [{ rel: "stylesheet", href: appCss }]
+			}),
+			shellComponent: RootDocument
+		});
+
+		function RootDocument({ children }: { children: React.ReactNode }) {
+			const { colorMode } = Route.useRouteContext();
+
+			return (
+				<html lang="en" suppressHydrationWarning {...getColorModeHTMLProps(colorMode)}>
+					<head>
+						<HeadContent />
+					</head>
+					<body>
+						<DreamyProvider colorMode={colorMode}>{children}</DreamyProvider>
+						<Scripts />
+					</body>
+				</html>
+			);
+		}
+		```
+	</Step>
+
+	<Step title="Run codegen & use components">
+		```bash
+		npx panda codegen
+		```
+
+		```tsx title="src/routes/index.tsx"
+		import { Button } from "@/ui";
+		import { createFileRoute } from "@tanstack/react-router";
+
+		export const Route = createFileRoute("/")({
+			component: Home
+		});
+
+		function Home() {
+			return <Button variant="primary">Hello TanStack Start</Button>;
+		}
+		```
+	</Step>
+</Steps>

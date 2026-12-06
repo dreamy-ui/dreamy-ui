@@ -454,6 +454,14 @@ export function StatusWidthPreservation() {
                 >
                     Save
                 </Button>
+                <IconButton
+                    aria-label="Copy"
+                    icon={<IoCopyOutline />}
+                    isError={status === "error"}
+                    isLoading={status === "loading"}
+                    isSuccess={status === "success"}
+                    variant="outline"
+                />
             </Flex>
         </Flex>
     );

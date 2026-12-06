@@ -19,6 +19,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
     const { pathname } = useLocation();
     const isDocs = pathname.includes("/docs");
     const isLanding = pathname === "/";
+    const isThemeBuilder = pathname === "/theme-builder";
 
     return (
         <>
@@ -47,20 +48,20 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     column
                     flex={1}
                     full
-                    gap={10}
-                    maxW={"8xl"}
+                    gap={isThemeBuilder ? 0 : 10}
+                    maxW={isThemeBuilder ? "full" : "8xl"}
                     mt={{
-                        base: isDocs ? 0 : 10,
-                        md: 20
+                        base: isDocs || isThemeBuilder ? 0 : 10,
+                        md: isThemeBuilder ? 0 : 20
                     }}
                     mx="auto"
                     pos={"relative"}
-                    px={4}
+                    px={isThemeBuilder ? 0 : 4}
                 >
                     {children}
                 </Flex>
-                <Footer />
-                <BlurryGradients />
+                {!isThemeBuilder && <Footer />}
+                {!isThemeBuilder && <BlurryGradients />}
             </MotionFlex>
 
             {isMobile && (

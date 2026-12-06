@@ -160,11 +160,17 @@ export default function DocsSectionPage() {
         }
     }, [loc.pathname]);
 
-    const meta = useMemo(() => {
+    const componentMeta = useMemo(() => {
         return "isServerComponent" in frontmatter
             ? (frontmatter as unknown as ComponentDocFrontmatter)
             : null;
     }, [frontmatter]);
+
+    const pageTitle = typeof frontmatter.title === "string" ? frontmatter.title : null;
+    const pageDescription =
+        typeof frontmatter.description === "string" ? frontmatter.description : null;
+    const pageSource = typeof frontmatter.source === "string" ? frontmatter.source : null;
+    const pageBadge = typeof frontmatter.badge === "string" ? frontmatter.badge : null;
 
     const flatSections = sections.flatMap((s) => s.sections);
     const indexOfCurrentDoc = flatSections.findIndex((s) => s.slug === loc.pathname);
@@ -176,8 +182,10 @@ export default function DocsSectionPage() {
         <Flex
             as={"main"}
             col
-            flexGrow={0}
-            gap={10}
+            flex={1}
+            gap={8}
+            maxW={"4xl"}
+            minW={0}
             overflowX={"auto"}
             pb={20}
             pt={{
@@ -186,80 +194,119 @@ export default function DocsSectionPage() {
             }}
             w={"full"}
         >
-            {meta && (
+            {(componentMeta || pageTitle) && (
                 <Flex
+                    borderBottomWidth={"1px"}
+                    borderColor={"border.muted"}
                     col
-                    gap={4}
+                    gap={3.5}
+                    pb={6}
                     w={"full"}
                 >
-                    <Heading size={"3xl"}>{meta.title}</Heading>
-                    {mdxDescription ? (
-                        <MDXContent mdxContent={mdxDescription} />
-                    ) : (
-                        <Text>{meta.description}</Text>
-                    )}
-
                     <Flex
-                        css={{
-                            "& > *": {
-                                mdDown: {
-                                    flex: "1 1 150px"
-                                }
-                            }
-                        }}
-                        gap={2}
-                        itemsStretch={"stretch"}
+                        align={"center"}
+                        gap={3}
                         wrapped
                     >
-                        {[meta.source, meta.themeSource].map((s, i) => {
-                            if (!s) return null;
+                        <Heading
+                            as={"h1"}
+                            letterSpacing={"tight"}
+                            size={"3xl"}
+                        >
+                            {componentMeta?.title ?? pageTitle}
+                        </Heading>
+                        {pageBadge && !componentMeta && (
+                            <Button
+                                cursor={"default"}
+                                size={"xs"}
+                                variant={"solid"}
+                            >
+                                {pageBadge}
+                            </Button>
+                        )}
+                    </Flex>
 
-                            return (
+                    {mdxDescription ? (
+                        <MDXContent mdxContent={mdxDescription} />
+                    ) : (componentMeta?.description ?? pageDescription) ? (
+                        <Text
+                            color={"fg.medium"}
+                            lineHeight={"relaxed"}
+                            size={"md"}
+                        >
+                            {componentMeta?.description ?? pageDescription}
+                        </Text>
+                    ) : null}
+
+                    {(componentMeta || pageSource) && (
+                        <Flex
+                            css={{
+                                "& > *": {
+                                    mdDown: {
+                                        flex: "1 1 150px"
+                                    }
+                                }
+                            }}
+                            gap={2}
+                            itemsStretch={"stretch"}
+                            pt={1}
+                            wrapped
+                        >
+                            {[
+                                componentMeta?.source ?? pageSource,
+                                componentMeta?.themeSource
+                            ].map((s, i) => {
+                                if (!s) return null;
+
+                                return (
+                                    <Button
+                                        _hover={{
+                                            y: "-1"
+                                        }}
+                                        as={
+                                            <ReactRouterLink
+                                                target="_blank"
+                                                to={`https://github.com/${
+                                                    import.meta.env.VITE_SOURCE_REPO
+                                                }/tree/main/${s.replace(/^\//, "")}`}
+                                            />
+                                        }
+                                        key={`source-${s}-${i}`}
+                                        leftIcon={<BiLogoGithub />}
+                                        size={"sm"}
+                                        transition={
+                                            "translate {durations.fast} {easings.easeInOut}, background-color {durations.normal} {easings.easeInOut}"
+                                        }
+                                        translate={"auto"}
+                                    >
+                                        {i === 0 ? "Source" : "Theme Source"}
+                                    </Button>
+                                );
+                            })}
+                            {componentMeta && (
                                 <Button
                                     _hover={{
                                         y: "-1"
                                     }}
-                                    as={
-                                        <ReactRouterLink
-                                            target="_blank"
-                                            to={`https://github.com/${
-                                                import.meta.env.VITE_SOURCE_REPO
-                                            }/tree/main/${s}`}
-                                        />
+                                    leftIcon={
+                                        frontmatter.isServerComponent ? (
+                                            <AiFillThunderbolt />
+                                        ) : (
+                                            <IoMdBrowsers />
+                                        )
                                     }
-                                    key={`source-${s}-${i}`}
-                                    leftIcon={<BiLogoGithub />}
+                                    scheme={frontmatter.isServerComponent ? "info" : undefined}
                                     size={"sm"}
                                     transition={
                                         "translate {durations.fast} {easings.easeInOut}, background-color {durations.normal} {easings.easeInOut}"
                                     }
                                     translate={"auto"}
                                 >
-                                    {i === 0 ? "Source" : "Theme Source"}
+                                    {frontmatter.isServerComponent ? "Server" : "Client"} Component
                                 </Button>
-                            );
-                        })}
-                        <Button
-                            _hover={{
-                                y: "-1"
-                            }}
-                            leftIcon={
-                                frontmatter.isServerComponent ? (
-                                    <AiFillThunderbolt />
-                                ) : (
-                                    <IoMdBrowsers />
-                                )
-                            }
-                            scheme={frontmatter.isServerComponent ? "info" : undefined}
-                            size={"sm"}
-                            transition={
-                                "translate {durations.fast} {easings.easeInOut}, background-color {durations.normal} {easings.easeInOut}"
-                            }
-                            translate={"auto"}
-                        >
-                            {frontmatter.isServerComponent ? "Server" : "Client"} Component
-                        </Button>
-                    </Flex>
+                            )}
+                        </Flex>
+                    )}
                 </Flex>
             )}
 

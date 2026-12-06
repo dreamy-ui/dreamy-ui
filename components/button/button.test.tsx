@@ -1,5 +1,7 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { DreamyProvider } from "@dreamy-ui/react";
+import { act, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { domMax } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import { Button } from "./index";
@@ -363,5 +365,91 @@ describe("Button", () => {
 
         const link = screen.getByRole("link", { name: "Read docs" });
         expect(link).toHaveAttribute("href", "#docs");
+    });
+
+    it("animates cleanly between idle, loading, success, error, and back with motion enabled", async () => {
+        function MotionWrapper({ children }: { children: React.ReactNode }) {
+            return (
+                <DreamyProvider
+                    colorMode="light"
+                    motionFeatures={domMax}
+                    reduceMotion={false}
+                >
+                    {children}
+                </DreamyProvider>
+            );
+        }
+
+        const { rerender } = rtlRender(
+            <Button
+                errorText="Failed"
+                loadingText="Saving"
+                successText="Saved"
+            >
+                Save
+            </Button>,
+            { wrapper: MotionWrapper }
+        );
+
+        const button = screen.getByRole("button", { name: "Save" });
+        const content = button.querySelector('[data-part="content"]');
+        expect(content).not.toHaveAttribute("data-hidden");
+        expect(button.querySelector('[data-part="status"]')).toBeNull();
+
+        rerender(
+            <Button
+                errorText="Failed"
+                isLoading
+                loadingText="Saving"
+                successText="Saved"
+            >
+                Save
+            </Button>
+        );
+
+        expect(screen.getByRole("button", { name: "Saving" })).toBe(button);
+        expect(content).toHaveAttribute("data-hidden");
+        expect(content).toHaveAttribute("aria-hidden", "true");
+
+        rerender(
+            <Button
+                errorText="Failed"
+                isSuccess
+                loadingText="Saving"
+                successText="Saved"
+            >
+                Save
+            </Button>
+        );
+
+        // Exiting status layer is immediately hidden from AT so accessible name updates synchronously
+        expect(screen.getByRole("button", { name: "Saved" })).toBe(button);
+
+        rerender(
+            <Button
+                errorText="Failed"
+                isError
+                loadingText="Saving"
+                successText="Saved"
+            >
+                Save
+            </Button>
+        );
+
+        expect(screen.getByRole("button", { name: "Failed" })).toBe(button);
+
+        rerender(
+            <Button
+                errorText="Failed"
+                loadingText="Saving"
+                successText="Saved"
+            >
+                Save
+            </Button>
+        );
+
+        expect(screen.getByRole("button", { name: "Save" })).toBe(button);
+        expect(content).not.toHaveAttribute("data-hidden");
+        expect(content).not.toHaveAttribute("aria-hidden");
     });
 });

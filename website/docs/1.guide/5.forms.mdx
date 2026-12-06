@@ -1,0 +1,102 @@
+---
+title: Forms & Validation
+description: Build accessible forms with Field, Fieldset, automatic ARIA wiring, hints, and error states.
+---
+
+Dreamy UI provides `Field` and `Fieldset` primitives that automatically wire `htmlFor`, `aria-describedby`, `aria-invalid`, and `required` attributes to child inputs, selects, textareas, and switches.
+
+## Basic Field Composition
+
+Wrap any form control with `<Field.Root>` to render a consistent label, helper hint, and validation message:
+
+<Wrapper>
+	<Field.Root name="name" required>
+		<Field.Label>Display name</Field.Label>
+		<Input placeholder="Ada Lovelace" />
+		<Field.Hint>Shown publicly on your profile.</Field.Hint>
+		<Field.Error>Display name is required.</Field.Error>
+	</Field.Root>
+</Wrapper>
+
+```tsx
+import { Field, Input } from "@/ui";
+
+export function ProfileNameField({ error }: { error?: string }) {
+	return (
+		<Field.Root invalid={Boolean(error)} name="name" required>
+			<Field.Label>Display name</Field.Label>
+			<Input placeholder="Ada Lovelace" />
+			<Field.Hint>Shown publicly on your profile.</Field.Hint>
+			<Field.Error>{error}</Field.Error>
+		</Field.Root>
+	);
+}
+```
+
+### Shorthand Props
+
+For simple fields, pass `label`, `hint`, and `error` directly as props on `<Field.Root>`:
+
+```tsx
+<Field.Root
+	error="Please enter a valid email address"
+	hint="We never share your email."
+	invalid
+	label="Email"
+	name="email"
+	required
+>
+	<Input placeholder="ada@example.com" type="email" />
+</Field.Root>
+```
+
+## Grouping Controls with `Fieldset`
+
+Use `Fieldset` to group related inputs, checkboxes, or radio cards under an accessible `<legend>` and shared `disabled` / `invalid` state:
+
+<Wrapper>
+	<FieldSetBasic />
+</Wrapper>
+
+```tsx
+import { Fieldset, Field, Input, Stack } from "@/ui";
+
+export function AccountDetails() {
+	return (
+		<Fieldset.Root>
+			<Fieldset.Legend>Contact details</Fieldset.Legend>
+			<Fieldset.HelperText>Used for account recovery and notifications.</Fieldset.HelperText>
+			<Fieldset.Content>
+				<Stack gap={4}>
+					<Field.Root label="Email" name="email">
+						<Input type="email" placeholder="you@company.com" />
+					</Field.Root>
+				</Stack>
+			</Fieldset.Content>
+		</Fieldset.Root>
+	);
+}
+```
+
+## Controlled Form Validation
+
+Combine `Field.Root` with controlled inputs or form libraries like React Hook Form. Pass `invalid` and the field's error string to surface accessible errors on submit:
+
+<Wrapper>
+	<ValidationField />
+</Wrapper>
+
+<DocCardGrid columns={2}>
+	<DocCard
+		title="Field Component"
+		description="Full API reference for Field.Root, Field.Label, Field.Hint, character counts, and custom controls."
+		href="/docs/components/field"
+		scheme="primary"
+	/>
+	<DocCard
+		title="Fieldset Component"
+		description="Explore Fieldset legends, disabled groups, and checkbox/radio group layouts."
+		href="/docs/components/fieldset"
+		scheme="info"
+	/>
+</DocCardGrid>

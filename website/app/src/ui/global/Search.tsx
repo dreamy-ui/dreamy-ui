@@ -23,6 +23,7 @@ import { useFetcher, useNavigate } from "react-router";
 import type { DocSearchResult } from "~/src/.server/docs";
 import useDebounce from "~/src/hooks/useDebounce";
 import { useRoot } from "~/src/hooks/useRoot";
+import { formatDocsLabel } from "~/src/functions/string";
 import { Link, type LinkProps } from "~/src/ui/global/Link";
 
 interface SearchActionData {
@@ -367,7 +368,7 @@ interface SearchDocProps extends Partial<LinkProps> {
 function SearchDoc({ doc, isActive, isRecent, ...rest }: SearchDocProps) {
     const subtitle = isRecent
         ? new Date((doc as RecentSearch).at).toLocaleString()
-        : doc.description || doc.sectionTitle;
+        : doc.description || (doc.sectionTitle ? formatDocsLabel(doc.sectionTitle) : undefined);
 
     return (
         <Link

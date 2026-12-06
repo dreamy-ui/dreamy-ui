@@ -8,7 +8,7 @@ export interface DocsCatalogEntry {
 }
 
 /**
- * Non-component documentation pages (guide, ai-agents, frameworks, theming, hooks).
+ * Non-component documentation pages (guide, frameworks, theming, ai-agents).
  * Component docs are served via get_component / get_component_examples.
  */
 export const DOCS_CATALOG: DocsCatalogEntry[] = [
@@ -17,7 +17,7 @@ export const DOCS_CATALOG: DocsCatalogEntry[] = [
 		section: "guide",
 		page: "introduction",
 		title: "Introduction",
-		description: "What Dreamy UI is and why to use it.",
+		description: "What Dreamy UI is, how it works with Panda CSS, and why to use it.",
 		path: "/docs/guide/introduction"
 	},
 	{
@@ -33,63 +33,71 @@ export const DOCS_CATALOG: DocsCatalogEntry[] = [
 		section: "guide",
 		page: "cli",
 		title: "CLI Reference",
-		description: "dreamy CLI commands and options.",
+		description: "dreamy CLI commands, flags, and troubleshooting.",
 		path: "/docs/guide/cli"
+	},
+	{
+		id: "guide/styling",
+		section: "guide",
+		page: "styling",
+		title: "Styling & Utilities",
+		description: "Boolean style props, polymorphic rendering (render/as/asChild), layout shortcuts, and lazy Motion.",
+		path: "/docs/guide/styling"
+	},
+	{
+		id: "guide/forms",
+		section: "guide",
+		page: "forms",
+		title: "Forms & Validation",
+		description: "Building accessible forms with Field, Fieldset, and validation.",
+		path: "/docs/guide/forms"
+	},
+	{
+		id: "guide/hooks",
+		section: "guide",
+		page: "hooks",
+		title: "Hooks",
+		description: "Utility and state hooks exported by @dreamy-ui/react.",
+		path: "/docs/guide/hooks"
 	},
 	{
 		id: "guide/charts",
 		section: "guide",
 		page: "charts",
 		title: "Charts",
-		description: "Using charts with Dreamy UI.",
+		description: "Theme-aware charts with Recharts and Panda CSS tokens.",
 		path: "/docs/guide/charts"
-	},
-	{
-		id: "ai-agents/llms",
-		section: "ai-agents",
-		page: "llms",
-		title: "LLMs",
-		description: "LLM-oriented documentation endpoints.",
-		path: "/docs/ai-agents/llms"
-	},
-	{
-		id: "ai-agents/mcp-server",
-		section: "ai-agents",
-		page: "mcp-server",
-		title: "MCP Server",
-		description: "Dreamy UI Model Context Protocol server setup and tools.",
-		path: "/docs/ai-agents/mcp-server"
-	},
-	{
-		id: "ai-agents/skills",
-		section: "ai-agents",
-		page: "skills",
-		title: "Skills",
-		description: "Agent skills for Dreamy UI.",
-		path: "/docs/ai-agents/skills"
 	},
 	{
 		id: "frameworks/next.js",
 		section: "frameworks",
 		page: "next.js",
-		title: "Using Next.js",
-		description: "Dreamy UI with Next.js.",
+		title: "Next.js",
+		description: "Dreamy UI setup and SSR color mode with Next.js App Router.",
 		path: "/docs/frameworks/next.js"
 	},
 	{
 		id: "frameworks/react-router",
 		section: "frameworks",
 		page: "react-router",
-		title: "Using React Router",
-		description: "Dreamy UI with React Router.",
+		title: "React Router",
+		description: "Dreamy UI setup and SSR color mode with React Router v7.",
 		path: "/docs/frameworks/react-router"
+	},
+	{
+		id: "frameworks/tanstack",
+		section: "frameworks",
+		page: "tanstack",
+		title: "TanStack Start",
+		description: "Dreamy UI setup and SSR color mode with TanStack Start.",
+		path: "/docs/frameworks/tanstack"
 	},
 	{
 		id: "frameworks/vite",
 		section: "frameworks",
 		page: "vite",
-		title: "Using Vite",
-		description: "Dreamy UI with Vite.",
+		title: "Vite",
+		description: "Dreamy UI setup with Vite SPA.",
 		path: "/docs/frameworks/vite"
 	},
 	{
@@ -97,7 +105,7 @@ export const DOCS_CATALOG: DocsCatalogEntry[] = [
 		section: "theming",
 		page: "customization",
 		title: "Customization",
-		description: "Extend Panda config, component recipes, and motion variants.",
+		description: "Extend Panda config, component recipes, and Motion variants.",
 		path: "/docs/theming/customization"
 	},
 	{
@@ -105,7 +113,7 @@ export const DOCS_CATALOG: DocsCatalogEntry[] = [
 		section: "theming",
 		page: "panda-preset",
 		title: "Panda Preset",
-		description: "createDreamyPreset options and color generation.",
+		description: "createDreamyPresets options and OKLCH color generation.",
 		path: "/docs/theming/panda-preset"
 	},
 	{
@@ -121,89 +129,33 @@ export const DOCS_CATALOG: DocsCatalogEntry[] = [
 		section: "theming",
 		page: "fonts",
 		title: "Fonts",
-		description: "Custom fonts with Dreamy UI and Panda.",
+		description: "Custom local and Google Fonts with Dreamy UI and Panda CSS.",
 		path: "/docs/theming/fonts"
 	},
 	{
-		id: "theming/gotchas",
-		section: "theming",
-		page: "gotchas",
-		title: "Gotchas",
-		description: "Common pitfalls when using Dreamy UI.",
-		path: "/docs/theming/gotchas"
+		id: "ai-agents/mcp-server",
+		section: "ai-agents",
+		page: "mcp-server",
+		title: "MCP Server",
+		description: "Dreamy UI Model Context Protocol server setup and tools.",
+		path: "/docs/ai-agents/mcp-server"
 	},
 	{
-		id: "hooks/use-action-key",
-		section: "hooks",
-		page: "use-action-key",
-		title: "useActionKey",
-		description: "Returns the action key of the current platform.",
-		path: "/docs/hooks/use-action-key"
+		id: "ai-agents/skills",
+		section: "ai-agents",
+		page: "skills",
+		title: "Agent Skills",
+		description: "Installable agent skills for Dreamy UI.",
+		path: "/docs/ai-agents/skills"
 	},
 	{
-		id: "hooks/use-can-use-dom",
-		section: "hooks",
-		page: "use-can-use-dom",
-		title: "useCanUseDOM",
-		description: "Whether the user has hydrated.",
-		path: "/docs/hooks/use-can-use-dom"
-	},
-	{
-		id: "hooks/use-clipboard",
-		section: "hooks",
-		page: "use-clipboard",
-		title: "useClipboard",
-		description: "Copy text to the clipboard.",
-		path: "/docs/hooks/use-clipboard"
-	},
-	{
-		id: "hooks/use-color-mode",
-		section: "hooks",
-		page: "use-color-mode",
-		title: "useColorMode",
-		description: "Get, set, or toggle color mode.",
-		path: "/docs/hooks/use-color-mode"
-	},
-	{
-		id: "hooks/use-controllable",
-		section: "hooks",
-		page: "use-controllable",
-		title: "useControllable",
-		description: "Control component state.",
-		path: "/docs/hooks/use-controllable"
-	},
-	{
-		id: "hooks/use-event-listener",
-		section: "hooks",
-		page: "use-event-listener",
-		title: "useEventListener",
-		description: "Listen to events on a target.",
-		path: "/docs/hooks/use-event-listener"
-	},
-	{
-		id: "hooks/use-reduced-motion",
-		section: "hooks",
-		page: "use-reduced-motion",
-		title: "useReducedMotion",
-		description: "Reduced motion preference from the provider.",
-		path: "/docs/hooks/use-reduced-motion"
-	},
-	{
-		id: "hooks/use-safe-layout-effect",
-		section: "hooks",
-		page: "use-safe-layout-effect",
-		title: "useSafeLayoutEffect",
-		description: "useLayoutEffect that falls back to useEffect during SSR.",
-		path: "/docs/hooks/use-safe-layout-effect"
-	},
-	{
-		id: "hooks/use-update-effect",
-		section: "hooks",
-		page: "use-update-effect",
-		title: "useUpdateEffect",
-		description: "Run an effect only after dependencies update, skipping the first render.",
-		path: "/docs/hooks/use-update-effect"
-	},
+		id: "ai-agents/llms",
+		section: "ai-agents",
+		page: "llms",
+		title: "LLMs & Markdown",
+		description: "llms.txt and per-page .mdx endpoints for AI coding tools.",
+		path: "/docs/ai-agents/llms"
+	}
 ];
 
 export function getDocsCatalogIds(): string[] {
@@ -214,6 +166,14 @@ export function getDocsCatalogIds(): string[] {
 
 export function resolveDocsEntry(input: string): DocsCatalogEntry | null {
 	const normalized = input.trim().toLowerCase().replace(/^\/docs\//, "").replace(/\.mdx$/, "");
+
+	if (normalized === "theming/gotchas" || normalized === "gotchas") {
+		return DOCS_CATALOG.find((entry) => entry.id === "guide/styling") ?? null;
+	}
+
+	if (normalized === "hooks" || normalized.startsWith("hooks/")) {
+		return DOCS_CATALOG.find((entry) => entry.id === "guide/hooks") ?? null;
+	}
 
 	for (const entry of DOCS_CATALOG) {
 		if (entry.id === normalized) {

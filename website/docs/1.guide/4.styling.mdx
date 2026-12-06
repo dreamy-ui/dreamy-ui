@@ -1,0 +1,128 @@
+---
+title: Styling & Utilities
+description: Write concise, type-safe UI with Panda CSS style props, boolean layout shortcuts, polymorphic rendering, and lazy-loaded Motion.
+---
+
+Dreamy UI uses Panda CSS at build time, so every layout primitive (`Box`, `Flex`, `Stack`, `Grid`) and UI component supports type-safe JSX style props backed by your theme tokens.
+
+## Boolean Style Props
+
+Dreamy UI registers utility shorthands in `@dreamy-ui/panda-preset` so common CSS rules read cleanly as boolean props:
+
+<Wrapper>
+	<Flex
+		bg="bg.subtle"
+		border="1px solid"
+		borderColor="border"
+		center
+		col
+		full
+		gap={2}
+		h="120px"
+		p={4}
+		rounded="l2"
+	>
+		<Text fontWeight="semibold">Centered Column</Text>
+		<Text color="fg.medium" size="sm">Built with center, col, and full props</Text>
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex center col full gap={2} h="120px" p={4} rounded="l2" bg="bg.subtle">
+	<Text fontWeight="semibold">Centered Column</Text>
+	<Text color="fg.medium" size="sm">Built with center, col, and full props</Text>
+</Flex>
+```
+
+<ApiTable
+	headers={["Boolean Prop", "Equivalent CSS", "Common Use"]}
+	rows={[
+		["center", "alignItems: center; justifyContent: center", "Centering flex/grid children"],
+		["col / column", "flexDirection: column", "Vertical Flex stacks"],
+		["row", "flexDirection: row", "Horizontal Flex layouts"],
+		["full", "width: 100%", "Full-width containers and inputs"],
+		["wrapped", "flexWrap: wrap", "Responsive button/chip rows"],
+		["nowrap", "flexWrap: nowrap", "Preventing flex wrapping"],
+		["relative", "position: relative", "Anchor parents for absolute badges/overlays"],
+		["semibold / bold", "fontWeight: semibold / bold", "Quick typography emphasis"]
+	]}
+/>
+
+## Polymorphic Rendering
+
+Dreamy UI supports changing the rendered element or merging props with a child component.
+
+<DocTabs>
+	<DocTabs.Tab label="Interactive Components (render / asChild)">
+		Interactive UI components like `Button` accept `render` (recommended) or `asChild` to render as a framework `Link` or `<a>` while preserving button styling and accessibility:
+
+		<Wrapper>
+			<LinkButton />
+		</Wrapper>
+
+		```tsx
+		import { Link } from "react-router";
+		import { Button } from "@/ui";
+
+		export function NavAction() {
+			return (
+				<>
+					<Button render={<Link to="/docs" />}>Read Docs</Button>
+					<Button asChild variant="outline">
+						<a href="https://dreamy-ui.com">External</a>
+					</Button>
+				</>
+			);
+		}
+		```
+	</DocTabs.Tab>
+	<DocTabs.Tab label="Layout Primitives (as)">
+		Panda layout primitives (`Box`, `Flex`, `Text`, `Heading`, `Grid`) accept `as` to swap the underlying HTML element:
+
+		<Wrapper>
+			<Box as="section" bg="bg.subtle" border="1px solid" borderColor="border" p={4} rounded="l2" w="full">
+				<Text size="sm">Rendered as a semantic &lt;section&gt; element.</Text>
+			</Box>
+		</Wrapper>
+
+		```tsx
+		<Box as="section" p={4} rounded="l2" bg="bg.subtle">
+			Rendered as a semantic &lt;section&gt; element.
+		</Box>
+		```
+	</DocTabs.Tab>
+</DocTabs>
+
+## Semantic Tokens First
+
+Always prefer semantic tokens (`bg.subtle`, `bg.muted`, `fg`, `fg.medium`, `border`, `primary`, `l1`/`l2`/`l3`) over raw palette steps or hardcoded hex values so light/dark mode and preset rebrands work automatically.
+
+<Callout status="warning" title="Reserve bg.panel for floating overlays">
+	Use `bg.subtle` or `bg.muted` for cards and inline surfaces. `bg.panel` is reserved for floating overlay layers (`Modal`, `Drawer`, `Popover`, `Select`, `Autocomplete`, `Menu`, `HoverCard`, `ActionBar`, `Toast`).
+</Callout>
+
+See the [Tokens guide](/docs/theming/tokens) for the full palette and interactive swatch reference.
+
+## Lazy-Loading Motion
+
+To keep your initial JavaScript bundle lean, pass a dynamic `motionFeatures` loader to `DreamyProvider` so Motion's `domMax` bundle loads asynchronously:
+
+```ts title="app/features.ts"
+import { domMax } from "motion/react";
+
+export default domMax;
+```
+
+```tsx title="app/root.tsx"
+import { DreamyProvider } from "@dreamy-ui/react";
+
+const motionFeatures = () => import("./features").then((mod) => mod.default);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+	return (
+		<DreamyProvider motionFeatures={motionFeatures} motionStrict>
+			{children}
+		</DreamyProvider>
+	);
+}
+```

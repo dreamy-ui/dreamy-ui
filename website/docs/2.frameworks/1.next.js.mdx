@@ -1,0 +1,179 @@
+---
+title: Next.js
+description: Install and configure Dreamy UI with Next.js App Router, PostCSS, and SSR color mode.
+---
+
+## Quick Start (Recommended)
+
+Run the automated CLI in your Next.js project root:
+
+```bash
+npx @dreamy-ui/cli init
+```
+
+<Callout status="tip" title="What init configures for Next.js">
+	Detects `next.config.*`, writes `postcss.config.mjs` with `@pandacss/postcss`, replaces `globals.css` with Panda CSS `@layer` rules, adds `styled-system/*` and `@/ui` path aliases in `tsconfig.json`, and wires `DreamyProvider` with cookie-based SSR color mode in `app/layout.tsx`.
+</Callout>
+
+## Manual Installation
+
+<Steps>
+	<Step title="Install dependencies">
+		```bash
+		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
+		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		```
+	</Step>
+
+	<Step title="Configure PostCSS">
+		Create `postcss.config.mjs` in your project root:
+
+		```js title="postcss.config.mjs"
+		export default {
+			plugins: {
+				"@pandacss/postcss": {}
+			}
+		};
+		```
+	</Step>
+
+	<Step title="Add starter components & configure Panda CSS">
+		Add starter components first so `./components/patterns` and `./components/recipes` exist:
+
+		```bash
+		npx @dreamy-ui/cli add button flex text heading
+		```
+
+		Then create `panda.config.ts`:
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+		import { patterns } from "./components/patterns";
+		import { recipes as recipeDefinitions } from "./components/recipes";
+
+		const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
+
+		export default defineConfig({
+			preflight: true,
+			jsxFramework: "react",
+			jsxStyleProps: "all",
+			jsxFactory: "dreamy",
+			include: [
+				"./src/**/*.{js,jsx,ts,tsx}", // Use "./app/**/*.{js,jsx,ts,tsx}" if not using src/
+				"./components/**/*.{js,jsx,ts,tsx}"
+			],
+			presets: createDreamyPresets(),
+			plugins: [dreamyPlugin()],
+			patterns: {
+				extend: patterns
+			},
+			theme: {
+				extend: {
+					recipes,
+					slotRecipes
+				}
+			}
+		});
+		```
+	</Step>
+
+	<Step title="Set up CSS layers & scripts">
+		Replace `src/app/globals.css` (or `app/globals.css`) with Panda's cascade layers and keep it imported in your root `layout.tsx`:
+
+		```css title="app/globals.css"
+		@layer reset, base, tokens, recipes, utilities;
+		```
+
+		Add `prepare` to `package.json`:
+
+		```json title="package.json"
+		{
+			"scripts": {
+				"prepare": "panda codegen"
+			}
+		}
+		```
+	</Step>
+
+	<Step title="Update tsconfig.json">
+		Next.js requires both the `styled-system/*` path alias and the `include` entry for type resolution:
+
+		```json title="tsconfig.json"
+		{
+			"compilerOptions": {
+				"paths": {
+					"@/ui": ["./components/ui"],
+					"styled-system/*": ["./styled-system/*"]
+				}
+			},
+			"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "styled-system/**/*"]
+		}
+		```
+	</Step>
+
+	<Step title="Create DreamyProvider & wire SSR color mode">
+		Create a client provider wrapper:
+
+		```tsx title="components/dreamy-provider.tsx"
+		"use client";
+
+		import { DreamyProvider as BaseDreamyProvider, type ColorMode } from "@dreamy-ui/react";
+
+		const domMax = () => import("motion/react").then((mod) => mod.domMax);
+
+		interface DreamyProviderProps {
+			children: React.ReactNode;
+			colorMode?: ColorMode;
+		}
+
+		export function DreamyProvider({ children, colorMode }: DreamyProviderProps) {
+			return (
+				<BaseDreamyProvider
+					colorMode={colorMode}
+					motionFeatures={domMax}
+					motionStrict
+					useUserPreferenceColorMode
+				>
+					{children}
+				</BaseDreamyProvider>
+			);
+		}
+		```
+
+		Read the color mode cookie in `app/layout.tsx` so SSR renders the right theme with zero flash:
+
+		```tsx title="app/layout.tsx"
+		import { getColorModeHTMLProps, getSSRColorMode } from "@dreamy-ui/react/rsc";
+		import { cookies } from "next/headers";
+		import { DreamyProvider } from "../components/dreamy-provider";
+		import "./globals.css";
+
+		export default async function RootLayout({ children }: { children: React.ReactNode }) {
+			const colorMode = getSSRColorMode((await cookies()).toString());
+
+			return (
+				<html lang="en" suppressHydrationWarning {...getColorModeHTMLProps(colorMode)}>
+					<body>
+						<DreamyProvider colorMode={colorMode}>{children}</DreamyProvider>
+					</body>
+				</html>
+			);
+		}
+		```
+	</Step>
+
+	<Step title="Run codegen & verify">
+		```bash
+		npx panda codegen
+		```
+
+		```tsx title="app/page.tsx"
+		import { Button } from "@/ui";
+
+		export default function Home() {
+			return <Button variant="primary">Hello Next.js</Button>;
+		}
+		```
+	</Step>
+</Steps>

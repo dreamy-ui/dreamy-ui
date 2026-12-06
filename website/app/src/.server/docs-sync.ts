@@ -109,6 +109,43 @@ export async function getSectionsFromFilesystem(): Promise<LocalSection[]> {
     return sections.sort((a, b) => a.index - b.index);
 }
 
+async function upsertDocSection(sectionIndex: number, sectionTitle: string, sectionSlug: string) {
+    const existingBySlug = await prisma.docSection.findUnique({
+        where: { slug: sectionSlug }
+    });
+
+    const conflictingByIndex = await prisma.docSection.findUnique({
+        where: { index: sectionIndex }
+    });
+
+    if (conflictingByIndex && conflictingByIndex.slug !== sectionSlug) {
+        // Temporarily move the conflicting section's index out of the way so reordering sections never violates @unique(index).
+        await prisma.docSection.update({
+            where: { id: conflictingByIndex.id },
+            data: { index: -(conflictingByIndex.id + 1000) }
+        });
+    }
+
+    if (existingBySlug) {
+        return prisma.docSection.update({
+            where: { id: existingBySlug.id },
+            data: {
+                index: sectionIndex,
+                title: sectionTitle,
+                slug: sectionSlug
+            }
+        });
+    }
+
+    return prisma.docSection.create({
+        data: {
+            index: sectionIndex,
+            title: sectionTitle,
+            slug: sectionSlug
+        }
+    });
+}
+
 async function upsertDocPage(filepath: string, content: string) {
     const [folderName, filename] = filepath.split("/");
 
@@ -116,18 +153,7 @@ async function upsertDocPage(filepath: string, content: string) {
     const sectionSlug = filenameToSlug(removeIndex(folderName));
     const sectionTitle = filenameToTitle(removeIndex(folderName));
 
-    const section = await prisma.docSection.upsert({
-        where: { index: sectionIndex },
-        create: {
-            index: sectionIndex,
-            title: sectionTitle,
-            slug: sectionSlug
-        },
-        update: {
-            title: sectionTitle,
-            slug: sectionSlug
-        }
-    });
+    const section = await upsertDocSection(sectionIndex, sectionTitle, sectionSlug);
 
     const mdxContent =
         env.NODE_ENV === "development"
@@ -179,32 +205,34 @@ async function upsertDocPage(filepath: string, content: string) {
     const existingByFilepath = await prisma.docPage.findUnique({
         where: { filepath }
     });
+    const existingBySlug = existingByFilepath
+        ? null
+        : await prisma.docPage.findUnique({
+              where: { slug: pageSlug }
+          });
+    const existingBySectionFilename =
+        existingByFilepath || existingBySlug
+            ? null
+            : await prisma.docPage.findUnique({
+                  where: {
+                      sectionId_filename: {
+                          sectionId: section.id,
+                          filename: pageFilename
+                      }
+                  }
+              });
 
-    if (existingByFilepath) {
+    const existing = existingByFilepath ?? existingBySlug ?? existingBySectionFilename;
+
+    if (existing) {
         await prisma.docPage.update({
-            where: { id: existingByFilepath.id },
+            where: { id: existing.id },
             data: pageData
         });
     } else {
-        const existingBySectionFilename = await prisma.docPage.findUnique({
-            where: {
-                sectionId_filename: {
-                    sectionId: section.id,
-                    filename: pageFilename
-                }
-            }
+        await prisma.docPage.create({
+            data: pageData
         });
-
-        if (existingBySectionFilename) {
-            await prisma.docPage.update({
-                where: { id: existingBySectionFilename.id },
-                data: pageData
-            });
-        } else {
-            await prisma.docPage.create({
-                data: pageData
-            });
-        }
     }
 
     return {

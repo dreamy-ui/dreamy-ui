@@ -1,55 +1,93 @@
 ---
 title: Introduction
+description: Build-time Panda CSS performance, accessible React primitives, and modular components you own in your repository.
 ---
 
-# Introduction
-
-Dreamy UI is a React UI library that provides a set of customizable components and utilities to build performant, websites with ease.
+Dreamy UI is a React UI library powered by [Panda CSS](https://panda-css.com/) and [Motion](https://motion.dev/). Components are copied directly into your project via the CLI, giving you full ownership over markup, recipes, and layout patterns without runtime CSS-in-JS overhead.
 
 <IntroductionCards />
 
-## Motivation
+## Why Dreamy UI?
 
-Many UI libraries are built on top of CSS-in-JS libraries like [Styled Components](https://styled-components.com/) or [Emotion](https://emotion.sh/). These libraries provide a great developer experience, but they come with a cost: they use runtime CSS styles, which slow down rendering, performance and limit some features, like streaming.
+<DocCardGrid columns={3}>
+	<DocCard
+		title="Zero-Runtime CSS"
+		description="Panda CSS compiles JSX style props and recipes into atomic static CSS at build time — fast SSR, streaming, and RSC support out of the box."
+		scheme="success"
+	/>
+	<DocCard
+		title="Modular & Owned"
+		description="Compound components compose base primitives (e.g., Autocomplete reuses Input and Popover), so updating one recipe updates every consumer."
+		scheme="primary"
+	/>
+	<DocCard
+		title="AI-Native by Default"
+		description="Ships with an official MCP server, installable Agent Skills, /llms.txt, and clean .mdx endpoints so coding agents write accurate UI."
+		scheme="info"
+	/>
+</DocCardGrid>
 
-Dreamy UI is built on top of [Panda CSS](https://panda-css.com/), which is a CSS-in-JS library that provides strongly typed CSS styles, that are generated at **build time**, incredibly improving website performance and not decreasing developer experience.
+## Architecture
 
-As a developer, I've always been frustrated by needing to do some hacks to achieve what I wanted to do. That's why I made Dreamy UI modular. Every component, recipe and pattern is fully customizable. Multipart components are built on top of other base components, for eg. `<Autocomplete />` is built on top of `<Input />` and `<Popover />`. In this way, while modifying an `<Input />` recipe, you also modify the style of `<Autocomplete.Input />`, without having to copy and paste the code. This keeps the codebase cleaner, easier to maintain and extend and reduces redundancy.
+Dreamy UI splits styling, structure, and behavior cleanly so you can customize visuals without fighting library internals:
 
-```tsx
-<Autocomplete.Root items={[...]}>
-	<Autocomplete.Input /> // <Input /> as base
-	<Autocomplete.Content /> // <Popover.Content /> as base
-</Autocomplete.Root>
+<Steps>
+	<Step title="Owned Registry Components (components/ui)">
+		The CLI copies component TSX files, Panda recipes, and layout patterns directly into your project. You import from `@/ui` and can edit any file directly.
+	</Step>
+	<Step title="Headless Behavior (@dreamy-ui/react)">
+		Shared state, accessibility, keyboard navigation, and provider hooks live in `@dreamy-ui/react`, keeping your component files clean and readable.
+	</Step>
+	<Step title="OKLCH Design System (@dreamy-ui/panda-preset)">
+		`createDreamyPresets()` generates semantic tokens (`fg`, `bg`, `border`, `alpha`, `primary`, `secondary`) from your brand colors with automatic light/dark contrast.
+	</Step>
+</Steps>
+
+```tsx title="Example: Modular composition & boolean style props"
+import { Button, Card, Flex, Heading, Text } from "@/ui";
+
+export function WelcomeCard() {
+	return (
+		<Card.Root bg="bg.subtle" border="1px solid" borderColor="border" p={6} rounded="l2">
+			<Flex col gap={3}>
+				<Heading size="xl">Zero runtime overhead</Heading>
+				<Text color="fg.medium">
+					Write expressive JSX style props compiled to static CSS at build time.
+				</Text>
+				<Button variant="primary" w="fit-content">
+					Get started
+				</Button>
+			</Flex>
+		</Card.Root>
+	);
+}
 ```
 
-## Solution
+## Frequently Asked Questions
 
-Introducing Dreamy UI, a library that allows you to write your favorite CSS-in-JS code, while still enjoying native CSS performance. Dreamy UI comes with many utilities to write your website even faster with Boolean style props. Let's say you are sure your flex component will be column, so instead of typing `flexDir="column"`, it is possible to write `col` or `column` as prop 🎉. You can mix and use any styling style to your preference.
-
-Dreamy UI is highly customizable, meaning you can modify any component recipe in panda config.
-If you have had used any CSS-in-JS library before, you are fully familiar with styling components and you'll have no problem with Dreamy UI.
-
----
-
-## FAQ
-
-### What's the difference between Dreamy UI and tailwind/panda CSS?
-
-Dreamy UI is a component library, which uses Panda CSS and it's peer dependency. Tailwind and panda CSS are not component libraries, they are styling engines that provide a set of utilities to write CSS styles.
-
-### Does Dreamy UI support SSR?
-
-Yes, Dreamy UI supports SSR. You can use it with Next.js, React Router, etc. However some components like `Popover` will throw a hydration warning, as they inject HTML via js, that can't be injected on the server (you can use `suppressHydrationWarning` prop in the root `<html />` tag to ignore it).
-
-### Why does Dreamy UI use motion?
-
-[motion](https://motion.dev/) is a great library for animations, which provides ease of using animations in React. It is well tested and makes working with animations a breeze.
-
-### Does Dreamy UI support React Server Components?
-
-Yes, Dreamy UI supports React Server Components. You can use it with Next.js or React Router, etc. Non-client components DO NOT use `"use client"` directive. Only components that need to use client-side functionality are marked with `"use client"` on the top of the file. This makes Dreamy UI use the real React Server Components, by not making whole page a client components that don't need it.
-
-### Does Dreamy UI work in other libraries like Vue, Solid, etc?
-
-No, Dreamy UI is a React library. It is not designed to work with other libraries.
+<Accordion.Root multiple>
+	<Accordion.Item value="panda-vs-tailwind">
+		<Accordion.Trigger>What is the difference between Dreamy UI and Tailwind or Panda CSS?</Accordion.Trigger>
+		<Accordion.Content>
+			Tailwind CSS and Panda CSS are styling engines, not component libraries. Dreamy UI is a full React component library built on top of Panda CSS, giving you accessible components, recipes, patterns, tokens, and Motion animations ready to customize.
+		</Accordion.Content>
+	</Accordion.Item>
+	<Accordion.Item value="ssr">
+		<Accordion.Trigger>Does Dreamy UI support SSR and React Server Components?</Accordion.Trigger>
+		<Accordion.Content>
+			Yes. Dreamy UI works with Next.js App Router, React Router v7, TanStack Start, and Vite. Non-interactive layout and typography primitives do not add `"use client"`, so they stay true Server Components. SSR color mode helpers (`getSSRColorMode`, `getColorModeHTMLProps`) prevent theme flash on load.
+		</Accordion.Content>
+	</Accordion.Item>
+	<Accordion.Item value="motion">
+		<Accordion.Trigger>Why does Dreamy UI use Motion?</Accordion.Trigger>
+		<Accordion.Content>
+			[Motion](https://motion.dev/) powers smooth enter/exit transitions on modals, popovers, drawers, accordions, and buttons, while supporting lazy-loaded `domMax` features and automatic reduced-motion preferences via `DreamyProvider`.
+		</Accordion.Content>
+	</Accordion.Item>
+	<Accordion.Item value="frameworks">
+		<Accordion.Trigger>Does Dreamy UI work with Vue, Svelte, or Solid?</Accordion.Trigger>
+		<Accordion.Content>
+			No — Dreamy UI is built specifically for React 18/19.
+		</Accordion.Content>
+	</Accordion.Item>
+</Accordion.Root>

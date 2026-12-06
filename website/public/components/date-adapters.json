@@ -1,7 +1,7 @@
 {
   "type": "module",
   "npmDependencies": [
-    "@ui-sdk",
+    "@ui-sdk/react",
     "dayjs"
   ],
   "fileDependencies": [],

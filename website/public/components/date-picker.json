@@ -2,7 +2,7 @@
   "type": "component",
   "npmDependencies": [
     "@ui-sdk/core",
-    "@ui-sdk",
+    "@ui-sdk/react",
     "dayjs"
   ],
   "fileDependencies": [

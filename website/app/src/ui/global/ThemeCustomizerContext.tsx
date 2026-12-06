@@ -13,11 +13,15 @@ import {
 import { useRouteLoaderData } from "react-router";
 import type { Route } from "../../../+types/root";
 import {
+    type CuratedThemePreset,
     DEFAULT_THEME_CUSTOMIZER,
+    type DeepPartialTheme,
     THEME_CUSTOMIZER_COOKIE,
     type ThemeCustomizerState,
     buildRuntimeThemeCss,
+    createThemeFromCuratedPreset,
     isDefaultThemeState,
+    mergeThemeState,
     serializeThemeCustomizerCookie
 } from "~/src/theme/presets";
 
@@ -29,7 +33,9 @@ export interface ThemeCustomizerContextValue {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
     openCustomizer: () => void;
-    updateTheme: (patch: Partial<ThemeCustomizerState>) => void;
+    updateTheme: (patch: DeepPartialTheme) => void;
+    setFullTheme: (next: ThemeCustomizerState) => void;
+    applyCuratedTheme: (preset: CuratedThemePreset) => void;
     resetTheme: () => void;
 }
 
@@ -53,7 +59,7 @@ function applyRuntimeThemeToDocument(state: ThemeCustomizerState) {
     if (isDefaultThemeState(state)) {
         delete document.documentElement.dataset.customTheme;
     } else {
-        document.documentElement.dataset.customTheme = `${state.font}:${state.primary}:${state.secondary}:${state.radius}`;
+        document.documentElement.dataset.customTheme = "custom";
     }
 }
 
@@ -89,8 +95,16 @@ export function ThemeCustomizerProvider({ children }: PropsWithChildren) {
         setIsOpen(true);
     }, []);
 
-    const updateTheme = useCallback((patch: Partial<ThemeCustomizerState>) => {
-        setTheme((prev) => ({ ...prev, ...patch }));
+    const updateTheme = useCallback((patch: DeepPartialTheme) => {
+        setTheme((prev) => mergeThemeState(prev, patch));
+    }, []);
+
+    const setFullTheme = useCallback((next: ThemeCustomizerState) => {
+        setTheme(next);
+    }, []);
+
+    const applyCuratedTheme = useCallback((preset: CuratedThemePreset) => {
+        setTheme(createThemeFromCuratedPreset(preset));
     }, []);
 
     const resetTheme = useCallback(() => {
@@ -107,9 +121,20 @@ export function ThemeCustomizerProvider({ children }: PropsWithChildren) {
             setIsOpen,
             openCustomizer,
             updateTheme,
+            setFullTheme,
+            applyCuratedTheme,
             resetTheme
         }),
-        [isModified, isOpen, openCustomizer, resetTheme, theme, updateTheme]
+        [
+            applyCuratedTheme,
+            isModified,
+            isOpen,
+            openCustomizer,
+            resetTheme,
+            setFullTheme,
+            theme,
+            updateTheme
+        ]
     );
 
     return (

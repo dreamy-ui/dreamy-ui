@@ -1,0 +1,42 @@
+---
+title: LLMs & Markdown
+description: Consume the full Dreamy UI documentation via /llms.txt or fetch any individual page as raw .mdx.
+---
+
+Dreamy UI exposes machine-friendly plain-text and Markdown endpoints so LLMs, editor `@Docs` indexes, and RAG pipelines can read the documentation cleanly without HTML scraping.
+
+## Endpoints
+
+<ApiTable
+	headers={["Endpoint", "Description"]}
+	rows={[
+		["https://dreamy-ui.com/llms.txt", "Full concatenated developer documentation across all sections"],
+		["https://dreamy-ui.com/docs/<section>/<page>.mdx", "Raw MDX source for any single page (e.g. /docs/components/button.mdx)"]
+	]}
+/>
+
+## Quick Copy
+
+<Snippet.Root w="full">
+	<Snippet.Header>LLMs.txt URL</Snippet.Header>
+	<Snippet.Body codeString="https://dreamy-ui.com/llms.txt">
+		{"https://dreamy-ui.com/llms.txt"}
+	</Snippet.Body>
+</Snippet.Root>
+
+## Editor Integrations
+
+<DocCardGrid columns={2}>
+	<DocCard
+		title="Cursor (@Docs)"
+		description="Open Cursor Settings → Features → Docs, add https://dreamy-ui.com/llms.txt, and reference it with @Docs in any prompt."
+		href="https://docs.cursor.com/context/@-symbols/@-docs"
+		scheme="primary"
+	/>
+	<DocCard
+		title="Windsurf & Custom RAG"
+		description="Reference /llms.txt or specific .mdx page URLs inside .windsurfrules, @ mentions, or custom context loaders."
+		href="https://docs.windsurf.com/windsurf/memories#memories-and-rules"
+		scheme="info"
+	/>
+</DocCardGrid>

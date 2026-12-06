@@ -121,6 +121,18 @@ import { Link as RemixLink, useLocation } from "react-router";
 import { jsx } from "react/jsx-runtime";
 import type { MdxContent } from "~/src/.server/docs";
 import { Link, ReactRouterLink } from "~/src/ui/global/Link";
+import {
+    ApiTable,
+    Callout,
+    CodeFigure,
+    DocCard,
+    DocCardGrid,
+    DocTabs,
+    MdxBlockquote,
+    Step,
+    Steps,
+    extractReactText
+} from "./components/doc-primitives";
 import { IntroductionCards } from "./components/introduction-cards";
 import { PMTabs } from "./components/pm-tabs";
 
@@ -404,6 +416,15 @@ const UseReducedMotion = wrapLazy(
 );
 const UseUpdateEffect = wrapLazy(
     lazy(() => import("./components/hooks").then((m) => ({ default: m.UseUpdateEffect })))
+);
+const UseControllableState = wrapLazy(
+    lazy(() => import("./components/hooks").then((m) => ({ default: m.UseControllableState })))
+);
+const UseSteps = wrapLazy(
+    lazy(() => import("./components/hooks").then((m) => ({ default: m.UseSteps })))
+);
+const UseFocusRing = wrapLazy(
+    lazy(() => import("./components/hooks").then((m) => ({ default: m.UseFocusRing })))
 );
 
 const ControlledPinInput = wrapLazy(
@@ -1390,8 +1411,8 @@ export default function MDXContent({ mdxContent }: Props) {
 }
 
 export function createHId(text: ReactNode) {
-    return text
-        ?.toString()
+    return extractReactText(text)
+        .trim()
         .replaceAll(" ", "-")
         .replaceAll(".", "")
         .replaceAll("/", "")
@@ -1548,6 +1569,9 @@ const DreamComponents = {
     UseEventListener,
     UseControllable,
     UseControllableModal,
+    UseControllableState,
+    UseSteps,
+    UseFocusRing,
     UseUpdateEffect,
     UseClipboard,
     DarkTheme,
@@ -1770,6 +1794,13 @@ const DreamComponents = {
     PackageManagerSnippet,
     CustomCopySnippet,
     IntroductionCards,
+    Callout,
+    Steps,
+    Step,
+    DocTabs,
+    DocCard,
+    DocCardGrid,
+    ApiTable,
     TokenBreakpoints,
     TokenColors,
     TokenSemanticColors,
@@ -1894,7 +1925,7 @@ const components: any = {
         <Text
             color={"fg.medium"}
             fontWeight={400}
-            // mb={2}
+            lineHeight={"relaxed"}
             {...props}
         />
     ),
@@ -1909,26 +1940,37 @@ const components: any = {
     ),
     h2: (props: any) => (
         <DefaultHeading
-            as="h3"
+            as="h2"
             mb={2}
-            mt={6}
+            mt={8}
             size={"2xl"}
             {...props}
         />
     ),
     h3: (props: any) => (
         <DefaultHeading
-            as="h4"
+            as="h3"
             fontWeight={600}
             mb={1}
-            mt={4}
+            mt={5}
             size={"lg"}
             {...props}
         />
     ),
+    h4: (props: any) => (
+        <DefaultHeading
+            as="h4"
+            fontWeight={600}
+            mb={1}
+            mt={4}
+            size={"md"}
+            {...props}
+        />
+    ),
+    figure: CodeFigure,
     hr: (props: any) => (
         <Divider
-            my={4}
+            my={5}
             {...props}
         />
     ),
@@ -1990,110 +2032,7 @@ const components: any = {
             {...props}
         />
     ),
-    blockquote: (props: any) => {
-        const { children, ...rest } = props as {
-            children: any[];
-            [key: string]: any;
-        };
-
-        if (typeof children !== "object") {
-            console.error("blockquote must have object children", children);
-
-            return (
-                <Alert
-                    {...rest}
-                    boxShadow={"xs"}
-                    status="error"
-                    title="Error parsing blockquote"
-                />
-            );
-        }
-
-        const contentChildren = children?.find(
-            (child) => typeof child === "object" && "props" in child
-        ).props.children;
-
-        let statusText: string;
-        if (typeof contentChildren === "string") {
-            statusText = contentChildren;
-        } else {
-            statusText = contentChildren[0];
-        }
-
-        const status = statusText.startsWith("warning:")
-            ? "warning"
-            : statusText.startsWith("error:")
-              ? "error"
-              : statusText.startsWith("info:")
-                ? "info"
-                : statusText.startsWith("success:")
-                  ? "success"
-                  : "warning";
-
-        let content: ReactNode = [];
-
-        if (typeof contentChildren === "string") {
-            content = contentChildren.replace(/^(warning|error|info|success):/, "");
-        } else {
-            content = contentChildren.map((child: any, index: number) => {
-                if (index === 0) {
-                    return child.replace(/^(warning|error|info|success):/, "");
-                }
-
-                return child;
-            });
-        }
-
-        return (
-            <Flex
-                // mt={4}
-                // status={status}
-                // boxShadow={"xs"}
-                // title={content}
-                border={"1px solid"}
-                borderColor={"border"}
-                full
-                gap={4}
-                my={2}
-                p={3}
-                pl={2}
-                rounded={"l2"}
-                {...rest}
-            >
-                <Flex
-                    bg={"border.hover"}
-                    h={"100%"}
-                    rounded={"full"}
-                    w={"2px"}
-                />
-                <Box relative>
-                    <Flex
-                        absolute
-                        bg={"fg"}
-                        color={"bg"}
-                        fontSize={"xs"}
-                        fontWeight={500}
-                        left={-4.5}
-                        px={1}
-                        py={0.5}
-                        rounded={"xs"}
-                        top={"-5.5"}
-                    >
-                        {status === "info"
-                            ? "Tip"
-                            : status === "success"
-                              ? "Success"
-                              : status === "warning"
-                                ? "Warning"
-                                : status === "error"
-                                  ? "Error"
-                                  : "Info"}
-                    </Flex>
-                    {content}
-                </Box>
-            </Flex>
-        );
-    },
+    blockquote: MdxBlockquote,
     img: ({ alt = "image", ...props }) => {
         const isFullWidth = props.src?.includes("fullwidth=true");
 

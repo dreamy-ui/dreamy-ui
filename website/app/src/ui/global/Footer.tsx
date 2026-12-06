@@ -52,6 +52,12 @@ export default function Footer() {
                 </Link>
                 <Link
                     color="fg.medium"
+                    to="/theme-builder"
+                >
+                    Theme Builder
+                </Link>
+                <Link
+                    color="fg.medium"
                     isExternal
                     to="/github"
                 >

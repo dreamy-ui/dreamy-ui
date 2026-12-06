@@ -23,6 +23,9 @@ type Pages = {
   "/api/docs/search": {
     params: {};
   };
+  "/theme-builder": {
+    params: {};
+  };
   "/llms.txt": {
     params: {};
   };
@@ -63,7 +66,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/api/fake-select-data" | "/api/docs/prefetch" | "/api/docs/search" | "/llms.txt" | "/playground" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
+    page: "/" | "/api/fake-select-data" | "/api/docs/prefetch" | "/api/docs/search" | "/theme-builder" | "/llms.txt" | "/playground" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
   };
   "routes/api.fake-select-data.tsx": {
     id: "routes/api.fake-select-data";
@@ -76,6 +79,10 @@ type RouteFiles = {
   "routes/api.docs.search.tsx": {
     id: "routes/api.docs.search";
     page: "/api/docs/search";
+  };
+  "routes/theme-builder.tsx": {
+    id: "routes/theme-builder";
+    page: "/theme-builder";
   };
   "routes/llms[.txt].ts": {
     id: "routes/llms[.txt]";
@@ -124,6 +131,7 @@ type RouteModules = {
   "routes/api.fake-select-data": typeof import("./app/routes/api.fake-select-data.tsx");
   "routes/api.docs.prefetch": typeof import("./app/routes/api.docs.prefetch.ts");
   "routes/api.docs.search": typeof import("./app/routes/api.docs.search.tsx");
+  "routes/theme-builder": typeof import("./app/routes/theme-builder.tsx");
   "routes/llms[.txt]": typeof import("./app/routes/llms[.txt].ts");
   "routes/playground": typeof import("./app/routes/playground.tsx");
   "routes/testing": typeof import("./app/routes/testing.tsx");

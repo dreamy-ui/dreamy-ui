@@ -152,6 +152,6 @@ const motionVariants: MotionVariants = {
 | `theming/panda-preset` | Preset options & colorTuning |
 | `theming/tokens` | Full token reference |
 | `theming/fonts` | Font setup |
-| `theming/gotchas` | Common pitfalls |
+| `guide/styling` | Boolean props, polymorphic rendering, lazy Motion |
 
 Use `list_docs` then `get_doc` when you need full detail.

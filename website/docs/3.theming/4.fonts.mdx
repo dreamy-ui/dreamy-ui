@@ -1,0 +1,125 @@
+---
+title: Fonts
+description: Configure custom local fonts, @fontsource packages, or next/font with Dreamy UI and Panda CSS.
+---
+
+Configure custom fonts in `panda.config.ts` and pass their family names or CSS variables into `createDreamyPresets()`.
+
+<Callout status="tip" title="Automatic heading fallback">
+	If you set `fonts.body` and omit `fonts.heading`, Dreamy UI automatically uses your body font for all headings.
+</Callout>
+
+## Setup Options
+
+<DocTabs>
+	<DocTabs.Tab label="Local Font Files (globalFontface)">
+		Place your font files in `public/fonts/`, declare `globalFontface`, and reference the font family inside `createDreamyPresets()`:
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+
+		export default defineConfig({
+			presets: createDreamyPresets({
+				fonts: {
+					body: "Metropolis",
+					heading: "Metropolis", // optional — defaults to body font
+					mono: "JetBrains Mono"
+				}
+			}),
+			globalFontface: {
+				Metropolis: [
+					{
+						src: 'url(/fonts/Metropolis-Regular.woff2) format("woff2")',
+						fontWeight: "400",
+						fontStyle: "normal",
+						fontDisplay: "swap"
+					},
+					{
+						src: 'url(/fonts/Metropolis-Bold.woff2) format("woff2")',
+						fontWeight: "700",
+						fontStyle: "normal",
+						fontDisplay: "swap"
+					}
+				]
+			}
+		});
+		```
+	</DocTabs.Tab>
+
+	<DocTabs.Tab label="Next.js (next/font)">
+		Load Google or local fonts with `next/font` CSS variables in `app/layout.tsx`:
+
+		```tsx title="app/layout.tsx"
+		import { Fira_Code } from "next/font/google";
+		import localFont from "next/font/local";
+
+		export const MonaSans = localFont({
+			src: "../fonts/Mona-Sans.woff2",
+			display: "swap",
+			variable: "--font-mona-sans"
+		});
+
+		export const FiraCode = Fira_Code({
+			weight: ["400", "500", "700"],
+			display: "swap",
+			subsets: ["latin"],
+			variable: "--font-fira-code"
+		});
+
+		export default function RootLayout({ children }: { children: React.ReactNode }) {
+			return (
+				<html className={`${MonaSans.variable} ${FiraCode.variable}`} lang="en">
+					<body>{children}</body>
+				</html>
+			);
+		}
+		```
+
+		Then point `createDreamyPresets()` to those CSS variables:
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+
+		export default defineConfig({
+			presets: createDreamyPresets({
+				fonts: {
+					body: "var(--font-mona-sans)",
+					heading: "var(--font-mona-sans)",
+					mono: "var(--font-fira-code)"
+				}
+			})
+		});
+		```
+	</DocTabs.Tab>
+
+	<DocTabs.Tab label="@fontsource (Vite / React Router)">
+		Install a `@fontsource-variable/*` package, import it in your app entry, and reference its CSS family name:
+
+		```bash
+		pnpm add @fontsource-variable/inter @fontsource-variable/jetbrains-mono
+		```
+
+		```ts title="app/root.tsx"
+		import "@fontsource-variable/inter";
+		import "@fontsource-variable/jetbrains-mono";
+		```
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+
+		export default defineConfig({
+			presets: createDreamyPresets({
+				fonts: {
+					body: "'Inter Variable', sans-serif",
+					mono: "'JetBrains Mono Variable', monospace"
+				}
+			})
+		});
+		```
+	</DocTabs.Tab>
+</DocTabs>
+
+For advanced font configuration options, see the [Panda CSS Fonts Guide](https://panda-css.com/docs/guides/fonts).

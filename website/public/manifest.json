@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "version": "2.1.5",
+  "peerRequirements": {
+    "react": ">=18.0.0",
+    "@pandacss/dev": "^2.0.0",
+    "@pandacss/postcss": "^2.0.0",
+    "@dreamy-ui/react": "^2.1.5",
+    "@dreamy-ui/panda-preset": "^2.1.5",
+    "motion": "^12.23.22"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.4",
+    "@tanstack/react-virtual": "^3.13.18",
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17",
+    "dayjs": "^1.11.19",
+    "match-sorter": "^8.2.0",
+    "react-icons": "^5.5.0",
+    "react-textarea-autosize": "^8.5.9"
+  },
+  "counts": {
+    "components": 69,
+    "modules": 10,
+    "recipes": 52,
+    "patterns": 10
+  }
+}

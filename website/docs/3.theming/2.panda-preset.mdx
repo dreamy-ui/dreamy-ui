@@ -1,0 +1,153 @@
+---
+title: Panda Preset
+description: Configure createDreamyPresets() options, semantic radii, and OKLCH foreground/border/alpha color generation.
+---
+
+`@dreamy-ui/panda-preset` ships all design tokens, semantic tokens, utilities, keyframes, and text styles required by Dreamy UI components.
+
+Use `createDreamyPresets()` in `panda.config.ts` (for Panda CSS v2, it bundles `@pandacss/preset-base`, `@pandacss/preset-panda`, and Dreamy's preset together).
+
+## Preset Options
+
+<Callout status="info" title="Supported color formats">
+	Provide color values as hex, `rgb()`, or `hsl()` strings. Every option accepts either a single value or `{ light, dark }` mode values.
+</Callout>
+
+<ApiTable
+	headers={["Option", "Type", "Default"]}
+	rows={[
+		["backgrounds", "{ light: string; dark: string }", "{ light: '#fff', dark: '#0D0D0E' }"],
+		["primaryColor", "string | { light, dark }", "{ light: '#000000', dark: '#ffffff' }"],
+		["secondaryColor", "string | { light, dark }", "{ light: '#000000', dark: '#ffffff' }"],
+		["rounded", "BorderRadius ('none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full')", "'md'"],
+		["fonts", "{ body?: string; heading?: string; mono?: string }", "sans-serif / monospace"],
+		["buttonPrimaryTextColor", "string | { light, dark }", "Auto-resolved for WCAG contrast"],
+		["buttonSecondaryTextColor", "string | { light, dark }", "Auto-resolved for WCAG contrast"],
+		["colorTuning", "ColorTuning", "Auto-derived from backgrounds"]
+	]}
+/>
+
+### Example Configuration
+
+```ts title="panda.config.ts"
+import { createDreamyPresets, dreamyPlugin } from "@dreamy-ui/panda-preset";
+import { defineConfig } from "@pandacss/dev";
+
+export default defineConfig({
+	presets: createDreamyPresets({
+		backgrounds: {
+			light: "#FFFFFF",
+			dark: "#080808"
+		},
+		fonts: {
+			body: "Geist",
+			heading: "Manrope",
+			mono: "JetBrains Mono"
+		},
+		primaryColor: {
+			light: "#3B82F6",
+			dark: "#74A6F8"
+		},
+		secondaryColor: "#FD8EBC",
+		rounded: "lg"
+	}),
+	plugins: [dreamyPlugin()]
+});
+```
+
+## Color Generation
+
+Dreamy UI automatically derives `fg`, `border`, and `alpha` semantic tokens from your `backgrounds` in OKLCH color space, preserving a subtle matching tint for natural contrast.
+
+You can fine-tune this generator with `colorTuning` or override individual semantic tokens directly in `theme.extend.semanticTokens`.
+
+### `colorTuning`
+
+All numeric tuning options accept either a single `number` (both modes) or `{ light?: number, dark?: number }`.
+
+#### `fg`
+
+Controls auto-generated text tokens (`fg.max`, `fg`, `fg.medium`, `fg.disabled`):
+
+- **`fg.chroma`** (default `1`): Multiplier for foreground tint intensity (`> 1` = more colorful, `< 1` = more neutral).
+- **`fg.lightness`**: Per-token OKLCH lightness offset (`0–1` scale; positive brightens, negative darkens).
+
+<ApiTable
+	headers={["Key", "Token", "Role"]}
+	rows={[
+		["max", "fg.max", "Headings and high-emphasis text"],
+		["normal", "fg", "Default body text"],
+		["medium", "fg.medium", "Secondary and muted copy"],
+		["disabled", "fg.disabled", "Disabled state text"]
+	]}
+/>
+
+#### `border`
+
+Controls auto-generated border tokens (`border`, `border.muted`, `border.hover`):
+
+- **`border.chroma`** (default: falls back to `fg.chroma`, then `1`): Multiplier for border tint intensity.
+- **`border.lightness`**: Per-token OKLCH lightness offset. When omitted, `default` and `hover` inherit `fg.lightness.normal`, and `muted` inherits `fg.lightness.disabled`.
+
+#### `alpha`
+
+Controls OKLCH tinting for `colors.alpha.*`, `colors.blackAlpha.*`, and `colors.whiteAlpha.*` translucent overlays:
+
+- **`alpha.hue`** (default `245`): OKLCH hue in degrees (`0–360°`, visible when `chroma > 0`).
+- **`alpha.chroma`** (default `0`): Tint intensity (`0` = neutral black/white alpha, `0.01–0.02` = subtle UI tint, `0.02–0.04` = noticeable brand tint).
+
+### Full `colorTuning` Example
+
+```ts title="panda.config.ts"
+createDreamyPresets({
+	colorTuning: {
+		fg: {
+			chroma: { light: 1.1, dark: 1 },
+			lightness: {
+				max: 0,
+				normal: 0,
+				medium: -0.05,
+				disabled: -0.1
+			}
+		},
+		border: {
+			chroma: 0.9,
+			lightness: {
+				default: -0.02,
+				muted: -0.05,
+				hover: 0.02
+			}
+		},
+		alpha: {
+			hue: 240,
+			chroma: 0.02
+		}
+	}
+});
+```
+
+## Overriding Generated Colors
+
+To replace generated tokens completely, override `semanticTokens.colors` inside `theme.extend`:
+
+```ts title="panda.config.ts"
+export default defineConfig({
+	// ...
+	theme: {
+		extend: {
+			semanticTokens: {
+				colors: {
+					fg: {
+						DEFAULT: {
+							value: { _light: "#111827", _dark: "#F9FAFB" }
+						},
+						medium: {
+							value: { _light: "#4B5563", _dark: "#9CA3AF" }
+						}
+					}
+				}
+			}
+		}
+	}
+});
+```

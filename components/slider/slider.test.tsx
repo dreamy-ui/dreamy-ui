@@ -317,4 +317,189 @@ describe("Slider", () => {
         expect(thumb).toBeTruthy();
         expect(track?.contains(thumb)).toBe(true);
     });
+
+    it("reaches 100% and 0% when grabbing either side of the thumb off-center", async () => {
+        const originalSetPointerCapture = Element.prototype.setPointerCapture;
+        const originalReleasePointerCapture = Element.prototype.releasePointerCapture;
+        const originalHasPointerCapture = Element.prototype.hasPointerCapture;
+        Element.prototype.setPointerCapture = () => {};
+        Element.prototype.releasePointerCapture = () => {};
+        Element.prototype.hasPointerCapture = () => false;
+
+        try {
+            const onValueChange = vi.fn();
+            const { container } = render(
+                <Slider.Root
+                    aria-label="Volume"
+                    defaultValue={50}
+                    onValueChange={onValueChange}
+                >
+                    <Slider.Track>
+                        <Slider.FilledTrack />
+                        <Slider.Thumb />
+                    </Slider.Track>
+                </Slider.Root>
+            );
+
+            const control = container.querySelector('[data-slot="slider-control"]') as HTMLElement;
+            const track = container.querySelector('[data-slot="slider-track"]') as HTMLElement;
+            const thumb = container.querySelector('[data-slot="slider-thumb"]') as HTMLElement;
+            const input = screen.getByRole("slider", { name: "Volume" }) as HTMLInputElement;
+
+            control.getBoundingClientRect = () =>
+                ({ left: 0, right: 320, width: 320, top: 0, bottom: 16, height: 16, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+            track.getBoundingClientRect = () =>
+                ({ left: 11, right: 309, width: 298, top: 0, bottom: 16, height: 16, x: 11, y: 0, toJSON: () => ({}) }) as DOMRect;
+            thumb.getBoundingClientRect = () =>
+                ({ left: 149, right: 171, width: 22, top: -3, bottom: 19, height: 22, x: 149, y: -3, toJSON: () => ({}) }) as DOMRect;
+
+            const dispatchPointer = (
+                target: EventTarget,
+                type: string,
+                clientX: number,
+                pointerId: number
+            ) => {
+                const ev = new MouseEvent(type, {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX,
+                    clientY: 8,
+                    button: 0,
+                    buttons: type === "pointerup" ? 0 : 1
+                });
+                Object.defineProperty(ev, "pointerId", { value: pointerId });
+                Object.defineProperty(ev, "isPrimary", { value: true });
+                Object.defineProperty(ev, "pointerType", { value: "mouse" });
+                act(() => {
+                    target.dispatchEvent(ev);
+                });
+            };
+
+            // Grab right side of thumb (+9px from center 160) -> must not jump on pointerdown
+            dispatchPointer(thumb, "pointerdown", 169, 1);
+            expect(input).toHaveValue("50");
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            // Drag to right edge of control (318) -> must reach 100
+            dispatchPointer(control, "pointermove", 318, 1);
+            await waitFor(() => {
+                expect(input).toHaveValue("100");
+            });
+            dispatchPointer(window, "pointerup", 318, 1);
+
+            // Reset to 50 by pressing center of track (160)
+            dispatchPointer(control, "pointerdown", 160, 2);
+            dispatchPointer(window, "pointerup", 160, 2);
+            expect(input).toHaveValue("50");
+            onValueChange.mockClear();
+
+            // Grab left side of thumb (-9px from center 160) -> must not jump on pointerdown
+            dispatchPointer(thumb, "pointerdown", 151, 3);
+            expect(input).toHaveValue("50");
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            // Drag to left edge of control (2) -> must reach 0
+            dispatchPointer(control, "pointermove", 2, 3);
+            await waitFor(() => {
+                expect(input).toHaveValue("0");
+            });
+            dispatchPointer(window, "pointerup", 2, 3);
+        } finally {
+            Element.prototype.setPointerCapture = originalSetPointerCapture;
+            Element.prototype.releasePointerCapture = originalReleasePointerCapture;
+            Element.prototype.hasPointerCapture = originalHasPointerCapture;
+        }
+    });
+
+    it("reaches 100% and 0% on vertical slider when grabbing either edge of the thumb", async () => {
+        const originalSetPointerCapture = Element.prototype.setPointerCapture;
+        const originalReleasePointerCapture = Element.prototype.releasePointerCapture;
+        const originalHasPointerCapture = Element.prototype.hasPointerCapture;
+        Element.prototype.setPointerCapture = () => {};
+        Element.prototype.releasePointerCapture = () => {};
+        Element.prototype.hasPointerCapture = () => false;
+
+        try {
+            const onValueChange = vi.fn();
+            const { container } = render(
+                <Slider.Root
+                    aria-label="Height"
+                    defaultValue={50}
+                    onValueChange={onValueChange}
+                    orientation="vertical"
+                >
+                    <Slider.Track>
+                        <Slider.FilledTrack />
+                        <Slider.Thumb />
+                    </Slider.Track>
+                </Slider.Root>
+            );
+
+            const control = container.querySelector('[data-slot="slider-control"]') as HTMLElement;
+            const track = container.querySelector('[data-slot="slider-track"]') as HTMLElement;
+            const thumb = container.querySelector('[data-slot="slider-thumb"]') as HTMLElement;
+            const input = screen.getByRole("slider", { name: "Height" }) as HTMLInputElement;
+
+            control.getBoundingClientRect = () =>
+                ({ left: 0, right: 16, width: 16, top: 0, bottom: 200, height: 200, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+            track.getBoundingClientRect = () =>
+                ({ left: 0, right: 16, width: 16, top: 11, bottom: 189, height: 178, x: 0, y: 11, toJSON: () => ({}) }) as DOMRect;
+            thumb.getBoundingClientRect = () =>
+                ({ left: -3, right: 19, width: 22, top: 89, bottom: 111, height: 22, x: -3, y: 89, toJSON: () => ({}) }) as DOMRect;
+
+            const dispatchPointer = (
+                target: EventTarget,
+                type: string,
+                clientY: number,
+                pointerId: number
+            ) => {
+                const ev = new MouseEvent(type, {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX: 8,
+                    clientY,
+                    button: 0,
+                    buttons: type === "pointerup" ? 0 : 1
+                });
+                Object.defineProperty(ev, "pointerId", { value: pointerId });
+                Object.defineProperty(ev, "isPrimary", { value: true });
+                Object.defineProperty(ev, "pointerType", { value: "mouse" });
+                act(() => {
+                    target.dispatchEvent(ev);
+                });
+            };
+
+            // Grab top edge of thumb (-9px from center 100) and drag to top edge of control (2) -> 100
+            dispatchPointer(thumb, "pointerdown", 91, 1);
+            expect(input).toHaveValue("50");
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            dispatchPointer(control, "pointermove", 2, 1);
+            await waitFor(() => {
+                expect(input).toHaveValue("100");
+            });
+            dispatchPointer(window, "pointerup", 2, 1);
+
+            // Reset to 50 via track press
+            dispatchPointer(control, "pointerdown", 100, 2);
+            dispatchPointer(window, "pointerup", 100, 2);
+            expect(input).toHaveValue("50");
+            onValueChange.mockClear();
+
+            // Grab bottom edge of thumb (+9px from center 100) and drag to bottom edge of control (198) -> 0
+            dispatchPointer(thumb, "pointerdown", 109, 3);
+            expect(input).toHaveValue("50");
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            dispatchPointer(control, "pointermove", 198, 3);
+            await waitFor(() => {
+                expect(input).toHaveValue("0");
+            });
+            dispatchPointer(window, "pointerup", 198, 3);
+        } finally {
+            Element.prototype.setPointerCapture = originalSetPointerCapture;
+            Element.prototype.releasePointerCapture = originalReleasePointerCapture;
+            Element.prototype.hasPointerCapture = originalHasPointerCapture;
+        }
+    });
 });

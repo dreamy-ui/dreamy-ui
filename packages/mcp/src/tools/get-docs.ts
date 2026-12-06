@@ -27,7 +27,7 @@ function isComponentDocRequest(input: string): boolean {
 export const listDocsTool: Tool<DocsToolContext> = {
 	name: "list_docs",
 	description:
-		"List Dreamy UI documentation pages (guide, ai-agents, frameworks, theming, hooks). Excludes component docs — use list_components / get_component for those. Optional query filters by id, title, or description.",
+		"List Dreamy UI documentation pages (guide, frameworks, theming, ai-agents). Excludes component docs — use list_components / get_component for those. Optional query filters by id, title, or description.",
 	async ctx() {
 		return { docIds: getDocsCatalogIds() };
 	},
@@ -99,7 +99,7 @@ export const listDocsTool: Tool<DocsToolContext> = {
 export const getDocTool: Tool<DocsToolContext> = {
 	name: "get_doc",
 	description:
-		"Get a Dreamy UI documentation page as markdown (guide, theming, frameworks, hooks, ai-agents). Does not return component docs — use get_component / get_component_examples for those. Pass a doc id from list_docs (e.g. theming/tokens, guide/installation).",
+		"Get a Dreamy UI documentation page as markdown (guide, frameworks, theming, ai-agents). Does not return component docs — use get_component / get_component_examples for those. Pass a doc id from list_docs (e.g. theming/tokens, guide/installation).",
 	async ctx() {
 		return { docIds: getDocsCatalogIds() };
 	},

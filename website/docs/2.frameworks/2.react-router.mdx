@@ -1,0 +1,173 @@
+---
+title: React Router
+description: Install and configure Dreamy UI with React Router v7 Framework Mode, Vite PostCSS, and SSR color mode.
+---
+
+## Quick Start (Recommended)
+
+Run the automated CLI in your React Router project root:
+
+```bash
+npx @dreamy-ui/cli init
+```
+
+<Callout status="tip" title="What init configures for React Router">
+	Detects `react-router.config.*`, adds `@pandacss/dev/postcss` to `vite.config.ts` (replacing Tailwind if present), sets up `app/app.css` with Panda `@layer` rules, updates `tsconfig.json`, and wires `DreamyProvider` + `getSSRColorMode(request)` in `app/root.tsx`.
+</Callout>
+
+## Manual Installation
+
+<Steps>
+	<Step title="Install dependencies">
+		```bash
+		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
+		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		```
+	</Step>
+
+	<Step title="Configure Vite PostCSS">
+		Add `@pandacss/dev/postcss` to `vite.config.ts`:
+
+		```ts title="vite.config.ts"
+		import pandacss from "@pandacss/dev/postcss";
+		import { reactRouter } from "@react-router/dev/vite";
+		import { defineConfig } from "vite";
+
+		export default defineConfig({
+			css: {
+				postcss: {
+					plugins: [pandacss]
+				}
+			},
+			plugins: [reactRouter()]
+		});
+		```
+	</Step>
+
+	<Step title="Add starter components & configure Panda CSS">
+		```bash
+		npx @dreamy-ui/cli add button flex text heading
+		```
+
+		```ts title="panda.config.ts"
+		import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
+		import { defineConfig } from "@pandacss/dev";
+		import { patterns } from "./components/patterns";
+		import { recipes as recipeDefinitions } from "./components/recipes";
+
+		const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
+
+		export default defineConfig({
+			preflight: true,
+			jsxFramework: "react",
+			jsxStyleProps: "all",
+			jsxFactory: "dreamy",
+			include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+			presets: createDreamyPresets(),
+			plugins: [dreamyPlugin()],
+			patterns: {
+				extend: patterns
+			},
+			theme: {
+				extend: {
+					recipes,
+					slotRecipes
+				}
+			}
+		});
+		```
+	</Step>
+
+	<Step title="Set up CSS layers & TypeScript">
+		Replace `app/app.css` with Panda layers and import it in `app/root.tsx`:
+
+		```css title="app/app.css"
+		@layer reset, base, tokens, recipes, utilities;
+		```
+
+		Add `prepare` in `package.json` and aliases in `tsconfig.json`:
+
+		```json title="tsconfig.json"
+		{
+			"compilerOptions": {
+				"paths": {
+					"@/ui": ["./components/ui"]
+				}
+			},
+			"include": ["**/*.ts", "**/*.tsx", "styled-system/**/*"]
+		}
+		```
+	</Step>
+
+	<Step title="Create DreamyProvider & wire app/root.tsx">
+		```tsx title="components/dreamy-provider.tsx"
+		"use client";
+
+		import { DreamyProvider as BaseDreamyProvider, type ColorMode } from "@dreamy-ui/react";
+		import { getColorModeHTMLProps, getSSRColorMode } from "@dreamy-ui/react/rsc";
+
+		const domMax = () => import("motion/react").then((mod) => mod.domMax);
+
+		interface DreamyProviderProps {
+			children: React.ReactNode;
+			colorMode?: ColorMode;
+		}
+
+		export function DreamyProvider({ children, colorMode }: DreamyProviderProps) {
+			return (
+				<BaseDreamyProvider
+					colorMode={colorMode}
+					motionFeatures={domMax}
+					motionStrict
+					useUserPreferenceColorMode
+				>
+					{children}
+				</BaseDreamyProvider>
+			);
+		}
+
+		export { getColorModeHTMLProps, getSSRColorMode };
+		```
+
+		```tsx title="app/root.tsx"
+		import { useRouteLoaderData } from "react-router";
+		import {
+			DreamyProvider,
+			getColorModeHTMLProps,
+			getSSRColorMode
+		} from "../components/dreamy-provider";
+		import type { Route } from "./+types/root";
+		import "./app.css";
+
+		export function loader({ request }: Route.LoaderArgs) {
+			return { colorMode: getSSRColorMode(request) };
+		}
+
+		export function Layout({ children }: { children: React.ReactNode }) {
+			const { colorMode } = useRouteLoaderData<Route.ComponentProps["loaderData"]>("root") ?? {};
+
+			return (
+				<html lang="en" suppressHydrationWarning {...getColorModeHTMLProps(colorMode)}>
+					<body>
+						<DreamyProvider colorMode={colorMode}>{children}</DreamyProvider>
+					</body>
+				</html>
+			);
+		}
+		```
+	</Step>
+
+	<Step title="Run codegen & use components">
+		```bash
+		npx panda codegen
+		```
+
+		```tsx title="app/routes/home.tsx"
+		import { Button } from "@/ui";
+
+		export default function Home() {
+			return <Button variant="primary">Hello React Router</Button>;
+		}
+		```
+	</Step>
+</Steps>

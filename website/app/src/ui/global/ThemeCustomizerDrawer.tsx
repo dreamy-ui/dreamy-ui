@@ -2,14 +2,16 @@
 
 import { Box, Button, Drawer, Field, Flex, Grid, Heading, Select, Slider, Text } from "@/ui";
 import { useColorMode } from "@dreamy-ui/react";
-import { LuRotateCcw } from "react-icons/lu";
+import { LuArrowUpRight, LuRotateCcw } from "react-icons/lu";
+import { Link as RouterLink } from "react-router";
 import { dreamy } from "styled-system/jsx";
 import {
     type ColorPreset,
     FONT_PRESETS,
     PRIMARY_COLOR_PRESETS,
     RADIUS_STEPS,
-    SECONDARY_COLOR_PRESETS
+    SECONDARY_COLOR_PRESETS,
+    findMatchingColorPresetId
 } from "~/src/theme/presets";
 import { useThemeCustomizer } from "./ThemeCustomizerContext";
 
@@ -22,9 +24,9 @@ const fontSelectItems = FONT_PRESETS.map((preset) => ({
 interface ColorSwatchGridProps {
     label: string;
     presets: readonly ColorPreset[];
-    selectedId: string;
+    selectedId: string | null;
     highlightToken: "primary" | "secondary";
-    onSelect: (id: string) => void;
+    onSelect: (preset: ColorPreset) => void;
 }
 
 function ColorSwatchGrid({
@@ -79,7 +81,7 @@ function ColorSwatchGrid({
                             gap={2}
                             key={preset.id}
                             minW={0}
-                            onClick={() => onSelect(preset.id)}
+                            onClick={() => onSelect(preset)}
                             px={2.5}
                             py={1.5}
                             rounded="l1"
@@ -115,6 +117,15 @@ export default function ThemeCustomizerDrawer() {
         useThemeCustomizer();
 
     const radiusIndex = Math.max(0, RADIUS_STEPS.indexOf(theme.radius));
+    const selectedPrimaryId = findMatchingColorPresetId(theme.primaryColor, PRIMARY_COLOR_PRESETS);
+    const selectedSecondaryId = findMatchingColorPresetId(
+        theme.secondaryColor,
+        SECONDARY_COLOR_PRESETS
+    );
+
+    const fontSelectValue = FONT_PRESETS.some((f) => f.id === theme.fonts.body)
+        ? theme.fonts.body
+        : "default";
 
     return (
         <Drawer.Root
@@ -125,8 +136,7 @@ export default function ThemeCustomizerDrawer() {
             size="sm"
             variant="inset"
         >
-            <Drawer.Content
-            >
+            <Drawer.Content>
                 <Drawer.Header
                     alignItems="flex-start"
                     flexDirection="column"
@@ -172,7 +182,15 @@ export default function ThemeCustomizerDrawer() {
                             full
                             items={fontSelectItems}
                             onValueChange={(value) => {
-                                if (value) updateTheme({ font: value });
+                                if (value) {
+                                    updateTheme({
+                                        fonts: {
+                                            body: value,
+                                            heading: value,
+                                            matchBodyForHeading: value !== "default"
+                                        }
+                                    });
+                                }
                             }}
                             renderItem={(item) => (
                                 <Text
@@ -188,7 +206,7 @@ export default function ThemeCustomizerDrawer() {
                             )}
                             size="md"
                             triggerVariant="outline"
-                            value={theme.font}
+                            value={fontSelectValue}
                         >
                             <Select.Trigger placeholder="Select font family" />
                             <Select.Content />
@@ -198,17 +216,25 @@ export default function ThemeCustomizerDrawer() {
                     <ColorSwatchGrid
                         highlightToken="primary"
                         label="Primary Color"
-                        onSelect={(id) => updateTheme({ primary: id })}
+                        onSelect={(preset) =>
+                            updateTheme({
+                                primaryColor: { light: preset.light, dark: preset.dark }
+                            })
+                        }
                         presets={PRIMARY_COLOR_PRESETS}
-                        selectedId={theme.primary}
+                        selectedId={selectedPrimaryId}
                     />
 
                     <ColorSwatchGrid
                         highlightToken="secondary"
                         label="Secondary Color"
-                        onSelect={(id) => updateTheme({ secondary: id })}
+                        onSelect={(preset) =>
+                            updateTheme({
+                                secondaryColor: { light: preset.light, dark: preset.dark }
+                            })
+                        }
                         presets={SECONDARY_COLOR_PRESETS}
-                        selectedId={theme.secondary}
+                        selectedId={selectedSecondaryId}
                     />
 
                     <Flex
@@ -292,10 +318,24 @@ export default function ThemeCustomizerDrawer() {
                 </Drawer.Body>
 
                 <Drawer.Footer
-                    justifyContent="flex-end"
+                    justifyContent="space-between"
                     px={5}
                     py={3.5}
                 >
+                    <Button
+                        onClick={() => setIsOpen(false)}
+                        render={
+                            <RouterLink
+                                prefetch="intent"
+                                to="/theme-builder"
+                            />
+                        }
+                        rightIcon={<LuArrowUpRight />}
+                        size="sm"
+                        variant="ghost"
+                    >
+                        Full Theme Builder
+                    </Button>
                     <Button
                         disabled={!isModified}
                         leftIcon={<LuRotateCcw />}

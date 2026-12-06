@@ -2,7 +2,7 @@
   "type": "module",
   "npmDependencies": [
     "@ui-sdk/core",
-    "@ui-sdk"
+    "@ui-sdk/react"
   ],
   "fileDependencies": [],
   "id": "date-picker-ui-context",

@@ -1,12 +1,10 @@
-import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
-import { join } from "node:path/posix";
+import { join, relative } from "node:path";
 import {
     getComponents,
     printFileSync,
     printPatternSync,
-    printRecipeSync,
-    transformToJsx
+    printRecipeSync
 } from "@/utils/components";
 import {
     writeComponentsIndexFile,
@@ -17,14 +15,15 @@ import * as p from "@clack/prompts";
 import { Command } from "commander";
 import createDebug from "debug";
 import { installCommand, pandaCodegenCommand } from "../utils/codegen-command";
-import { getProjectContext } from "../utils/context";
-import { convertTsxToJsx } from "../utils/convert-tsx-to-jsx";
 import {
-    fetchComposition,
-    fetchCompositions,
-    getPatternForComponent,
-    getRecipeForComponent
-} from "../utils/fetch";
+    type ResolvedDreamyConfig,
+    checkPeerRequirements,
+    loadDreamyConfig,
+    resolveMissingNpmDependencies
+} from "../utils/config";
+import { createConflictResolver } from "../utils/conflict";
+import { transformRegistryContent } from "../utils/diff";
+import { createRegistryClient } from "../utils/fetch";
 import { getFileDependencies } from "../utils/get-file-dependencies";
 import { ensureDir } from "../utils/io";
 import { addCommandFlagsSchema } from "../utils/schema";
@@ -33,6 +32,459 @@ import { tasks } from "../utils/tasks";
 
 const debug = createDebug("dreamy-ui:add");
 
+export function transformComponentContent(content: string, styledSystemAlias: string): string {
+    return transformRegistryContent(content, {
+        type: "component",
+        jsx: false,
+        styledSystemAlias
+    });
+}
+
+interface PlannedFile {
+    id: string;
+    kind: "dependency" | "component" | "recipe" | "pattern";
+    filename: string;
+    outPath: string;
+    label: string;
+    content: string;
+}
+
+export interface RunAddOptions {
+    components: string[];
+    config: ResolvedDreamyConfig;
+    all?: boolean;
+    force?: boolean;
+    yes?: boolean;
+    dryRun?: boolean;
+    skipInstall?: boolean;
+    skipCodegen?: boolean;
+    silentOutro?: boolean;
+}
+
+export async function runAddComponents(options: RunAddOptions): Promise<void> {
+    const {
+        config,
+        all,
+        force,
+        yes,
+        dryRun,
+        skipInstall,
+        skipCodegen,
+        silentOutro
+    } = options;
+    let selectedComponents = [...options.components];
+
+    const jsx = !config.tsx;
+    const outdir = config.resolvedPaths.components;
+    const recipesDir = config.resolvedPaths.recipes;
+    const patternsDir = config.resolvedPaths.patterns;
+
+    ensureDir(outdir);
+    ensureDir(recipesDir);
+    ensureDir(patternsDir);
+
+    const client = createRegistryClient(config.registry);
+    const [items, manifest] = await Promise.all([
+        client.fetchCompositions(),
+        client.fetchManifest()
+    ]);
+
+    if (manifest) {
+        const peerWarnings = checkPeerRequirements(config.rootDir, manifest);
+        if (peerWarnings.length > 0) {
+            const lines = peerWarnings.map((warning) =>
+                warning.reason === "missing"
+                    ? `  - ${warning.pkg}: required ${warning.required} (not found in package.json)`
+                    : `  - ${warning.pkg}: required ${warning.required}, found ${warning.installed}`
+            );
+            p.log.warn(
+                `Peer dependency compatibility warnings (registry v${manifest.version}):\n${lines.join("\n")}`
+            );
+        }
+    }
+
+    const moduleFileStems = new Set(
+        items
+            .filter((item) => item.type === "module")
+            .map((item) => item.file.replace(/\.(tsx|ts|jsx|js)$/, ""))
+    );
+
+    if (selectedComponents.length === 0 && !all) {
+        p.intro("Select components to add");
+
+        const selectOptions = items
+            .filter((item) => item.type === "component")
+            .map((item) => ({
+                value: item.id,
+                label: item.component,
+                hint: item.type
+            }));
+
+        const selected = await p.multiselect({
+            message: "Pick components to add",
+            options: selectOptions,
+            required: true
+        });
+
+        if (p.isCancel(selected)) {
+            p.cancel("Operation cancelled");
+            process.exit(0);
+        }
+
+        selectedComponents = selected as string[];
+    }
+
+    const inferredComponents = getComponents({
+        components: selectedComponents,
+        all,
+        items
+    });
+
+    const components = inferredComponents.items;
+    debug("components", components);
+
+    p.log.info(inferredComponents.message);
+
+    function getAllDependenciesRecursive(componentIds: string[]): Array<{
+        fileDependencies: string[];
+        npmDependencies: string[];
+    }> {
+        const allDeps = new Map<
+            string,
+            { fileDependencies: string[]; npmDependencies: string[] }
+        >();
+        const processed = new Set<string>();
+
+        function processDependencies(id: string) {
+            if (processed.has(id)) return;
+            processed.add(id);
+
+            const result = getFileDependencies(items, id);
+            if (Array.isArray(result)) {
+                return;
+            }
+
+            const depData = {
+                fileDependencies: result.fileDependencies,
+                npmDependencies: result.npmDependencies || []
+            };
+            allDeps.set(JSON.stringify(depData), depData);
+
+            for (const fileDep of result.fileDependencies) {
+                const depId = fileDep.replace(/\.(tsx|ts|jsx|js)$/, "");
+                processDependencies(depId);
+            }
+        }
+
+        for (const id of componentIds) {
+            processDependencies(id);
+        }
+
+        return Array.from(allDeps.values());
+    }
+
+    const deps = getAllDependenciesRecursive(components);
+    const fileDependencies = uniq(deps.flatMap((dep) => dep.fileDependencies));
+    const npmDependencies = uniq(deps.flatMap((dep) => dep.npmDependencies));
+    const missingNpmDependencies = resolveMissingNpmDependencies(
+        config.rootDir,
+        npmDependencies,
+        manifest
+    );
+
+    const dependencyComponentIds = fileDependencies.map((dep) =>
+        dep.replace(/\.(tsx|ts|jsx|js)$/, "")
+    );
+    const allComponentIds = uniq([...components, ...dependencyComponentIds]);
+
+    // Fetch all files in parallel before prompting for any conflicts
+    const [fetchedDeps, fetchedComponents, componentRecipes, componentPatterns] = await Promise.all([
+        Promise.all(
+            fileDependencies.map(async (dep) => ({
+                dep,
+                item: await client.fetchComposition(dep)
+            }))
+        ),
+        Promise.all(
+            components.map(async (id) => ({
+                id,
+                item: await client.fetchComposition(id)
+            }))
+        ),
+        Promise.all(
+            allComponentIds.map(async (id) => client.getRecipesForComponent(id))
+        ),
+        Promise.all(
+            allComponentIds.map(async (id) => client.getPatternsForComponent(id))
+        )
+    ]);
+
+    const toLabel = (filePath: string) =>
+        relative(config.rootDir, filePath).replaceAll("\\", "/") || filePath;
+
+    const plannedFiles: PlannedFile[] = [];
+    const seenOutPaths = new Set<string>();
+
+    const addPlannedFile = (file: PlannedFile) => {
+        if (seenOutPaths.has(file.outPath)) {
+            return;
+        }
+        seenOutPaths.add(file.outPath);
+        plannedFiles.push(file);
+    };
+
+    for (const { dep, item } of fetchedDeps) {
+        const filename = jsx
+            ? item.file.name.replace(/\.tsx$/, ".jsx").replace(/\.ts$/, ".js")
+            : item.file.name;
+        const outPath = join(outdir, filename);
+        const content = transformRegistryContent(item.file.content, {
+            type: "component",
+            jsx,
+            styledSystemAlias: config.aliases.styledSystem
+        });
+        addPlannedFile({
+            id: dep,
+            kind: "dependency",
+            filename,
+            outPath,
+            label: toLabel(outPath),
+            content
+        });
+    }
+
+    for (const { id, item } of fetchedComponents) {
+        const filename = jsx
+            ? item.file.name.replace(/\.tsx$/, ".jsx").replace(/\.ts$/, ".js")
+            : item.file.name;
+        const outPath = join(outdir, filename);
+        const content = transformRegistryContent(item.file.content, {
+            type: "component",
+            jsx,
+            styledSystemAlias: config.aliases.styledSystem
+        });
+        addPlannedFile({
+            id,
+            kind: "component",
+            filename,
+            outPath,
+            label: toLabel(outPath),
+            content
+        });
+    }
+
+    for (const recipes of componentRecipes) {
+        for (const recipe of recipes) {
+            const filename = jsx ? `${recipe.id}.js` : `${recipe.id}.ts`;
+            const outPath = join(recipesDir, filename);
+            const content = transformRegistryContent(recipe.content, {
+                type: "recipe",
+                jsx
+            });
+            addPlannedFile({
+                id: recipe.id,
+                kind: "recipe",
+                filename,
+                outPath,
+                label: toLabel(outPath),
+                content
+            });
+        }
+    }
+
+    for (const patterns of componentPatterns) {
+        for (const pattern of patterns) {
+            const filename = jsx ? `${pattern.id}.js` : `${pattern.id}.ts`;
+            const outPath = join(patternsDir, filename);
+            const content = transformRegistryContent(pattern.content, {
+                type: "pattern",
+                jsx
+            });
+            addPlannedFile({
+                id: pattern.id,
+                kind: "pattern",
+                filename,
+                outPath,
+                label: toLabel(outPath),
+                content
+            });
+        }
+    }
+
+    if (dryRun) {
+        for (const file of plannedFiles) {
+            if (file.kind === "recipe") {
+                printRecipeSync({ content: file.content, filename: file.filename });
+            } else if (file.kind === "pattern") {
+                printPatternSync({ content: file.content, filename: file.filename });
+            } else {
+                printFileSync({
+                    type: "component",
+                    id: file.id,
+                    component: file.id,
+                    npmDependencies: [],
+                    fileDependencies: [],
+                    hasRecipe: false,
+                    hasPattern: false,
+                    file: { name: file.filename, content: file.content }
+                });
+            }
+        }
+        if (!silentOutro) {
+            p.outro("🎉 Done!");
+        }
+        return;
+    }
+
+    // Resolve conflicts sequentially BEFORE spinners start so interactive prompts render cleanly
+    const conflictResolver = createConflictResolver({ force, yes });
+    const filesToWrite: PlannedFile[] = [];
+    const skippedFiles: string[] = [];
+    const skippedRecipes: string[] = [];
+    const skippedPatterns: string[] = [];
+    let unchangedCount = 0;
+
+    for (const file of plannedFiles) {
+        const decision = await conflictResolver.resolve({
+            filePath: file.outPath,
+            label: file.label,
+            incomingContent: file.content
+        });
+
+        if (decision === "write") {
+            filesToWrite.push(file);
+        } else if (decision === "unchanged") {
+            unchangedCount++;
+        } else {
+            if (file.kind === "recipe") {
+                skippedRecipes.push(file.id);
+            } else if (file.kind === "pattern") {
+                skippedPatterns.push(file.id);
+            } else {
+                skippedFiles.push(file.id);
+            }
+        }
+    }
+
+    const depFilesToWrite = filesToWrite.filter((f) => f.kind === "dependency");
+    const compFilesToWrite = filesToWrite.filter((f) => f.kind === "component");
+    const recipeFilesToWrite = filesToWrite.filter((f) => f.kind === "recipe");
+    const patternFilesToWrite = filesToWrite.filter((f) => f.kind === "pattern");
+
+    const hasAnyRecipes = plannedFiles.some((f) => f.kind === "recipe");
+    const hasAnyPatterns = plannedFiles.some((f) => f.kind === "pattern");
+
+    await tasks([
+        {
+            title: "Installing required dependencies...",
+            enabled: !!missingNpmDependencies.length && !skipInstall,
+            task: () => installCommand(missingNpmDependencies, { cwd: config.rootDir })
+        },
+        {
+            title: "Writing file dependencies",
+            enabled: depFilesToWrite.length > 0,
+            task: async () => {
+                await Promise.all(
+                    depFilesToWrite.map((file) => writeFile(file.outPath, file.content, "utf-8"))
+                );
+                return "File dependencies written";
+            }
+        },
+        {
+            title: "Writing recipes",
+            enabled: hasAnyRecipes && (recipeFilesToWrite.length > 0 || config.barrel.recipes),
+            task: async () => {
+                await Promise.all(
+                    recipeFilesToWrite.map((file) => writeFile(file.outPath, file.content, "utf-8"))
+                );
+                if (config.barrel.recipes) {
+                    await writeRecipesIndexFile(recipesDir, jsx, debug);
+                }
+                return "Recipes written";
+            }
+        },
+        {
+            title: "Writing patterns",
+            enabled: hasAnyPatterns && (patternFilesToWrite.length > 0 || config.barrel.patterns),
+            task: async () => {
+                await Promise.all(
+                    patternFilesToWrite.map((file) =>
+                        writeFile(file.outPath, file.content, "utf-8")
+                    )
+                );
+                if (config.barrel.patterns) {
+                    await writePatternsIndexFile(patternsDir, jsx, debug);
+                }
+                return "Patterns written";
+            }
+        },
+        {
+            title: "Writing selected components",
+            enabled: compFilesToWrite.length > 0,
+            task: async () => {
+                await Promise.all(
+                    compFilesToWrite.map((file) => writeFile(file.outPath, file.content, "utf-8"))
+                );
+                return "Selected components written";
+            }
+        },
+        {
+            title: "Generating components index file",
+            enabled: config.barrel.components,
+            task: async () => {
+                await writeComponentsIndexFile(outdir, jsx, debug, {
+                    excludeFileStems: moduleFileStems
+                });
+                return "Components index file generated";
+            }
+        },
+        {
+            title: "Running panda codegen",
+            enabled:
+                !skipCodegen &&
+                (recipeFilesToWrite.length > 0 || patternFilesToWrite.length > 0),
+            task: async () => {
+                await pandaCodegenCommand(config.rootDir);
+                return "panda codegen finished";
+            }
+        }
+    ]);
+
+    if (unchangedCount > 0 && filesToWrite.length === 0) {
+        p.log.info(
+            `${unchangedCount} file${unchangedCount > 1 ? "s are" : " is"} already up to date.`
+        );
+    }
+
+    if (skippedFiles.length) {
+        p.log.warn(
+            `Skipped ${skippedFiles.length} modified component file${
+                skippedFiles.length > 1 ? "s" : ""
+            }. Use --force to overwrite.`
+        );
+    }
+
+    if (skippedRecipes.length) {
+        p.log.warn(
+            `Skipped ${skippedRecipes.length} modified recipe file${
+                skippedRecipes.length > 1 ? "s" : ""
+            }. Use --force to overwrite.`
+        );
+    }
+
+    if (skippedPatterns.length) {
+        p.log.warn(
+            `Skipped ${skippedPatterns.length} modified pattern file${
+                skippedPatterns.length > 1 ? "s" : ""
+            }. Use --force to overwrite.`
+        );
+    }
+
+    if (!silentOutro) {
+        p.outro("🎉 Done!");
+    }
+}
+
 export const AddCommand = new Command("add")
     .description("Add components to your project")
     .argument("[components...]", "components to add")
@@ -40,414 +492,32 @@ export const AddCommand = new Command("add")
     .option("--skip-install", "Skip dependency installation")
     .option("--skip-codegen", "Skip running panda codegen")
     .option("--outdir <dir>", "Output directory to write the components")
+    .option("--cwd <dir>", "Working directory to resolve dreamy.json from")
+    .option("--registry <url-or-path>", "Registry URL or local directory path")
     .option("--all", "Add all components")
-    .option("-f, --force", "Overwrite existing files")
+    .option("-f, --force", "Overwrite existing files without prompting")
+    .option("-y, --yes", "Non-interactive mode (skip modified existing files unless --force)")
     .option("--tsx", "Convert to TSX")
     .action(async (selectedComponents: string[], flags: unknown) => {
         const parsedFlags = addCommandFlagsSchema.parse(flags);
-        const { dryRun, force, all, tsx, skipInstall, skipCodegen } = parsedFlags;
 
-        const ctx = await getProjectContext({
-            cwd: parsedFlags.outdir || process.cwd(),
-            tsx
+        const config = await loadDreamyConfig({
+            cwd: parsedFlags.cwd,
+            outdir: parsedFlags.outdir,
+            tsx: parsedFlags.tsx,
+            registry: parsedFlags.registry
         });
 
-        debug("context", ctx);
+        debug("config", config);
 
-        const jsx = !ctx.isTypeScript;
-
-        const outdir = parsedFlags.outdir || ctx.scope.componentsDir;
-        // Find the components directory and place recipes as a sibling to ui
-        // e.g., if outdir is "src/components/ui", recipesDir should be "src/components/recipes"
-        const pathParts = outdir.split(/[\/\\]/);
-        const componentsIndex = pathParts.lastIndexOf("components");
-        let recipesDir: string;
-        let patternsDir: string;
-        if (componentsIndex !== -1) {
-            // Build path up to components directory and add recipes/patterns
-            const basePath = pathParts.slice(0, componentsIndex + 1).join("/");
-            recipesDir = join(basePath, "recipes");
-            patternsDir = join(basePath, "patterns");
-        } else {
-            // Fallback: if no components directory found, use outdir
-            recipesDir = join(outdir, "recipes");
-            patternsDir = join(outdir, "patterns");
-        }
-        ensureDir(outdir);
-        ensureDir(recipesDir);
-        ensureDir(patternsDir);
-
-        const items = await fetchCompositions();
-        const moduleFileStems = new Set(
-            items
-                .filter((item) => item.type === "module")
-                .map((item) => item.file.replace(/\.(tsx|ts|jsx|js)$/, ""))
-        );
-
-        // If no components specified and --all flag not set, prompt user to select
-        if (selectedComponents.length === 0 && !all) {
-            p.intro("Select components to add");
-
-            const options = items
-                .filter((item) => item.type === "component")
-                .map((item) => ({
-                    value: item.id,
-                    label: item.component,
-                    hint: item.type
-                }));
-
-            const selected = await p.multiselect({
-                message: "Pick components to add",
-                options,
-                required: true
-            });
-
-            if (p.isCancel(selected)) {
-                p.cancel("Operation cancelled");
-                process.exit(0);
-            }
-
-            selectedComponents = selected as string[];
-        }
-
-        const inferredComponents = getComponents({
+        await runAddComponents({
             components: selectedComponents,
-            all,
-            items
+            config,
+            all: parsedFlags.all,
+            force: parsedFlags.force,
+            yes: parsedFlags.yes,
+            dryRun: parsedFlags.dryRun,
+            skipInstall: parsedFlags.skipInstall,
+            skipCodegen: parsedFlags.skipCodegen
         });
-
-        const components = inferredComponents.items;
-        debug("components", components);
-
-        p.log.info(inferredComponents.message);
-
-        // Recursively collect all dependencies
-        function getAllDependenciesRecursive(componentIds: string[]): Array<{
-            fileDependencies: string[];
-            npmDependencies: string[];
-        }> {
-            const allDeps = new Map<
-                string,
-                { fileDependencies: string[]; npmDependencies: string[] }
-            >();
-            const processed = new Set<string>();
-
-            function processDependencies(id: string) {
-                if (processed.has(id)) return;
-                processed.add(id);
-
-                debug(`Processing dependencies for: ${id}`);
-                const result = getFileDependencies(items, id);
-
-                // getFileDependencies returns either [] or { fileDependencies: string[], npmDependencies?: string[] }
-                if (Array.isArray(result)) {
-                    debug(`No dependencies found for: ${id}`);
-                    return;
-                }
-
-                debug(`Found dependencies for ${id}:`, result.fileDependencies);
-
-                // Store dependency with a unique key, including npm dependencies
-                const depData = {
-                    fileDependencies: result.fileDependencies,
-                    npmDependencies: (result as any).npmDependencies || []
-                };
-                const key = JSON.stringify(depData);
-                allDeps.set(key, depData);
-
-                // For each file dependency, recursively process its dependencies
-                result.fileDependencies.forEach((fileDep) => {
-                    const depId = fileDep.replace(/\.(tsx|ts|jsx|js)$/, "");
-                    debug(`Recursively processing: ${depId} (from ${fileDep})`);
-                    processDependencies(depId);
-                });
-            }
-
-            componentIds.forEach((id) => processDependencies(id));
-
-            debug("All collected dependencies:", Array.from(allDeps.values()));
-            return Array.from(allDeps.values());
-        }
-
-        const deps = getAllDependenciesRecursive(components);
-
-        const fileDependencies = uniq(deps.flatMap((dep) => dep.fileDependencies));
-        const npmDependencies = uniq(deps.flatMap((dep) => dep.npmDependencies));
-
-        debug("fileDependencies", fileDependencies);
-        debug("npmDependencies", npmDependencies);
-
-        // Create a list of all component IDs (selected + dependencies) for recipes/patterns
-        // Extract component IDs from file dependencies by removing file extensions
-        const dependencyComponentIds = fileDependencies.map((dep) =>
-            dep.replace(/\.(tsx|ts|jsx|js)$/, "")
-        );
-        const allComponentIds = uniq([...components, ...dependencyComponentIds]);
-
-        debug("allComponentIds", allComponentIds);
-
-        const skippedFiles: string[] = [];
-        const skippedRecipes: string[] = [];
-        const skippedPatterns: string[] = [];
-        const writtenComponentFiles: string[] = [];
-
-        // Get recipes for all components (selected + dependencies)
-        const componentRecipes = await Promise.all(
-            allComponentIds.map(async (id) => {
-                const recipes = await getRecipeForComponent(id, recipesDir);
-                return recipes.length > 0 ? { componentId: id, recipes } : null;
-            })
-        );
-
-        const validRecipes = componentRecipes.filter(Boolean) as Array<{
-            componentId: string;
-            recipes: Array<{ id: string; content: string }>;
-        }>;
-
-        // Get patterns for all components (selected + dependencies)
-        const componentPatterns = await Promise.all(
-            allComponentIds.map(async (id) => {
-                const patterns = await getPatternForComponent(id, patternsDir);
-                return patterns.length > 0 ? { componentId: id, patterns } : null;
-            })
-        );
-
-        const validPatterns = componentPatterns.filter(Boolean) as Array<{
-            componentId: string;
-            patterns: Array<{ id: string; content: string }>;
-        }>;
-
-        await tasks([
-            {
-                title: "Installing required dependencies...",
-                enabled: !!npmDependencies.length && !dryRun && !skipInstall,
-                task: () => installCommand([...npmDependencies, "--silent"], outdir)
-            },
-            {
-                title: "Writing file dependencies",
-                enabled: !!fileDependencies.length && !dryRun,
-                task: async () => {
-                    await Promise.all(
-                        fileDependencies.map(async (dep) => {
-                            if (existsSync(join(outdir, dep)) && !force) {
-                                skippedFiles.push(dep);
-                                return;
-                            }
-                            const item = await fetchComposition(dep);
-
-                            if (jsx) {
-                                item.file.name = item.file.name.replace(".tsx", ".jsx");
-                                await transformToJsx(item);
-                            }
-
-                            const outPath = join(outdir, item.file.name);
-
-                            await writeFile(
-                                outPath,
-                                item.file.content.replace("compositions/ui", "."),
-                                "utf-8"
-                            );
-
-                            writtenComponentFiles.push(item.file.name);
-                        })
-                    );
-
-                    return "File dependencies written";
-                }
-            },
-            {
-                title: "Writing recipes",
-                enabled: !!validRecipes.length && !dryRun,
-                task: async () => {
-                    await Promise.all(
-                        validRecipes.flatMap(async ({ recipes }) => {
-                            return Promise.all(
-                                recipes.map(async (recipe) => {
-                                    let recipeFilename = `${recipe.id}.ts`;
-                                    if (jsx) {
-                                        recipeFilename = recipeFilename.replace(".ts", ".js");
-                                    }
-
-                                    const recipeOutPath = join(recipesDir, recipeFilename);
-
-                                    if (existsSync(recipeOutPath) && !force) {
-                                        skippedRecipes.push(recipe.id);
-                                        return;
-                                    }
-
-                                    let recipeContent = recipe.content;
-
-                                    // Transform recipe imports to use local paths if needed
-                                    recipeContent = recipeContent.replace(
-                                        /from "@\/recipes\//g,
-                                        'from "./'
-                                    );
-
-                                    // Convert to JSX if needed
-                                    if (jsx) {
-                                        recipeContent = await convertTsxToJsx(recipeContent);
-                                    }
-
-                                    if (dryRun) {
-                                        printRecipeSync({
-                                            content: recipeContent,
-                                            filename: recipeFilename
-                                        });
-                                    } else {
-                                        await writeFile(recipeOutPath, recipeContent, "utf-8");
-                                    }
-                                })
-                            );
-                        })
-                    );
-
-                    await writeRecipesIndexFile(recipesDir, jsx, debug);
-
-                    return "Recipes written";
-                }
-            },
-            {
-                title: "Writing patterns",
-                enabled: !!validPatterns.length && !dryRun,
-                task: async () => {
-                    await Promise.all(
-                        validPatterns.flatMap(async ({ patterns }) => {
-                            return Promise.all(
-                                patterns.map(async (pattern) => {
-                                    let patternFilename = `${pattern.id}.ts`;
-                                    if (jsx) {
-                                        patternFilename = patternFilename.replace(".ts", ".js");
-                                    }
-
-                                    const patternOutPath = join(patternsDir, patternFilename);
-
-                                    if (existsSync(patternOutPath) && !force) {
-                                        skippedPatterns.push(pattern.id);
-                                        return;
-                                    }
-
-                                    let patternContent = pattern.content;
-
-                                    // Transform pattern imports to use local paths if needed
-                                    patternContent = patternContent.replace(
-                                        /from "@\/patterns\//g,
-                                        'from "./'
-                                    );
-
-                                    // Convert to JSX if needed
-                                    if (jsx) {
-                                        patternContent = await convertTsxToJsx(patternContent);
-                                    }
-
-                                    if (dryRun) {
-                                        printPatternSync({
-                                            content: patternContent,
-                                            filename: patternFilename
-                                        });
-                                    } else {
-                                        await writeFile(patternOutPath, patternContent, "utf-8");
-                                    }
-                                })
-                            );
-                        })
-                    );
-
-                    await writePatternsIndexFile(patternsDir, jsx, debug);
-
-                    return "Patterns written";
-                }
-            },
-            {
-                title: "Writing selected components",
-                task: async () => {
-                    await Promise.all(
-                        components.map(async (id) => {
-                            let filename = id + ".tsx";
-                            if (jsx) {
-                                filename = filename.replace(".tsx", ".jsx");
-                            }
-
-                            if (existsSync(join(outdir, filename)) && !force) {
-                                skippedFiles.push(id);
-                                return;
-                            }
-
-                            try {
-                                const item = await fetchComposition(id);
-                                if (jsx) {
-                                    item.file.name = item.file.name.replace(".tsx", ".jsx");
-                                    await transformToJsx(item);
-                                }
-
-                                const outPath = join(outdir, item.file.name);
-
-                                if (dryRun) {
-                                    printFileSync(item);
-                                } else {
-                                    await writeFile(
-                                        outPath,
-                                        item.file.content.replace("compositions/ui", "."),
-                                        "utf-8"
-                                    );
-                                    writtenComponentFiles.push(item.file.name);
-                                }
-                            } catch (error) {
-                                if (error instanceof Error) {
-                                    p.log.error(error?.message);
-                                    process.exit(0);
-                                }
-                            }
-                        })
-                    );
-
-                    return "Selected components written";
-                }
-            },
-            {
-                title: "Generating components index file",
-                enabled: !dryRun,
-                task: async () => {
-                    await writeComponentsIndexFile(outdir, jsx, debug, {
-                        excludeFileStems: moduleFileStems
-                    });
-
-                    return "Components index file generated";
-                }
-            },
-            {
-                title: "Running panda codegen",
-                enabled: !dryRun && !skipCodegen,
-                task: async () => {
-                    await pandaCodegenCommand(process.cwd());
-
-                    return "panda codegen finished";
-                }
-            }
-        ]);
-
-        if (skippedFiles.length) {
-            p.log.warn(
-                `Skipped ${skippedFiles.length} component file${
-                    skippedFiles.length > 1 ? "s" : ""
-                } that already exist. Use the --force flag to overwrite.`
-            );
-        }
-
-        if (skippedRecipes.length) {
-            p.log.warn(
-                `Skipped ${skippedRecipes.length} recipe file${
-                    skippedRecipes.length > 1 ? "s" : ""
-                } that already exist. Use the --force flag to overwrite.`
-            );
-        }
-
-        if (skippedPatterns.length) {
-            p.log.warn(
-                `Skipped ${skippedPatterns.length} pattern file${
-                    skippedPatterns.length > 1 ? "s" : ""
-                } that already exist. Use the --force flag to overwrite.`
-            );
-        }
-
-        p.outro("🎉 Done!");
     });

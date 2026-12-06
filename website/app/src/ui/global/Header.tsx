@@ -6,6 +6,7 @@ import { Text } from "@/ui";
 import { useEventListener } from "@dreamy-ui/react";
 import { useState } from "react";
 import { FaDiscord } from "react-icons/fa";
+import { useLocation } from "react-router";
 import { Link } from "~/src/ui/global/Link";
 import Search from "~/src/ui/global/Search";
 import GithubButton from "./GithubButton";
@@ -20,6 +21,8 @@ interface Props {
 
 export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
     const [hasScrolled, setHasScrolled] = useState(false);
+    const { pathname } = useLocation();
+    const isThemeBuilder = pathname === "/theme-builder";
 
     useEventListener(
         "scroll",
@@ -45,7 +48,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
                     : "transparent"
             }
             borderBottomWidth={"1px"}
-            borderColor={hasScrolled ? "border" : "transparent"}
+            borderColor={hasScrolled || isThemeBuilder ? "border" : "transparent"}
             contentBetween
             full
             h={16}
@@ -60,9 +63,9 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
             <Flex
                 contentBetween
                 full
-                maxW={"8xl"}
+                maxW={isThemeBuilder ? "full" : "8xl"}
                 mx={"auto"}
-                px={4}
+                px={isThemeBuilder ? 6 : 4}
             >
                 <Logo />
 
@@ -104,6 +107,18 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
                         to={"/docs"}
                     >
                         Docs
+                    </Link>
+
+                    <Link
+                        color={"fg.medium"}
+                        display={{
+                            base: "none",
+                            md: "inline-flex"
+                        }}
+                        prefetch="intent"
+                        to={"/theme-builder"}
+                    >
+                        Theme Builder
                     </Link>
 
                     <Search />

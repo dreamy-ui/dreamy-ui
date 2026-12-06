@@ -244,12 +244,14 @@ export interface MdxContent
 export interface ISection {
     title: string;
     slugified: string;
+    index?: number;
     sections: Page[];
 }
 
 interface Page {
     name: string;
     slug: string;
+    index?: number;
 }
 
 interface LocalPage extends Page {
@@ -274,15 +276,22 @@ interface ValidDocsFile {
     headings: Heading[];
 }
 
+function extractNodeText(node: any): string {
+    if (!node) return "";
+    if (typeof node.value === "string") return node.value;
+    if (Array.isArray(node.children)) {
+        return node.children.map(extractNodeText).join("");
+    }
+    return "";
+}
+
 function getHeadings(tree: any) {
     const headings = new Array<Heading>();
 
     for (const node of tree.children) {
         if (node.type === "heading") {
-            const text = node.children
-                .filter((child: any) => child.type === "text")
-                .map((child: any) => child.value)
-                .join("");
+            const text = extractNodeText(node).trim();
+            if (!text) continue;
 
             if (node.depth === 2) {
                 headings.push({

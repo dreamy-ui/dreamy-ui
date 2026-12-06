@@ -6,7 +6,7 @@ import chokidar from "chokidar";
 import { main } from "./components";
 import { REGISTRY_DIR, WEBSITE_DIR, getPublicDirectory } from "./paths";
 
-const REGISTRY_URL = process.env.REGISTRY_URL ?? "http://localhost:3002";
+const REGISTRY_URL = process.env.REGISTRY_URL;
 
 interface ComponentIndexItem {
     id: string;
@@ -48,13 +48,17 @@ function shouldIgnorePath(watchedPath: string) {
     return false;
 }
 
-while (true) {
-    try {
-        execSync(`curl -s ${REGISTRY_URL}`);
-        break;
-    } catch {
-        console.log(`Waiting for ${REGISTRY_URL} to be running...`);
-        await setTimeoutPromise(1000);
+// Only wait for a remote HTTP registry if REGISTRY_URL is explicitly configured;
+// by default website/dreamy.json reads directly from ./public on disk.
+if (REGISTRY_URL && /^https?:\/\//i.test(REGISTRY_URL)) {
+    while (true) {
+        try {
+            execSync(`curl -s ${REGISTRY_URL}`);
+            break;
+        } catch {
+            console.log(`Waiting for ${REGISTRY_URL} to be running...`);
+            await setTimeoutPromise(1000);
+        }
     }
 }
 
@@ -209,17 +213,17 @@ function getAffectedComponents(change: RegistryChange): string[] {
 }
 
 function getDreamyAddEnv() {
-    return { ...process.env, REGISTRY_URL };
+    return REGISTRY_URL ? { ...process.env, REGISTRY_URL } : { ...process.env };
 }
 
 function runAddComponents(componentIds: string[], changeKind: RegistryChange["kind"]) {
     const skipCodegen = changeKind === "component" ? " --skip-codegen" : "";
-    const command = `pnpm dreamy add ${componentIds.join(" ")} --force --skip-install${skipCodegen}`;
+    const command = `bun run dreamy add ${componentIds.join(" ")} --force --yes --skip-install${skipCodegen}`;
     execSync(command, { stdio: "inherit", cwd: WEBSITE_DIR, env: getDreamyAddEnv() });
 }
 
 function runAddAllComponents() {
-    execSync("pnpm dreamy add --all --force --skip-install", {
+    execSync("bun run dreamy add --all --force --yes --skip-install", {
         stdio: "inherit",
         cwd: WEBSITE_DIR,
         env: getDreamyAddEnv()

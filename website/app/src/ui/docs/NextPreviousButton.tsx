@@ -4,6 +4,7 @@ import { HStack } from "@/ui";
 import { Text } from "@/ui";
 import { BiChevronLeft, BiChevronRight } from "react-icons/bi";
 import { Link } from "../global/Link";
+import { formatDocsLabel } from "~/src/functions/string";
 
 interface NextPreviousButtonProps {
     direction: "previous" | "next";
@@ -44,7 +45,7 @@ export default function NextPreviousButton({ direction, to, label }: NextPreviou
                             transition={"transform {durations.fast} {easings.easeInOut}"}
                         />
                     )}
-                    <Text size={"sm"}>{label}</Text>
+                    <Text size={"sm"}>{formatDocsLabel(label)}</Text>
                     {direction === "next" && (
                         <Icon
                             _groupHover={{

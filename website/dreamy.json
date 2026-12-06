@@ -1,0 +1,23 @@
+{
+  "$schema": "https://dreamy-ui.com/schema/dreamy.json",
+  "tsx": true,
+  "framework": "react-router",
+  "paths": {
+    "components": "components/ui",
+    "recipes": "components/recipes",
+    "patterns": "components/patterns",
+    "provider": "app/root.tsx",
+    "css": "app/index.css",
+    "pandaConfig": "panda.config.ts"
+  },
+  "aliases": {
+    "ui": "@/ui",
+    "styledSystem": "styled-system"
+  },
+  "barrel": {
+    "components": true,
+    "recipes": true,
+    "patterns": true
+  },
+  "registry": "./public"
+}

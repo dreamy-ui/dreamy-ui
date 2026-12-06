@@ -9,6 +9,7 @@ import { memo, useRef, useState } from "react";
 import { BiChevronRight } from "react-icons/bi";
 import { useLocation } from "react-router";
 import type { ISection } from "~/src/.server/docs";
+import { formatDocsLabel } from "~/src/functions/string";
 import { useSections } from "~/src/hooks/useSections";
 import { ReactRouterLink } from "~/src/ui/global/Link";
 
@@ -118,7 +119,7 @@ export const Section = memo(function Section({ section }: SectionProps) {
                     justifyContent={"space-between"}
                     w={"100%"}
                 >
-                    {section.title}
+                    {formatDocsLabel(section.title)}
                     <Icon
                         as={BiChevronRight}
                         boxSize={"5"}
@@ -208,13 +209,7 @@ function SectionButton({
             truncate
             variant={isCurrent ? "primary" : "ghost"}
         >
-            {file.name === "Llms"
-                ? "LLMs"
-                : file.name === "Cli"
-                  ? "CLI"
-                  : file.name === "Mcp Server"
-                    ? "MCP Server"
-                    : file.name}
+            {formatDocsLabel(file.name)}
             {(isNew || isUpdated) && (
                 <Badge
                     css={{

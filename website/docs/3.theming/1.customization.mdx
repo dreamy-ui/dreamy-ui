@@ -1,0 +1,156 @@
+---
+title: Customization
+description: Customize Dreamy UI tokens, component recipes, layout patterns, and Motion animations in panda.config.ts.
+---
+
+Dreamy UI runs on [Panda CSS](https://panda-css.com/) at build time, so all design tokens, semantic colors, breakpoints, and utilities live in `panda.config.ts`, while component styles live in your local `components/recipes` and `components/patterns` folders.
+
+<DocCardGrid columns={2}>
+	<DocCard
+		title="Interactive Theme Builder"
+		description="Preview primary, secondary, background, radius, and font presets live and export ready-to-paste panda.config.ts code."
+		href="/theme-builder"
+		badge="Tool"
+		scheme="primary"
+	/>
+	<DocCard
+		title="Panda Preset Options"
+		description="Configure createDreamyPresets() and fine-tune OKLCH foreground, border, and alpha color generation."
+		href="/docs/theming/panda-preset"
+		scheme="info"
+	/>
+</DocCardGrid>
+
+## Extending Your Panda Config
+
+Pass options to `createDreamyPresets()` and extend any Panda theme key inside `theme.extend`:
+
+```ts title="panda.config.ts"
+import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
+import { defineConfig } from "@pandacss/dev";
+import { patterns } from "./components/patterns";
+import { recipes as recipeDefinitions } from "./components/recipes";
+
+const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
+
+export default defineConfig({
+	preflight: true,
+	jsxFramework: "react",
+	jsxStyleProps: "all",
+	jsxFactory: "dreamy",
+	include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+	presets: createDreamyPresets({
+		primaryColor: { light: "#3B82F6", dark: "#74A6F8" },
+		secondaryColor: "#FD8EBC",
+		rounded: "lg"
+	}),
+	plugins: [dreamyPlugin()],
+	patterns: {
+		extend: patterns
+	},
+	theme: {
+		extend: {
+			recipes,
+			slotRecipes,
+			semanticTokens: {
+				colors: {
+					// Add or override semantic tokens here
+				}
+			}
+		}
+	}
+});
+```
+
+<Callout status="tip" title="Heading font fallback">
+	If you configure `fonts.body` without `fonts.heading`, `createDreamyPresets()` automatically reuses your body font for headings.
+</Callout>
+
+## Customizing Component Recipes
+
+Because Dreamy UI copies components, recipes, and patterns directly into your repository, you can edit any file in `components/recipes/` or `components/patterns/` to add variants, change default sizes, or tweak slot styles.
+
+After modifying a recipe or pattern, regenerate `styled-system`:
+
+```bash
+pnpm panda codegen
+```
+
+<Callout status="info">
+	Multipart components reuse base component recipes (for example, `Autocomplete` composes `Input` and `Popover`). Updating the `input` recipe automatically updates `Autocomplete.Input`, `Select`, and `DatePicker` inputs as well.
+</Callout>
+
+## Motion Variants
+
+Dreamy UI uses [Motion](https://motion.dev/) for enter/exit transitions. Override animations globally by passing `motionVariants` to `DreamyProvider`:
+
+```tsx title="components/dreamy-provider.tsx"
+import { DreamyProvider, defaultMotionVariants, type MotionVariants } from "@dreamy-ui/react";
+
+const myMotionVariants: MotionVariants = {
+	...defaultMotionVariants,
+	modal: {
+		initial: { opacity: 0, y: -16 },
+		animate: { opacity: 1, y: 0 },
+		exit: { opacity: 0, y: -16 }
+	}
+};
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+	return (
+		<DreamyProvider colorMode={undefined} motionFeatures={domMax} motionVariants={myMotionVariants}>
+			{children}
+		</DreamyProvider>
+	);
+}
+```
+
+<Callout status="warning" title="All keys are required">
+	When providing a custom `MotionVariants` object, spread `defaultMotionVariants` first so keys like `modal`, `overlay`, `tooltip`, `popover`, `collapse`, `checkboxCheckIcon`, and `actionBar` remain defined.
+</Callout>
+
+### Bouncy Preset
+
+Dreamy UI ships `bouncyMotionVariants` and `bouncyDefaultTransition` for a springier feel:
+
+<Wrapper>
+	<Switch defaultChecked>Default motion</Switch>
+	<Switch defaultChecked thumbProps={{ transition: { type: "spring", stiffness: 380, damping: 18 } }}>
+		Bouncy spring
+	</Switch>
+</Wrapper>
+
+```tsx
+import {
+	DreamyProvider,
+	bouncyDefaultTransition,
+	bouncyMotionVariants
+} from "@dreamy-ui/react";
+
+<DreamyProvider
+	colorMode={undefined}
+	motionFeatures={domMax}
+	motionVariants={bouncyMotionVariants}
+	defaultTransition={bouncyDefaultTransition}
+>
+	{children}
+</DreamyProvider>
+```
+
+## Default Transition
+
+Use `defaultTransition` on `DreamyProvider` to set the fallback Motion transition passed to `MotionConfig` across all animated elements:
+
+```tsx
+<DreamyProvider
+	colorMode={undefined}
+	motionFeatures={domMax}
+	defaultTransition={{
+		type: "spring",
+		stiffness: 300,
+		damping: 20
+	}}
+>
+	{children}
+</DreamyProvider>
+```

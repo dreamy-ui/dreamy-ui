@@ -1,0 +1,205 @@
+---
+title: Tokens
+description: Explore every design and semantic token shipped with the Dreamy UI Panda preset.
+---
+
+Dreamy UI ships a Panda CSS preset with tokens, semantic tokens, patterns, recipes, and utilities. Tokens give you a type-safe, theme-aware way to keep spacing, color, typography, and elevation consistent across light and dark mode.
+
+## Breakpoints
+
+Customize breakpoints under `theme.extend.breakpoints` in `panda.config.ts`:
+
+```ts title="panda.config.ts"
+import { defineConfig } from "@pandacss/dev";
+
+export default defineConfig({
+	theme: {
+		extend: {
+			breakpoints: {
+				"3xl": "1800px"
+			}
+		}
+	}
+});
+```
+
+<TokenBreakpoints />
+
+## Colors
+
+Extend raw palette colors in `theme.extend.tokens.colors`:
+
+```ts title="panda.config.ts"
+export default defineConfig({
+	theme: {
+		extend: {
+			tokens: {
+				colors: {
+					tertiary: { value: "#fbb36a" }
+				}
+			}
+		}
+	}
+});
+```
+
+### Color Palettes
+
+Click any swatch to copy its token value.
+
+<TokenColors />
+
+### Semantic Colors
+
+Semantic colors automatically adapt to light and dark mode and update whenever you change `primaryColor`, `secondaryColor`, `backgrounds`, or `colorTuning` in `createDreamyPresets()`.
+
+<TokenSemanticColors />
+
+## Spacing & Sizing
+
+### Spacing
+
+```ts title="panda.config.ts"
+export default defineConfig({
+	theme: {
+		extend: {
+			tokens: {
+				spacing: {
+					gutter: { value: "32px" }
+				}
+			}
+		}
+	}
+});
+```
+
+<TokenSpacings />
+
+### Sizing
+
+Sizing tokens include all spacing values plus container widths:
+
+<TokenSizings />
+
+## Border Radius & Shadows
+
+### Border Radius
+
+Semantic radii (`l1`, `l2`, `l3`, `p-*`) scale automatically from the `rounded` option passed to `createDreamyPresets()`:
+
+```ts
+createDreamyPresets({
+	rounded: "lg"
+});
+```
+
+<TokenRadii />
+
+### Shadows
+
+Shadows are semantic tokens calibrated for both light and dark surfaces:
+
+<TokenShadows />
+
+## Typography
+
+### Fonts
+
+Configure `body`, `heading`, and `mono` font families in `createDreamyPresets()` (see [Fonts](/docs/theming/fonts) for local & Google Fonts):
+
+<TokenFonts />
+
+### Font Sizes
+
+Prefer `size` or `textStyle` over raw `fontSize` so line-height and responsive scaling stay aligned:
+
+```tsx
+<Text size="sm">Small text</Text>
+<Text size="md">Medium text</Text>
+<Text size="lg">Large text</Text>
+```
+
+<TokenFontSizes />
+
+### Font Weights
+
+<TokenFontWeights />
+
+### Letter Spacings
+
+<TokenLetterSpacings />
+
+### Line Heights
+
+<TokenLineHeights />
+
+## Motion & Layout Tokens
+
+### Blurs
+
+<TokenBlurs />
+
+### Durations
+
+<TokenDurations />
+
+### Easings
+
+<TokenEasings />
+
+### Z-Index
+
+<TokenZIndex />
+
+### Aspect Ratios
+
+<TokenAspectRatios />
+
+### Keyframes
+
+<TokenKeyframes />
+
+## Usage Best Practices
+
+Prefer **semantic tokens** (`fg`, `bg.subtle`, `primary`, `border`, `l2`) over raw palette tokens (`blue.500`, `gray.900`) or hardcoded CSS values (`#ffffff`, `16px`). Semantic tokens adapt to light/dark mode and preset changes automatically.
+
+<Callout status="info" title="Reserve bg.panel for floating overlays">
+	Use `bg.subtle` or `bg.muted` for cards and inline surfaces. Keep `bg.panel` strictly for floating overlay components (`Modal`, `Drawer`, `Popover`, `Select`, `Autocomplete`, `HoverCard`, `Toast`, `ActionBar`).
+</Callout>
+
+<DocTabs>
+	<DocTabs.Tab label="Recommended (Semantic Tokens)">
+		```tsx
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			gap={4}
+			p={4}
+			rounded="l2"
+		>
+			<Text color="fg">Account settings</Text>
+			<Text color="fg.medium">Manage your profile and preferences.</Text>
+			<Button variant="primary">Save changes</Button>
+		</Flex>
+		```
+	</DocTabs.Tab>
+	<DocTabs.Tab label="Avoid (Hardcoded Values)">
+		```tsx
+		{/* Fragile: breaks in dark mode and ignores preset changes */}
+		<Flex
+			bg="#ffffff"
+			border="1px solid #e5e7eb"
+			gap="16px"
+			p="16px"
+			rounded="8px"
+		>
+			<Text color="gray.900">Account settings</Text>
+			<Text color="gray.500">Manage your profile and preferences.</Text>
+			<Button bg="blue.500" color="white">
+				Save changes
+			</Button>
+		</Flex>
+		```
+	</DocTabs.Tab>
+</DocTabs>

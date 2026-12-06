@@ -100,20 +100,29 @@ export const button = defineRecipe({
         },
         statusStack: {
             display: "inline-grid",
+            gridTemplateColumns: "1fr",
+            gridTemplateRows: "1fr",
             alignItems: "center",
             justifyItems: "center",
+            alignSelf: "stretch",
+            justifyContent: "inherit",
             gap: "inherit",
-            maxWidth: "100%"
+            width: "100%",
+            maxWidth: "100%",
+            overflow: "hidden"
         },
         content: {
             gridArea: "1 / 1",
             display: "inline-flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: "inherit",
+            width: "100%",
             gap: "inherit",
             "&[data-hidden]": {
-                opacity: 0,
                 pointerEvents: "none"
+            },
+            "&[data-hidden][data-reduced-motion]": {
+                opacity: 0
             }
         },
         status: {
@@ -121,7 +130,10 @@ export const button = defineRecipe({
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: "inherit"
+            gap: "inherit",
+            "&[data-exiting]": {
+                pointerEvents: "none"
+            }
         },
         icons: {
             display: "flex",

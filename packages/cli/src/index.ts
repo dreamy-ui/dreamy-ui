@@ -4,13 +4,17 @@ import { AddCommand } from "./commands/add";
 import { AddMcpCommand } from "./commands/add-mcp";
 import { AddSkillCommand } from "./commands/add-skill";
 import { DiffCommand } from "./commands/diff";
+import { DoctorCommand } from "./commands/doctor";
 import { InitCommand } from "./commands/init";
 import { ListCommand } from "./commands/list";
+import { RemoveCommand } from "./commands/remove";
 
 process.setMaxListeners(Number.POSITIVE_INFINITY);
 
 export async function run() {
-    p.intro("Dreamy UI CLI 💫");
+    if (!process.argv.includes("--json")) {
+        p.intro("Dreamy UI CLI 💫");
+    }
     const packageJson = await import("@dreamy-ui/cli/package.json");
 
     const program = new Command()
@@ -20,6 +24,8 @@ export async function run() {
 
     program.addCommand(InitCommand);
     program.addCommand(AddCommand);
+    program.addCommand(RemoveCommand);
+    program.addCommand(DoctorCommand);
     program.addCommand(AddMcpCommand);
     program.addCommand(AddSkillCommand);
     program.addCommand(ListCommand);

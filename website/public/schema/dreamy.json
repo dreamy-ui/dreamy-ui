@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamy-ui.com/schema/dreamy.json",
+  "title": "Dreamy UI Configuration",
+  "description": "Configuration file for the Dreamy UI CLI (dreamy.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema URL for editor autocompletion and validation."
+    },
+    "tsx": {
+      "type": "boolean",
+      "description": "Generate TypeScript (.tsx/.ts) files instead of JavaScript (.jsx/.js)."
+    },
+    "framework": {
+      "type": "string",
+      "enum": ["nextjs", "react-router", "tanstack", "vite", "remix", "custom"],
+      "description": "Project framework used by the Dreamy UI CLI."
+    },
+    "paths": {
+      "type": "object",
+      "description": "Output directories and file paths relative to dreamy.json.",
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "type": "string",
+          "default": "components/ui",
+          "description": "Directory where UI component files are written."
+        },
+        "recipes": {
+          "type": "string",
+          "default": "components/recipes",
+          "description": "Directory where Panda CSS recipe files are written."
+        },
+        "patterns": {
+          "type": "string",
+          "default": "components/patterns",
+          "description": "Directory where Panda CSS pattern files are written."
+        },
+        "provider": {
+          "type": "string",
+          "default": "components/dreamy-provider.tsx",
+          "description": "Path to the DreamyProvider wrapper file."
+        },
+        "css": {
+          "type": "string",
+          "description": "Path to the main CSS entry file containing Panda CSS @layer directives."
+        },
+        "pandaConfig": {
+          "type": "string",
+          "default": "panda.config.ts",
+          "description": "Path to the Panda CSS configuration file."
+        }
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "description": "Import aliases used when rewriting generated component imports.",
+      "additionalProperties": false,
+      "properties": {
+        "ui": {
+          "type": "string",
+          "default": "@/ui",
+          "description": "Import alias pointing to the UI components directory or index."
+        },
+        "styledSystem": {
+          "type": "string",
+          "default": "styled-system",
+          "description": "Import specifier prefix for Panda CSS styled-system outputs."
+        }
+      }
+    },
+    "barrel": {
+      "type": "object",
+      "description": "Control automatic index.ts / index.js barrel file generation.",
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "type": "boolean",
+          "default": true,
+          "description": "Generate an index file in the components directory."
+        },
+        "recipes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Generate an index file exporting all recipes for panda.config."
+        },
+        "patterns": {
+          "type": "boolean",
+          "default": true,
+          "description": "Generate an index file exporting all patterns for panda.config."
+        }
+      }
+    },
+    "registry": {
+      "type": "string",
+      "default": "https://dreamy-ui.com",
+      "description": "Registry base URL (https://...) or relative/absolute local filesystem path."
+    }
+  }
+}

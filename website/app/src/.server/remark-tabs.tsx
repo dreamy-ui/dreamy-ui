@@ -1,3 +1,85 @@
+type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
+
+const SHELL_LANGUAGES = new Set(["bash", "sh", "shell", "zsh", "fish", "powershell", "ps1"]);
+
+function convertLine(line: string, pm: PackageManager): string {
+	const trimmed = line.trim();
+	if (!trimmed || trimmed.startsWith("#")) return line;
+
+	// `npx ...` or `pnpm dlx ...` or `bunx ...`
+	const dlxMatch = trimmed.match(/^(?:npx|pnpm\s+dlx|yarn\s+dlx|bunx)\s+(.+)$/);
+	if (dlxMatch) {
+		const sub = dlxMatch[1];
+		switch (pm) {
+			case "npm":
+				return `npx ${sub}`;
+			case "pnpm":
+				return `pnpm dlx ${sub}`;
+			case "yarn":
+				return `yarn dlx ${sub}`;
+			case "bun":
+				return `bunx ${sub}`;
+		}
+	}
+
+	// `pnpm dreamy ...` -> runner command
+	const dreamyMatch = trimmed.match(/^pnpm\s+(dreamy\b.*)$/);
+	if (dreamyMatch) {
+		const sub = dreamyMatch[1];
+		switch (pm) {
+			case "npm":
+				return `npx ${sub}`;
+			case "pnpm":
+				return `pnpm dlx ${sub}`;
+			case "yarn":
+				return `yarn dlx ${sub}`;
+			case "bun":
+				return `bunx ${sub}`;
+		}
+	}
+
+	// `pnpm add [-D] ...` or `npm install [-D] ...` or `bun add [-d] ...`
+	const addMatch = trimmed.match(
+		/^(?:pnpm\s+add|npm\s+(?:install|i)|yarn\s+add|bun\s+add)\s+(.+)$/
+	);
+	if (addMatch) {
+		const args = addMatch[1];
+		switch (pm) {
+			case "npm":
+				return `npm install ${args}`;
+			case "pnpm":
+				return `pnpm add ${args}`;
+			case "yarn":
+				return `yarn add ${args}`;
+			case "bun":
+				return `bun add ${args.replace(/^-D\b/, "-d").replace(/\s-D\b/g, " -d")}`;
+		}
+	}
+
+	// Generic `pnpm <cmd>` -> `<pm> <cmd>`
+	const pnpmRunMatch = trimmed.match(/^pnpm\s+(.+)$/);
+	if (pnpmRunMatch) {
+		const sub = pnpmRunMatch[1];
+		switch (pm) {
+			case "npm":
+				return `npm ${sub}`;
+			case "pnpm":
+				return `pnpm ${sub}`;
+			case "yarn":
+				return `yarn ${sub}`;
+			case "bun":
+				return `bun ${sub}`;
+		}
+	}
+
+	return line;
+}
+
+function isConvertibleCommand(line: string): boolean {
+	const trimmed = line.trim();
+	return /^(?:npx|pnpm|bunx|npm\s+(?:install|i)|yarn\s+(?:add|dlx)|bun\s+add)\s+/.test(trimmed);
+}
+
 export function remarkDreamyPMTabs() {
 	return function transformer(tree: any) {
 		transformTree(tree);
@@ -10,65 +92,27 @@ function transformTree(parent: any) {
 	for (let i = 0; i < parent.children.length; i++) {
 		const node = parent.children[i];
 
-		// Recurse first
 		if (node?.children) {
 			transformTree(node);
 		}
 
-		// Only consider code blocks with shell languages
 		if (!node || node.type !== "code" || typeof node.value !== "string") continue;
 
-		// Only transform code blocks with shell languages (bash, sh, shell, zsh, fish, etc.)
-		const shellLanguages = ["bash", "sh", "shell", "zsh", "fish", "powershell", "ps1"];
 		const codeLang = node.lang?.toLowerCase() || "";
-		if (!shellLanguages.includes(codeLang)) continue;
+		if (!SHELL_LANGUAGES.has(codeLang)) continue;
+		if (typeof node.meta === "string" && node.meta.includes("no-tabs")) continue;
 
-		// Detect commands that start with `pnpm` or `npx`
-		const lines = node.value.split("\n").map((l: string) => l.trim());
+		const lines = node.value.split("\n");
+		const hasCommand = lines.some(isConvertibleCommand);
+		if (!hasCommand) continue;
 
-		const firstCommandLine = lines.find((l: string) => /^(pnpm|npx)\s+/.test(l));
-		if (!firstCommandLine) continue;
+		const pms: PackageManager[] = ["npm", "pnpm", "yarn", "bun"];
+		const children = pms.map((pm) => {
+			const converted = lines.map((line: string) => convertLine(line, pm)).join("\n");
+			return createMdxEl("PMTabs.Option", [text(converted)], [attr("name", pm)]);
+		});
 
-		// Determine if it's pnpm or npx
-		const isPnpm = /^pnpm\s+/.test(firstCommandLine);
-		const isNpx = /^npx\s+/.test(firstCommandLine);
-
-		// Extract the sub-command after `pnpm ` or `npx `
-		let sub = "";
-		if (isPnpm) {
-			sub = firstCommandLine.replace(/^pnpm\s+/, "").trim();
-		} else if (isNpx) {
-			sub = firstCommandLine.replace(/^npx\s+/, "").trim();
-		}
-
-		// Check if it's a dreamy command or an npx-style command
-		const isDreamy = !!lines.find((l: string) => /^pnpm\s+dreamy\b/.test(l));
-		const isNpxCommand = isNpx || isDreamy;
-
-		const commands = isNpxCommand
-			? {
-					npm: `npx ${sub}`,
-					pnpm: `pnpm dlx ${sub}`,
-					yarn: `yarn dlx ${sub}`,
-					bun: `bunx ${sub}`
-				}
-			: {
-					npm: `npm ${sub}`,
-					pnpm: `pnpm ${sub}`,
-					yarn: `yarn ${sub}`,
-					bun: `bun ${sub}`
-				};
-
-		const children = [
-			createMdxEl("PMTabs.Option", [text(commands.npm)], [attr("name", "npm")]),
-			createMdxEl("PMTabs.Option", [text(commands.pnpm)], [attr("name", "pnpm")]),
-			createMdxEl("PMTabs.Option", [text(commands.yarn)], [attr("name", "yarn")]),
-			createMdxEl("PMTabs.Option", [text(commands.bun)], [attr("name", "bun")])
-		];
-
-		const root = createMdxEl("PMTabs", children);
-
-		parent.children[i] = root;
+		parent.children[i] = createMdxEl("PMTabs", children);
 	}
 }
 

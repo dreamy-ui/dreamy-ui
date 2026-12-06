@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Flex, Heading, HStack, Text } from "@/ui";
+import { Badge, Box, Button, Flex, HStack, Heading, Text } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
 import { m } from "motion/react";
 import { IoArrowForward } from "react-icons/io5";
@@ -92,9 +92,13 @@ export default function Main() {
                             for humans{" "}
                             <Box
                                 as={"span"}
-                                gradientFrom={"primary"}
-                                gradientTo={"secondary"}
-                                textGradient={"to-r"}
+                                bgClip={"text"}
+                                color={"transparent"}
+                                style={{
+                                    backgroundImage:
+                                        "repeating-linear-gradient(to bottom, var(--colors-primary) 0 1px, transparent 1px 3px)",
+                                    WebkitTextFillColor: "transparent"
+                                }}
                             >
                                 and AI agents
                             </Box>

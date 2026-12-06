@@ -9,12 +9,15 @@ import {
     useClipboard,
     useColorMode,
     useControllable,
+    useControllableState,
     useEventListener,
+    useFocusRing,
     useReducedMotion,
+    useSteps,
     useToast,
     useUpdateEffect
 } from "@dreamy-ui/react";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export function UseColorMode() {
     const { colorMode, setColorMode, toggleColorMode } = useColorMode();
@@ -56,19 +59,29 @@ export function UseActionKey() {
 }
 
 export function UseEventListener() {
-    const [count, setCount] = useState(() =>
-        typeof window === "undefined" ? 0 : Number(localStorage.getItem("count")) || 0
+    const [count, setCount] = useState(0);
+    const targetRef = useRef<HTMLButtonElement>(null);
+
+    useEventListener(
+        "click",
+        () => {
+            setCount((prev) => prev + 1);
+        },
+        () => targetRef.current
     );
 
-    useEventListener("click", () => {
-        setCount((prev) => {
-            const newCount = prev + 1;
-            localStorage.setItem("count", newCount.toString());
-            return newCount;
-        });
-    });
-
-    return <Text>Count: {count}</Text>;
+    return (
+        <HStack gap={3}>
+            <Button
+                ref={targetRef}
+                size={"sm"}
+                variant={"outline"}
+            >
+                Click target
+            </Button>
+            <Text size={"sm"}>Target clicks: {count}</Text>
+        </HStack>
+    );
 }
 
 export function UseControllable() {
@@ -137,35 +150,126 @@ export function UseControllableModal() {
 
 export function UseUpdateEffect() {
     const { toast } = useToast();
-    const [count, setCount] = useState(() =>
-        typeof window === "undefined" ? 0 : Number(localStorage.getItem("count")) || 0
-    );
+    const [count, setCount] = useState(0);
 
     useUpdateEffect(() => {
         toast({
-            title: `Count is ${count}`,
+            title: `Count updated to ${count}`,
             status: "info"
         });
     }, [count]);
 
     return (
-        <Flex
-            col
-            gap={2}
-        >
-            <Text>Count: {count}</Text>
+        <HStack gap={3}>
             <Button
-                onClick={() => {
-                    setCount((prev) => {
-                        const newCount = prev + 1;
-                        localStorage.setItem("count", newCount.toString());
-                        return newCount;
-                    });
-                }}
+                onClick={() => setCount((prev) => prev + 1)}
+                size={"sm"}
             >
                 Increment
             </Button>
+            <Text size={"sm"}>Count: {count}</Text>
+        </HStack>
+    );
+}
+
+export function UseControllableState() {
+    const [value, setValue] = useControllableState({
+        defaultValue: 1
+    });
+
+    return (
+        <HStack gap={3}>
+            <Button
+                onClick={() => setValue((prev) => Math.max(0, prev - 1))}
+                size={"sm"}
+                variant={"outline"}
+            >
+                -
+            </Button>
+            <Text
+                fontFamily={"mono"}
+                size={"sm"}
+            >
+                Value: {value}
+            </Text>
+            <Button
+                onClick={() => setValue((prev) => prev + 1)}
+                size={"sm"}
+                variant={"outline"}
+            >
+                +
+            </Button>
+        </HStack>
+    );
+}
+
+export function UseSteps() {
+    const { step, goToNext, goToPrev, goTo, isFirst, isLast } = useSteps({
+        count: 3,
+        defaultStep: 0
+    });
+
+    return (
+        <Flex
+            col
+            gap={3}
+        >
+            <Text size={"sm"}>
+                Active step: {step + 1} of 3
+            </Text>
+            <HStack
+                gap={2}
+                wrapped
+            >
+                <Button
+                    disabled={isFirst}
+                    onClick={goToPrev}
+                    size={"sm"}
+                    variant={"outline"}
+                >
+                    Previous
+                </Button>
+                <Button
+                    disabled={isLast}
+                    onClick={goToNext}
+                    size={"sm"}
+                    variant={"primary"}
+                >
+                    Next
+                </Button>
+                <Button
+                    onClick={() => goTo(0)}
+                    size={"sm"}
+                    variant={"ghost"}
+                >
+                    Reset
+                </Button>
+            </HStack>
         </Flex>
+    );
+}
+
+export function UseFocusRing() {
+    const { isFocusVisible, focusProps } = useFocusRing();
+
+    return (
+        <HStack gap={3}>
+            <Button
+                {...(focusProps as any)}
+                outline={isFocusVisible ? "2px solid {colors.primary}" : undefined}
+                outlineOffset={isFocusVisible ? "2px" : undefined}
+                size={"sm"}
+                variant={"outline"}
+            >
+                Tab to focus me
+            </Button>
+            <Text
+                color={"fg.medium"}
+                size={"sm"}
+            >
+                Focus visible: {isFocusVisible ? "Yes" : "No"}
+            </Text>
+        </HStack>
     );
 }
 

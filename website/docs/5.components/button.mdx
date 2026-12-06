@@ -148,6 +148,8 @@ You can disable the Button by using the `disabled` prop (or pass `focusableWhenD
 
 You can show the loading state of the Button by using the `isLoading` prop. When `loadingText` is set, the Button keeps at least its default width (never shrinking below it) and expands automatically if `loadingText` is wider.
 
+When switching between default, `isLoading`, `isSuccess`, and `isError` states, the outgoing content animates quickly downward while the incoming content enters from the top. This transition respects `reduceMotion` and can be customized via the `buttonContent` key in `DreamyProvider`'s `motionVariants`.
+
 <Wrapper>
 	<Button w="fit-content" isLoading variant="primary">Loading</Button>
 </Wrapper>

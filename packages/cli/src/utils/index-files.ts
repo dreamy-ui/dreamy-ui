@@ -1,5 +1,5 @@
 import { access, readFile, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path/posix";
+import { join } from "node:path";
 import type { Debugger } from "debug";
 
 const INDEX_FILENAMES = new Set(["index.ts", "index.tsx", "index.js", "index.jsx"]);
@@ -140,6 +140,10 @@ function buildRecipePatternIndexContent(
     entries: RecipePatternEntry[],
     objectName: "recipes" | "patterns"
 ): string {
+    if (entries.length === 0) {
+        return `export const ${objectName} = {};\n`;
+    }
+
     const imports = entries
         .map(({ fileName, exportName }) => {
             return `import { ${exportName} } from "./${fileName}";`;
@@ -160,7 +164,7 @@ async function collectRecipePatternEntries(
 
     try {
         const allFiles = await readdir(sourceDir);
-        sourceFiles = allFiles.filter((file) => isRecipeOrPatternSourceFile(file, jsx));
+        sourceFiles = allFiles.filter((file) => isRecipeOrPatternSourceFile(file, jsx)).sort();
     } catch {
         return [];
     }
@@ -194,13 +198,15 @@ async function writeRecipeOrPatternIndexFile(
     jsx: boolean,
     debug: Debugger
 ) {
+    const indexFilename = jsx ? "index.js" : "index.ts";
+    const indexPath = join(sourceDir, indexFilename);
+    const hasExistingIndex = await fileExists(indexPath);
+
     const generatedEntries = await collectRecipePatternEntries(sourceDir, jsx, debug);
-    if (generatedEntries.length === 0) {
+    if (generatedEntries.length === 0 && !hasExistingIndex) {
         return;
     }
 
-    const indexFilename = jsx ? "index.js" : "index.ts";
-    const indexPath = join(sourceDir, indexFilename);
     const sourceExtension = jsx ? ".js" : ".ts";
     const customEntries = await getCustomRecipePatternEntries(
         indexPath,
@@ -224,18 +230,50 @@ export async function writePatternsIndexFile(patternsDir: string, jsx: boolean, 
     await writeRecipeOrPatternIndexFile(patternsDir, "patterns", jsx, debug);
 }
 
-function parseCustomComponentExportLines(content: string, generatedExportLines: Set<string>): string[] {
+async function parseCustomComponentExportLines(
+    content: string,
+    generatedExportLines: Set<string>,
+    componentsDir: string
+): Promise<string[]> {
     const customExportLines: string[] = [];
 
     for (const line of content.split("\n")) {
         const trimmedLine = line.trim();
-        if (!trimmedLine.startsWith("export ")) {
+        if (!trimmedLine.startsWith("export ") || trimmedLine === "export {};") {
             continue;
         }
 
-        if (!generatedExportLines.has(trimmedLine)) {
-            customExportLines.push(trimmedLine);
+        if (generatedExportLines.has(trimmedLine)) {
+            continue;
         }
+
+        // If this re-exports a relative module (`./foo`), only preserve it if the file still exists
+        const relativeTargetMatch = trimmedLine.match(/from\s+["']\.\/([^"']+)["']/);
+        if (relativeTargetMatch) {
+            const targetStem = relativeTargetMatch[1].replace(/\.(tsx|ts|jsx|js)$/, "");
+            const candidates = [
+                `${targetStem}.tsx`,
+                `${targetStem}.ts`,
+                `${targetStem}.jsx`,
+                `${targetStem}.js`,
+                join(targetStem, "index.tsx"),
+                join(targetStem, "index.ts"),
+                join(targetStem, "index.jsx"),
+                join(targetStem, "index.js")
+            ];
+            let targetExists = false;
+            for (const candidate of candidates) {
+                if (await fileExists(join(componentsDir, candidate))) {
+                    targetExists = true;
+                    break;
+                }
+            }
+            if (!targetExists) {
+                continue;
+            }
+        }
+
+        customExportLines.push(trimmedLine);
     }
 
     return customExportLines;
@@ -252,16 +290,20 @@ export async function writeComponentsIndexFile(
     options: WriteComponentsIndexFileOptions = {}
 ) {
     const excludeFileStems = options.excludeFileStems ?? new Set<string>();
+    const indexFilename = jsx ? "index.js" : "index.ts";
+    const indexPath = join(componentsDir, indexFilename);
+    const hasExistingIndex = await fileExists(indexPath);
+
     let componentFiles: string[] = [];
 
     try {
         const allFiles = await readdir(componentsDir);
-        componentFiles = allFiles.filter((file) => isComponentSourceFile(file, jsx));
+        componentFiles = allFiles.filter((file) => isComponentSourceFile(file, jsx)).sort();
     } catch {
         return;
     }
 
-    if (componentFiles.length === 0) {
+    if (componentFiles.length === 0 && !hasExistingIndex) {
         return;
     }
 
@@ -289,25 +331,30 @@ export async function writeComponentsIndexFile(
         }
     }
 
-    if (generatedExports.length === 0) {
-        return;
-    }
-
     const generatedExportLines = new Set(generatedExports);
-    const indexFilename = jsx ? "index.js" : "index.ts";
-    const indexPath = join(componentsDir, indexFilename);
     let customExportLines: string[] = [];
 
-    if (await fileExists(indexPath)) {
+    if (hasExistingIndex) {
         try {
             const existingContent = await readFile(indexPath, "utf-8");
-            customExportLines = parseCustomComponentExportLines(existingContent, generatedExportLines);
+            customExportLines = await parseCustomComponentExportLines(
+                existingContent,
+                generatedExportLines,
+                componentsDir
+            );
         } catch (error) {
             debug("Failed to read existing components index file:", error);
         }
     }
 
-    const indexContent = [...generatedExports, ...customExportLines].join("\n") + "\n";
+    const allExportLines = [...generatedExports, ...customExportLines];
+    if (allExportLines.length === 0) {
+        if (hasExistingIndex) {
+            await writeFile(indexPath, "export {};\n", "utf-8");
+        }
+        return;
+    }
 
+    const indexContent = `${allExportLines.join("\n")}\n`;
     await writeFile(indexPath, indexContent, "utf-8");
 }

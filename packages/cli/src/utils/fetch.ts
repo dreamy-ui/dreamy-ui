@@ -1,172 +1,282 @@
-import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch from "node-fetch";
+import { isRemoteRegistry } from "./config";
 import { normalizeCompositionId } from "./normalize-composition-id";
 import {
-	type PatternFile,
-	type RecipeFile,
-	compositionFileSchema,
-	compositionIndexSchema,
-	patternFileSchema,
-	processEnvSchema,
-	recipeFileSchema
+    type CompositionFile,
+    type Compositions,
+    DEFAULT_REGISTRY_URL,
+    type PatternFile,
+    type RecipeFile,
+    type RegistryManifest,
+    compositionFileSchema,
+    compositionIndexSchema,
+    patternFileSchema,
+    processEnvSchema,
+    recipeFileSchema,
+    registryManifestSchema
 } from "./schema";
 
-const env = processEnvSchema.parse({
-	REGISTRY_URL: process.env.REGISTRY_URL || "http://localhost:3002",
-	HTTPS_PROXY: process.env.HTTPS_PROXY || undefined
-});
+export interface RegistryClient {
+    readonly source: string;
+    readonly isLocal: boolean;
+    fetchManifest(): Promise<RegistryManifest | null>;
+    fetchCompositions(): Promise<Compositions>;
+    fetchComposition(id: string): Promise<CompositionFile>;
+    fetchRecipes(): Promise<Array<{ type: string; id: string; file: string }>>;
+    fetchPatterns(): Promise<Array<{ type: string; id: string; file: string }>>;
+    fetchRecipe(id: string): Promise<RecipeFile | null>;
+    fetchPattern(id: string): Promise<PatternFile | null>;
+    getRecipesForComponent(componentId: string): Promise<Array<{ id: string; content: string }>>;
+    getPatternsForComponent(componentId: string): Promise<Array<{ id: string; content: string }>>;
+}
 
-const agent = env.HTTPS_PROXY ? new HttpsProxyAgent(env.HTTPS_PROXY) : undefined;
+function getProxyAgent() {
+    const proxy = process.env.HTTPS_PROXY || undefined;
+    return proxy ? new HttpsProxyAgent(proxy) : undefined;
+}
 
-async function fetchJson(url: string, retries = 3): Promise<unknown> {
-	let lastError: unknown;
-	for (let attempt = 0; attempt < retries; attempt++) {
-		try {
-			const res = await fetch(url, { agent });
-			if (!res.ok) {
-				throw new Error(`HTTP ${res.status} fetching ${url}`);
-			}
-			const text = await res.text();
-			if (!text.trim()) {
-				throw new SyntaxError(`Empty response body from ${url}`);
-			}
-			return JSON.parse(text);
-		} catch (error) {
-			lastError = error;
-			if (attempt < retries - 1) {
-				await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
-			}
-		}
-	}
-	throw lastError;
+async function fetchRemoteJson(url: string, retries = 3): Promise<unknown> {
+    const agent = getProxyAgent();
+    let lastError: unknown;
+    for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+            const res = await fetch(url, { agent });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} fetching ${url}`);
+            }
+            const text = await res.text();
+            if (!text.trim()) {
+                throw new SyntaxError(`Empty response body from ${url}`);
+            }
+            return JSON.parse(text);
+        } catch (error) {
+            lastError = error;
+            if (attempt < retries - 1) {
+                await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+            }
+        }
+    }
+    throw lastError;
+}
+
+async function readLocalJson(baseDir: string, relativePath: string): Promise<unknown> {
+    const filePath = join(baseDir, ...relativePath.split("/"));
+    const text = await readFile(filePath, "utf-8");
+    if (!text.trim()) {
+        throw new SyntaxError(`Empty JSON file at ${filePath}`);
+    }
+    return JSON.parse(text);
+}
+
+export function createRegistryClient(source: string): RegistryClient {
+    const isLocal = !isRemoteRegistry(source);
+    const normalizedSource = isLocal ? source : source.replace(/\/+$/, "");
+
+    const jsonCache = new Map<string, Promise<unknown>>();
+
+    function readJson(relativePath: string): Promise<unknown> {
+        const cached = jsonCache.get(relativePath);
+        if (cached) {
+            return cached;
+        }
+
+        const promise = isLocal
+            ? readLocalJson(normalizedSource, relativePath)
+            : fetchRemoteJson(`${normalizedSource}/${relativePath}`);
+
+        // Evict failed promises from cache so retries/fallbacks aren't stuck
+        promise.catch(() => {
+            jsonCache.delete(relativePath);
+        });
+
+        jsonCache.set(relativePath, promise);
+        return promise;
+    }
+
+    async function fetchManifest(): Promise<RegistryManifest | null> {
+        try {
+            const json = await readJson("manifest.json");
+            return registryManifestSchema.parse(json);
+        } catch {
+            return null;
+        }
+    }
+
+    async function fetchCompositions(): Promise<Compositions> {
+        const json = await readJson("components/index.json");
+        return compositionIndexSchema.parse(json);
+    }
+
+    async function fetchComposition(id: string): Promise<CompositionFile> {
+        try {
+            const compositionId = normalizeCompositionId(id);
+            const json = await readJson(`components/${compositionId}.json`);
+            return compositionFileSchema.parse(json);
+        } catch {
+            throw new Error(
+                `Failed to fetch composition "${id}" from ${normalizedSource}. Make sure the id is correct or run "dreamy list" to see available components.`
+            );
+        }
+    }
+
+    async function fetchRecipes(): Promise<Array<{ type: string; id: string; file: string }>> {
+        try {
+            const json = await readJson("recipes/index.json");
+            return json as Array<{ type: string; id: string; file: string }>;
+        } catch {
+            console.warn("Failed to fetch recipes from registry");
+            return [];
+        }
+    }
+
+    async function fetchPatterns(): Promise<Array<{ type: string; id: string; file: string }>> {
+        try {
+            const json = await readJson("patterns/index.json");
+            return json as Array<{ type: string; id: string; file: string }>;
+        } catch {
+            console.warn("Failed to fetch patterns from registry");
+            return [];
+        }
+    }
+
+    async function fetchRecipe(id: string): Promise<RecipeFile | null> {
+        try {
+            const json = await readJson(`recipes/${id}.json`);
+            return recipeFileSchema.parse(json);
+        } catch {
+            console.warn(`Failed to fetch recipe "${id}" from registry`);
+            return null;
+        }
+    }
+
+    async function fetchPattern(id: string): Promise<PatternFile | null> {
+        try {
+            const json = await readJson(`patterns/${id}.json`);
+            return patternFileSchema.parse(json);
+        } catch {
+            console.warn(`Failed to fetch pattern "${id}" from registry`);
+            return null;
+        }
+    }
+
+    async function getRecipesForComponent(
+        componentId: string
+    ): Promise<Array<{ id: string; content: string }>> {
+        try {
+            const component = await fetchComposition(componentId);
+
+            if (!component.hasRecipe || !component.recipeIds || component.recipeIds.length === 0) {
+                return [];
+            }
+
+            const recipes = await Promise.all(
+                component.recipeIds.map(async (recipeId) => {
+                    const recipe = await fetchRecipe(recipeId);
+                    return recipe?.file ? { id: recipe.id, content: recipe.file.content } : null;
+                })
+            );
+
+            return recipes.filter(Boolean) as Array<{ id: string; content: string }>;
+        } catch {
+            console.warn(`Failed to fetch recipes for component ${componentId}`);
+        }
+
+        return [];
+    }
+
+    async function getPatternsForComponent(
+        componentId: string
+    ): Promise<Array<{ id: string; content: string }>> {
+        try {
+            const component = await fetchComposition(componentId);
+
+            if (
+                !component.hasPattern ||
+                !component.patternIds ||
+                component.patternIds.length === 0
+            ) {
+                return [];
+            }
+
+            const patterns = await Promise.all(
+                component.patternIds.map(async (patternId) => {
+                    const pattern = await fetchPattern(patternId);
+                    return pattern?.file ? { id: pattern.id, content: pattern.file.content } : null;
+                })
+            );
+
+            return patterns.filter(Boolean) as Array<{ id: string; content: string }>;
+        } catch {
+            console.warn(`Failed to fetch patterns for component ${componentId}`);
+        }
+
+        return [];
+    }
+
+    return {
+        source: normalizedSource,
+        isLocal,
+        fetchManifest,
+        fetchCompositions,
+        fetchComposition,
+        fetchRecipes,
+        fetchPatterns,
+        fetchRecipe,
+        fetchPattern,
+        getRecipesForComponent,
+        getPatternsForComponent
+    };
+}
+
+function getDefaultClient(): RegistryClient {
+    const env = processEnvSchema.parse({
+        REGISTRY_URL: process.env.REGISTRY_URL || DEFAULT_REGISTRY_URL,
+        HTTPS_PROXY: process.env.HTTPS_PROXY || undefined
+    });
+    return createRegistryClient(env.REGISTRY_URL);
+}
+
+export async function fetchManifest() {
+    return getDefaultClient().fetchManifest();
 }
 
 export async function fetchCompositions() {
-	const json = await fetchJson(`${env.REGISTRY_URL}/components/index.json`);
-	return compositionIndexSchema.parse(json);
+    return getDefaultClient().fetchCompositions();
 }
 
 export async function fetchComposition(id: string) {
-	try {
-		const compositionId = normalizeCompositionId(id);
-		const json = await fetchJson(`${env.REGISTRY_URL}/components/${compositionId}.json`);
-		return compositionFileSchema.parse(json);
-	} catch (error) {
-		throw new Error(
-			`Failed to fetch composition "${id}". Make sure the id is correct or run @dreamy-ui/cli components list to see available compositions.`
-		);
-	}
+    return getDefaultClient().fetchComposition(id);
 }
 
-// Recipe-related functions
 export async function fetchRecipes() {
-	try {
-		const json = await fetchJson(`${env.REGISTRY_URL}/recipes/index.json`);
-		return json as Array<{ type: string; id: string; file: string }>;
-	} catch (error) {
-		console.warn("Failed to fetch recipes from registry");
-		return [];
-	}
+    return getDefaultClient().fetchRecipes();
 }
 
-// Pattern-related functions
 export async function fetchPatterns() {
-	try {
-		const json = await fetchJson(`${env.REGISTRY_URL}/patterns/index.json`);
-		return json as Array<{ type: string; id: string; file: string }>;
-	} catch (error) {
-		console.warn("Failed to fetch patterns from registry");
-		return [];
-	}
+    return getDefaultClient().fetchPatterns();
 }
 
 export async function fetchRecipe(id: string): Promise<RecipeFile | null> {
-	try {
-		const json = await fetchJson(`${env.REGISTRY_URL}/recipes/${id}.json`);
-		return recipeFileSchema.parse(json);
-	} catch (error) {
-		console.warn(`Failed to fetch recipe "${id}" from registry`);
-		return null;
-	}
+    return getDefaultClient().fetchRecipe(id);
 }
 
 export async function fetchPattern(id: string): Promise<PatternFile | null> {
-	try {
-		const json = await fetchJson(`${env.REGISTRY_URL}/patterns/${id}.json`);
-		return patternFileSchema.parse(json);
-	} catch (error) {
-		console.warn(`Failed to fetch pattern "${id}" from registry`);
-		return null;
-	}
-}
-
-function checkForRecipeOrPattern(file: string, dir: string) {
-	const filePath = join(dir, file);
-	return existsSync(filePath);
+    return getDefaultClient().fetchPattern(id);
 }
 
 export async function getRecipeForComponent(
-	componentId: string,
-	recipesDir: string
+    componentId: string,
+    _recipesDir?: string
 ): Promise<Array<{ id: string; content: string }>> {
-	// First, fetch the component to get its recipeIds
-	try {
-		const component = await fetchComposition(componentId);
-
-		// If component doesn't have recipes, return empty array
-		if (!component.hasRecipe || !component.recipeIds || component.recipeIds.length === 0) {
-			return [];
-		}
-
-		// Fetch all recipes using the recipeIds
-		const recipes = await Promise.all(
-			component.recipeIds.map(async (recipeId) => {
-				const recipe = await fetchRecipe(recipeId);
-				return recipe?.file ? { id: recipe.id, content: recipe.file.content } : null;
-			})
-		);
-
-		return recipes.filter(Boolean) as Array<{
-			id: string;
-			content: string;
-		}>;
-	} catch (error) {
-		console.warn(`Failed to fetch recipes for component ${componentId}`);
-	}
-
-	return [];
+    return getDefaultClient().getRecipesForComponent(componentId);
 }
 
 export async function getPatternForComponent(
-	componentId: string,
-	patternsDir: string
+    componentId: string,
+    _patternsDir?: string
 ): Promise<Array<{ id: string; content: string }>> {
-	// First, fetch the component to get its patternIds
-	try {
-		const component = await fetchComposition(componentId);
-
-		// If component doesn't have patterns, return empty array
-		if (!component.hasPattern || !component.patternIds || component.patternIds.length === 0) {
-			return [];
-		}
-
-		// Fetch all patterns using the patternIds
-		const patterns = await Promise.all(
-			component.patternIds.map(async (patternId) => {
-				const pattern = await fetchPattern(patternId);
-				return pattern?.file ? { id: pattern.id, content: pattern.file.content } : null;
-			})
-		);
-
-		return patterns.filter(Boolean) as Array<{
-			id: string;
-			content: string;
-		}>;
-	} catch (error) {
-		console.warn(`Failed to fetch patterns for component ${componentId}`);
-	}
-
-	return [];
+    return getDefaultClient().getPatternsForComponent(componentId);
 }

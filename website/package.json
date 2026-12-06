@@ -117,6 +117,7 @@
 		"find-up": "^7.0.0",
 		"fs-extra": "11.2.0",
 		"prisma": "^6.19.3",
+		"react-router-devtools": "^6.2.3",
 		"react-test-renderer": "^19.2.0",
 		"storybook": "^10.1.11",
 		"tsx": "^4.19.0",

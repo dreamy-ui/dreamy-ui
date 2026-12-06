@@ -1,217 +1,172 @@
 ---
 title: CLI Reference
+description: Initialize projects, add or remove components, diagnose setup issues, and install AI tooling with @dreamy-ui/cli.
 ---
 
-# Dreamy UI CLI
+The `@dreamy-ui/cli` package manages your Dreamy UI setup, component registry files, diagnostics, and AI integrations.
 
-The Dreamy UI CLI helps you initialize and manage your Dreamy UI project with ease.
+## Usage
 
-## Installation
-
-The CLI is included when you install the `@dreamy-ui/cli` package:
-
-```bash
-pnpm add -D @dreamy-ui/cli
-```
-
-Or run it directly without installing:
+Run commands on demand without installing globally:
 
 ```bash
 npx @dreamy-ui/cli [command]
 ```
 
-## Commands
-
-### init
-
-Initialize Dreamy UI in your project with automatic setup.
-
-```bash
-npx @dreamy-ui/cli init
-```
-
-**What it does:**
-
-1. Detect your framework (React Router v7, Next.js, or Vite)
-2. Install required dependencies:
-   - Dev: `@pandacss/dev`, `@pandacss/postcss`, `@dreamy-ui/cli`
-   - Prod: `@dreamy-ui/react`, `@dreamy-ui/panda-preset`, `motion`
-3. Create and configure `panda.config.ts` with the Dreamy preset, patterns, and recipes
-4. Add a `prepare` script (`panda codegen`) to `package.json`
-5. Configure PostCSS (`postcss.config.mjs`) — Next.js only
-6. Update `vite.config` with the Panda CSS PostCSS plugin — Vite and React Router only (removes Tailwind if present)
-7. Remove the default Tailwind CSS setup — React Router v7 only
-8. Set up your CSS file with Panda layers and import it in your app entry
-9. Update `tsconfig.json` — add `styled-system/**/*` to `include` and an `@/ui` path alias (Next.js also gets `styled-system/*`)
-10. Create a `components/dreamy-provider.tsx` wrapper component
-11. Wire up `DreamyProvider` in your app root (with SSR color mode for React Router and Next.js)
-12. Add recommended starter components (`button`, `flex`, `text`, `heading`)
-13. Run Panda CSS codegen to generate `styled-system`
-
-If automatic root setup is not possible, the CLI prints the code you need to add manually.
-
-**Options:**
-
-- `--yes, -y` - Skip all prompts and use defaults
-- `--skip-install` - Skip dependency installation (useful if you want to install manually)
-- `--skip-components` - Skip adding recommended components (`button`, `flex`, `text`, `heading`)
-
-**Examples:**
-
-```bash
-# Interactive setup with prompts
-npx @dreamy-ui/cli init
-
-# Skip all prompts
-npx @dreamy-ui/cli init --yes
-
-# Skip dependency installation
-npx @dreamy-ui/cli init --skip-install
-
-# Skip adding default components
-npx @dreamy-ui/cli init --skip-components
-```
-
----
-
-### add
-
-Add Dreamy UI components to your project.
-
-```bash
-npx @dreamy-ui/cli add [components...]
-```
-
-**Examples:**
-
-```bash
-# Add a single component
-npx @dreamy-ui/cli add button
-
-# Add multiple components
-npx @dreamy-ui/cli add button input card
-
-# Add all components
-npx @dreamy-ui/cli add --all
-
-# Add components interactively
-npx @dreamy-ui/cli add
-```
-
-**Options:**
-
-- `--all` - Add all available components
-- `--force, -f` - Overwrite existing files
-- `--dry-run, -d` - Preview changes without writing files
-- `--outdir <dir>` - Specify output directory for components
-- `--tsx` - Force TypeScript output
-
-**What it does:**
-
-1. Downloads component files from the registry
-2. Installs component dependencies (other components)
-3. Adds required recipes and patterns
-4. Runs Panda CSS codegen
-
----
-
-### list
-
-List all available components in the Dreamy UI registry.
-
-```bash
-npx @dreamy-ui/cli list
-```
-
-Shows a table of all available components with their names and descriptions.
-
----
-
-### diff
-
-Compare your local components with the registry versions.
-
-```bash
-npx @dreamy-ui/cli diff [component]
-```
-
-**Examples:**
-
-```bash
-# Check differences for a specific component
-npx @dreamy-ui/cli diff button
-
-# Check all components
-npx @dreamy-ui/cli diff
-```
-
-**What it shows:**
-
-- Files that are up-to-date ✓
-- Files that differ from registry ✗
-- Files that don't exist locally →
-- A detailed diff of changes
-
----
-
-## Troubleshooting
-
-### CLI not found
-
-If you get a "command not found" error, use `npx` or install the CLI locally:
+Or install it as a dev dependency:
 
 ```bash
 pnpm add -D @dreamy-ui/cli
 ```
 
-### Framework not detected
+## Commands
 
-If the CLI can't detect your framework:
+### `init`
 
-1. Make sure you have a config file (`react-router.config.ts`, `next.config.js/ts/mjs`, or `vite.config.ts`)
-2. The file should be in the root of your project
-3. Try running from your project root directory
-
-Remix projects using Vite are detected as **Vite**.
-
-### TypeScript errors after init
-
-After running `init`, you might need to:
-
-1. Restart your TypeScript server (VS Code: Cmd/Ctrl + Shift + P → "Restart TS Server")
-2. Run `npx panda codegen` to generate types
-3. Check that `styled-system/**/*` is in your `tsconfig.json` include array
-
-### Dependency installation fails
-
-If dependency installation fails during `init`, run without installing dependencies:
+Initialize Dreamy UI in an existing project. Automatically detects **Next.js**, **React Router v7**, **TanStack Start**, **Vite**, or falls back to a custom setup.
 
 ```bash
-npx @dreamy-ui/cli init --skip-install
+npx @dreamy-ui/cli init
+```
 
-# Then manually install dependencies
-pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
-pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+<ApiTable
+	headers={["Option", "Description", "Default"]}
+	rows={[
+		["-y, --yes", "Accept all default paths and aliases without prompts", "false"],
+		["--cwd <dir>", "Working directory to initialize", "process.cwd()"],
+		["--registry <url-or-path>", "Custom registry URL or local directory path", "dreamy-ui.com"],
+		["--skip-install", "Skip installing npm dependencies", "false"],
+		["--skip-components", "Skip adding starter components (button, flex, text, heading)", "false"],
+		["--skip-codegen", "Skip running panda codegen", "false"]
+	]}
+/>
+
+---
+
+### `add`
+
+Download one or more components, their internal dependencies, and required Panda recipes/patterns, then run `panda codegen`.
+
+```bash
+npx @dreamy-ui/cli add button input card
+```
+
+```bash
+# Interactive multi-select
+npx @dreamy-ui/cli add
+
+# Add every component in the registry
+npx @dreamy-ui/cli add --all
+```
+
+<ApiTable
+	headers={["Option", "Description", "Default"]}
+	rows={[
+		["--all", "Install all available registry components", "false"],
+		["-f, --force", "Overwrite modified local files without prompting", "false"],
+		["-y, --yes", "Non-interactive mode (skips modified files unless --force)", "false"],
+		["-d, --dry-run", "Preview files that would be written without modifying disk", "false"],
+		["--outdir <dir>", "Override output directory for components", "from dreamy.json"],
+		["--tsx", "Force TypeScript (.tsx/.ts) output", "from dreamy.json"],
+		["--skip-install", "Skip installing missing peer dependencies", "false"],
+		["--skip-codegen", "Skip running panda codegen", "false"]
+	]}
+/>
+
+---
+
+### `remove`
+
+Safely remove installed components along with any unshared helper modules, recipes, and patterns. Blocks removal if another installed component still depends on the target (unless `--force` is passed).
+
+```bash
+npx @dreamy-ui/cli remove accordion
+```
+
+<ApiTable
+	headers={["Option", "Description", "Default"]}
+	rows={[
+		["-y, --yes", "Skip confirmation prompt", "false"],
+		["-f, --force", "Remove even if other installed components depend on it", "false"],
+		["-d, --dry-run", "Preview files that would be deleted", "false"],
+		["--keep-recipes", "Keep associated recipe and pattern files", "false"],
+		["--skip-codegen", "Skip running panda codegen", "false"]
+	]}
+/>
+
+---
+
+### `doctor`
+
+Verify your `dreamy.json`, registry connectivity, peer dependencies, `panda.config.ts`, `tsconfig.json` aliases, CSS `@layer` rules, `styled-system/`, and barrel exports.
+
+```bash
+npx @dreamy-ui/cli doctor
+```
+
+<ApiTable
+	headers={["Option", "Description", "Default"]}
+	rows={[
+		["--cwd <dir>", "Working directory to diagnose", "process.cwd()"],
+		["--registry <url-or-path>", "Registry URL or local directory path", "from dreamy.json"],
+		["--json", "Output diagnostic report as JSON (exits 1 on failures)", "false"]
+	]}
+/>
+
+---
+
+### `add-mcp`
+
+Configure the Dreamy UI MCP server (and optionally the Panda CSS MCP server) for your AI coding clients.
+
+```bash
+npx @dreamy-ui/cli add-mcp
+```
+
+```bash
+# Configure specific clients directly
+npx @dreamy-ui/cli add-mcp --client cursor,claude,vscode
+```
+
+<ApiTable
+	headers={["Option", "Description", "Default"]}
+	rows={[
+		["--client <clients>", "Comma-separated clients: claude, cursor, vscode, windsurf, codex", "interactive"],
+		["--panda / --no-panda", "Include or skip the Panda CSS MCP server", "prompt / true"],
+		["--cwd <dir>", "Target project directory", "process.cwd()"]
+	]}
+/>
+
+---
+
+### `add-skill`
+
+Install the official Dreamy UI agent skills (`dreamy-ui`, `dreamy-ui-frontend`, `dreamy-ui-theming`) into your project.
+
+```bash
+npx @dreamy-ui/cli add-skill
 ```
 
 ---
 
-## Environment Variables
+### `list` & `diff`
 
-The CLI respects these environment variables:
-
-- `HTTPS_PROXY` - Use a proxy for fetching components from the registry
-- `REGISTRY_URL` - Override the default registry URL (for development)
-
----
-
-## Getting Help
-
-For more help with any command:
+Inspect all registry components (`list`) or compare local files against upstream registry versions (`diff`).
 
 ```bash
-npx @dreamy-ui/cli --help
-npx @dreamy-ui/cli [command] --help
+# Table of all components, dependencies, recipes, and patterns
+npx @dreamy-ui/cli list
+
+# Show diff for specific or all installed components
+npx @dreamy-ui/cli diff button
 ```
 
-Visit our [documentation](https://dreamy-ui.com/docs) for more information.
+## Troubleshooting
+
+<Callout status="info" title="TypeScript cannot find styled-system/* or @/ui">
+	Restart your editor's TypeScript server after running `init` or `add`, confirm `styled-system/**/*` is in `tsconfig.json` `include`, and run `npx @dreamy-ui/cli doctor` to pinpoint any missing alias or layer configuration.
+</Callout>
+
+- **Framework not detected**: Ensure `next.config.*`, `react-router.config.*`, or `vite.config.*` sits in your project root, or choose the custom setup when prompted.
+- **Environment variables**: Override the registry endpoint with `REGISTRY_URL` or route traffic through `HTTPS_PROXY`.
+- **Command help**: Run `npx @dreamy-ui/cli --help` or `npx @dreamy-ui/cli <command> --help` for full flags.

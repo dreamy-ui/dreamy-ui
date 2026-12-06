@@ -10,6 +10,7 @@ type VariantKeys =
     | "popover"
     | "collapse"
     | "checkboxCheckIcon"
+    | "buttonContent"
     | "buttonSuccessIcon"
     | "buttonErrorIcon"
     | "actionBar";
@@ -179,6 +180,28 @@ export const defaultMotionVariants: DefaultVariants = {
                 ease: TRANSITION_EASINGS.easeInOut
             }
         })
+    },
+    buttonContent: {
+        initial: {
+            y: "-100%",
+            opacity: 0
+        },
+        animate: {
+            y: "0%",
+            opacity: 1,
+            transition: {
+                y: { duration: 0.16, ease: TRANSITION_EASINGS.easeOut },
+                opacity: { duration: 0.12, ease: TRANSITION_EASINGS.easeOut }
+            }
+        },
+        exit: {
+            y: "100%",
+            opacity: 0,
+            transition: {
+                y: { duration: 0.14, ease: TRANSITION_EASINGS.easeIn },
+                opacity: { duration: 0.1, ease: TRANSITION_EASINGS.easeIn }
+            }
+        }
     },
     buttonSuccessIcon: {
         initial: getButtonStatusIconInitial,
@@ -387,6 +410,28 @@ export const bouncyMotionVariants: DefaultVariants = {
                         : animationTime / 4) / 1000
             }
         })
+    },
+    buttonContent: {
+        initial: {
+            y: "-100%",
+            opacity: 0
+        },
+        animate: {
+            y: "0%",
+            opacity: 1,
+            transition: {
+                y: { type: "spring", stiffness: 520, damping: 28 },
+                opacity: { duration: 0.12, ease: TRANSITION_EASINGS.easeOut }
+            }
+        },
+        exit: {
+            y: "100%",
+            opacity: 0,
+            transition: {
+                y: { duration: 0.14, ease: TRANSITION_EASINGS.easeIn },
+                opacity: { duration: 0.1, ease: TRANSITION_EASINGS.easeIn }
+            }
+        }
     },
     buttonSuccessIcon: {
         initial: getButtonStatusIconInitial,

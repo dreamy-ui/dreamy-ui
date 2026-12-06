@@ -4,6 +4,7 @@ import { basename, extname, join } from "node:path";
 import { consola } from "consola";
 import { ensureDirSync } from "fs-extra";
 import {
+    MONOREPO_ROOT,
     REGISTRY_DIR,
     getComponentDirectories,
     getPublicDirectory
@@ -18,20 +19,29 @@ function getImports(content: string) {
     return imports;
 }
 
-function isNpmDependency(dependencies: string[], _import: string) {
-    return dependencies.some((dep) => _import.includes(dep));
+export function getPackageName(specifier: string): string {
+    if (specifier.startsWith("@")) {
+        const parts = specifier.split("/");
+        return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : specifier;
+    }
+    return specifier.split("/")[0];
+}
+
+function isNpmDependency(dependencies: Set<string>, _import: string): boolean {
+    return dependencies.has(getPackageName(_import));
 }
 
 function isFileDependency(_import: string) {
     return _import.startsWith(".") || _import.startsWith("compositions/ui");
 }
 
-function resolveDependency(specifier: string, dependencies: string[]) {
-    let result = dependencies.find((dependency) => specifier === dependency);
-    if (result) return result;
-    const matches = Array.from(specifier.matchAll(/(.+?)\//g));
-    if (matches.length) result = matches[0][1];
-    return result;
+export function resolveDependency(
+    specifier: string,
+    dependencies: Set<string> | string[]
+): string | undefined {
+    const depSet = Array.isArray(dependencies) ? new Set(dependencies) : dependencies;
+    const pkgName = getPackageName(specifier);
+    return depSet.has(pkgName) ? pkgName : undefined;
 }
 
 function normalizeFileDependency(importPath: string) {
@@ -76,7 +86,7 @@ function transformContentForOutput(content: string) {
         .replace(/components\/ui/g, ".");
 }
 
-function getDependencies(imports: Set<string>, dependencies: string[]) {
+function getDependencies(imports: Set<string>, dependencies: Set<string>) {
     const fileDependencies = new Set<string>();
     const npmDependencies = new Set<string>();
 
@@ -376,13 +386,81 @@ interface RegistryFileData {
     patternIds?: string[];
 }
 
+function readJsonFile<T>(filePath: string): T {
+    return JSON.parse(readFileSync(filePath, "utf-8")) as T;
+}
+
+interface PackageJsonShape {
+    version?: string;
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+}
+
+function buildManifest(opts: {
+    registryPkg: PackageJsonShape;
+    componentCount: number;
+    moduleCount: number;
+    recipeCount: number;
+    patternCount: number;
+}) {
+    const reactPkgPath = join(MONOREPO_ROOT, "packages", "react", "package.json");
+    const pandaPresetPkgPath = join(MONOREPO_ROOT, "packages", "panda-preset", "package.json");
+
+    const reactPkg = existsSync(reactPkgPath) ? readJsonFile<PackageJsonShape>(reactPkgPath) : {};
+    const pandaPresetPkg = existsSync(pandaPresetPkgPath)
+        ? readJsonFile<PackageJsonShape>(pandaPresetPkgPath)
+        : {};
+
+    const registryVersion = opts.registryPkg.version ?? "0.0.0";
+    const pandaVersion = opts.registryPkg.devDependencies?.["@pandacss/dev"] ?? "^2.0.0";
+    const motionVersion = opts.registryPkg.dependencies?.motion ?? "^12.0.0";
+    const reactPkgVersion = reactPkg.version ? `^${reactPkg.version}` : `^${registryVersion}`;
+    const pandaPresetVersion = pandaPresetPkg.version
+        ? `^${pandaPresetPkg.version}`
+        : `^${registryVersion}`;
+
+    const rawDeps = opts.registryPkg.dependencies ?? {};
+    const dependencies: Record<string, string> = {};
+    for (const depName of Object.keys(rawDeps).sort()) {
+        if (excludedDependencies.includes(depName)) {
+            continue;
+        }
+        const version = rawDeps[depName];
+        if (version && !version.startsWith("workspace:")) {
+            dependencies[depName] = version;
+        }
+    }
+
+    return {
+        schemaVersion: 1,
+        version: registryVersion,
+        peerRequirements: {
+            react: ">=18.0.0",
+            "@pandacss/dev": pandaVersion,
+            "@pandacss/postcss": pandaVersion,
+            "@dreamy-ui/react": reactPkgVersion,
+            "@dreamy-ui/panda-preset": pandaPresetVersion,
+            motion: motionVersion
+        },
+        dependencies,
+        counts: {
+            components: opts.componentCount,
+            modules: opts.moduleCount,
+            recipes: opts.recipeCount,
+            patterns: opts.patternCount
+        }
+    };
+}
+
 export async function main() {
     const publicDir = getPublicDirectory();
 
-    const pkgJson = readFileSync(join(REGISTRY_DIR, "package.json"), "utf-8");
+    const registryPkg = readJsonFile<PackageJsonShape>(join(REGISTRY_DIR, "package.json"));
 
-    const dependencies = Object.keys(JSON.parse(pkgJson).dependencies || {}).filter(
-        (dep) => !excludedDependencies.includes(dep)
+    const dependencies = new Set(
+        Object.keys(registryPkg.dependencies || {}).filter(
+            (dep) => !excludedDependencies.includes(dep)
+        )
     );
 
     const files = getComponentFiles();
@@ -471,11 +549,22 @@ export async function main() {
     const recipes = generateRecipes(publicDir);
     const patterns = generatePatterns(publicDir);
 
+    const manifestFile = {
+        path: join(publicDir, "manifest.json"),
+        data: buildManifest({
+            registryPkg,
+            componentCount: components.length,
+            moduleCount: modules.length,
+            recipeCount: recipes.length - 1,
+            patternCount: patterns.length - 1
+        })
+    };
+
     ensureDirSync(join(publicDir, "components"));
     ensureDirSync(join(publicDir, "recipes"));
     ensureDirSync(join(publicDir, "patterns"));
 
-    const allFiles = [...registryCompositions, indexFile, ...recipes, ...patterns];
+    const allFiles = [...registryCompositions, indexFile, manifestFile, ...recipes, ...patterns];
     const promises = allFiles.map(async ({ path, data }) => {
         const content = JSON.stringify(data, null, 2);
         if (existsSync(path)) {

@@ -225,7 +225,7 @@ export function genBorderTokens(
     };
 }
 
-export function alpha(color: string, amount: number) {
+export function alpha(color: string, amount: number): string {
     const normal = new Color(color);
 
     normal.alpha = amount;
@@ -264,11 +264,30 @@ const PANEL_ALPHA = 0.8;
 /** How much white to mix into the dark base before applying panel alpha. */
 const PANEL_DARK_LIFT = 8;
 
+/**
+ * Minimum OKLCH lightness used as the mixing base for dark surfaces.
+ * Pure black (`#000`, L=0) sits in sRGB's dark toe where a 4% OKLCH mix
+ * (`L=0.04`) still rounds back to `#000`. Lifting the derivation base to
+ * `0.105` ensures visible `bg.subtle`, `bg.muted`, and `bg.panel` elevation
+ * on `#000000` while leaving `#050505`+ backgrounds untouched.
+ */
+const DARK_SURFACE_MIN_L = 0.105;
+
+function resolveDarkSurfaceBase(darkBg: string): string {
+    const color = new Color(darkBg).to("oklch");
+    if (color.oklch.l < DARK_SURFACE_MIN_L) {
+        color.oklch.l = DARK_SURFACE_MIN_L;
+        return color.toString({ format: "oklch" });
+    }
+    return darkBg;
+}
+
 export function genBackgroundSurfaceTokens(
     lightBg: string,
     darkBg: string
 ): GeneratedBackgroundSurfaces {
-    const darkPanelBase = mixWhite(darkBg, PANEL_DARK_LIFT);
+    const darkBase = resolveDarkSurfaceBase(darkBg);
+    const darkPanelBase = mixWhite(darkBase, PANEL_DARK_LIFT);
 
     return {
         light: {
@@ -278,8 +297,8 @@ export function genBackgroundSurfaceTokens(
         },
         dark: {
             panel: alpha(darkPanelBase, PANEL_ALPHA),
-            subtle: mixWhite(darkBg, 4),
-            muted: mixWhite(darkBg, 8)
+            subtle: mixWhite(darkBase, 4),
+            muted: mixWhite(darkBase, 8)
         }
     };
 }

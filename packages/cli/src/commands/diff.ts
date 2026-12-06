@@ -3,16 +3,17 @@ import * as p from "@clack/prompts";
 import { boxen } from "@visulima/boxen";
 import { Command } from "commander";
 import createDebug from "debug";
-import picocolors from "picocolors";
-import { getProjectContext } from "../utils/context";
+import { type ResolvedDreamyConfig, loadDreamyConfig } from "../utils/config";
 import {
+    type TransformRegistryContentOptions,
+    colorizeDiff,
     compareContent,
     generateDiff,
     getLocalContent,
     scanLocalComponents,
     scanLocalFiles
 } from "../utils/diff";
-import { fetchComposition, fetchPattern, fetchRecipe } from "../utils/fetch";
+import { createRegistryClient } from "../utils/fetch";
 
 const debug = createDebug("dreamy-ui:diff");
 
@@ -27,225 +28,223 @@ export const DiffCommand = new Command("diff")
     .description("Check for updates in added components")
     .argument("[components...]", "Specific components to show detailed diff for")
     .option("--outdir <dir>", "Directory containing the components")
+    .option("--cwd <dir>", "Working directory to resolve dreamy.json from")
+    .option("--registry <url-or-path>", "Registry URL or local directory path")
     .option("--tsx", "Use TypeScript/TSX")
-    .action(async (components: string[], flags: { outdir?: string; tsx?: boolean }) => {
-        const ctx = await getProjectContext({
-            cwd: flags.outdir || process.cwd(),
-            tsx: flags.tsx
-        });
-
-        debug("context", ctx);
-
-        const jsx = !ctx.isTypeScript;
-        const outdir = flags.outdir || ctx.scope.componentsDir;
-
-        // Find the components directory and derive recipes/patterns directories
-        const pathParts = outdir.split(/[\/\\]/);
-        const componentsIndex = pathParts.lastIndexOf("components");
-        let recipesDir: string;
-        let patternsDir: string;
-
-        if (componentsIndex !== -1) {
-            const basePath = pathParts.slice(0, componentsIndex + 1).join("/");
-            recipesDir = join(basePath, "recipes");
-            patternsDir = join(basePath, "patterns");
-        } else {
-            recipesDir = join(outdir, "recipes");
-            patternsDir = join(outdir, "patterns");
-        }
-
-        const spinner = p.spinner();
-        spinner.start("Scanning local components...");
-
-        // Scan local files
-        const localComponents = scanLocalComponents(outdir, jsx);
-        const localRecipes = scanLocalFiles(recipesDir, jsx);
-        const localPatterns = scanLocalFiles(patternsDir, jsx);
-
-        debug("localComponents", localComponents);
-        debug("localRecipes", localRecipes);
-        debug("localPatterns", localPatterns);
-
-        if (
-            localComponents.length === 0 &&
-            localRecipes.length === 0 &&
-            localPatterns.length === 0
-        ) {
-            spinner.stop("No components found in the project");
-            p.outro("🎉 Done!");
-            return;
-        }
-
-        spinner.message("Comparing with registry...");
-
-        const results: DiffResult[] = [];
-
-        // Check components
-        for (const componentId of localComponents) {
+    .action(
+        async (
+            components: string[],
+            flags: { outdir?: string; cwd?: string; registry?: string; tsx?: boolean }
+        ) => {
+            let config: ResolvedDreamyConfig;
             try {
-                const registryComponent = await fetchComposition(componentId);
-                const localPath = join(
-                    outdir,
-                    jsx ? `${componentId}.jsx` : registryComponent.file.name || `${componentId}.tsx`
-                );
-
-                const hasChanges = compareContent(localPath, registryComponent.file.content);
-
-                results.push({
-                    id: componentId,
-                    type: "component",
-                    hasChanges,
-                    localPath
+                config = await loadDreamyConfig({
+                    cwd: flags.cwd,
+                    outdir: flags.outdir,
+                    tsx: flags.tsx,
+                    registry: flags.registry
                 });
-
-                debug(`Component ${componentId}: hasChanges=${hasChanges}`);
             } catch (error) {
-                debug(
-                    `Failed to fetch component ${componentId}:`,
-                    error instanceof Error ? error.message : error
-                );
+                p.log.error(error instanceof Error ? error.message : String(error));
+                process.exit(1);
             }
-        }
 
-        // Check recipes
-        for (const { id: recipeId, path: localPath } of localRecipes) {
-            try {
-                const registryRecipe = await fetchRecipe(recipeId);
-                if (!registryRecipe) continue;
+            debug("config", config);
 
-                const hasChanges = compareContent(localPath, registryRecipe.file.content);
+            const jsx = !config.tsx;
+            const outdir = config.resolvedPaths.components;
+            const recipesDir = config.resolvedPaths.recipes;
+            const patternsDir = config.resolvedPaths.patterns;
+            const registry = createRegistryClient(config.registry);
 
-                results.push({
-                    id: recipeId,
-                    type: "recipe",
-                    hasChanges,
-                    localPath
-                });
+            const componentTransform: TransformRegistryContentOptions = {
+                type: "component",
+                jsx,
+                styledSystemAlias: config.aliases.styledSystem
+            };
+            const recipeTransform: TransformRegistryContentOptions = {
+                type: "recipe",
+                jsx
+            };
+            const patternTransform: TransformRegistryContentOptions = {
+                type: "pattern",
+                jsx
+            };
 
-                debug(`Recipe ${recipeId}: hasChanges=${hasChanges}`);
-            } catch (error) {
-                debug(
-                    `Failed to fetch recipe ${recipeId}:`,
-                    error instanceof Error ? error.message : error
-                );
+            const spinner = p.spinner();
+            spinner.start("Scanning local components...");
+
+            const localComponents = scanLocalComponents(outdir, jsx);
+            const localRecipes = scanLocalFiles(recipesDir, jsx);
+            const localPatterns = scanLocalFiles(patternsDir, jsx);
+
+            if (
+                localComponents.length === 0 &&
+                localRecipes.length === 0 &&
+                localPatterns.length === 0
+            ) {
+                spinner.stop("No components found in the project");
+                p.outro("🎉 Done!");
+                return;
             }
-        }
 
-        // Check patterns
-        for (const { id: patternId, path: localPath } of localPatterns) {
-            try {
-                const registryPattern = await fetchPattern(patternId);
-                if (!registryPattern) continue;
+            spinner.message("Comparing with registry...");
 
-                const hasChanges = compareContent(localPath, registryPattern.file.content);
+            const results: DiffResult[] = [];
 
-                results.push({
-                    id: patternId,
-                    type: "pattern",
-                    hasChanges,
-                    localPath
-                });
-
-                debug(`Pattern ${patternId}: hasChanges=${hasChanges}`);
-            } catch (error) {
-                debug(
-                    `Failed to fetch pattern ${patternId}:`,
-                    error instanceof Error ? error.message : error
-                );
-            }
-        }
-
-        spinner.stop("Comparison complete");
-
-        // If specific components requested, show detailed diffs
-        if (components && components.length > 0) {
-            for (const componentId of components) {
-                const componentResult = results.find(
-                    (r) => r.id === componentId && r.type === "component"
-                );
-
-                if (!componentResult) {
-                    p.log.warn(`Component "${componentId}" not found in local project`);
-                    continue;
-                }
-
-                // Helper function to generate and display diff
-                async function displayDiff(
-                    result: DiffResult,
-                    registryContent: string,
-                    filename: string,
-                    label: string
-                ) {
-                    const localContent = getLocalContent(result.localPath);
-                    if (!localContent) {
-                        p.log.error(`Failed to read local file: ${result.localPath}`);
-                        return;
-                    }
-
-                    const diff = generateDiff(localContent, registryContent, filename);
-
-                    // Colorize the diff
-                    const colorizedDiff = diff
-                        .split("\n")
-                        .map((line) => {
-                            if (line.startsWith("+")) {
-                                return picocolors.green(line);
-                            }
-                            if (line.startsWith("-")) {
-                                return picocolors.red(line);
-                            }
-                            if (line.startsWith("@@")) {
-                                return picocolors.cyan(line);
-                            }
-                            return line;
-                        })
-                        .join("\n");
-
-                    const boxText = boxen(colorizedDiff, {
-                        headerText: `${label}\n`,
-                        padding: 1,
-                        borderStyle: "round"
-                    });
-
-                    p.log.info(`${boxText}`);
-                }
-
+            for (const componentId of localComponents) {
                 try {
-                    // Fetch the component to get its recipes and patterns
-                    const registryComponent = await fetchComposition(componentId);
+                    const registryComponent = await registry.fetchComposition(componentId);
+                    const localPath = join(
+                        outdir,
+                        jsx
+                            ? `${componentId}.jsx`
+                            : registryComponent.file.name || `${componentId}.tsx`
+                    );
 
-                    // Show component diff if it has changes
-                    if (componentResult.hasChanges) {
-                        await displayDiff(
-                            componentResult,
-                            registryComponent.file.content,
-                            registryComponent.file.name,
-                            `Diff for ${componentId} (component)`
-                        );
-                    } else {
-                        p.log.success(`✅ Component ${componentId} is up to date`);
+                    const hasChanges = compareContent(
+                        localPath,
+                        registryComponent.file.content,
+                        componentTransform
+                    );
+
+                    results.push({
+                        id: componentId,
+                        type: "component",
+                        hasChanges,
+                        localPath
+                    });
+                } catch (error) {
+                    debug(
+                        `Failed to fetch component ${componentId}:`,
+                        error instanceof Error ? error.message : error
+                    );
+                }
+            }
+
+            for (const { id: recipeId, path: localPath } of localRecipes) {
+                try {
+                    const registryRecipe = await registry.fetchRecipe(recipeId);
+                    if (!registryRecipe) continue;
+
+                    const hasChanges = compareContent(
+                        localPath,
+                        registryRecipe.file.content,
+                        recipeTransform
+                    );
+
+                    results.push({
+                        id: recipeId,
+                        type: "recipe",
+                        hasChanges,
+                        localPath
+                    });
+                } catch (error) {
+                    debug(
+                        `Failed to fetch recipe ${recipeId}:`,
+                        error instanceof Error ? error.message : error
+                    );
+                }
+            }
+
+            for (const { id: patternId, path: localPath } of localPatterns) {
+                try {
+                    const registryPattern = await registry.fetchPattern(patternId);
+                    if (!registryPattern) continue;
+
+                    const hasChanges = compareContent(
+                        localPath,
+                        registryPattern.file.content,
+                        patternTransform
+                    );
+
+                    results.push({
+                        id: patternId,
+                        type: "pattern",
+                        hasChanges,
+                        localPath
+                    });
+                } catch (error) {
+                    debug(
+                        `Failed to fetch pattern ${patternId}:`,
+                        error instanceof Error ? error.message : error
+                    );
+                }
+            }
+
+            spinner.stop("Comparison complete");
+
+            if (components && components.length > 0) {
+                for (const componentId of components) {
+                    const componentResult = results.find(
+                        (r) => r.id === componentId && r.type === "component"
+                    );
+
+                    if (!componentResult) {
+                        p.log.warn(`Component "${componentId}" not found in local project`);
+                        continue;
                     }
 
-                    // Check and display diffs for associated recipes
-                    if (
-                        registryComponent.hasRecipe &&
-                        registryComponent.recipeIds &&
-                        registryComponent.recipeIds.length > 0
+                    function displayDiff(
+                        result: DiffResult,
+                        registryContent: string,
+                        filename: string,
+                        label: string,
+                        transformOpts: TransformRegistryContentOptions
                     ) {
-                        for (const recipeId of registryComponent.recipeIds) {
-                            const recipeResult = results.find(
-                                (r) => r.id === recipeId && r.type === "recipe"
-                            );
+                        const localContent = getLocalContent(result.localPath);
+                        if (!localContent) {
+                            p.log.error(`Failed to read local file: ${result.localPath}`);
+                            return;
+                        }
 
-                            if (recipeResult) {
+                        const diff = generateDiff(
+                            localContent,
+                            registryContent,
+                            filename,
+                            transformOpts
+                        );
+
+                        const boxText = boxen(colorizeDiff(diff), {
+                            headerText: `${label}\n`,
+                            padding: 1,
+                            borderStyle: "round"
+                        });
+
+                        p.log.info(`${boxText}`);
+                    }
+
+                    try {
+                        const registryComponent = await registry.fetchComposition(componentId);
+
+                        if (componentResult.hasChanges) {
+                            displayDiff(
+                                componentResult,
+                                registryComponent.file.content,
+                                registryComponent.file.name,
+                                `Diff for ${componentId} (component)`,
+                                componentTransform
+                            );
+                        } else {
+                            p.log.success(`✅ Component ${componentId} is up to date`);
+                        }
+
+                        if (registryComponent.hasRecipe && registryComponent.recipeIds?.length) {
+                            for (const recipeId of registryComponent.recipeIds) {
+                                const recipeResult = results.find(
+                                    (r) => r.id === recipeId && r.type === "recipe"
+                                );
+                                if (!recipeResult) continue;
+
                                 if (recipeResult.hasChanges) {
-                                    const registryRecipe = await fetchRecipe(recipeId);
+                                    const registryRecipe = await registry.fetchRecipe(recipeId);
                                     if (registryRecipe) {
-                                        await displayDiff(
+                                        displayDiff(
                                             recipeResult,
                                             registryRecipe.file.content,
                                             registryRecipe.file.name,
-                                            `Diff for ${recipeId} (recipe for ${componentId})`
+                                            `Diff for ${recipeId} (recipe for ${componentId})`,
+                                            recipeTransform
                                         );
                                     }
                                 } else {
@@ -253,28 +252,23 @@ export const DiffCommand = new Command("diff")
                                 }
                             }
                         }
-                    }
 
-                    // Check and display diffs for associated patterns
-                    if (
-                        registryComponent.hasPattern &&
-                        registryComponent.patternIds &&
-                        registryComponent.patternIds.length > 0
-                    ) {
-                        for (const patternId of registryComponent.patternIds) {
-                            const patternResult = results.find(
-                                (r) => r.id === patternId && r.type === "pattern"
-                            );
+                        if (registryComponent.hasPattern && registryComponent.patternIds?.length) {
+                            for (const patternId of registryComponent.patternIds) {
+                                const patternResult = results.find(
+                                    (r) => r.id === patternId && r.type === "pattern"
+                                );
+                                if (!patternResult) continue;
 
-                            if (patternResult) {
                                 if (patternResult.hasChanges) {
-                                    const registryPattern = await fetchPattern(patternId);
+                                    const registryPattern = await registry.fetchPattern(patternId);
                                     if (registryPattern) {
-                                        await displayDiff(
+                                        displayDiff(
                                             patternResult,
                                             registryPattern.file.content,
                                             registryPattern.file.name,
-                                            `Diff for ${patternId} (pattern for ${componentId})`
+                                            `Diff for ${patternId} (pattern for ${componentId})`,
+                                            patternTransform
                                         );
                                     }
                                 } else {
@@ -282,76 +276,68 @@ export const DiffCommand = new Command("diff")
                                 }
                             }
                         }
+                    } catch (error) {
+                        p.log.error(
+                            `Failed to generate diff for ${componentId}: ${
+                                error instanceof Error ? error.message : String(error)
+                            }`
+                        );
                     }
-                } catch (error) {
-                    p.log.error(
-                        `Failed to generate diff for ${componentId}: ${
-                            error instanceof Error ? error.message : String(error)
-                        }`
+                }
+
+                p.outro("🎉 Done!");
+                return;
+            }
+
+            const changedComponents = results.filter((r) => r.hasChanges && r.type === "component");
+            const changedRecipes = results.filter((r) => r.hasChanges && r.type === "recipe");
+            const changedPatterns = results.filter((r) => r.hasChanges && r.type === "pattern");
+
+            const upToDateCount = results.filter((r) => !r.hasChanges).length;
+
+            if (
+                changedComponents.length > 0 ||
+                changedRecipes.length > 0 ||
+                changedPatterns.length > 0
+            ) {
+                p.log.warn("📦 Updates available:");
+
+                if (changedComponents.length > 0) {
+                    p.log.info("  Components:");
+                    p.log.message(`    • ${changedComponents.map((c) => c.id).join("\n    • ")}`);
+                }
+
+                if (changedRecipes.length > 0) {
+                    p.log.info("  Recipes:");
+                    p.log.message(`    • ${changedRecipes.map((r) => r.id).join("\n    • ")}`);
+                }
+
+                if (changedPatterns.length > 0) {
+                    p.log.info("  Patterns:");
+                    p.log.message(`    • ${changedPatterns.map((r) => r.id).join("\n    • ")}`);
+                }
+
+                const totalUpdates =
+                    changedComponents.length + changedRecipes.length + changedPatterns.length;
+
+                p.log.info(`Total: ${totalUpdates} update${totalUpdates > 1 ? "s" : ""} available`);
+
+                if (changedComponents.length > 0) {
+                    p.log.info(
+                        `Run "dreamy diff ${changedComponents.map((c) => c.id).join(" ")}" to see the changes`
+                    );
+                    p.log.info(
+                        `Run "dreamy add ${changedComponents.map((c) => c.id).join(" ")} --force" to update`
                     );
                 }
             }
 
+            if (upToDateCount > 0) {
+                p.log.success(
+                    `✅ ${upToDateCount} file${upToDateCount > 1 ? "s are" : " is"} up to date`
+                );
+            }
+
             p.outro("🎉 Done!");
-            return;
         }
-
-        // Filter and display results
-        const changedComponents = results.filter((r) => r.hasChanges && r.type === "component");
-        const changedRecipes = results.filter((r) => r.hasChanges && r.type === "recipe");
-        const changedPatterns = results.filter((r) => r.hasChanges && r.type === "pattern");
-
-        const upToDateComponents = results.filter((r) => !r.hasChanges && r.type === "component");
-        const upToDateRecipes = results.filter((r) => !r.hasChanges && r.type === "recipe");
-        const upToDatePatterns = results.filter((r) => !r.hasChanges && r.type === "pattern");
-
-        // Display results
-        if (
-            changedComponents.length > 0 ||
-            changedRecipes.length > 0 ||
-            changedPatterns.length > 0
-        ) {
-            p.log.warn("📦 Updates available:");
-
-            if (changedComponents.length > 0) {
-                p.log.info("  Components:");
-                p.log.message(`    • ${changedComponents.map((c) => c.id).join("\n    • ")}`);
-            }
-
-            if (changedRecipes.length > 0) {
-                p.log.info("  Recipes:");
-                p.log.message(`    • ${changedRecipes.map((r) => r.id).join("\n    • ")}`);
-            }
-
-            if (changedPatterns.length > 0) {
-                p.log.info("  Patterns:");
-                p.log.message(`    • ${changedPatterns.map((p) => p.id).join("\n    • ")}`);
-            }
-
-            const totalUpdates =
-                changedComponents.length + changedRecipes.length + changedPatterns.length;
-
-            p.log.info(`Total: ${totalUpdates} update${totalUpdates > 1 ? "s" : ""} available`);
-            p.log.info(
-                `Run "dreamy diff ${changedComponents.map((c) => c.id).join(" ")}" to see the changes`
-            );
-            p.log.info(
-                `Run "dreamy components add ${changedComponents.map((c) => c.id).join(" ")} --force" to update`
-            );
-        }
-
-        if (
-            upToDateComponents.length > 0 ||
-            upToDateRecipes.length > 0 ||
-            upToDatePatterns.length > 0
-        ) {
-            const totalUpToDate =
-                upToDateComponents.length + upToDateRecipes.length + upToDatePatterns.length;
-
-            p.log.success(
-                `✅ ${totalUpToDate} file${totalUpToDate > 1 ? "s are" : " is"} up to date`
-            );
-        }
-
-        p.outro("🎉 Done!");
-    });
+    );
