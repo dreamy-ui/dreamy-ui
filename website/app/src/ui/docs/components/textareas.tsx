@@ -159,7 +159,9 @@ export function SubmitShortcutTextarea() {
                 <Field.Label>Mod + Enter to submit</Field.Label>
                 <Textarea
                     onSubmit={(value, details) => {
-                        log(`Submitted via ${details.key}: “${value}”`);
+                        const key =
+                            details.event instanceof KeyboardEvent ? details.event.key : "shortcut";
+                        log(`Submitted via ${key}: “${value}”`);
                     }}
                     placeholder="Press Cmd/Ctrl + Enter to submit, Enter for a newline…"
                     submitShortcut="mod+enter"

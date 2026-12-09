@@ -6,6 +6,12 @@ import {
 	fetchRecipeSafe,
 	type RegistryFile
 } from "./fetch.js";
+import {
+	readLocalComponent,
+	readLocalComponentDocs,
+	readLocalPattern,
+	readLocalRecipe
+} from "./local.js";
 import { getPrimaryExample, parseDocs, type ParsedDocs } from "./parse-docs.js";
 import {
 	parseComponentExports,
@@ -21,9 +27,12 @@ import {
 	type ParsedRecipe
 } from "./parse-recipe.js";
 
+export type SourceOrigin = "local" | "server";
+
 export interface ComponentStyleSource {
 	id: string;
 	file: RegistryFile;
+	origin: SourceOrigin;
 }
 
 export interface ComponentReference {
@@ -36,6 +45,7 @@ export interface ComponentReference {
 	fileDependencies: string[];
 	hasRecipe: boolean;
 	hasPattern: boolean;
+	sourceOrigin: SourceOrigin;
 	exports: ParsedExport[];
 	interfaces: ParsedInterface[];
 	recipe: ParsedRecipe | null;
@@ -49,6 +59,7 @@ export interface ComponentSourceBundle {
 	id: string;
 	component: string;
 	installCommand: string;
+	sourceOrigin: SourceOrigin;
 	source: RegistryFile;
 	recipes: ComponentStyleSource[];
 	patterns: ComponentStyleSource[];
@@ -59,9 +70,12 @@ function docsUrlFor(componentId: string): string {
 	return `https://dreamy-ui.com/docs/components/${componentId}`;
 }
 
-async function fetchStyleSources(
+async function resolveStyleSources(
 	ids: string[] | undefined,
-	fetcher: (id: string) => ReturnType<typeof fetchRecipeSafe>
+	componentId: string,
+	localReader: (id: string, componentId?: string, projectDir?: string) => { id: string; fileName: string; content: string } | null,
+	remoteFetcher: (id: string) => ReturnType<typeof fetchRecipeSafe>,
+	projectDir?: string
 ): Promise<{ sources: ComponentStyleSource[]; warnings: string[] }> {
 	if (!ids?.length) {
 		return { sources: [], warnings: [] };
@@ -69,8 +83,21 @@ async function fetchStyleSources(
 
 	const results = await Promise.all(
 		ids.map(async function (id) {
-			const result = await fetcher(id);
+			const local = localReader(id, componentId, projectDir);
+			if (local) {
+				return {
+					source: {
+						id: local.id,
+						file: {
+							name: local.fileName,
+							content: local.content
+						},
+						origin: "local" as const
+					}
+				};
+			}
 
+			const result = await remoteFetcher(id);
 			if (!result.ok) {
 				return {
 					warning: `Failed to fetch style source "${id}": ${result.error}`
@@ -80,7 +107,8 @@ async function fetchStyleSources(
 			return {
 				source: {
 					id: result.data.id,
-					file: result.data.file
+					file: result.data.file,
+					origin: "server" as const
 				}
 			};
 		})
@@ -105,6 +133,7 @@ async function fetchStyleSources(
 
 function buildReference(
 	component: ComponentItem,
+	sourceOrigin: SourceOrigin,
 	recipes: ComponentStyleSource[],
 	patterns: ComponentStyleSource[],
 	docs: ParsedDocs | null,
@@ -139,6 +168,7 @@ function buildReference(
 		fileDependencies: component.fileDependencies ?? [],
 		hasRecipe: component.hasRecipe,
 		hasPattern: component.hasPattern,
+		sourceOrigin,
 		exports: exportsList,
 		interfaces,
 		recipe,
@@ -149,11 +179,37 @@ function buildReference(
 	};
 }
 
-export async function getComponentReference(
-	componentId: string
-): Promise<{ ok: true; data: ComponentReference } | { ok: false; error: string }> {
-	const componentResult = await fetchComponentSafe(componentId);
+async function resolveComponentItem(
+	componentId: string,
+	projectDir?: string
+): Promise<
+	| { ok: true; item: ComponentItem; origin: SourceOrigin }
+	| { ok: false; error: string }
+> {
+	const local = readLocalComponent(componentId, projectDir);
+	if (local) {
+		return {
+			ok: true,
+			origin: "local",
+			item: {
+				type: "component",
+				id: local.id,
+				component: local.component,
+				file: {
+					name: local.fileName,
+					content: local.content
+				},
+				fileDependencies: local.fileDependencies,
+				npmDependencies: local.npmDependencies,
+				hasRecipe: local.recipeIds.length > 0,
+				hasPattern: local.patternIds.length > 0,
+				recipeIds: local.recipeIds,
+				patternIds: local.patternIds
+			}
+		};
+	}
 
+	const componentResult = await fetchComponentSafe(componentId);
 	if (!componentResult.ok) {
 		return {
 			ok: false,
@@ -161,50 +217,106 @@ export async function getComponentReference(
 		};
 	}
 
-	const component = componentResult.data;
-	const [recipeResult, patternResult, docsResult] = await Promise.all([
-		fetchStyleSources(component.recipeIds, fetchRecipeSafe),
-		fetchStyleSources(component.patternIds, fetchPatternSafe),
-		fetchDocsSafe(componentId)
+	return {
+		ok: true,
+		origin: "server",
+		item: componentResult.data
+	};
+}
+
+async function resolveComponentDocs(
+	componentId: string,
+	projectDir?: string
+): Promise<{ docs: ParsedDocs | null; warning?: string }> {
+	const localMdx = readLocalComponentDocs(componentId, projectDir);
+	if (localMdx) {
+		return { docs: parseDocs(localMdx) };
+	}
+
+	const docsResult = await fetchDocsSafe(componentId);
+	if (docsResult.ok) {
+		return { docs: parseDocs(docsResult.data) };
+	}
+
+	return {
+		docs: null,
+		warning: `Docs unavailable: ${docsResult.error}`
+	};
+}
+
+export async function getComponentReference(
+	componentId: string,
+	projectDir?: string
+): Promise<{ ok: true; data: ComponentReference } | { ok: false; error: string }> {
+	const resolved = await resolveComponentItem(componentId, projectDir);
+
+	if (!resolved.ok) {
+		return resolved;
+	}
+
+	const component = resolved.item;
+	const [recipeResult, patternResult, docsResolution] = await Promise.all([
+		resolveStyleSources(
+			component.recipeIds,
+			componentId,
+			readLocalRecipe,
+			fetchRecipeSafe,
+			projectDir
+		),
+		resolveStyleSources(
+			component.patternIds,
+			componentId,
+			readLocalPattern,
+			fetchPatternSafe,
+			projectDir
+		),
+		resolveComponentDocs(componentId, projectDir)
 	]);
 
 	const warnings = [...recipeResult.warnings, ...patternResult.warnings];
-	let docs: ParsedDocs | null = null;
-
-	if (docsResult.ok) {
-		docs = parseDocs(docsResult.data);
-	} else {
-		warnings.push(`Docs unavailable: ${docsResult.error}`);
+	if (docsResolution.warning) {
+		warnings.push(docsResolution.warning);
 	}
 
 	return {
 		ok: true,
 		data: buildReference(
 			component,
+			resolved.origin,
 			recipeResult.sources,
 			patternResult.sources,
-			docs,
+			docsResolution.docs,
 			warnings
 		)
 	};
 }
 
 export async function getComponentSourceBundle(
-	componentId: string
+	componentId: string,
+	projectDir?: string
 ): Promise<{ ok: true; data: ComponentSourceBundle } | { ok: false; error: string }> {
-	const componentResult = await fetchComponentSafe(componentId);
+	const resolved = await resolveComponentItem(componentId, projectDir);
 
-	if (!componentResult.ok) {
-		return {
-			ok: false,
-			error: `Failed to fetch component "${componentId}": ${componentResult.error}`
-		};
+	if (!resolved.ok) {
+		return resolved;
 	}
 
-	const component = componentResult.data;
+	const component = resolved.item;
 	const [recipeResult, patternResult] = await Promise.all([
-		fetchStyleSources(component.recipeIds, fetchRecipeSafe),
-		fetchStyleSources(component.patternIds, fetchPatternSafe)
+		resolveStyleSources(
+			component.recipeIds,
+			componentId,
+			readLocalRecipe,
+			fetchRecipeSafe,
+			projectDir
+		),
+		resolveStyleSources(
+			component.patternIds,
+			componentId,
+			readLocalPattern,
+			fetchPatternSafe,
+			projectDir
+		)
 	]);
 
 	return {
@@ -213,6 +325,7 @@ export async function getComponentSourceBundle(
 			id: component.id,
 			component: component.component,
 			installCommand: `dreamy add ${component.id}`,
+			sourceOrigin: resolved.origin,
 			source: component.file,
 			recipes: recipeResult.sources,
 			patterns: patternResult.sources,
@@ -222,6 +335,6 @@ export async function getComponentSourceBundle(
 }
 
 /** @deprecated Use getComponentReference */
-export async function getComponentData(componentId: string) {
-	return getComponentSourceBundle(componentId);
+export async function getComponentData(componentId: string, projectDir?: string) {
+	return getComponentSourceBundle(componentId, projectDir);
 }

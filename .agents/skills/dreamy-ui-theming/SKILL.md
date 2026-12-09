@@ -1,7 +1,7 @@
 ---
 name: dreamy-ui-theming
 description: >-
-  Customize Dreamy UI theme via Panda CSS config and createDreamyPreset —
+  Customize Dreamy UI theme via Panda CSS v2 config and createDreamyPresets —
   colors, fonts, radii, semantic tokens, component recipes, and motion.
   Use when changing brand colors, dark mode, panda.config, presets, tokens,
   fonts, or component recipe overrides.
@@ -11,7 +11,7 @@ metadata:
 
 # Dreamy UI — Theming
 
-Customize Dreamy UI through **Panda CSS**. Styling customization lives in `panda.config.ts` and component recipes/patterns — not in ad-hoc CSS files.
+Customize Dreamy UI through **Panda CSS v2**. Styling customization lives in `panda.config.ts` and component recipes/patterns — not in ad-hoc CSS files.
 
 For writing UI with existing tokens, see [dreamy-ui-frontend](../dreamy-ui-frontend/SKILL.md). For the library rule and MCP, see [dreamy-ui](../dreamy-ui/SKILL.md).
 
@@ -19,27 +19,39 @@ When this skill is not enough, call Dreamy UI MCP `list_docs` / `get_doc` (e.g. 
 
 ---
 
-## Panda config basics
+## Panda config basics (Panda CSS v2)
 
-Dreamy UI depends on Panda as a build-time CSS-in-JS engine. Extend the theme with `theme.extend`:
+Dreamy UI uses Panda CSS v2 (ESM-only, requires `"type": "module"` in `package.json` and Node 22+ or Bun). Use `createDreamyPresets()` (bundles `@pandacss/preset-base`, `@pandacss/preset-panda`, and Dreamy's preset) and `splitThemeRecipes()` to register recipes and slot recipes:
 
 ```ts
-import createDreamyPreset, { dreamyPlugin } from "@dreamy-ui/panda-preset";
+import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
 import { defineConfig } from "@pandacss/dev";
 import { patterns } from "./components/patterns";
-import { recipes } from "./components/recipes";
+import { recipes as recipeDefinitions } from "./components/recipes";
+
+const { recipes, slotRecipes } = splitThemeRecipes(recipeDefinitions);
 
 export default defineConfig({
   preflight: true,
   jsxFramework: "react",
   jsxStyleProps: "all",
   jsxFactory: "dreamy",
-  outExtension: "js",
-  include: ["./app/**/*.{js,jsx,ts,tsx}"],
-  presets: [createDreamyPreset()],
+  importMap: {
+    css: ["styled-system/css"],
+    recipes: ["styled-system/recipes"],
+    patterns: ["styled-system/patterns"],
+    jsx: ["styled-system/jsx", "@/ui"]
+  },
+  include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+  presets: createDreamyPresets(),
   plugins: [dreamyPlugin()],
+  patterns: {
+    extend: patterns
+  },
   theme: {
     extend: {
+      recipes,
+      slotRecipes
       // tokens, semanticTokens, breakpoints, keyframes, …
     }
   },
@@ -51,14 +63,14 @@ export default defineConfig({
 After recipe/pattern/token changes, regenerate:
 
 ```bash
-pnpm panda codegen
+bunx panda codegen
 ```
 
 ---
 
-## `createDreamyPreset` options
+## `createDreamyPresets` options
 
-Pass brand options into the preset (colors must be hex, rgb, or hsl):
+Pass brand options into `createDreamyPresets({...})` (colors must be hex, rgb, or hsl):
 
 | Option | Purpose |
 |--------|---------|
@@ -72,7 +84,7 @@ Pass brand options into the preset (colors must be hex, rgb, or hsl):
 | `colorTuning` | Fine-tune generated `fg` / `border` / `alpha` |
 
 ```ts
-createDreamyPreset({
+createDreamyPresets({
   backgrounds: { light: "#fff", dark: "#0D0D0E" },
   fonts: { body: "Geist", heading: "Manrope", mono: "JetBrains Mono" },
   primaryColor: { light: "#000000", dark: "#ffffff" },
@@ -104,7 +116,7 @@ Prefer semantic tokens for UI; add raw tokens only for new design primitives. No
 
 ## Customizing components
 
-CLI-added components ship with recipes/patterns under your project's `components/recipes` and `components/patterns`. Edit those files to change component visuals, then run `panda codegen`.
+CLI-added components ship with recipes/patterns under your project's `components/recipes` and `components/patterns`. Edit those files to change component visuals, then run `bunx panda codegen`.
 
 Do not put one-off brand colors on every JSX call site — change the preset / semantic tokens / recipe instead.
 
@@ -113,7 +125,7 @@ Do not put one-off brand colors on every JSX call site — change the preset / s
 ## Fonts
 
 1. Load font files (`globalFontface` in panda config, or framework font loaders).
-2. Point `createDreamyPreset({ fonts: { … } })` at those family names.
+2. Point `createDreamyPresets({ fonts: { … } })` at those family names.
 
 See docs: `get_doc` with `theming/fonts`.
 

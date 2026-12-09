@@ -37,7 +37,7 @@ export function FieldSelectControl() {
     );
 }
 
-function PhoneInput(props: ComponentProps<"input">) {
+function PhoneInput(props: Omit<ComponentProps<"input">, "size" | "color">) {
     const field = Field.useFieldControl();
     const inputProps = {
         type: "tel",
@@ -49,7 +49,7 @@ function PhoneInput(props: ComponentProps<"input">) {
 
     return (
         <Input
-            {...(field ? field.props(inputProps) : inputProps)}
+            {...((field ? field.props(inputProps) : inputProps) as Record<string, unknown>)}
             placeholder="+1 (555) 010-9988"
         />
     );

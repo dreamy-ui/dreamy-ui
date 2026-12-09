@@ -1,6 +1,6 @@
 import { Box, Flex, Text } from "@/ui";
 import { useClipboard } from "@dreamy-ui/react";
-import type { ColorToken } from "styled-system/tokens";
+import type { ColorToken } from "styled-system/types/tokens";
 import { token } from "styled-system/tokens";
 
 interface ColorSwatchProps {

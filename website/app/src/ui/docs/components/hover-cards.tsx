@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Badge, Button, HStack, HoverCard, Text, VStack } from "@/ui";
+import { Avatar, Badge, Button, HStack, Heading, HoverCard, Text, VStack } from "@/ui";
 import { useRef, useState } from "react";
 import { DemoLog, useDemoLog } from "./demo-log";
 
@@ -75,9 +75,7 @@ export function HrefLinkHoverCard() {
                     @dreamy-ui/react
                 </HoverCard.Trigger>
                 <HoverCard.Content>
-                    <HoverCard.Header>
-                        <HoverCard.Title>@dreamy-ui/react</HoverCard.Title>
-                    </HoverCard.Header>
+                    <HoverCard.Header>@dreamy-ui/react</HoverCard.Header>
                     <HoverCard.Body>
                         <Text color="fg.medium" fontSize="sm">
                             Core hooks, motion utilities, and accessible primitives powering Dreamy UI.
@@ -178,10 +176,10 @@ export function SharedControllerHoverCard() {
                         <>
                             <HoverCard.Header>
                                 <HStack justify="space-between" w="full">
-                                    <HoverCard.Title>
+                                    <Heading size="md">
                                         {state.payload?.name ?? "Profile"}
-                                    </HoverCard.Title>
-                                    <Badge size="sm" variant="subtle">
+                                    </Heading>
+                                    <Badge variant="subtle">
                                         {state.payload?.role ?? "Member"}
                                     </Badge>
                                 </HStack>

@@ -5,6 +5,7 @@
     "react": ">=18.0.0",
     "@pandacss/dev": "^2.0.0",
     "@pandacss/postcss": "^2.0.0",
+    "@pandacss/vite": "^2.0.0",
     "@dreamy-ui/react": "^2.1.5",
     "@dreamy-ui/panda-preset": "^2.1.5",
     "motion": "^12.23.22"
@@ -20,7 +21,7 @@
     "react-textarea-autosize": "^8.5.9"
   },
   "counts": {
-    "components": 69,
+    "components": 68,
     "modules": 10,
     "recipes": 52,
     "patterns": 10

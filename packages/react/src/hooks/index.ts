@@ -1,4 +1,4 @@
-export { useSafeLayoutEffect } from "@/components/descendant/utils";
+export { useSafeLayoutEffect } from "./use-safe-layout-effect";
 export * from "./use-action-key";
 export * from "./use-callback-ref";
 export * from "./use-clipboard";

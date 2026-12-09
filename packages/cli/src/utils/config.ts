@@ -444,7 +444,8 @@ function readProjectDependencies(rootDir: string): Record<string, string> | null
 
 export function checkPeerRequirements(
     rootDir: string,
-    manifest: RegistryManifest
+    manifest: RegistryManifest,
+    framework?: DreamyFramework | null
 ): PeerCheckWarning[] {
     const installedDeps = readProjectDependencies(rootDir);
     if (!installedDeps) {
@@ -475,7 +476,27 @@ export function checkPeerRequirements(
         }
     }
 
-    return warnings;
+    if (framework === undefined) {
+        return warnings;
+    }
+
+    const isViteFramework =
+        framework === "vite" ||
+        framework === "react-router" ||
+        framework === "tanstack" ||
+        framework === "remix";
+    const hasVite = Boolean(installedDeps["@pandacss/vite"]);
+    const hasPostcss = Boolean(installedDeps["@pandacss/postcss"]);
+
+    return warnings.filter((w) => {
+        if (w.pkg === "@pandacss/postcss" && isViteFramework && hasVite) {
+            return false;
+        }
+        if (w.pkg === "@pandacss/vite" && (!isViteFramework || hasPostcss)) {
+            return false;
+        }
+        return true;
+    });
 }
 
 /**

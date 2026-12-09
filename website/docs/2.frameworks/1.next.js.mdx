@@ -8,11 +8,11 @@ description: Install and configure Dreamy UI with Next.js App Router, PostCSS, a
 Run the automated CLI in your Next.js project root:
 
 ```bash
-npx @dreamy-ui/cli init
+bunx @dreamy-ui/cli init
 ```
 
 <Callout status="tip" title="What init configures for Next.js">
-	Detects `next.config.*`, writes `postcss.config.mjs` with `@pandacss/postcss`, replaces `globals.css` with Panda CSS `@layer` rules, adds `styled-system/*` and `@/ui` path aliases in `tsconfig.json`, and wires `DreamyProvider` with cookie-based SSR color mode in `app/layout.tsx`.
+	Detects `next.config.*`, writes `postcss.config.mjs` with `@pandacss/postcss`, replaces `globals.css` with Panda CSS `@layer` rules, adds `styled-system/*` and `@/ui` path aliases in `tsconfig.json`, writes `panda.config.ts` with `createDreamyPresets()` and `importMap`, and wires `DreamyProvider` with cookie-based SSR color mode in `app/layout.tsx`.
 </Callout>
 
 ## Manual Installation
@@ -20,8 +20,8 @@ npx @dreamy-ui/cli init
 <Steps>
 	<Step title="Install dependencies">
 		```bash
-		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
-		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		bun add -d @pandacss/dev @pandacss/postcss @dreamy-ui/cli
+		bun add @dreamy-ui/react @dreamy-ui/panda-preset motion
 		```
 	</Step>
 
@@ -41,7 +41,7 @@ npx @dreamy-ui/cli init
 		Add starter components first so `./components/patterns` and `./components/recipes` exist:
 
 		```bash
-		npx @dreamy-ui/cli add button flex text heading
+		bunx @dreamy-ui/cli add button flex text heading
 		```
 
 		Then create `panda.config.ts`:
@@ -59,6 +59,12 @@ npx @dreamy-ui/cli init
 			jsxFramework: "react",
 			jsxStyleProps: "all",
 			jsxFactory: "dreamy",
+			importMap: {
+				css: ["styled-system/css"],
+				recipes: ["styled-system/recipes"],
+				patterns: ["styled-system/patterns"],
+				jsx: ["styled-system/jsx", "@/ui"]
+			},
 			include: [
 				"./src/**/*.{js,jsx,ts,tsx}", // Use "./app/**/*.{js,jsx,ts,tsx}" if not using src/
 				"./components/**/*.{js,jsx,ts,tsx}"
@@ -85,10 +91,11 @@ npx @dreamy-ui/cli init
 		@layer reset, base, tokens, recipes, utilities;
 		```
 
-		Add `prepare` to `package.json`:
+		Ensure ESM (`"type": "module"`) and `prepare` are configured in `package.json`:
 
 		```json title="package.json"
 		{
+			"type": "module",
 			"scripts": {
 				"prepare": "panda codegen"
 			}
@@ -103,7 +110,7 @@ npx @dreamy-ui/cli init
 		{
 			"compilerOptions": {
 				"paths": {
-					"@/ui": ["./components/ui"],
+					"@/ui": ["./components/ui/index"],
 					"styled-system/*": ["./styled-system/*"]
 				}
 			},
@@ -165,7 +172,7 @@ npx @dreamy-ui/cli init
 
 	<Step title="Run codegen & verify">
 		```bash
-		npx panda codegen
+		bunx panda codegen
 		```
 
 		```tsx title="app/page.tsx"

@@ -32,7 +32,6 @@ At the start of every UI SDK migration task:
 2. Read only the component page needed, e.g. `components/node_modules/@ui-sdk/react/docs/components/select.md`.
 3. For a Dreamy component without a direct UI SDK React component, read `components/node_modules/@ui-sdk/core/docs/core.md` and the relevant behavior docs.
 4. The generic UI SDK agent skill ships at `components/node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`; use it for primitive composition and testing patterns.
-5. Read `website/docs/7.migration/1.ui-sdk-migration.mdx` and `website/docs/7.migration/2.component-coverage.mdx` for the roadmap and coverage matrix.
 
 UI SDK `0.1.0-beta.17` is pinned in `components/package.json` and `website/package.json`. `@ark-ui/react` has been removed cleanly after Phase 4 cleanup. Custom headless primitives for components without a direct UI SDK entry (`editable`, `action-bar`, `stepper`) live alongside their components and use `@ui-sdk/core` / `@ui-sdk/react/primitive` patterns.
 
@@ -87,7 +86,7 @@ Breaking API changes must be reflected in:
 
 ## Per-component workflow
 
-1. Identify the UI SDK entry from `website/docs/7.migration/2.component-coverage.mdx` and the installed docs.
+1. Identify the UI SDK entry from the installed `@ui-sdk/react` / `@ui-sdk/core` docs.
 2. Replace Ark/custom behavior imports with `@ui-sdk/react/<entry>` or `@ui-sdk/core/<behavior>`.
 3. Preserve Dreamy compound exports and recipe slots.
 4. Remove legacy state/event props from the public TypeScript surface and update type tests so old names are rejected.

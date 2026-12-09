@@ -1,13 +1,23 @@
-import type { Placement as FloatingPlacement } from "@floating-ui/react";
-
 /**
- * Standard 12-point placement for floating elements, powered by Floating UI.
+ * Standard 12-point placement for floating elements.
  */
-export type Placement = FloatingPlacement;
+export type Placement =
+    | "top"
+    | "top-start"
+    | "top-end"
+    | "right"
+    | "right-start"
+    | "right-end"
+    | "bottom"
+    | "bottom-start"
+    | "bottom-end"
+    | "left"
+    | "left-start"
+    | "left-end";
 
 /**
  * Unified positioning configuration object.
- * Used by all floating UI-backed components (Tooltip, Popover, HoverCard, Menu, Select, Autocomplete, DatePicker, etc.)
+ * Used by floating components (Tooltip, Popover, HoverCard, Menu, Select, Autocomplete, DatePicker, etc.)
  * to control how the floating element is positioned relative to its reference.
  */
 export interface PositioningProps {

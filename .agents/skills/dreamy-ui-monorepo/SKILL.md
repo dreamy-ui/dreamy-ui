@@ -27,19 +27,16 @@ This is a Bun + Turbo monorepo. UI is split across **source registry**, **publis
 
 ```
 dreamy-ui/
-├── components/          # SOURCE — edit Dreamy UI components here
-│   ├── ui/              # Component implementations (.tsx)
-│   ├── recipes/         # Panda CSS recipes (styling)
-│   └── patterns/        # Panda CSS patterns (layout primitives)
+├── components/          # SOURCE — colocated <name>/index.tsx, <name>.ts, *.stories.tsx, *.test*.tsx
 ├── packages/
-│   ├── react/           # @dreamy-ui/react — hooks & headless logic
+│   ├── react/           # @dreamy-ui/react — hooks, provider, UI SDK primitives
 │   ├── cli/             # @dreamy-ui/cli — `dreamy` CLI
-│   ├── panda-preset/    # @dreamy-ui/panda-preset — design tokens & preset
-│   └── mcp/             # @dreamy-ui/mcp — MCP server for component metadata
+│   ├── panda-preset/    # @dreamy-ui/panda-preset — design tokens & Panda v2 preset
+│   └── mcp/             # @dreamy-ui/mcp — local-first + remote MCP server
 └── website/             # Documentation & demo site (React Router v7)
     ├── app/             # Routes, docs, playground — safe to edit
     ├── docs/            # MDX documentation source
-    ├── stories/         # Storybook stories
+    ├── stories/         # Cross-component Storybook stories
     ├── components/      # GENERATED — never edit
     ├── recipes/         # GENERATED — never edit
     ├── patterns/        # GENERATED — never edit
@@ -55,9 +52,9 @@ Dreamy UI is a **component library used by many developers**. Every change must 
 - **Ultra-readable** — clear names, small focused functions, JSDoc on public props. Other developers will read and copy this code.
 - **Clean separation** — component files contain **composition and rendering only**. State, a11y, DOM behavior, and utilities live in `@dreamy-ui/react`.
 
-**Component file rule:** `components/ui/<name>.tsx` should mostly be top-level components that call hooks from `@dreamy-ui/react` and apply recipes/patterns. Move helpers, formatters, and non-UI logic into `packages/react/src/`.
+**Component file rule:** `components/<name>/index.tsx` should mostly be top-level components that wrap UI SDK primitives or hooks from `@dreamy-ui/react` and apply recipes/patterns. Move shared helpers and non-UI logic into `packages/react/src/`.
 
-**No Panda styling in component files:** `components/ui/<name>.tsx` must **not** use Panda style props (`px`, `color`, `fontWeight`, `display`, `variant`, `size`, etc.) or layout pattern props for component-specific visuals. All visual styling belongs in `components/recipes/<name>.ts` or `components/patterns/<name>.ts`. Component files wire structure, behavior, and `createStyleContext` slots only. For conditional visuals, use `data-*` attributes (e.g. `data-selected`, `data-hidden`) and target them in the recipe with `&[data-selected=true]`.
+**No Panda styling in component files:** `components/<name>/index.tsx` must **not** use Panda style props (`px`, `color`, `fontWeight`, `display`, `variant`, `size`, etc.) or layout pattern props for component-specific visuals. All visual styling belongs in `components/<name>/<name>.ts` (recipe or pattern). Component files wire structure, behavior, and `createStyleContext` slots only. For conditional visuals, use `data-*` attributes (e.g. `data-selected`, `data-hidden`) and target them in the recipe with `&[data-selected=true]`.
 
 ```tsx
 // ✅ Recipe handles styles
@@ -88,11 +85,11 @@ Use `withContext(dreamy.button, "option")` (or `dreamy.div`, etc.) for slot elem
 
 ## Overlay modularity (Popover)
 
-Dropdown-style components (**Menu**, **Select**, **Autocomplete**, **DatePicker**, **TimeInput**, etc.) must **compose** [`components/popover/`](../components/popover/) for the floating layer (`Popover.Root`, `Popover.Trigger`, `Popover.Content`). Ark UI handles collection/listbox behavior; Popover handles portal, positioning, panel styling, and enter/exit motion.
+Dropdown-style components (**Menu**, **Select**, **Autocomplete**, **DatePicker**, **TimeInput**, etc.) must share consistent floating positioning and Motion transitions with Popover/UI SDK popup primitives.
 
 - **Surface token rule:** `bg.panel` is **only for floating overlay components** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, Toast). Never use `bg.panel` on cards or static containers — use `bg.subtle` or `bg.muted` instead.
 
-See [dreamy-ui-ark-ui-migration](../dreamy-ui-ark-ui-migration/SKILL.md) (Popover composition section) for the full wiring checklist.
+See [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md) for UI SDK composition rules.
 
 ## Recipes vs patterns
 
@@ -146,11 +143,12 @@ When the user asks to add a variant, size, prop, behavior, or fix a component �
 
 | What changed | Edit |
 |--------------|------|
-| Markup, composition, visual structure | `components/ui/<name>.tsx` |
-| Variants, sizes, colors, slots | `components/recipes/<name>.ts` (or pattern in `components/patterns/`) |
-| State, a11y, keyboard, controlled logic | `packages/react/src/components/<name>/use-<name>.ts` |
+| Markup, composition, visual structure | `components/<name>/index.tsx` |
+| Variants, sizes, colors, slots | `components/<name>/<name>.ts` |
+| State, a11y, keyboard, controlled logic | `packages/react/src/` (or `@ui-sdk/*`) |
 | Shared utilities | `packages/react/src/utils/` or `packages/react/src/hooks/` |
-| New hook exports | `packages/react/src/components/<name>/index.ts` + `packages/react/src/components/index.ts` |
+| Component stories | `components/<name>/<name>.stories.tsx` |
+| Docs MDX | `website/docs/5.components/<name>.mdx` |
 
 **Only edit the main component file, its recipe/pattern, and logic in `@dreamy-ui/react`.** Do not scatter changes across unrelated files.
 
@@ -165,7 +163,7 @@ When the user asks to add a variant, size, prop, behavior, or fix a component �
 
 ### Storybook conventions
 
-- Path: `website/stories/<kebab-name>.stories.tsx`
+- Path: `components/<kebab-name>/<kebab-name>.stories.tsx` (or `website/stories/` for cross-component stories)
 - Import from `@/ui`
 - Export named story functions (`Base`, `Variants`, `Sizes`, `Color`, etc.)
 - Cover every variant, size, and meaningful prop combination
@@ -175,7 +173,7 @@ When the user asks to add a variant, size, prop, behavior, or fix a component �
 
 - Path: `website/docs/5.components/<kebab-name>.mdx`
 - Frontmatter: `title`, `description`, `isServerComponent`, `source`, `themeSource`
-- Structure: Installation (`bun run dreamy add <name>`) → Usage → subsections per feature
+- Structure: Installation (`bunx @dreamy-ui/cli add <name>`) → Usage → subsections per feature
 - Each subsection: description → `<Wrapper>` live demo → fenced `tsx` code block
 - Complex demos: lazy-load from `website/app/src/ui/docs/components/` via `MDXContent.tsx`
 
@@ -369,6 +367,6 @@ TypeScript in `components/` resolves `styled-system/*` via `components/tsconfig.
 ## Related skills & rules
 
 - Consumer skills: [dreamy-ui](../../../skills/dreamy-ui/SKILL.md), [dreamy-ui-frontend](../../../skills/dreamy-ui-frontend/SKILL.md), [dreamy-ui-theming](../../../skills/dreamy-ui-theming/SKILL.md) + Dreamy UI MCP
-- Ark UI migration: [dreamy-ui-ark-ui-migration](../dreamy-ui-ark-ui-migration/SKILL.md)
+- UI SDK migration: [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md)
 - Website routing: `.cursor/rules/react-router.mdc`
 - Frontend conventions: `.cursor/rules/dreamy-ui.mdc`

@@ -10,9 +10,14 @@ interface Task {
 	enabled?: boolean;
 }
 
-export async function tasks(tasks: Task[]) {
-	for await (const task of tasks) {
+export async function tasks(taskList: Task[], options: { silent?: boolean } = {}) {
+	for await (const task of taskList) {
 		if (task.enabled === false) continue;
+
+		if (options.silent) {
+			await task.task(() => {});
+			continue;
+		}
 
 		const s = spinner();
 		s.start(task.title);

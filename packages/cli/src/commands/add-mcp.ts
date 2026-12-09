@@ -4,6 +4,7 @@ import * as p from "@clack/prompts";
 import { Command } from "commander";
 import {
 	CLIENT_NAMES,
+	detectExistingMcpClients,
 	generateMcpConfig,
 	getClientConfig,
 	isValidClient,
@@ -15,28 +16,37 @@ interface AddMcpCommandFlags {
 	cwd?: string;
 	client?: string | string[];
 	panda?: boolean;
+	yes?: boolean;
+	json?: boolean;
 }
 
-interface InstallDreamyMcpOptions {
+export interface InstallDreamyMcpOptions {
 	clients?: McpClient[];
 	includePanda?: boolean;
 	/** Skip interactive prompts and use defaults where possible */
 	useDefaults?: boolean;
+	silent?: boolean;
 }
 
-function parseClients(clientFlag: string | string[] | undefined): McpClient[] | undefined {
+export function parseMcpClients(clientFlag: string | string[] | undefined): McpClient[] | undefined {
 	if (!clientFlag) {
 		return undefined;
 	}
 
-	return (Array.isArray(clientFlag) ? clientFlag : [clientFlag])
+	const raw = (Array.isArray(clientFlag) ? clientFlag : [clientFlag])
 		.flatMap(function splitClients(value) {
 			return value.split(",");
 		})
 		.map(function trimClient(value) {
-			return value.trim();
+			return value.trim().toLowerCase();
 		})
-		.filter(Boolean) as McpClient[];
+		.filter(Boolean);
+
+	if (raw.includes("all")) {
+		return [...CLIENT_NAMES];
+	}
+
+	return raw as McpClient[];
 }
 
 export async function installDreamyMcp(
@@ -45,9 +55,10 @@ export async function installDreamyMcp(
 ): Promise<boolean> {
 	let clients = options.clients;
 	let includePanda = options.includePanda;
+	const nonInteractive = Boolean(options.useDefaults || options.silent || !process.stdin.isTTY);
 
 	if (includePanda === undefined) {
-		if (options.useDefaults) {
+		if (nonInteractive) {
 			includePanda = true;
 		} else {
 			const addPanda = await p.confirm({
@@ -65,35 +76,43 @@ export async function installDreamyMcp(
 	}
 
 	if (!clients || clients.length === 0) {
-		const selected = await p.multiselect({
-			message: "Select AI clients to configure:",
-			options: CLIENT_NAMES.map(function mapClientOption(client) {
-				return {
-					value: client,
-					label: MCP_CLIENTS[client].label
-				};
-			}),
-			required: true
-		});
+		if (nonInteractive) {
+			clients = detectExistingMcpClients(cwd);
+		} else {
+			const selected = await p.multiselect({
+				message: "Select AI clients to configure:",
+				options: CLIENT_NAMES.map(function mapClientOption(client) {
+					return {
+						value: client,
+						label: MCP_CLIENTS[client].label
+					};
+				}),
+				required: true
+			});
 
-		if (p.isCancel(selected)) {
-			p.log.warn("⊘ Skipped MCP setup");
-			return false;
+			if (p.isCancel(selected)) {
+				p.log.warn("⊘ Skipped MCP setup");
+				return false;
+			}
+
+			clients = selected as McpClient[];
 		}
-
-		clients = selected as McpClient[];
 	}
 
 	const validClients = clients.filter(function filterValidClient(client) {
 		if (!isValidClient(client)) {
-			p.log.warn(`Unknown client: ${client}`);
+			if (!options.silent) {
+				p.log.warn(`Unknown client: ${client}`);
+			}
 			return false;
 		}
 		return true;
 	});
 
 	if (validClients.length === 0) {
-		p.log.error("No valid clients selected.");
+		if (!options.silent) {
+			p.log.error("No valid clients selected.");
+		}
 		return false;
 	}
 
@@ -136,20 +155,22 @@ export async function installDreamyMcp(
 		});
 	}
 
-	p.note(
-		results
-			.map(function formatResult(result) {
-				return `${result.client}: ${result.path}`;
-			})
-			.join("\n"),
-		"Created MCP configurations"
-	);
+	if (!options.silent) {
+		p.note(
+			results
+				.map(function formatResult(result) {
+					return `${result.client}: ${result.path}`;
+				})
+				.join("\n"),
+			"Created MCP configurations"
+		);
 
-	p.log.success(
-		includePanda
-			? "✓ MCP setup complete! Your AI assistants can now use Dreamy UI and Panda CSS tools."
-			: "✓ MCP setup complete! Your AI assistants can now use Dreamy UI tools."
-	);
+		p.log.success(
+			includePanda
+				? "✓ MCP setup complete! Your AI assistants can now use Dreamy UI and Panda CSS tools."
+				: "✓ MCP setup complete! Your AI assistants can now use Dreamy UI tools."
+		);
+	}
 
 	return true;
 }
@@ -159,20 +180,48 @@ export const AddMcpCommand = new Command("add-mcp")
 	.option("--cwd <cwd>", "Current working directory", process.cwd())
 	.option(
 		"--client <clients>",
-		"AI clients to configure (claude, cursor, vscode, windsurf, codex)"
+		"AI clients to configure (claude, cursor, vscode, windsurf, codex, all)"
 	)
 	.option("--panda", "Also add the Panda CSS MCP server")
 	.option("--no-panda", "Do not add the Panda CSS MCP server")
+	.option("-y, --yes", "Non-interactive mode: auto-detect clients or use defaults")
+	.option("--json", "Output result as JSON (implies --yes)")
 	.action(async function addMcpAction(flags: AddMcpCommandFlags) {
 		const cwd = resolve(flags.cwd ?? process.cwd());
-		const clients = parseClients(flags.client);
+		const clients = parseMcpClients(flags.client);
+		const useDefaults = Boolean(flags.yes || flags.json || !process.stdin.isTTY);
+		const silent = Boolean(flags.json);
 
-		p.intro("Dreamy UI MCP Setup");
+		if (!silent) {
+			p.intro("Dreamy UI MCP Setup");
+		}
 
 		const success = await installDreamyMcp(cwd, {
 			clients,
-			includePanda: flags.panda
+			includePanda: flags.panda,
+			useDefaults,
+			silent
 		});
+
+		if (flags.json) {
+			const configuredClients =
+				clients && clients.length > 0 ? clients : detectExistingMcpClients(cwd);
+			console.log(
+				JSON.stringify(
+					{
+						ok: success,
+						clients: configuredClients,
+						includePanda: flags.panda ?? true
+					},
+					null,
+					2
+				)
+			);
+			if (!success) {
+				process.exit(1);
+			}
+			return;
+		}
 
 		if (!success) {
 			p.cancel("Setup cancelled.");

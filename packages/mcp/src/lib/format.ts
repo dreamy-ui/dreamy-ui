@@ -176,6 +176,7 @@ export interface ComponentReferenceInput {
 	description?: string;
 	docsUrl: string;
 	installCommand: string;
+	sourceOrigin?: "local" | "server";
 	npmDependencies: string[];
 	fileDependencies: string[];
 	exports: ParsedExport[];
@@ -193,6 +194,7 @@ export function formatComponentReference(input: ComponentReferenceInput): string
 		input.description ?? `_Dreamy UI \`${input.id}\` component._`,
 		"",
 		`**Id:** \`${input.id}\`  `,
+		`**Source:** ${input.sourceOrigin === "local" ? "local project" : "upstream registry"}  `,
 		`**Install:** \`${input.installCommand}\`  `,
 		`**Docs:** ${input.docsUrl}  `,
 		`**Import:** \`import { ${input.component} } from "@/ui";\``

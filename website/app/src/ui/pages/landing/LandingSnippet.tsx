@@ -5,10 +5,10 @@ import { useSnippetContext } from "@dreamy-ui/react";
 import { type PM, useGlobalContext } from "../../global/GlobalContext";
 
 const pmPrefixes = {
-    npm: "npx dreamy",
-    pnpm: "pnpm dlx dreamy",
-    yarn: "yarn dlx dreamy",
-    bun: "bunx dreamy"
+    npm: "npx @dreamy-ui/cli",
+    pnpm: "pnpm dlx @dreamy-ui/cli",
+    yarn: "yarn dlx @dreamy-ui/cli",
+    bun: "bunx @dreamy-ui/cli"
 } as const satisfies Record<PM, string>;
 
 function PackageManagerTabs() {

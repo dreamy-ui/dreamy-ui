@@ -58,12 +58,12 @@ export interface CollapseProps extends WithTransitionConfig<MotionBoxProps>, Col
  *
  * @example
  * ```tsx
- * <Collapse isOpen={isOpen}>Expanded content</Collapse>
+ * <Collapse open={open}>Expanded content</Collapse>
  * ```
  */
 export function Collapse(props: CollapseProps) {
     const {
-        isOpen,
+        open,
         unmountOnExit,
         animateOpacity = true,
         startingHeight = 0,
@@ -92,10 +92,10 @@ export function Collapse(props: CollapseProps) {
 
     const { collapse: variants } = useMotionVariants();
 
-    const show = useMemo(() => (unmountOnExit ? isOpen : true), [unmountOnExit, isOpen]);
+    const show = useMemo(() => (unmountOnExit ? open : true), [unmountOnExit, open]);
     const animate = useMemo(
-        () => (isOpen || unmountOnExit ? "initial" : "exit"),
-        [isOpen, unmountOnExit]
+        () => (open || unmountOnExit ? "initial" : "exit"),
+        [open, unmountOnExit]
     );
 
     const reducedMotion = useReducedMotion();
@@ -165,13 +165,13 @@ export interface ScaleProps extends ScaleOptions, WithTransitionConfig<MotionBox
  *
  * @example
  * ```tsx
- * <Scale isOpen={isOpen}>Scaled content</Scale>
+ * <Scale open={open}>Scaled content</Scale>
  * ```
  */
 export function Scale(props: ScaleProps) {
     const {
         unmountOnExit,
-        isOpen,
+        open,
         reverse = true,
         initialScale = 0.95,
         transition,
@@ -181,8 +181,8 @@ export function Scale(props: ScaleProps) {
         ...rest
     } = props;
 
-    const show = unmountOnExit ? isOpen && unmountOnExit : true;
-    const animate = isOpen || unmountOnExit ? "enter" : "exit";
+    const show = unmountOnExit ? open && unmountOnExit : true;
+    const animate = open || unmountOnExit ? "enter" : "exit";
 
     const custom = { initialScale, reverse, transition, transitionEnd, delay };
 

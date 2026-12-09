@@ -1,4 +1,4 @@
-import { Button, HStack, PinInput, Text, VStack, createOTPInputController } from "@/ui";
+import { Button, HStack, PinInput, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -142,7 +142,7 @@ export function SplitFields() {
 }
 
 export function Controller() {
-    const [controller] = useState(() => createOTPInputController());
+    const [controller] = useState(() => PinInput.createOTPInputController());
 
     return (
         <VStack

@@ -59,6 +59,7 @@ export interface RunAddOptions {
     skipInstall?: boolean;
     skipCodegen?: boolean;
     silentOutro?: boolean;
+    silent?: boolean;
 }
 
 export async function runAddComponents(options: RunAddOptions): Promise<void> {
@@ -66,12 +67,14 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
         config,
         all,
         force,
-        yes,
+        yes: yesFlag,
         dryRun,
         skipInstall,
         skipCodegen,
-        silentOutro
+        silentOutro,
+        silent
     } = options;
+    const yes = Boolean(yesFlag || silent || !process.stdin.isTTY);
     let selectedComponents = [...options.components];
 
     const jsx = !config.tsx;
@@ -89,8 +92,8 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
         client.fetchManifest()
     ]);
 
-    if (manifest) {
-        const peerWarnings = checkPeerRequirements(config.rootDir, manifest);
+    if (manifest && !silent) {
+        const peerWarnings = checkPeerRequirements(config.rootDir, manifest, config.framework);
         if (peerWarnings.length > 0) {
             const lines = peerWarnings.map((warning) =>
                 warning.reason === "missing"
@@ -109,7 +112,7 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
             .map((item) => item.file.replace(/\.(tsx|ts|jsx|js)$/, ""))
     );
 
-    if (selectedComponents.length === 0 && !all) {
+    if (selectedComponents.length === 0 && !all && !yes) {
         p.intro("Select components to add");
 
         const selectOptions = items
@@ -143,7 +146,9 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
     const components = inferredComponents.items;
     debug("components", components);
 
-    p.log.info(inferredComponents.message);
+    if (!silent) {
+        p.log.info(inferredComponents.message);
+    }
 
     function getAllDependenciesRecursive(componentIds: string[]): Array<{
         fileDependencies: string[];
@@ -448,15 +453,15 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
                 return "panda codegen finished";
             }
         }
-    ]);
+    ], { silent });
 
-    if (unchangedCount > 0 && filesToWrite.length === 0) {
+    if (!silent && unchangedCount > 0 && filesToWrite.length === 0) {
         p.log.info(
             `${unchangedCount} file${unchangedCount > 1 ? "s are" : " is"} already up to date.`
         );
     }
 
-    if (skippedFiles.length) {
+    if (!silent && skippedFiles.length) {
         p.log.warn(
             `Skipped ${skippedFiles.length} modified component file${
                 skippedFiles.length > 1 ? "s" : ""
@@ -464,7 +469,7 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
         );
     }
 
-    if (skippedRecipes.length) {
+    if (!silent && skippedRecipes.length) {
         p.log.warn(
             `Skipped ${skippedRecipes.length} modified recipe file${
                 skippedRecipes.length > 1 ? "s" : ""
@@ -472,7 +477,7 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
         );
     }
 
-    if (skippedPatterns.length) {
+    if (!silent && skippedPatterns.length) {
         p.log.warn(
             `Skipped ${skippedPatterns.length} modified pattern file${
                 skippedPatterns.length > 1 ? "s" : ""
@@ -480,7 +485,7 @@ export async function runAddComponents(options: RunAddOptions): Promise<void> {
         );
     }
 
-    if (!silentOutro) {
+    if (!silent && !silentOutro) {
         p.outro("🎉 Done!");
     }
 }

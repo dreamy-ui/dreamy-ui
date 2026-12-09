@@ -134,7 +134,7 @@ export function SharedControllerTooltip() {
                         }
                     }}
                     size="sm"
-                    variant="subtle"
+                    variant="solid"
                 >
                     Open via controller
                 </Button>
@@ -167,12 +167,12 @@ export function SharedControllerTooltip() {
 }
 
 export function AnchorTooltip() {
-    const badgeRef = useRef<HTMLDivElement>(null);
+    const [badgeEl, setBadgeEl] = useState<HTMLDivElement | null>(null);
 
     return (
         <HStack align="center" gap={4} wrap="wrap">
             <Tooltip
-                anchor={() => badgeRef.current}
+                anchor={badgeEl}
                 content="Anchored to the status badge instead of this button"
                 side="bottom"
             >
@@ -180,7 +180,7 @@ export function AnchorTooltip() {
                     Hover or focus me
                 </Button>
             </Tooltip>
-            <Box ref={badgeRef} w="fit-content">
+            <Box ref={setBadgeEl} w="fit-content">
                 <Badge scheme="success" variant="subtle">
                     Status Target
                 </Badge>

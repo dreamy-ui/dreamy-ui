@@ -127,10 +127,10 @@ export async function runDoctorChecks(opts: RunDoctorOptions = {}): Promise<Doct
 
     // 3. Peer dependency compatibility
     if (manifest) {
-        const rawWarnings = checkPeerRequirements(config.rootDir, manifest);
-        // @pandacss/postcss is only required for Next.js; Vite/React Router/TanStack use @pandacss/dev/postcss or unplugin
-        const relevantWarnings = rawWarnings.filter(
-            (w) => !(w.pkg === "@pandacss/postcss" && config.framework !== "nextjs")
+        const relevantWarnings = checkPeerRequirements(
+            config.rootDir,
+            manifest,
+            config.framework
         );
 
         if (relevantWarnings.length === 0) {
@@ -177,6 +177,15 @@ export async function runDoctorChecks(opts: RunDoctorOptions = {}): Promise<Doct
         const missingParts: string[] = [];
         if (!pandaContent.includes("@dreamy-ui/panda-preset")) {
             missingParts.push("@dreamy-ui/panda-preset");
+        }
+        if (
+            pandaContent.includes("createDreamyPreset(") &&
+            !pandaContent.includes("createDreamyPresets")
+        ) {
+            missingParts.push("createDreamyPresets() (Panda v2 requires createDreamyPresets)");
+        }
+        if (!pandaContent.includes("splitThemeRecipes")) {
+            missingParts.push("splitThemeRecipes()");
         }
         if (
             !pandaContent.includes(expectedRecipesImport) &&

@@ -1,6 +1,6 @@
 ---
 title: React Router
-description: Install and configure Dreamy UI with React Router v7 Framework Mode, Vite PostCSS, and SSR color mode.
+description: Install and configure Dreamy UI with React Router v7 Framework Mode, @pandacss/vite, and SSR color mode.
 ---
 
 ## Quick Start (Recommended)
@@ -8,11 +8,11 @@ description: Install and configure Dreamy UI with React Router v7 Framework Mode
 Run the automated CLI in your React Router project root:
 
 ```bash
-npx @dreamy-ui/cli init
+bunx @dreamy-ui/cli init
 ```
 
 <Callout status="tip" title="What init configures for React Router">
-	Detects `react-router.config.*`, adds `@pandacss/dev/postcss` to `vite.config.ts` (replacing Tailwind if present), sets up `app/app.css` with Panda `@layer` rules, updates `tsconfig.json`, and wires `DreamyProvider` + `getSSRColorMode(request)` in `app/root.tsx`.
+	Detects `react-router.config.*`, adds `@pandacss/vite` (`pandacss()`) to `vite.config.ts` (replacing Tailwind if present), sets up `app/app.css` with Panda `@layer` rules, updates `tsconfig.json`, and wires `DreamyProvider` + `getSSRColorMode(request)` in `app/root.tsx`.
 </Callout>
 
 ## Manual Installation
@@ -20,33 +20,28 @@ npx @dreamy-ui/cli init
 <Steps>
 	<Step title="Install dependencies">
 		```bash
-		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
-		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		bun add -d @pandacss/dev @pandacss/vite @dreamy-ui/cli
+		bun add @dreamy-ui/react @dreamy-ui/panda-preset motion
 		```
 	</Step>
 
-	<Step title="Configure Vite PostCSS">
-		Add `@pandacss/dev/postcss` to `vite.config.ts`:
+	<Step title="Configure Panda Vite Plugin">
+		Add `pandacss()` from `@pandacss/vite` to `vite.config.ts`:
 
 		```ts title="vite.config.ts"
-		import pandacss from "@pandacss/dev/postcss";
+		import pandacss from "@pandacss/vite";
 		import { reactRouter } from "@react-router/dev/vite";
 		import { defineConfig } from "vite";
 
 		export default defineConfig({
-			css: {
-				postcss: {
-					plugins: [pandacss]
-				}
-			},
-			plugins: [reactRouter()]
+			plugins: [pandacss(), reactRouter()]
 		});
 		```
 	</Step>
 
 	<Step title="Add starter components & configure Panda CSS">
 		```bash
-		npx @dreamy-ui/cli add button flex text heading
+		bunx @dreamy-ui/cli add button flex text heading
 		```
 
 		```ts title="panda.config.ts"
@@ -62,6 +57,12 @@ npx @dreamy-ui/cli init
 			jsxFramework: "react",
 			jsxStyleProps: "all",
 			jsxFactory: "dreamy",
+			importMap: {
+				css: ["styled-system/css"],
+				recipes: ["styled-system/recipes"],
+				patterns: ["styled-system/patterns"],
+				jsx: ["styled-system/jsx", "@/ui"]
+			},
 			include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
 			presets: createDreamyPresets(),
 			plugins: [dreamyPlugin()],
@@ -91,7 +92,8 @@ npx @dreamy-ui/cli init
 		{
 			"compilerOptions": {
 				"paths": {
-					"@/ui": ["./components/ui"]
+					"@/ui": ["./components/ui/index"],
+					"styled-system/*": ["./styled-system/*"]
 				}
 			},
 			"include": ["**/*.ts", "**/*.tsx", "styled-system/**/*"]
@@ -159,7 +161,7 @@ npx @dreamy-ui/cli init
 
 	<Step title="Run codegen & use components">
 		```bash
-		npx panda codegen
+		bunx panda codegen
 		```
 
 		```tsx title="app/routes/home.tsx"

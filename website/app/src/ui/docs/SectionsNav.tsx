@@ -132,7 +132,7 @@ export const Section = memo(function Section({ section }: SectionProps) {
             <AnimatePresence initial={false}>
                 <Collapse
                     animateOpacity={false}
-                    isOpen={isOpen}
+                    open={isOpen}
                 >
                     <Flex
                         gap={2}

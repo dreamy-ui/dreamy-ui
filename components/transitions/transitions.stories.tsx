@@ -18,7 +18,7 @@ export function CollapseBasic() {
                 Toggle
             </Button>
             <Collapse
-                isOpen={isOpen}
+                open={isOpen}
                 w="full"
             >
                 <Box
@@ -47,7 +47,7 @@ export function ScaleBasic() {
                 Toggle
             </Button>
             <Scale
-                isOpen={isOpen}
+                open={isOpen}
                 w="full"
             >
                 <Box
@@ -79,7 +79,7 @@ export function TextCollapse() {
             <Collapse
                 animateOpacity={false}
                 endingHeight="auto"
-                isOpen={isOpen}
+                open={isOpen}
                 startingHeight="4.5em"
                 w="full"
             >
@@ -111,7 +111,7 @@ export function CollapseWithHeight() {
             </Button>
             <Collapse
                 endingHeight={80}
-                isOpen={isOpen}
+                open={isOpen}
                 startingHeight={10}
                 w="full"
             >
@@ -142,7 +142,7 @@ export function AnimateOpacity() {
             </Button>
             <Collapse
                 animateOpacity={false}
-                isOpen={isOpen}
+                open={isOpen}
                 w="full"
             >
                 <Box
@@ -171,7 +171,7 @@ export function UnmountOnExit() {
                 Toggle
             </Button>
             <Collapse
-                isOpen={isOpen}
+                open={isOpen}
                 unmountOnExit
                 w="full"
             >
@@ -202,7 +202,7 @@ export function ScaleWithInitialScale() {
             </Button>
             <Scale
                 initialScale={0}
-                isOpen={isOpen}
+                open={isOpen}
                 w="full"
             >
                 <Box

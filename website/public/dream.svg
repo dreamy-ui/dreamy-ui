@@ -1,1 +1,26 @@
-<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 578.74 298.58"><defs><style>.cls-1{fill:none;stroke-miterlimit:10;stroke-width:68px;stroke:url(#linear-gradient);}</style><linearGradient id="linear-gradient" x1="151.78" y1="-177.87" x2="430.18" y2="304.33" gradientTransform="translate(213.61 512.19) rotate(-90)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0065b2"/><stop offset="0" stop-color="#0566b2"/><stop offset="0.05" stop-color="#3772b7"/><stop offset="0.1" stop-color="#637dba"/><stop offset="0.15" stop-color="#8986bd"/><stop offset="0.2" stop-color="#a78dc0"/><stop offset="0.26" stop-color="#be93c2"/><stop offset="0.32" stop-color="#cf97c3"/><stop offset="0.38" stop-color="#d999c4"/><stop offset="0.46" stop-color="#dc9ac4"/><stop offset="1" stop-color="#fbb36b"/></linearGradient></defs><path class="cls-1" d="M34,264.58h0M177.64,68.12c-25.77,20.52-37.77,54-72.36,62.18C95,132.74,84.3,134,74.49,138c-44.23,18-40.41,75.39-40.41,115h0v11.58H544.7V253h0c0-5.63-.14-11.26-.47-16.89C541.79,194,528.07,151.85,493.8,125,459.91,98.49,414,96.46,380,70.46,349.47,47.13,311.35,33.78,273.1,34A154.57,154.57,0,0,0,177.64,68.12Z"/></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="578.74" height="298.58" viewBox="0 0 578.74 298.58">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="35.74" y1="360.41" x2="517.94" y2="82.01" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#74a6f8"/>
+      <stop offset="0.18" stop-color="#74a6f8"/>
+      <stop offset="0.38" stop-color="#74a6f8"/>
+      <stop offset="0.58" stop-color="#74a6f8"/>
+      <stop offset="0.78" stop-color="#74a6f8"/>
+      <stop offset="1" stop-color="#74a6f8"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="35.74" y1="360.411" x2="517.94" y2="82.011" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#74a6f8"/>
+      <stop offset="0.18" stop-color="#74a6f8"/>
+      <stop offset="0.38" stop-color="#74a6f8"/>
+      <stop offset="0.58" stop-color="#74a6f8"/>
+      <stop offset="0.78" stop-color="#74a6f8"/>
+      <stop offset="1" stop-color="#74a6f8"/>
+    </linearGradient>
+  </defs>
+  <title>dream.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M34 264.58 L34 264.58 M177.64 68.12 C151.87 88.64 139.87 122.12 105.28 130.3 C95 132.74 84.3 134 74.49 138 C30.26 156 34.08 213.39 34.08 253 L34.08 253 L34.08 264.58 L544.7 264.58 L544.7 253 L544.7 253 C544.7 247.37 544.56 241.74 544.23 236.11 C541.79 194 528.07 151.85 493.8 125 C459.91 98.49 414 96.46 380 70.46 C349.47 47.13 311.35 33.78 273.1 34 C238.349 34.319 204.72 46.339 177.64 68.12 Z" fill="#74a6f8" fill-opacity="0.2" stroke="none"/>
+    <path d="M34 264.581 L34 264.581 M177.64 68.121 C151.87 88.641 139.87 122.121 105.28 130.301 C95 132.741 84.3 134.001 74.49 138.001 C30.26 156.001 34.08 213.391 34.08 253.001 L34.08 253.001 L34.08 264.581 L544.7 264.581 L544.7 253.001 L544.7 253.001 C544.7 247.371 544.56 241.741 544.23 236.111 C541.79 194.001 528.07 151.851 493.8 125.001 C459.91 98.491 414 96.461 380 70.461 C349.47 47.131 311.35 33.781 273.1 34.001 C238.349 34.32 204.72 46.34 177.64 68.121 Z" fill="none" stroke="url(#linear-gradient-2)" stroke-width="68" stroke-miterlimit="10"/>
+  </g>
+</svg>

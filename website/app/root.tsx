@@ -13,6 +13,7 @@ import {
     timingsMiddleware
 } from "./src/.server/middlewares";
 import { getServerCookie } from "./src/functions/cookies";
+import { resolveSiteOrigin } from "./src/functions/seo";
 import {
     THEME_CUSTOMIZER_COOKIE,
     buildRuntimeThemeCss,
@@ -63,7 +64,8 @@ export function loader({ request }: Route.LoaderArgs) {
         isMac: getServerCookie("isMac", request) === "true",
         pm: getServerCookie("pm", request),
         customTheme,
-        initialThemeCss: buildRuntimeThemeCss(customTheme)
+        initialThemeCss: buildRuntimeThemeCss(customTheme),
+        origin: resolveSiteOrigin(request)
     };
 }
 

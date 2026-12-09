@@ -57,8 +57,8 @@ assertType<SnippetHeaderProps>({
 });
 
 assertType<SnippetBodyProps>({
-    codeString: "pnpm dreamy add",
-    children: "pnpm dreamy add"
+    codeString: "bunx @dreamy-ui/cli add",
+    children: "bunx @dreamy-ui/cli add"
 });
 
 assertType<SnippetRootProps>({

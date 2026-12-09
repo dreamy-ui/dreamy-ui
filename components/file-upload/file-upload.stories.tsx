@@ -1,5 +1,4 @@
 import { Button, Field, FileUpload, HStack, Text, VStack } from "@/ui";
-import { createFileInputController } from "@dreamy-ui/components/file-upload";
 import type { Meta } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 
@@ -52,7 +51,7 @@ export function Dropzone() {
 }
 
 export function ExternalTriggerAndValidation() {
-    const [controller] = useState(() => createFileInputController());
+    const [controller] = useState(() => FileUpload.createFileInputController());
     const [rejectedCount, setRejectedCount] = useState(0);
 
     return (

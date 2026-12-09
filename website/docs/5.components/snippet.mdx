@@ -2,14 +2,14 @@
 title: Snippet
 description: Snippet displays code with a header toolbar and copy action.
 isServerComponent: false
-source: /components/ui/snippet.tsx
-themeSource: /components/recipes/snippet.ts
+source: /components/snippet/index.tsx
+themeSource: /components/snippet/snippet.ts
 ---
 
 ## Installation
 
 ```bash
-pnpm dreamy add snippet
+bunx @dreamy-ui/cli add snippet
 ```
 
 ## Usage
@@ -17,14 +17,14 @@ pnpm dreamy add snippet
 <Wrapper>
 	<Snippet.Root w='full'>
 		<Snippet.Header />
-		<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+		<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 	</Snippet.Root>
 </Wrapper>
 
 ```tsx
 <Snippet.Root>
 	<Snippet.Header />
-	<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 </Snippet.Root>
 ```
 
@@ -81,7 +81,7 @@ import { LuLink } from "react-icons/lu";
 
 <Snippet.Root>
 	<Snippet.Header icon={LuLink} />
-	<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 </Snippet.Root>
 ```
 
@@ -115,7 +115,7 @@ function CustomCopyButton() {
 	<Snippet.Header hideCopyButton>
 		<CustomCopyButton />
 	</Snippet.Header>
-	<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 </Snippet.Root>
 ```
 
@@ -124,21 +124,21 @@ function CustomCopyButton() {
 <Wrapper>
 	<Snippet.Root size="sm" w='full'>
 		<Snippet.Header />
-		<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+		<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 	</Snippet.Root>
 	<Snippet.Root size="md" w='full'>
 		<Snippet.Header />
-		<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+		<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 	</Snippet.Root>
 	<Snippet.Root size="lg" w='full'>
 		<Snippet.Header />
-		<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+		<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 	</Snippet.Root>
 </Wrapper>
 
 ```tsx
 <Snippet.Root size="sm">
 	<Snippet.Header />
-	<Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 </Snippet.Root>
 ```

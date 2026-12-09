@@ -38,6 +38,12 @@ export default defineConfig({
 	jsxFramework: "react",
 	jsxStyleProps: "all",
 	jsxFactory: "dreamy",
+	importMap: {
+		css: ["styled-system/css"],
+		recipes: ["styled-system/recipes"],
+		patterns: ["styled-system/patterns"],
+		jsx: ["styled-system/jsx", "@/ui"]
+	},
 	include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
 	presets: createDreamyPresets({
 		primaryColor: { light: "#3B82F6", dark: "#74A6F8" },
@@ -73,7 +79,7 @@ Because Dreamy UI copies components, recipes, and patterns directly into your re
 After modifying a recipe or pattern, regenerate `styled-system`:
 
 ```bash
-pnpm panda codegen
+bunx panda codegen
 ```
 
 <Callout status="info">

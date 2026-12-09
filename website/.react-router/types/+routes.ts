@@ -17,6 +17,9 @@ type Pages = {
   "/api/fake-select-data": {
     params: {};
   };
+  "/install-prompt.txt": {
+    params: {};
+  };
   "/api/docs/prefetch": {
     params: {};
   };
@@ -26,10 +29,16 @@ type Pages = {
   "/theme-builder": {
     params: {};
   };
+  "/theme-builder/og-image": {
+    params: {};
+  };
   "/llms.txt": {
     params: {};
   };
   "/playground": {
+    params: {};
+  };
+  "/og-image": {
     params: {};
   };
   "/testing": {
@@ -66,11 +75,15 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/api/fake-select-data" | "/api/docs/prefetch" | "/api/docs/search" | "/theme-builder" | "/llms.txt" | "/playground" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
+    page: "/" | "/api/fake-select-data" | "/install-prompt.txt" | "/api/docs/prefetch" | "/api/docs/search" | "/theme-builder" | "/theme-builder/og-image" | "/llms.txt" | "/playground" | "/og-image" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
   };
   "routes/api.fake-select-data.tsx": {
     id: "routes/api.fake-select-data";
     page: "/api/fake-select-data";
+  };
+  "routes/install-prompt[.txt].ts": {
+    id: "routes/install-prompt[.txt]";
+    page: "/install-prompt.txt";
   };
   "routes/api.docs.prefetch.ts": {
     id: "routes/api.docs.prefetch";
@@ -82,7 +95,11 @@ type RouteFiles = {
   };
   "routes/theme-builder.tsx": {
     id: "routes/theme-builder";
-    page: "/theme-builder";
+    page: "/theme-builder" | "/theme-builder/og-image";
+  };
+  "routes/theme-builder.og-image.tsx": {
+    id: "routes/theme-builder.og-image";
+    page: "/theme-builder/og-image";
   };
   "routes/llms[.txt].ts": {
     id: "routes/llms[.txt]";
@@ -91,6 +108,10 @@ type RouteFiles = {
   "routes/playground.tsx": {
     id: "routes/playground";
     page: "/playground";
+  };
+  "routes/og-image.tsx": {
+    id: "routes/og-image";
+    page: "/og-image";
   };
   "routes/testing.tsx": {
     id: "routes/testing";
@@ -129,11 +150,14 @@ type RouteFiles = {
 type RouteModules = {
   "root": typeof import("./app/root.tsx");
   "routes/api.fake-select-data": typeof import("./app/routes/api.fake-select-data.tsx");
+  "routes/install-prompt[.txt]": typeof import("./app/routes/install-prompt[.txt].ts");
   "routes/api.docs.prefetch": typeof import("./app/routes/api.docs.prefetch.ts");
   "routes/api.docs.search": typeof import("./app/routes/api.docs.search.tsx");
   "routes/theme-builder": typeof import("./app/routes/theme-builder.tsx");
+  "routes/theme-builder.og-image": typeof import("./app/routes/theme-builder.og-image.tsx");
   "routes/llms[.txt]": typeof import("./app/routes/llms[.txt].ts");
   "routes/playground": typeof import("./app/routes/playground.tsx");
+  "routes/og-image": typeof import("./app/routes/og-image.tsx");
   "routes/testing": typeof import("./app/routes/testing.tsx");
   "routes/_index": typeof import("./app/routes/_index.tsx");
   "routes/docs": typeof import("./app/routes/docs.tsx");

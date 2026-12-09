@@ -18,7 +18,7 @@ interface GetComponentContext {
 export const getComponentTool: Tool<GetComponentContext> = {
 	name: "get_component",
 	description:
-		"Get an LLM-ready reference for a Dreamy UI component: description, install/import, compound API exports, styling variants (variant/size/scheme), props with types & JSDoc, and a primary usage example. Prefer this before writing UI code. Use get_component_examples for more snippets, or get_component_source for full source files.",
+		"Get an LLM-ready reference for a Dreamy UI component: description, install/import, compound API exports, styling variants (variant/size/scheme), props with types & JSDoc, and a primary usage example. Prefers locally installed component/recipe/pattern files when present, falling back to the Dreamy UI server.",
 	async ctx() {
 		const componentIds = await getAllComponentNames();
 		return { componentIds };
@@ -30,13 +30,17 @@ export const getComponentTool: Tool<GetComponentContext> = {
 				title: "Get component API",
 				description,
 				inputSchema: z.object({
-					component: componentIdSchema(ctx.componentIds)
+					component: componentIdSchema(ctx.componentIds),
+					cwd: z
+						.string()
+						.optional()
+						.describe("Optional project root directory to resolve local installed components from")
 				})
 			},
-			async function ({ component }) {
+			async function ({ component, cwd }) {
 				const componentIndex = await getComponentIndex();
 				const componentId = resolveComponentId(component, componentIndex) ?? component;
-				const result = await getComponentReference(componentId);
+				const result = await getComponentReference(componentId, cwd);
 
 				if (!result.ok) {
 					return errorResponse(result.error);
@@ -49,6 +53,7 @@ export const getComponentTool: Tool<GetComponentContext> = {
 					description: data.description,
 					docsUrl: data.docsUrl,
 					installCommand: data.installCommand,
+					sourceOrigin: data.sourceOrigin,
 					npmDependencies: data.npmDependencies,
 					fileDependencies: data.fileDependencies,
 					exports: data.exports,

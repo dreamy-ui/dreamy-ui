@@ -33,10 +33,10 @@ export default function GlobalContextProvider({ children }: PropsWithChildren) {
         }
 
         if (!pm) {
-            pm = validPms[1];
+            pm = "bun";
         }
 
-        return pm ?? validPms[1];
+        return pm ?? "bun";
     });
 
     const updatePm = useCallback((pm: PM) => {

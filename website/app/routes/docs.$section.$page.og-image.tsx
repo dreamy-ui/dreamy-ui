@@ -1,11 +1,11 @@
 import { createError } from "evlog";
-import { cachified } from "~/src/.server/cache";
 import { Docs } from "~/src/.server/docs";
 import { sectionsContext } from "~/src/.server/middlewares";
-import { generateOgImage } from "~/src/.server/og-image";
+import { getCachedOgImageResponse } from "~/src/.server/og-cache";
+import { generateDocsOgImage } from "~/src/.server/og-image";
 import type { Route } from "./+types/docs.$section.$page.og-image";
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
     const section = params.section as string;
     const page = params.page as string;
 
@@ -17,34 +17,34 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
         });
     }
 
-    return cachified({
-        key: `og-image-${section}-${page}`,
-        getFreshValue: async () => {
-            const doc = await Docs.getDoc(section, page, sections)
-                .catch(() => {
-                    return null;
-                })
-                .then((doc) => {
-                    if (!doc) {
-                        throw new Response(null, {
-                            status: 404
-                        });
-                    }
-                    return doc;
-                });
+    const doc = await Docs.getDoc(section, page, sections).catch(() => null);
+    if (!doc) {
+        throw new Response(null, {
+            status: 404
+        });
+    }
 
-            const image = await generateOgImage(
-                doc.mdxContent.frontmatter.title as string,
-                doc.mdxContent.frontmatter.description as string,
-                new URL(request.url).origin
-            );
+    const matchedSection = sections.find(
+        (item) => item.slugified.toLowerCase() === section.toLowerCase()
+    );
 
-            return new Response(image, {
-                headers: {
-                    "Content-Type": "image/png",
-                    "Cache-Control": "public, s-maxage=31536000, immutable"
-                }
-            });
-        }
-    });
+    const frontmatter = doc.mdxContent.frontmatter;
+    const title = typeof frontmatter.title === "string" ? frontmatter.title : page;
+    const description =
+        typeof frontmatter.description === "string" ? frontmatter.description : null;
+    const isServerComponent =
+        typeof frontmatter.isServerComponent === "boolean"
+            ? frontmatter.isServerComponent
+            : undefined;
+
+    return getCachedOgImageResponse(`docs:${section}:${page}`, () =>
+        generateDocsOgImage({
+            title,
+            description,
+            section,
+            sectionTitle: matchedSection?.title,
+            page,
+            isServerComponent
+        })
+    );
 }

@@ -15,19 +15,19 @@ describe("Snippet", () => {
                 onCopy={onCopy}
             >
                 <Snippet.Header>Terminal</Snippet.Header>
-                <Snippet.Body>pnpm dreamy add snippet</Snippet.Body>
+                <Snippet.Body>bunx @dreamy-ui/cli add snippet</Snippet.Body>
             </Snippet.Root>
         );
 
         expect(screen.getByLabelText("Snippet")).toBeInTheDocument();
-        expect(screen.getByText("pnpm dreamy add snippet")).toBeInTheDocument();
-        expect(screen.getByText("pnpm dreamy add snippet").closest("code")).toBeInTheDocument();
+        expect(screen.getByText("bunx @dreamy-ui/cli add snippet")).toBeInTheDocument();
+        expect(screen.getByText("bunx @dreamy-ui/cli add snippet").closest("code")).toBeInTheDocument();
 
         const copyButton = screen.getByRole("button", { name: "Copy" });
         expect(copyButton.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
 
         await user.click(copyButton);
-        expect(onCopy).toHaveBeenCalledWith("pnpm dreamy add snippet");
+        expect(onCopy).toHaveBeenCalledWith("bunx @dreamy-ui/cli add snippet");
     });
 
     it("marks the default header icon as decorative", () => {

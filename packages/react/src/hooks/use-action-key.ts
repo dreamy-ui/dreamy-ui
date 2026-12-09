@@ -1,4 +1,4 @@
-import { useSafeLayoutEffect } from "@/components/descendant/utils";
+import { useSafeLayoutEffect } from "./use-safe-layout-effect";
 import { useState } from "react";
 
 type ActionKey = "Ctrl" | "⌘";

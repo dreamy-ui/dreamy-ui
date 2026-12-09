@@ -37,37 +37,20 @@
 		"/dist"
 	],
 	"devDependencies": {
-		"@chromatic-com/storybook": "3.2.2",
-		"@storybook/addon-a11y": "^8.4.7",
-		"@storybook/addon-essentials": "^8.4.7",
-		"@storybook/addon-interactions": "8.4.7",
-		"@storybook/addon-onboarding": "8.4.7",
-		"@storybook/addon-themes": "^8.4.7",
-		"@storybook/blocks": "8.4.7",
-		"@storybook/react": "^8.4.7",
-		"@storybook/react-vite": "^8.4.7",
-		"@storybook/test": "8.4.7",
 		"@types/react": "^19.2.2",
 		"@types/react-dom": "^19.2.2",
-		"storybook": "^8.4.7",
 		"tsdown": "^0.22.4",
 		"typescript": "^7.0.2",
 		"vite": "^6.0.3",
 		"vite-tsconfig-paths": "^5.1.4"
 	},
 	"dependencies": {
-		"@floating-ui/react": "^0.27.10",
 		"@react-aria/focus": "^3.19.0",
 		"@ui-sdk/core": "0.1.0-beta.17",
 		"@ui-sdk/react": "0.1.0-beta.17",
-		"@zag-js/focus-visible": "^0.78.3",
-		"aria-hidden": "^1.2.4",
-		"framesync": "^6.1.2",
 		"match-sorter": "^8.2.0",
 		"motion": "^12.42.2",
 		"react": "^19.2.0",
-		"react-dom": "^19.2.6",
-		"react-focus-lock": "^2.13.5",
-		"react-remove-scroll": "^2.6.2"
+		"react-dom": "^19.2.6"
 	}
 }

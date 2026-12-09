@@ -12,7 +12,7 @@ interface GetComponentSourceContext {
 export const getComponentSourceTool: Tool<GetComponentSourceContext> = {
     name: "get_component_source",
     description:
-        "Get the full TypeScript source for a Dreamy UI component plus linked recipe/pattern style files. Use only when you need to customize internals or debug styling — prefer get_component for normal usage.",
+        "Get the full TypeScript source for a Dreamy UI component plus linked recipe/pattern style files. Prefers locally installed files in the current project and falls back to the Dreamy UI server.",
     async ctx() {
         const componentIds = await getAllComponentNames();
         return { componentIds };
@@ -32,13 +32,17 @@ export const getComponentSourceTool: Tool<GetComponentSourceContext> = {
                     includePatterns: z
                         .boolean()
                         .optional()
-                        .describe("Include pattern source files (default: true)")
+                        .describe("Include pattern source files (default: true)"),
+                    cwd: z
+                        .string()
+                        .optional()
+                        .describe("Optional project root directory to resolve local installed files from")
                 })
             },
-            async ({ component, includeRecipes = true, includePatterns = true }) => {
+            async ({ component, includeRecipes = true, includePatterns = true, cwd }) => {
                 const componentIndex = await getComponentIndex();
                 const componentId = resolveComponentId(component, componentIndex) ?? component;
-                const result = await getComponentSourceBundle(componentId);
+                const result = await getComponentSourceBundle(componentId, cwd);
 
                 if (!result.ok) {
                     return errorResponse(result.error);
@@ -48,9 +52,10 @@ export const getComponentSourceTool: Tool<GetComponentSourceContext> = {
                 const parts: string[] = [
                     `# ${data.component} source`,
                     "",
+                    `Source: ${data.sourceOrigin}  `,
                     `Install: \`${data.installCommand}\``,
                     "",
-                    `## ${data.source.name}`,
+                    `## ${data.source.name} (${data.sourceOrigin})`,
                     "",
                     "```tsx",
                     data.source.content,
@@ -61,7 +66,7 @@ export const getComponentSourceTool: Tool<GetComponentSourceContext> = {
                     for (const recipe of data.recipes) {
                         parts.push(
                             "",
-                            `## Recipe: ${recipe.id} (${recipe.file.name})`,
+                            `## Recipe: ${recipe.id} (${recipe.file.name}, ${recipe.origin})`,
                             "",
                             "```ts",
                             recipe.file.content,
@@ -74,7 +79,7 @@ export const getComponentSourceTool: Tool<GetComponentSourceContext> = {
                     for (const pattern of data.patterns) {
                         parts.push(
                             "",
-                            `## Pattern: ${pattern.id} (${pattern.file.name})`,
+                            `## Pattern: ${pattern.id} (${pattern.file.name}, ${pattern.origin})`,
                             "",
                             "```ts",
                             pattern.file.content,

@@ -15,7 +15,7 @@ import type {
     SizeToken,
     SpacingToken,
     ZIndexToken
-} from "styled-system/tokens";
+} from "styled-system/types/tokens";
 
 export interface TokenEntry {
     name: string;

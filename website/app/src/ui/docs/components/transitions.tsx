@@ -25,7 +25,7 @@ export function Collapsed(props: CollapseProps) {
                 Toggle
             </Button>
             <Collapse
-                isOpen={isOpen}
+                open={isOpen}
                 w={"full"}
                 {...props}
             >
@@ -55,7 +55,7 @@ export function TextCollapsed() {
             <Collapse
                 animateOpacity={false}
                 endingHeight="auto"
-                isOpen={isOpen}
+                open={isOpen}
                 startingHeight="4.5em"
                 w="full"
             >
@@ -86,7 +86,7 @@ export function Scaled(props: ScaleProps) {
                 Toggle
             </Button>
             <Scale
-                isOpen={isOpen}
+                open={isOpen}
                 w={"full"}
                 {...props}
             >

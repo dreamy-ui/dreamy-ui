@@ -50,14 +50,17 @@ function findFunctionBodyStart(content: string, functionName: string): number {
 
 export async function createDreamyProvider(
     config: ResolvedDreamyConfig,
-    framework: FrameworkConfig
+    framework: FrameworkConfig,
+    options: { silent?: boolean } = {}
 ): Promise<boolean> {
     try {
         const providerPath = config.resolvedPaths.provider;
         ensureDir(dirname(providerPath));
 
         if (existsSync(providerPath)) {
-            p.log.info(`⊘ ${config.paths.provider} already exists`);
+            if (!options.silent) {
+                p.log.info(`⊘ ${config.paths.provider} already exists`);
+            }
             return true;
         }
 
@@ -191,16 +194,20 @@ export function DreamyProvider({ children }) {
         }
 
         await writeFile(providerPath, providerContent, "utf-8");
-        p.log.success(`✓ Created ${config.paths.provider}`);
+        if (!options.silent) {
+            p.log.success(`✓ Created ${config.paths.provider}`);
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to create DreamyProvider: ${error instanceof Error ? error.message : String(error)}`
-        );
-        p.log.warn(
-            "💡 You can manually create the DreamyProvider component using the example from:\n" +
-                "   https://dreamy-ui.com/docs/guide/installation"
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to create DreamyProvider: ${error instanceof Error ? error.message : String(error)}`
+            );
+            p.log.warn(
+                "💡 You can manually create the DreamyProvider component using the example from:\n" +
+                    "   https://dreamy-ui.com/docs/guide/installation"
+            );
+        }
         return false;
     }
 }
@@ -533,20 +540,25 @@ function addProviderToViteRoot(content: string, providerImportPath: string) {
 export async function configureAppRoot(
     config: ResolvedDreamyConfig,
     framework: FrameworkConfig,
-    useDefaults: boolean
+    useDefaults: boolean,
+    options: { silent?: boolean } = {}
 ): Promise<boolean> {
     const rootPath = framework.cssImportPath;
     const absoluteRootPath = join(config.rootDir, rootPath);
 
     if (!existsSync(absoluteRootPath)) {
-        p.log.warn(`⚠ Could not find ${rootPath} to configure DreamyProvider`);
-        printNextSteps(config, framework);
+        if (!options.silent) {
+            p.log.warn(`⚠ Could not find ${rootPath} to configure DreamyProvider`);
+            printNextSteps(config, framework);
+        }
         return false;
     }
 
     const currentContent = readFileSync(absoluteRootPath, "utf-8");
     if (currentContent.includes("<DreamyProvider")) {
-        p.log.info(`⊘ ${rootPath} already uses DreamyProvider`);
+        if (!options.silent) {
+            p.log.info(`⊘ ${rootPath} already uses DreamyProvider`);
+        }
         return true;
     }
 
@@ -558,8 +570,10 @@ export async function configureAppRoot(
           });
 
     if (p.isCancel(shouldConfigure) || !shouldConfigure) {
-        p.log.warn(`⊘ Skipped DreamyProvider setup in ${rootPath}`);
-        printNextSteps(config, framework);
+        if (!options.silent) {
+            p.log.warn(`⊘ Skipped DreamyProvider setup in ${rootPath}`);
+            printNextSteps(config, framework);
+        }
         return false;
     }
 
@@ -585,19 +599,25 @@ export async function configureAppRoot(
         }
 
         if (!updatedContent) {
-            p.log.warn(`⚠ Could not safely update ${rootPath} automatically`);
-            printNextSteps(config, framework);
+            if (!options.silent) {
+                p.log.warn(`⚠ Could not safely update ${rootPath} automatically`);
+                printNextSteps(config, framework);
+            }
             return false;
         }
 
         await writeFile(absoluteRootPath, updatedContent, "utf-8");
-        p.log.success(`✓ Updated ${rootPath} with DreamyProvider`);
+        if (!options.silent) {
+            p.log.success(`✓ Updated ${rootPath} with DreamyProvider`);
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to update ${rootPath}: ${error instanceof Error ? error.message : String(error)}`
-        );
-        printNextSteps(config, framework);
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to update ${rootPath}: ${error instanceof Error ? error.message : String(error)}`
+            );
+            printNextSteps(config, framework);
+        }
         return false;
     }
 }

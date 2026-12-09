@@ -413,6 +413,7 @@ function buildManifest(opts: {
 
     const registryVersion = opts.registryPkg.version ?? "0.0.0";
     const pandaVersion = opts.registryPkg.devDependencies?.["@pandacss/dev"] ?? "^2.0.0";
+    const pandaViteVersion = "^2.0.0";
     const motionVersion = opts.registryPkg.dependencies?.motion ?? "^12.0.0";
     const reactPkgVersion = reactPkg.version ? `^${reactPkg.version}` : `^${registryVersion}`;
     const pandaPresetVersion = pandaPresetPkg.version
@@ -438,6 +439,7 @@ function buildManifest(opts: {
             react: ">=18.0.0",
             "@pandacss/dev": pandaVersion,
             "@pandacss/postcss": pandaVersion,
+            "@pandacss/vite": pandaViteVersion,
             "@dreamy-ui/react": reactPkgVersion,
             "@dreamy-ui/panda-preset": pandaPresetVersion,
             motion: motionVersion

@@ -22,12 +22,14 @@ export interface DemoLogProps {
     entries: string[];
     onClear?: () => void;
     emptyText?: string;
+    title?: string;
 }
 
 export function DemoLog({
     entries,
     onClear,
-    emptyText = "Interact with the demo to see events."
+    emptyText = "Interact with the demo to see events.",
+    title = "Event Log"
 }: DemoLogProps) {
     return (
         <Box
@@ -50,7 +52,7 @@ export function DemoLog({
                     letterSpacing="wider"
                     textTransform="uppercase"
                 >
-                    Event Log
+                    {title}
                 </Text>
                 {entries.length > 0 && onClear ? (
                     <Button

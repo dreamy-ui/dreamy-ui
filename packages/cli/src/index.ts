@@ -12,7 +12,10 @@ import { RemoveCommand } from "./commands/remove";
 process.setMaxListeners(Number.POSITIVE_INFINITY);
 
 export async function run() {
-    if (!process.argv.includes("--json")) {
+    const argv = process.argv.slice(2);
+    const isJson = argv.includes("--json");
+    const isInit = argv[0] === "init";
+    if (!isJson && !isInit && process.stdin.isTTY) {
         p.intro("Dreamy UI CLI 💫");
     }
     const packageJson = await import("@dreamy-ui/cli/package.json");

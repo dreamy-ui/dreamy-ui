@@ -17,12 +17,10 @@ import {
     type DreamyHostProps,
     createContext,
     dataAttr,
-    RadioGroupProvider as LegacyRadioGroupProvider,
     useFieldContext,
     useFieldProps
 } from "@dreamy-ui/react";
 import {
-    type ChangeEvent,
     type ComponentProps,
     type KeyboardEvent,
     type PointerEvent,
@@ -411,37 +409,11 @@ export function RadioGroup(props: RadioGroupProps) {
         internalControllerRef.current = createRadioGroupController<string>();
     }
     const activeController = controller ?? internalControllerRef.current;
-    const [internalValue, setInternalValue] = useState<string | null>(
-        value !== undefined ? value : (defaultValue ?? null)
-    );
-
     const handleValueChange = (
         next: string | null,
         details: ChangeDetails<RadioGroupValueChangeReason>
     ) => {
-        setInternalValue(next);
         onValueChange?.(next, details);
-    };
-
-    const legacyValue = {
-        value: (value !== undefined ? value : internalValue) ?? "",
-        onChange: (eventOrValue: ChangeEvent<HTMLInputElement> | string | number) => {
-            const next =
-                eventOrValue != null &&
-                typeof eventOrValue === "object" &&
-                "target" in eventOrValue
-                    ? (eventOrValue as ChangeEvent<HTMLInputElement>).target.value
-                    : eventOrValue;
-            activeController.setValue(next == null ? null : String(next), {
-                reason: "imperative"
-            });
-        },
-        isDisabled: resolvedDisabled,
-        isInvalid: resolvedInvalid,
-        isRequired: resolvedRequired,
-        isReadOnly: resolvedReadOnly,
-        reduceMotion,
-        variants: { scheme, size, variant }
     };
 
     const providerValue = useMemo<RadioGroupContextValue>(
@@ -499,29 +471,27 @@ export function RadioGroup(props: RadioGroupProps) {
     };
 
     return (
-        <LegacyRadioGroupProvider value={legacyValue}>
-            <RadioGroupProvider value={providerValue}>
-                <UiSdkRadioGroup
-                    aria-describedby={resolvedAriaDescribedBy}
-                    aria-invalid={resolvedInvalid ? true : undefined}
-                    controller={activeController}
-                    data-invalid={dataAttr(resolvedInvalid)}
-                    debug={debug}
-                    defaultValue={defaultValue}
-                    disabled={resolvedDisabled}
-                    form={form}
-                    id={resolvedId}
-                    loop={loop}
-                    name={name}
-                    onValueChange={handleValueChange}
-                    readOnly={resolvedReadOnly}
-                    render={renderGroup()}
-                    required={resolvedRequired}
-                    value={value}
-                >
-                    {children}
-                </UiSdkRadioGroup>
-            </RadioGroupProvider>
-        </LegacyRadioGroupProvider>
+        <RadioGroupProvider value={providerValue}>
+            <UiSdkRadioGroup
+                aria-describedby={resolvedAriaDescribedBy}
+                aria-invalid={resolvedInvalid ? true : undefined}
+                controller={activeController}
+                data-invalid={dataAttr(resolvedInvalid)}
+                debug={debug}
+                defaultValue={defaultValue}
+                disabled={resolvedDisabled}
+                form={form}
+                id={resolvedId}
+                loop={loop}
+                name={name}
+                onValueChange={handleValueChange}
+                readOnly={resolvedReadOnly}
+                render={renderGroup()}
+                required={resolvedRequired}
+                value={value}
+            >
+                {children}
+            </UiSdkRadioGroup>
+        </RadioGroupProvider>
     );
 }

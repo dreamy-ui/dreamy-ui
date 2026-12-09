@@ -5,20 +5,22 @@ import { Text } from "@/ui";
 import { useMemo } from "react";
 import { LuCircleAlert } from "react-icons/lu";
 import { type MetaFunction, data, isRouteErrorResponse, useRouteError } from "react-router";
+import { buildSeoMeta, getOriginFromMatches } from "~/src/functions/seo";
 import type { Route } from "./+types/$";
 
-export function meta({ error }: Route.MetaArgs) {
-    return [
-        {
-            title:
-                typeof error === "object" &&
-                error !== null &&
-                "statusText" in error &&
-                error.statusText
-                    ? error.statusText
-                    : "Dreamy UI"
-        }
-    ] satisfies ReturnType<MetaFunction>;
+export function meta({ error, matches }: Route.MetaArgs) {
+    const title =
+        typeof error === "object" && error !== null && "statusText" in error && error.statusText
+            ? `${String(error.statusText)} - Dreamy UI`
+            : "Dreamy UI";
+
+    return buildSeoMeta({
+        title,
+        description:
+            "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS.",
+        ogImagePath: "/og-image",
+        origin: getOriginFromMatches(matches)
+    }) satisfies ReturnType<MetaFunction>;
 }
 
 export async function loader(_: Route.LoaderArgs) {

@@ -10,13 +10,13 @@ export function Base() {
     return (
         <Snippet.Root w="full">
             <Snippet.Header />
-            <Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+            <Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
         </Snippet.Root>
     );
 }
 
 export function HeaderChildren() {
-    const [pm, setPm] = useState<"npm" | "pnpm" | "yarn" | "bun">("pnpm");
+    const [pm, setPm] = useState<"npm" | "pnpm" | "yarn" | "bun">("bun");
     const commands = {
         npm: "npx dreamy init",
         pnpm: "pnpm dlx dreamy init",
@@ -55,21 +55,21 @@ export function Sizes() {
                 w="full"
             >
                 <Snippet.Header />
-                <Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+                <Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
             </Snippet.Root>
             <Snippet.Root
                 size="md"
                 w="full"
             >
                 <Snippet.Header />
-                <Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+                <Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
             </Snippet.Root>
             <Snippet.Root
                 size="lg"
                 w="full"
             >
                 <Snippet.Header />
-                <Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+                <Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
             </Snippet.Root>
         </VStack>
     );
@@ -79,7 +79,7 @@ export function HideCopyButton() {
     return (
         <Snippet.Root w="full">
             <Snippet.Header hideCopyButton />
-            <Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+            <Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
         </Snippet.Root>
     );
 }

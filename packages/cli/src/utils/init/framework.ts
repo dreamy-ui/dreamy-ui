@@ -66,67 +66,90 @@ export function createCustomFrameworkConfig(cwd: string, isTypeScript: boolean):
     };
 }
 
+export function createFrameworkConfigForType(
+    cwd: string,
+    type: DreamyFramework,
+    isTypeScript: boolean
+): FrameworkConfig {
+    const hasSrcDir = existsSync(join(cwd, "src"));
+    const ext = isTypeScript ? "tsx" : "jsx";
+
+    switch (type) {
+        case "react-router":
+        case "remix":
+            return {
+                type,
+                cssPath: "app/app.css",
+                cssImportPath: `app/root.${ext}`,
+                defaultComponentsDir: "components/ui",
+                defaultProviderPath: `components/dreamy-provider.${ext}`,
+                includePattern: "./app/**/*.{js,jsx,ts,tsx}"
+            };
+        case "nextjs":
+            return {
+                type: "nextjs",
+                cssPath: hasSrcDir ? "src/app/globals.css" : "app/globals.css",
+                cssImportPath: hasSrcDir ? `src/app/layout.${ext}` : `app/layout.${ext}`,
+                defaultComponentsDir: hasSrcDir ? "src/components/ui" : "components/ui",
+                defaultProviderPath: hasSrcDir
+                    ? `src/components/dreamy-provider.${ext}`
+                    : `components/dreamy-provider.${ext}`,
+                includePattern: hasSrcDir
+                    ? "./src/**/*.{js,jsx,ts,tsx}"
+                    : "./app/**/*.{js,jsx,ts,tsx}"
+            };
+        case "tanstack":
+            return {
+                type: "tanstack",
+                cssPath: hasSrcDir ? "src/styles.css" : "styles.css",
+                cssImportPath: hasSrcDir ? `src/routes/__root.${ext}` : `routes/__root.${ext}`,
+                defaultComponentsDir: hasSrcDir ? "src/components/ui" : "components/ui",
+                defaultProviderPath: hasSrcDir
+                    ? `src/components/dreamy-provider.${ext}`
+                    : `components/dreamy-provider.${ext}`,
+                includePattern: hasSrcDir
+                    ? "./src/**/*.{js,jsx,ts,tsx}"
+                    : "./routes/**/*.{js,jsx,ts,tsx}"
+            };
+        case "vite":
+            return {
+                type: "vite",
+                cssPath: hasSrcDir ? "src/index.css" : "index.css",
+                cssImportPath: hasSrcDir ? `src/main.${ext}` : `main.${ext}`,
+                defaultComponentsDir: hasSrcDir ? "src/components/ui" : "components/ui",
+                defaultProviderPath: hasSrcDir
+                    ? `src/components/dreamy-provider.${ext}`
+                    : `components/dreamy-provider.${ext}`,
+                includePattern: hasSrcDir
+                    ? "./src/**/*.{js,jsx,ts,tsx}"
+                    : "./**/*.{js,jsx,ts,tsx}"
+            };
+        default:
+            return createCustomFrameworkConfig(cwd, isTypeScript);
+    }
+}
+
 export function detectFramework(cwd: string, isTypeScript: boolean): FrameworkConfig | null {
     const files = globbySync(["react-router.config.*", "next.config.*", "vite.config.*"], { cwd });
-    const ext = isTypeScript ? "tsx" : "jsx";
 
     // Detect React Router v7
     if (files.find((file) => file.startsWith("react-router.config"))) {
-        return {
-            type: "react-router",
-            cssPath: "app/app.css",
-            cssImportPath: `app/root.${ext}`,
-            defaultComponentsDir: "components/ui",
-            defaultProviderPath: `components/dreamy-provider.${ext}`,
-            includePattern: "./app/**/*.{js,jsx,ts,tsx}"
-        };
+        return createFrameworkConfigForType(cwd, "react-router", isTypeScript);
     }
 
     // Detect Next.js
     if (files.find((file) => file.startsWith("next.config"))) {
-        const hasSrcDir = existsSync(join(cwd, "src"));
-        return {
-            type: "nextjs",
-            cssPath: hasSrcDir ? "src/app/globals.css" : "app/globals.css",
-            cssImportPath: hasSrcDir ? `src/app/layout.${ext}` : `app/layout.${ext}`,
-            defaultComponentsDir: hasSrcDir ? "src/components/ui" : "components/ui",
-            defaultProviderPath: hasSrcDir
-                ? `src/components/dreamy-provider.${ext}`
-                : `components/dreamy-provider.${ext}`,
-            includePattern: hasSrcDir ? "./src/**/*.{js,jsx,ts,tsx}" : "./app/**/*.{js,jsx,ts,tsx}"
-        };
+        return createFrameworkConfigForType(cwd, "nextjs", isTypeScript);
     }
 
     // Detect TanStack Start before generic Vite (both use vite.config)
     if (isTanStackProject(cwd)) {
-        const hasSrcDir = existsSync(join(cwd, "src"));
-        return {
-            type: "tanstack",
-            cssPath: hasSrcDir ? "src/styles.css" : "styles.css",
-            cssImportPath: hasSrcDir ? `src/routes/__root.${ext}` : `routes/__root.${ext}`,
-            defaultComponentsDir: hasSrcDir ? "src/components/ui" : "components/ui",
-            defaultProviderPath: hasSrcDir
-                ? `src/components/dreamy-provider.${ext}`
-                : `components/dreamy-provider.${ext}`,
-            includePattern: hasSrcDir
-                ? "./src/**/*.{js,jsx,ts,tsx}"
-                : "./routes/**/*.{js,jsx,ts,tsx}"
-        };
+        return createFrameworkConfigForType(cwd, "tanstack", isTypeScript);
     }
 
     // Detect Vite
     if (files.find((file) => file.startsWith("vite.config"))) {
-        const hasSrcDir = existsSync(join(cwd, "src"));
-        return {
-            type: "vite",
-            cssPath: "src/index.css",
-            cssImportPath: `src/main.${ext}`,
-            defaultComponentsDir: hasSrcDir ? "src/components/ui" : "components/ui",
-            defaultProviderPath: hasSrcDir
-                ? `src/components/dreamy-provider.${ext}`
-                : `components/dreamy-provider.${ext}`,
-            includePattern: "./src/**/*.{js,jsx,ts,tsx}"
-        };
+        return createFrameworkConfigForType(cwd, "vite", isTypeScript);
     }
 
     return null;

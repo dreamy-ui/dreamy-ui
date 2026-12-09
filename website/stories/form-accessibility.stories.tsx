@@ -99,7 +99,6 @@ export function AutocompleteForm() {
                             <Select.Root
                                 autoComplete="country"
                                 data-testid="country-select"
-                                hiddenSelectProps={{ "data-testid": "country-hidden-select" }}
                                 items={countries}
                                 name="country"
                                 width="full"
@@ -155,13 +154,9 @@ export function HiddenInputProps() {
                 <Field.Label data-testid="fruit-label">Favorite fruit</Field.Label>
                 <Select.Root
                     autoComplete="on"
-                    hiddenSelectProps={{
-                        "data-testid": "fruit-hidden-select",
-                        "data-custom": "fruit-select"
-                    }}
-                    isRequired
                     items={fruits}
                     name="fruit"
+                    required
                     width="full"
                 >
                     <Select.Trigger
@@ -187,7 +182,6 @@ export function HiddenInputProps() {
                 <Field.Label data-testid="notifications-label">Notifications</Field.Label>
                 <Switch
                     data-testid="notifications-switch"
-                    inputProps={{ "data-testid": "notifications-hidden-input" }}
                     name="notifications"
                 >
                     Enable notifications
@@ -198,7 +192,6 @@ export function HiddenInputProps() {
                 <Field.Label data-testid="volume-label">Volume</Field.Label>
                 <Slider.Root
                     defaultValue={50}
-                    inputProps={{ "data-testid": "volume-hidden-input" }}
                     name="volume"
                 >
                     <Slider.Track>
@@ -289,10 +282,9 @@ export function HiddenSelectAutofill() {
             <Field.Root id="autofill-country-field">
                 <Field.Label>Country (autofill simulation)</Field.Label>
                 <Select.Root
-                    hiddenSelectProps={{ "data-testid": "autofill-hidden-select" }}
                     items={countries}
                     name="autofill-country"
-                    onChangeValue={setValue}
+                    onValueChange={(next) => setValue(next ?? "")}
                     width="full"
                 >
                     <Select.Trigger
@@ -305,7 +297,7 @@ export function HiddenSelectAutofill() {
                     data-testid="autofill-simulator"
                     onChange={(e) => {
                         const hidden = document.querySelector(
-                            '[data-testid="autofill-hidden-select"]'
+                            'select[name="autofill-country"]'
                         ) as HTMLSelectElement | null;
                         if (hidden) {
                             hidden.value = e.target.value;

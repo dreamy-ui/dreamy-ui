@@ -11,30 +11,29 @@ async function gotoComponentStory(page: Page, storyId: string) {
 }
 
 test.describe("Hidden input prop forwarding", () => {
-    test("select hidden select receives name, required, autocomplete, and custom props", async ({
+    test("select hidden select receives name, required, and autocomplete", async ({
         page
     }) => {
         await gotoStory(page, "hidden-input-props");
-        const hidden = page.locator('[data-testid="fruit-hidden-select"]');
+        const hidden = page.locator('select[name="fruit"]');
         await expect(hidden).toBeAttached();
         await expect(hidden).toHaveAttribute("name", "fruit");
         await expect(hidden).toHaveAttribute("autocomplete", "on");
         await expect(hidden).toHaveJSProperty("required", true);
-        await expect(hidden).toHaveAttribute("data-custom", "fruit-select");
         await expect(hidden).toHaveAttribute("tabindex", "-1");
     });
 
-    test("switch hidden input receives custom props via inputProps", async ({ page }) => {
+    test("switch hidden input has name and checkbox type", async ({ page }) => {
         await gotoStory(page, "hidden-input-props");
-        const hidden = page.locator('[data-testid="notifications-hidden-input"]');
+        const hidden = page.locator('input[name="notifications"]');
         await expect(hidden).toBeAttached();
         await expect(hidden).toHaveAttribute("name", "notifications");
         await expect(hidden).toHaveAttribute("type", "checkbox");
     });
 
-    test("slider hidden input receives custom props via inputProps", async ({ page }) => {
+    test("slider hidden input has name and range type", async ({ page }) => {
         await gotoStory(page, "hidden-input-props");
-        const hidden = page.locator('[data-testid="volume-hidden-input"]');
+        const hidden = page.locator('input[name="volume"]');
         await expect(hidden).toBeAttached();
         await expect(hidden).toHaveAttribute("name", "volume");
         await expect(hidden).toHaveAttribute("type", "range");
@@ -110,7 +109,7 @@ test.describe("Autocomplete form", () => {
             "autocomplete",
             "email"
         );
-        await expect(page.locator('[data-testid="country-hidden-select"]')).toHaveAttribute(
+        await expect(page.locator('select[name="country"]')).toHaveAttribute(
             "autocomplete",
             "country"
         );

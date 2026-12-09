@@ -10,17 +10,17 @@ description: Give AI coding assistants real-time access to Dreamy UI component p
 Configure your AI clients automatically with `@dreamy-ui/cli`:
 
 ```bash
-npx @dreamy-ui/cli add-mcp
+bunx @dreamy-ui/cli add-mcp
 ```
 
-Target specific clients or include the Panda CSS MCP server alongside Dreamy UI:
+Target specific clients, configure all clients, or auto-detect non-interactively with `--yes`:
 
 ```bash
-npx @dreamy-ui/cli add-mcp --client cursor,claude,vscode --panda
+bunx @dreamy-ui/cli add-mcp --client cursor,claude,vscode --panda --yes
 ```
 
-<Callout status="tip" title="Supported clients">
-	The CLI natively configures `claude`, `cursor`, `vscode`, `windsurf`, and `codex`, and optionally installs the Panda CSS MCP (`npx panda mcp`) in the same config file.
+<Callout status="tip" title="Supported clients & local-first resolution">
+	The CLI configures `claude`, `cursor`, `vscode`, `windsurf`, and `codex` (or `all`), and optionally installs the Panda CSS MCP (`npx panda mcp`) in the same config file. When `@dreamy-ui/mcp` runs inside your project (or receives `cwd`), `list_components`, `get_component`, and `get_component_source` automatically prefer your locally installed `components/ui`, `components/recipes`, and `components/patterns` files from `dreamy.json` and fall back to the Dreamy UI server for components you haven't installed yet.
 </Callout>
 
 ## Manual Client Configuration
@@ -131,10 +131,10 @@ npx @dreamy-ui/cli add-mcp --client cursor,claude,vscode --panda
 <ApiTable
 	headers={["Tool", "Purpose"]}
 	rows={[
-		["list_components", "List or search all components (id, name, description, recipe/pattern) with optional query"],
-		["get_component", "Full API reference: props, variants/sizes/schemes, compound exports, install & import"],
+		["list_components", "List or search all components (id, name, description, local install status, recipe/pattern)"],
+		["get_component", "Full API reference: props, variants/sizes/schemes, compound exports (prefers local files if installed)"],
 		["get_component_examples", "All official documentation code snippets for a component"],
-		["get_component_source", "Raw component TSX + Panda recipe/pattern source for customization"]
+		["get_component_source", "Raw component TSX + Panda recipe/pattern source (prefers local files, falls back to server)"]
 	]}
 />
 

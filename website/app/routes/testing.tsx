@@ -17,14 +17,17 @@ import { useColorMode, useControllable, useUpdateLayoutEffect } from "@dreamy-ui
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { PiSpinner } from "react-icons/pi";
+import { buildSeoMeta, getOriginFromMatches } from "~/src/functions/seo";
 import type { Route } from "./+types/testing";
 
-export function meta() {
-    return [
-        {
-            title: "Testing - Dreamy UI"
-        }
-    ];
+export function meta({ matches }: Route.MetaArgs) {
+    return buildSeoMeta({
+        title: "Testing - Dreamy UI",
+        description:
+            "Build performant, accessible React interfaces for humans and AI agents with Dreamy UI.",
+        ogImagePath: "/og-image",
+        origin: getOriginFromMatches(matches)
+    });
 }
 
 export async function action({ request }: Route.ActionArgs) {

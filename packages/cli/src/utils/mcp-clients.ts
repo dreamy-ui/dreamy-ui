@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 export type McpClient = "claude" | "cursor" | "vscode" | "windsurf" | "codex";
 
 export interface McpClientConfig {
@@ -48,6 +51,32 @@ export function isValidClient(client: string): client is McpClient {
 
 export function getClientConfig(client: McpClient): McpClientConfig {
 	return MCP_CLIENTS[client];
+}
+
+/**
+ * Detect AI client config directories/files already present in the workspace.
+ * Falls back to `["claude", "cursor"]` when none are detected in non-interactive runs.
+ */
+export function detectExistingMcpClients(cwd: string): McpClient[] {
+	const detected: McpClient[] = [];
+
+	if (existsSync(join(cwd, ".mcp.json")) || existsSync(join(cwd, ".claude"))) {
+		detected.push("claude");
+	}
+	if (existsSync(join(cwd, ".cursor"))) {
+		detected.push("cursor");
+	}
+	if (existsSync(join(cwd, ".vscode"))) {
+		detected.push("vscode");
+	}
+	if (existsSync(join(cwd, ".codeium")) || existsSync(join(cwd, ".windsurf"))) {
+		detected.push("windsurf");
+	}
+	if (existsSync(join(cwd, ".codex"))) {
+		detected.push("codex");
+	}
+
+	return detected.length > 0 ? detected : ["claude", "cursor"];
 }
 
 export interface GenerateMcpConfigOptions {

@@ -1,8 +1,6 @@
-import { Flex } from "@/ui";
-import { Image } from "@/ui";
-import { HStack } from "@/ui";
-import { Text } from "@/ui";
+import { Flex, HStack, Text } from "@/ui";
 import { Link } from "./Link";
+import { DreamLogoMark } from "./Logo";
 
 export default function Footer() {
     return (
@@ -26,11 +24,7 @@ export default function Footer() {
                     align="center"
                     gap={3}
                 >
-                    <Image
-                        alt="Dreamy UI Logo"
-                        boxSize="8"
-                        src="/dream.svg"
-                    />
+                    <DreamLogoMark boxSize="8" />
                     <Text
                         fontWeight="semibold"
                         size="lg"

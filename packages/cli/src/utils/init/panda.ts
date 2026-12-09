@@ -45,16 +45,7 @@ export function buildPandaConfigContent(
     const includeLines = includeGlobs.map((glob) => `        "${glob}"`).join(",\n");
 
     const styledSystemAlias = config.aliases.styledSystem.replace(/\/+$/, "");
-    const importMapBlock =
-        styledSystemAlias !== "styled-system"
-            ? `    importMap: {
-        css: ["${styledSystemAlias}/css"],
-        recipes: ["${styledSystemAlias}/recipes"],
-        patterns: ["${styledSystemAlias}/patterns"],
-        jsx: ["${styledSystemAlias}/jsx", "${config.aliases.ui}"]
-    },
-`
-            : "";
+    const uiAlias = config.aliases.ui.replace(/\/+$/, "");
 
     return `import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
 import { defineConfig } from "@pandacss/dev";
@@ -67,9 +58,14 @@ export default defineConfig({
     preflight: true,
     jsxFramework: "react",
     jsxStyleProps: "all",
-    outExtension: "js",
     jsxFactory: "dreamy",
-${importMapBlock}    include: [
+    importMap: {
+        css: ["${styledSystemAlias}/css"],
+        recipes: ["${styledSystemAlias}/recipes"],
+        patterns: ["${styledSystemAlias}/patterns"],
+        jsx: ["${styledSystemAlias}/jsx", "${uiAlias}"]
+    },
+    include: [
 ${includeLines}
     ],
     presets: createDreamyPresets(),
@@ -93,18 +89,41 @@ ${includeLines}
 `;
 }
 
+export async function ensurePlaceholderBarrels(config: ResolvedDreamyConfig): Promise<void> {
+    const ext = config.tsx ? "ts" : "js";
+    const recipesIndex = join(config.resolvedPaths.recipes, `index.${ext}`);
+    const patternsIndex = join(config.resolvedPaths.patterns, `index.${ext}`);
+    const componentsIndex = join(config.resolvedPaths.components, `index.${ext}`);
+
+    ensureDir(config.resolvedPaths.components);
+    ensureDir(config.resolvedPaths.recipes);
+    ensureDir(config.resolvedPaths.patterns);
+
+    if (!existsSync(recipesIndex)) {
+        await writeFile(recipesIndex, "export const recipes = {};\n", "utf-8");
+    }
+    if (!existsSync(patternsIndex)) {
+        await writeFile(patternsIndex, "export const patterns = {};\n", "utf-8");
+    }
+    if (config.barrel.components && !existsSync(componentsIndex)) {
+        await writeFile(componentsIndex, "export {};\n", "utf-8");
+    }
+}
+
 export async function createPandaConfig(
     config: ResolvedDreamyConfig,
     framework: FrameworkConfig,
-    options: { useDefaults?: boolean } = {}
+    options: { useDefaults?: boolean; overwrite?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     const configPath = config.resolvedPaths.pandaConfig;
     const configFile = config.paths.pandaConfig;
 
     try {
-        if (existsSync(configPath)) {
+        if (existsSync(configPath) && !options.overwrite) {
             if (options.useDefaults) {
-                p.log.info(`⊘ ${configFile} already exists, keeping existing config`);
+                if (!options.silent) {
+                    p.log.info(`⊘ ${configFile} already exists, keeping existing config`);
+                }
                 return false;
             }
 
@@ -122,16 +141,20 @@ export async function createPandaConfig(
         const content = buildPandaConfigContent(config, framework.includePattern);
         ensureDir(dirname(configPath));
         await writeFile(configPath, content, "utf-8");
-        p.log.success(`✓ Created ${configFile}`);
+        if (!options.silent) {
+            p.log.success(`✓ Created ${configFile}`);
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to create ${configFile}: ${error instanceof Error ? error.message : String(error)}`
-        );
-        p.log.warn(
-            "💡 You can manually create panda.config.ts using the example from:\n" +
-                "   https://dreamy-ui.com/docs/guide/installation"
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to create ${configFile}: ${error instanceof Error ? error.message : String(error)}`
+            );
+            p.log.warn(
+                "💡 You can manually create panda.config.ts using the example from:\n" +
+                    "   https://dreamy-ui.com/docs/guide/installation"
+            );
+        }
         return false;
     }
 }
@@ -139,10 +162,10 @@ export async function createPandaConfig(
 export async function setupPostCSS(
     cwd: string,
     framework: FrameworkConfig,
-    options: { skipConfirm?: boolean } = {}
+    options: { skipConfirm?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     try {
-        if (framework.type !== "nextjs") {
+        if (framework.type !== "nextjs" && framework.type !== "custom") {
             return true;
         }
 
@@ -151,7 +174,9 @@ export async function setupPostCSS(
         if (existsSync(postcssPath)) {
             const content = readFileSync(postcssPath, "utf-8");
             if (content.includes("@pandacss/postcss") && !content.includes("tailwindcss")) {
-                p.log.info("⊘ PostCSS already configured for Panda CSS");
+                if (!options.silent) {
+                    p.log.info("⊘ PostCSS already configured for Panda CSS");
+                }
                 return true;
             }
 
@@ -176,30 +201,45 @@ export async function setupPostCSS(
 `;
 
         await writeFile(postcssPath, postcssContent, "utf-8");
-        p.log.success("✓ Created postcss.config.mjs");
+        if (!options.silent) {
+            p.log.success("✓ Created postcss.config.mjs");
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to setup PostCSS: ${error instanceof Error ? error.message : String(error)}`
-        );
-        p.log.warn(
-            "💡 For Next.js, manually create postcss.config.mjs with:\n" +
-                '   { "plugins": { "@pandacss/postcss": {} } }'
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to setup PostCSS: ${error instanceof Error ? error.message : String(error)}`
+            );
+            p.log.warn(
+                "💡 Manually create postcss.config.mjs with:\n" +
+                    '   { "plugins": { "@pandacss/postcss": {} } }'
+            );
+        }
         return false;
     }
+}
+
+function stripTailwindFromViteConfig(content: string): string {
+    let updated = content.replace(
+        /import\s+tailwindcss\s+from\s+["']@tailwindcss\/vite["'];?\r?\n?/g,
+        ""
+    );
+    updated = updated.replace(/tailwindcss\(\)\s*,?\s*/g, "");
+    updated = updated.replace(/,\s*\]/g, "]");
+    return updated;
 }
 
 export async function updateViteConfig(
     cwd: string,
     framework: FrameworkConfig,
-    options: { skipConfirm?: boolean } = {}
+    options: { skipConfirm?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     try {
         if (
             framework.type !== "vite" &&
             framework.type !== "react-router" &&
-            framework.type !== "tanstack"
+            framework.type !== "tanstack" &&
+            framework.type !== "remix"
         ) {
             return true;
         }
@@ -210,7 +250,9 @@ export async function updateViteConfig(
         );
 
         if (viteConfigFiles.length === 0) {
-            p.log.warn("⚠ Could not find vite.config file to update");
+            if (!options.silent) {
+                p.log.warn("⚠ Could not find vite.config file to update");
+            }
             return false;
         }
 
@@ -218,193 +260,112 @@ export async function updateViteConfig(
         let content = readFileSync(viteConfigPath, "utf-8");
 
         const hasPandaPlugin =
+            content.includes("@pandacss/vite") ||
             /plugins:\s*\[[^\]]*pandacss[^\]]*\]/.test(content) ||
             /plugins:\s*\[[^\]]*@pandacss\/dev\/postcss[^\]]*\]/.test(content);
         const hasTailwindPlugin =
             content.includes("@tailwindcss/vite") || /tailwindcss\(\)/.test(content);
 
         if (hasPandaPlugin && !hasTailwindPlugin) {
-            p.log.info("⊘ Vite config already configured for Panda CSS");
+            if (!options.silent) {
+                p.log.info("⊘ Vite config already configured for Panda CSS");
+            }
             return true;
         }
 
         if (!options.skipConfirm) {
             const shouldUpdate = await p.confirm({
-                message: "Update vite.config to use Panda CSS PostCSS plugin?",
+                message: "Update vite.config to use @pandacss/vite plugin?",
                 initialValue: true
             });
 
             if (p.isCancel(shouldUpdate) || !shouldUpdate) {
                 p.log.warn("⊘ Skipped vite.config update");
                 p.log.info(
-                    "💡 Manually add Panda CSS PostCSS plugin to your vite.config:\n" +
-                        '   import pandacss from "@pandacss/dev/postcss";\n' +
-                        "   css: { postcss: { plugins: [pandacss] } }"
+                    "💡 Manually add @pandacss/vite to your vite.config:\n" +
+                        '   import pandacss from "@pandacss/vite";\n' +
+                        "   plugins: [pandacss(), ...]"
                 );
                 return false;
             }
         }
 
-        content = content.replace(
-            /import\s+tailwindcss\s+from\s+["']@tailwindcss\/vite["'];?\n?/g,
-            ""
-        );
-        content = content.replace(/tailwindcss\(\)\s*,?\s*/g, "");
+        content = stripTailwindFromViteConfig(content);
 
-        if (!content.includes("@pandacss/dev/postcss")) {
+        if (!content.includes("@pandacss/vite") && !content.includes("@pandacss/dev/postcss")) {
             const importMatch = content.match(/import\s+.*?from\s+["'].*?["'];?/);
             if (importMatch) {
                 const insertPosition = content.indexOf(importMatch[0]);
                 content =
                     content.slice(0, insertPosition) +
-                    'import pandacss from "@pandacss/dev/postcss";\n' +
+                    'import pandacss from "@pandacss/vite";\n' +
                     content.slice(insertPosition);
             } else {
-                content = `import pandacss from "@pandacss/dev/postcss";\n${content}`;
+                content = `import pandacss from "@pandacss/vite";\n${content}`;
             }
-        }
 
-        const hasCssProperty = /css\s*:\s*\{/.test(content);
-
-        if (hasCssProperty) {
-            const postcssIndex = content.search(/postcss\s*:\s*\{/);
-            const hasPostcssPlugins =
-                postcssIndex !== -1 &&
-                content.slice(postcssIndex).search(/plugins\s*:\s*\[/) !== -1;
-
-            if (hasPostcssPlugins) {
-                const pluginsArrayMatch = content.match(/plugins\s*:\s*\[([^\]]*)\]/);
-                if (pluginsArrayMatch) {
-                    const pluginsContent = pluginsArrayMatch[1];
-                    if (!pluginsContent.includes("pandacss")) {
-                        const arrayStart = content.indexOf(pluginsArrayMatch[0]);
-                        const pluginsStart =
-                            arrayStart + content.slice(arrayStart).indexOf("[") + 1;
-                        const insertPosition = pluginsStart + pluginsContent.trim().length;
-                        const separator = pluginsContent.trim() ? ", " : "";
-                        content =
-                            content.slice(0, insertPosition) +
-                            separator +
-                            "pandacss" +
-                            content.slice(insertPosition);
-                    }
-                }
+            const pluginsMatch = content.match(/plugins\s*:\s*\[/);
+            if (pluginsMatch && pluginsMatch.index != null) {
+                const insertAt = pluginsMatch.index + pluginsMatch[0].length;
+                const afterBracket = content.slice(insertAt).trimStart();
+                const separator = afterBracket.startsWith("]") ? "" : ", ";
+                content = `${content.slice(0, insertAt)}pandacss()${separator}${content.slice(insertAt)}`;
             } else {
-                const cssMatch = content.match(/css\s*:\s*\{/);
-                if (cssMatch) {
-                    const cssStart = content.indexOf(cssMatch[0]);
-                    const cssBraceStart = cssStart + cssMatch[0].length - 1;
-                    const afterBrace = content.slice(cssBraceStart + 1);
-                    let braceCount = 1;
-                    let nextBracePos = -1;
-                    for (let i = 0; i < afterBrace.length; i++) {
-                        if (afterBrace[i] === "{") braceCount++;
-                        if (afterBrace[i] === "}") braceCount--;
-                        if (braceCount === 0) {
-                            nextBracePos = i;
-                            break;
-                        }
-                    }
-                    const cssContent = nextBracePos > 0 ? afterBrace.slice(0, nextBracePos) : "";
-                    const needsComma =
-                        cssContent.trim().length > 0 && !cssContent.trim().endsWith(",");
-                    const insertPosition = cssBraceStart + 1;
-                    const postcssConfig = `${needsComma ? ", " : ""}postcss: { plugins: [pandacss] }`;
-                    content =
-                        content.slice(0, insertPosition) +
-                        postcssConfig +
-                        content.slice(insertPosition);
-                }
-            }
-        } else {
-            const defineConfigObjectMatch = content.match(/defineConfig\s*\(\s*\{/);
-            if (defineConfigObjectMatch) {
-                const insertPosition =
-                    content.indexOf(defineConfigObjectMatch[0]) + defineConfigObjectMatch[0].length;
-                const cssConfig = `
-    css: {
-        postcss: {
-            plugins: [pandacss]
-        }
-    },`;
-                content =
-                    content.slice(0, insertPosition) + cssConfig + content.slice(insertPosition);
-            } else {
-                const defineConfigCallbackMatch = content.match(
-                    /defineConfig\s*\(\s*(?:async\s+)?(?:\([^)]*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>\s*(\{|\()/
-                );
-                if (defineConfigCallbackMatch) {
-                    const callbackStart = content.indexOf(defineConfigCallbackMatch[0]);
-                    const arrowIndex = content.indexOf("=>", callbackStart);
-                    const isImplicitReturn = defineConfigCallbackMatch[1] === "(";
-
-                    if (isImplicitReturn) {
-                        const matchEnd = callbackStart + defineConfigCallbackMatch[0].length;
-                        const braceInParen = content.indexOf("{", matchEnd);
-                        if (braceInParen !== -1) {
-                            const insertPosition = braceInParen + 1;
-                            const cssConfig = `
-        css: {
-            postcss: {
-                plugins: [pandacss]
-            }
-        },`;
-                            content =
-                                content.slice(0, insertPosition) +
-                                cssConfig +
-                                content.slice(insertPosition);
+                const defineConfigObjectMatch = content.match(/defineConfig\s*\(\s*\{/);
+                if (defineConfigObjectMatch && defineConfigObjectMatch.index != null) {
+                    const insertAt = defineConfigObjectMatch.index + defineConfigObjectMatch[0].length;
+                    content = `${content.slice(0, insertAt)}\n    plugins: [pandacss()],${content.slice(insertAt)}`;
+                } else {
+                    const defineConfigCallbackMatch = content.match(
+                        /defineConfig\s*\(\s*(?:async\s+)?(?:\([^)]*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>\s*(?:\(\s*\{|(\{))/
+                    );
+                    if (defineConfigCallbackMatch && defineConfigCallbackMatch.index != null) {
+                        const matchStart = defineConfigCallbackMatch.index;
+                        const bracePos = content.indexOf("{", matchStart);
+                        if (bracePos !== -1) {
+                            const afterBrace = content.slice(bracePos);
+                            const returnMatch = afterBrace.match(/return\s*\{/);
+                            const insertAt = returnMatch && returnMatch.index != null
+                                ? bracePos + returnMatch.index + returnMatch[0].length
+                                : bracePos + 1;
+                            content = `${content.slice(0, insertAt)}\n        plugins: [pandacss()],${content.slice(insertAt)}`;
                         } else {
-                            p.log.warn("⚠ Could not find config object in implicit return");
+                            if (!options.silent) {
+                                p.log.warn("⚠ Could not detect plugins array in vite.config");
+                            }
                             return false;
                         }
                     } else {
-                        const firstBrace = content.indexOf("{", arrowIndex + 2);
-                        if (firstBrace === -1) {
-                            p.log.warn("⚠ Could not find callback body");
-                            return false;
+                        if (!options.silent) {
+                            p.log.warn("⚠ Could not detect defineConfig pattern in vite.config");
+                            p.log.info(
+                                "💡 Manually add @pandacss/vite to your vite.config:\n" +
+                                    '   import pandacss from "@pandacss/vite";\n' +
+                                    "   plugins: [pandacss(), ...]"
+                            );
                         }
-                        const callbackBody = content.slice(firstBrace);
-                        const returnMatch = callbackBody.match(/return\s*\{/);
-                        const insertPosition = returnMatch
-                            ? firstBrace +
-                              callbackBody.indexOf(returnMatch[0]) +
-                              returnMatch[0].length
-                            : firstBrace + 1;
-                        const cssConfig = `
-        css: {
-            postcss: {
-                plugins: [pandacss]
-            }
-        },`;
-                        content =
-                            content.slice(0, insertPosition) +
-                            cssConfig +
-                            content.slice(insertPosition);
+                        return false;
                     }
-                } else {
-                    p.log.warn("⚠ Could not detect defineConfig pattern in vite.config");
-                    p.log.info(
-                        "💡 Manually add Panda CSS PostCSS plugin to your vite.config:\n" +
-                            '   import pandacss from "@pandacss/dev/postcss";\n' +
-                            "   css: { postcss: { plugins: [pandacss] } }"
-                    );
-                    return false;
                 }
             }
         }
 
         await writeFile(viteConfigPath, content, "utf-8");
-        p.log.success(`✓ Updated ${viteConfigFiles[0]} with Panda CSS PostCSS plugin`);
+        if (!options.silent) {
+            p.log.success(`✓ Updated ${viteConfigFiles[0]} with @pandacss/vite plugin`);
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to update vite.config: ${error instanceof Error ? error.message : String(error)}`
-        );
-        p.log.warn(
-            "💡 Manually add Panda CSS PostCSS plugin to your vite.config:\n" +
-                '   import pandacss from "@pandacss/dev/postcss";\n' +
-                "   css: { postcss: { plugins: [pandacss] } }"
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to update vite.config: ${error instanceof Error ? error.message : String(error)}`
+            );
+            p.log.warn(
+                "💡 Manually add @pandacss/vite to your vite.config:\n" +
+                    '   import pandacss from "@pandacss/vite";\n' +
+                    "   plugins: [pandacss(), ...]"
+            );
+        }
         return false;
     }
 }
@@ -413,7 +374,7 @@ export async function createCSSFile(
     cwd: string,
     cssRelPath: string,
     framework: FrameworkConfig,
-    options: { skipConfirm?: boolean } = {}
+    options: { skipConfirm?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     try {
         const cssPath = join(cwd, cssRelPath);
@@ -424,7 +385,9 @@ export async function createCSSFile(
         if (existsSync(cssPath)) {
             const content = readFileSync(cssPath, "utf-8");
             if (content.includes("@layer reset, base, tokens, recipes, utilities")) {
-                p.log.info("⊘ CSS file already configured with Panda CSS layers");
+                if (!options.silent) {
+                    p.log.info("⊘ CSS file already configured with Panda CSS layers");
+                }
                 return true;
             }
 
@@ -442,25 +405,33 @@ export async function createCSSFile(
 
             if (framework.type === "nextjs" || framework.type === "tanstack") {
                 await writeFile(cssPath, cssLayerDirective, "utf-8");
-                p.log.success(`✓ Replaced ${cssRelPath} with Panda CSS layers`);
+                if (!options.silent) {
+                    p.log.success(`✓ Replaced ${cssRelPath} with Panda CSS layers`);
+                }
             } else {
                 await writeFile(cssPath, `${cssLayerDirective}\n${content}`, "utf-8");
-                p.log.success(`✓ Updated ${cssRelPath} with Panda CSS layers`);
+                if (!options.silent) {
+                    p.log.success(`✓ Updated ${cssRelPath} with Panda CSS layers`);
+                }
             }
         } else {
             await writeFile(cssPath, cssLayerDirective, "utf-8");
-            p.log.success(`✓ Created ${cssRelPath}`);
+            if (!options.silent) {
+                p.log.success(`✓ Created ${cssRelPath}`);
+            }
         }
 
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to create CSS file: ${error instanceof Error ? error.message : String(error)}`
-        );
-        p.log.warn(
-            `💡 Manually create ${cssRelPath} and add:\n` +
-                "   @layer reset, base, tokens, recipes, utilities;"
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to create CSS file: ${error instanceof Error ? error.message : String(error)}`
+            );
+            p.log.warn(
+                `💡 Manually create ${cssRelPath} and add:\n` +
+                    "   @layer reset, base, tokens, recipes, utilities;"
+            );
+        }
         return false;
     }
 }
@@ -469,19 +440,21 @@ export async function ensureCSSImport(
     cwd: string,
     cssRelPath: string,
     framework: FrameworkConfig,
-    options: { skipConfirm?: boolean } = {}
+    options: { skipConfirm?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     try {
         const importPath = join(cwd, framework.cssImportPath);
 
         if (!existsSync(importPath)) {
-            p.log.warn(
-                `⚠ Could not find ${framework.cssImportPath} to add CSS import automatically`
-            );
-            p.log.info(
-                "💡 Please manually import the CSS file in your app entry point:\n" +
-                    `   import "./${cssRelPath.split("/").pop()}";`
-            );
+            if (!options.silent) {
+                p.log.warn(
+                    `⚠ Could not find ${framework.cssImportPath} to add CSS import automatically`
+                );
+                p.log.info(
+                    "💡 Please manually import the CSS file in your app entry point:\n" +
+                        `   import "./${cssRelPath.split("/").pop()}";`
+                );
+            }
             return false;
         }
 
@@ -489,14 +462,18 @@ export async function ensureCSSImport(
         const cssFileName = cssRelPath.split("/").pop() ?? "";
 
         if (cssFileName && content.includes(cssFileName)) {
-            p.log.info("⊘ CSS file is already imported");
+            if (!options.silent) {
+                p.log.info("⊘ CSS file is already imported");
+            }
             return true;
         }
 
         if (framework.type === "tanstack") {
-            p.log.info(
-                "⊘ TanStack Start loads CSS via head links — ensure styles.css is linked in __root.tsx"
-            );
+            if (!options.silent) {
+                p.log.info(
+                    "⊘ TanStack Start loads CSS via head links — ensure styles.css is linked in __root.tsx"
+                );
+            }
             return true;
         }
 
@@ -516,13 +493,18 @@ export async function ensureCSSImport(
             }
         }
 
-        await writeFile(importPath, `import "./${cssFileName}";\n${content}`, "utf-8");
-        p.log.success(`✓ Added CSS import to ${framework.cssImportPath}`);
+        const relCss = toRelativeImport(dirname(importPath), join(cwd, cssRelPath));
+        await writeFile(importPath, `import "${relCss}";\n${content}`, "utf-8");
+        if (!options.silent) {
+            p.log.success(`✓ Added CSS import to ${framework.cssImportPath}`);
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to add CSS import: ${error instanceof Error ? error.message : String(error)}`
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to add CSS import: ${error instanceof Error ? error.message : String(error)}`
+            );
+        }
         return false;
     }
 }
@@ -531,7 +513,8 @@ export async function replaceTailwindWithDreamy(
     cwd: string,
     cssRelPath: string,
     framework: FrameworkConfig,
-    useDefaults: boolean
+    useDefaults: boolean,
+    silent = false
 ): Promise<boolean> {
     const shouldReplace = useDefaults
         ? true
@@ -541,21 +524,25 @@ export async function replaceTailwindWithDreamy(
           });
 
     if (p.isCancel(shouldReplace) || !shouldReplace) {
-        p.log.warn("⊘ Skipped Tailwind CSS replacement");
+        if (!silent) {
+            p.log.warn("⊘ Skipped Tailwind CSS replacement");
+        }
         return false;
     }
 
     const cssPath = join(cwd, cssRelPath);
     ensureDir(dirname(cssPath));
     await writeFile(cssPath, "@layer reset, base, tokens, recipes, utilities;\n", "utf-8");
-    p.log.success(`✓ Replaced ${cssRelPath} with Panda CSS layers`);
+    if (!silent) {
+        p.log.success(`✓ Replaced ${cssRelPath} with Panda CSS layers`);
+    }
 
-    await ensureCSSImport(cwd, cssRelPath, framework, { skipConfirm: true });
+    await ensureCSSImport(cwd, cssRelPath, framework, { skipConfirm: true, silent });
 
-    if (framework.type === "nextjs") {
-        await setupPostCSS(cwd, framework, { skipConfirm: true });
+    if (framework.type === "nextjs" || framework.type === "custom") {
+        await setupPostCSS(cwd, framework, { skipConfirm: true, silent });
     } else {
-        await updateViteConfig(cwd, framework, { skipConfirm: true });
+        await updateViteConfig(cwd, framework, { skipConfirm: true, silent });
     }
 
     return true;
@@ -563,70 +550,114 @@ export async function replaceTailwindWithDreamy(
 
 export async function updatePackageJson(
     cwd: string,
-    options: { useDefaults?: boolean } = {}
+    options: { useDefaults?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     try {
         const packageJsonPath = join(cwd, "package.json");
 
         if (!existsSync(packageJsonPath)) {
-            p.log.warn("⚠ Could not find package.json to add prepare script");
-            p.log.info(
-                '💡 Manually add this script to your package.json:\n   "prepare": "panda codegen"'
-            );
+            if (!options.silent) {
+                p.log.warn("⚠ Could not find package.json to add prepare script");
+                p.log.info(
+                    '💡 Manually add this script to your package.json:\n   "prepare": "panda codegen"'
+                );
+            }
             return false;
         }
 
         const content = readFileSync(packageJsonPath, "utf-8");
-        const packageJson = JSON.parse(content) as { scripts?: Record<string, string> };
+        const packageJson = JSON.parse(content) as {
+            type?: string;
+            scripts?: Record<string, string>;
+        };
+        let modified = false;
+
+        // Panda CSS v2 requires ESM ("type": "module") unless configs use .mjs/.mts
+        if (!packageJson.type && !existsSync(join(cwd, "postcss.config.js"))) {
+            const shouldSetModule = options.useDefaults
+                ? true
+                : await p.confirm({
+                      message:
+                          'Panda CSS v2 requires ESM. Add "type": "module" to package.json?',
+                      initialValue: true
+                  });
+            if (!p.isCancel(shouldSetModule) && shouldSetModule) {
+                packageJson.type = "module";
+                modified = true;
+            }
+        }
 
         if (packageJson.scripts?.prepare) {
             if (packageJson.scripts.prepare.includes("panda codegen")) {
-                p.log.info("⊘ prepare script already configured with panda codegen");
-                return true;
-            }
-
-            if (!options.useDefaults) {
-                const shouldUpdate = await p.confirm({
-                    message: "prepare script exists but doesn't include 'panda codegen'. Update it?",
-                    initialValue: true
-                });
-
-                if (p.isCancel(shouldUpdate) || !shouldUpdate) {
-                    p.log.warn("⊘ Skipped package.json prepare script update");
-                    return false;
+                if (!options.silent) {
+                    p.log.info("⊘ prepare script already configured with panda codegen");
+                }
+            } else {
+                let shouldUpdate = Boolean(options.useDefaults);
+                if (!options.useDefaults) {
+                    const ans = await p.confirm({
+                        message: "prepare script exists but doesn't include 'panda codegen'. Update it?",
+                        initialValue: true
+                    });
+                    if (p.isCancel(ans) || !ans) {
+                        p.log.warn("⊘ Skipped package.json prepare script update");
+                    } else {
+                        shouldUpdate = true;
+                    }
+                }
+                if (shouldUpdate) {
+                    packageJson.scripts.prepare = `${packageJson.scripts.prepare} && panda codegen`;
+                    modified = true;
                 }
             }
-
-            packageJson.scripts.prepare = `${packageJson.scripts.prepare} && panda codegen`;
         } else {
             packageJson.scripts = {
                 ...packageJson.scripts,
                 prepare: "panda codegen"
             };
+            modified = true;
         }
 
-        await writeFile(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`, "utf-8");
-        p.log.success("✓ Added prepare script to package.json");
+        if (modified) {
+            await writeFile(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`, "utf-8");
+            if (!options.silent) {
+                p.log.success("✓ Updated package.json (ESM + prepare script)");
+            }
+        }
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to update package.json: ${error instanceof Error ? error.message : String(error)}`
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to update package.json: ${error instanceof Error ? error.message : String(error)}`
+            );
+        }
         return false;
     }
 }
 
-export async function runPandaCodegen(cwd: string): Promise<boolean> {
+export async function runPandaCodegen(
+    cwd: string,
+    options: { clean?: boolean; silent?: boolean } = {}
+): Promise<boolean> {
+    if (options.silent) {
+        try {
+            await pandaCodegenCommand(cwd, { clean: options.clean });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
     const s = p.spinner();
     try {
         s.start("Running Panda CSS codegen...");
-        await pandaCodegenCommand(cwd);
+        await pandaCodegenCommand(cwd, { clean: options.clean });
         s.stop("✓ Panda CSS codegen completed");
         return true;
     } catch (error) {
         s.stop("✗ Failed to run Panda codegen");
         p.log.error(`${error instanceof Error ? error.message : String(error)}`);
-        p.log.warn("💡 You can manually run Panda codegen:\n   npx panda codegen");
+        p.log.warn("💡 You can manually run Panda codegen:\n   bunx panda codegen");
         return false;
     }
 }

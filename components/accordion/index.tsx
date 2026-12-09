@@ -344,7 +344,7 @@ export const Content = withContext(function AccordionContent(props: AccordionCon
                     <Collapse
                         animatePresenceProps={{ initial: true }}
                         initial={skipInitialEnter || reduceMotion ? false : "exit"}
-                        isOpen={state.open}
+                        open={state.open}
                         onAnimationComplete={() => {
                             if (!state.open) {
                                 itemMotionCtx?.motion.notifyAnimationComplete("panel");

@@ -157,7 +157,12 @@ export default defineConfig({
     jsxFramework: "react",
     jsxStyleProps: "all",
     jsxFactory: "dreamy",
-    outExtension: "js",
+    importMap: {
+        css: ["styled-system/css"],
+        recipes: ["styled-system/recipes"],
+        patterns: ["styled-system/patterns"],
+        jsx: ["styled-system/jsx", "@/ui"]
+    },
     include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
     presets: createDreamyPresets({
 ${body}

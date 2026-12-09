@@ -58,7 +58,7 @@ const agentSteps = [
     {
         step: "01",
         label: "list_components",
-        trace: 'mcp -> list_components({ query: "button" })  [64 components indexed]'
+        trace: 'mcp -> list_components({ query: "button" })  [68 components indexed]'
     },
     {
         step: "02",

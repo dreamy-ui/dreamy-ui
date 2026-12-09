@@ -5,162 +5,123 @@ The official CLI for Dreamy UI projects.
 ## Installation
 
 ```bash
-# npm
-npm install -D @dreamy-ui/cli
-
-# pnpm
-pnpm add -D @dreamy-ui/cli
-
-# yarn
-yarn add -D @dreamy-ui/cli
-
-# bun
-bun add -D @dreamy-ui/cli
+bun add -d @dreamy-ui/cli
 ```
 
-Or use it directly with `npx`:
+Or run on demand with `bunx` (or `npx` / `pnpm dlx`):
 
 ```bash
-npx @dreamy-ui/cli [command]
+bunx @dreamy-ui/cli [command]
 ```
 
 ## Commands
 
 ### `init`
 
-Initialize Dreamy UI in your project with automatic setup.
+Initialize Dreamy UI in your project with Panda CSS v2 and UI SDK. Supports full non-interactive flags for CI and AI coding assistants (auto-enabled when `--yes`, `--json`, or non-TTY stdin is detected).
 
 ```bash
-npx @dreamy-ui/cli init
+bunx @dreamy-ui/cli init
+```
+
+```bash
+# Non-interactive AI setup (configures framework, Panda v2, components, MCP, and skills)
+bunx @dreamy-ui/cli init --yes --mcp --skills --json
 ```
 
 **Features:**
 
-- 🔍 Automatically detects your framework (React Router v7, Next.js, TanStack Start, or Vite)
-- 📦 Installs all required dependencies (Panda CSS + Dreamy UI)
-- ⚙️ Creates and configures `panda.config.ts`
-- 🔧 Updates `vite.config` or `postcss.config` with Panda CSS PostCSS plugin
-- 🧹 Removes default Tailwind CSS when detected
-- 🎨 Sets up CSS files with proper imports
-- 🚀 Creates a `DreamyProvider` component
-- 📝 Updates your `tsconfig.json` with `@/ui` path alias for components (TypeScript projects)
-- 🎯 Runs Panda CSS codegen
-- 🎁 Adds recommended starter components (button, flex, text, heading)
+- Automatically detects your framework (React Router v7, Next.js, TanStack Start, Vite, or custom)
+- Installs Panda CSS v2 (`@pandacss/vite` for Vite-based frameworks, `@pandacss/postcss` for Next.js) and Dreamy UI packages
+- Creates `dreamy.json` and `panda.config.ts` with `createDreamyPresets()`, `splitThemeRecipes()`, and `importMap`
+- Updates `vite.config` (`@pandacss/vite`) or `postcss.config.mjs` (`@pandacss/postcss`) and removes Tailwind CSS when replaced
+- Sets up CSS `@layer` rules, `package.json` (`"type": "module"` + `prepare`), `tsconfig.json` aliases, and `DreamyProvider`
+- Adds starter components (`button`, `flex`, `text`, `heading`) and runs `panda codegen`
+- Optionally configures Dreamy UI MCP (`--mcp`) and Agent Skills (`--skills`)
 
-**Options:**
+**Key Options:**
 
-- `--yes, -y` - Skip all prompts and use defaults
-- `--skip-install` - Skip dependency installation
-- `--skip-components` - Skip adding recommended components
+- `-y, --yes` — Skip all prompts and use defaults (auto-enabled in non-TTY)
+- `-f, --force` — Overwrite existing `dreamy.json` and `panda.config` without prompting
+- `--framework <name>` — Override framework (`nextjs`, `react-router`, `tanstack`, `vite`, `custom`)
+- `--components-dir`, `--recipes-dir`, `--patterns-dir`, `--provider-path`, `--css-path` — Override generated paths
+- `--ui-alias`, `--styled-system-alias`, `--no-barrel`, `--tsx` / `--no-tsx`
+- `--mcp` / `--no-mcp`, `--client <clients>`, `--panda` / `--no-panda`
+- `--skills` / `--no-skills`, `--agent <agents>`
+- `--skip-install`, `--skip-components`, `--skip-codegen`
+- `--json` — Output structured JSON summary (implies `--yes`)
 
 ### `add`
 
-Add components to your project.
+Add components, dependencies, recipes, and patterns to your project:
 
 ```bash
-npx @dreamy-ui/cli add [components...]
+bunx @dreamy-ui/cli add button input card
+bunx @dreamy-ui/cli add --all --yes
 ```
 
-**Examples:**
+### `remove`
+
+Safely remove installed components and unshared modules/recipes/patterns:
 
 ```bash
-# Add a single component
-npx @dreamy-ui/cli add button
-
-# Add multiple components
-npx @dreamy-ui/cli add button input card
-
-# Add all components
-npx @dreamy-ui/cli add --all
+bunx @dreamy-ui/cli remove accordion
 ```
 
-**Options:**
+### `doctor`
 
-- `--all` - Add all available components
-- `--force, -f` - Overwrite existing files
-- `--dry-run, -d` - Preview changes without writing files
-- `--outdir <dir>` - Specify output directory
-- `--tsx` - Force TypeScript output
-
-### `list`
-
-List all available components.
+Verify `dreamy.json`, registry connectivity, peer requirements, `panda.config.ts`, `tsconfig.json`, CSS `@layer`, `styled-system/`, and barrels:
 
 ```bash
-npx @dreamy-ui/cli list
+bunx @dreamy-ui/cli doctor --json
 ```
 
 ### `add-mcp`
 
-Add the Dreamy UI MCP server to AI client configs (Cursor, VS Code, Claude, Windsurf, Codex).
+Configure the Dreamy UI MCP server (and optionally Panda CSS MCP) for AI clients (`claude`, `cursor`, `vscode`, `windsurf`, `codex`, or `all`):
 
 ```bash
-npx @dreamy-ui/cli add-mcp
-```
-
-**Options:**
-
-- `--client <clients>` - Comma-separated AI clients to configure (`claude`, `cursor`, `vscode`, `windsurf`, `codex`)
-- `--cwd <cwd>` - Working directory (defaults to current directory)
-
-**Examples:**
-
-```bash
-# Interactive — pick clients from a multiselect
-npx @dreamy-ui/cli add-mcp
-
-# Configure specific clients
-npx @dreamy-ui/cli add-mcp --client cursor,vscode
+bunx @dreamy-ui/cli add-mcp --client cursor,claude --yes
 ```
 
 ### `add-skill`
 
-Add the Dreamy UI agent skill to your project.
+Install the official Dreamy UI agent skills (`dreamy-ui`, `dreamy-ui-frontend`, `dreamy-ui-theming`):
 
 ```bash
-npx @dreamy-ui/cli add-skill
+bunx @dreamy-ui/cli add-skill --yes
 ```
 
-This runs `npx skills add dreamy-ui/dreamy-ui --skill dreamy-ui --skill dreamy-ui-frontend --skill dreamy-ui-theming`.
-
-### `diff`
-
-Compare local components with registry versions.
+### `list` & `diff`
 
 ```bash
-npx @dreamy-ui/cli diff [component]
+bunx @dreamy-ui/cli list
+bunx @dreamy-ui/cli diff button
 ```
 
 ## Quick Start
 
-1. **Initialize Dreamy UI in your project:**
+1. **Initialize Dreamy UI:**
 
 ```bash
-npx @dreamy-ui/cli init
+bunx @dreamy-ui/cli init
 ```
 
 2. **Add components you need:**
 
 ```bash
-npx @dreamy-ui/cli add button input card
+bunx @dreamy-ui/cli add button input card
 ```
 
-3. **Start building!**
+3. **Import from your UI alias (`@/ui`):**
 
 ```tsx
-import { Button } from "@dreamy-ui/react";
+import { Button } from "@/ui";
 
 export default function App() {
-	return <Button>Hello Dreamy UI! 🌙</Button>;
+	return <Button variant="primary">Hello Dreamy UI!</Button>;
 }
 ```
-
-## Supported Frameworks
-
-- ✅ React Router v7 (Framework Mode)
-- ✅ Next.js 13+ (App Router)
-- ✅ Vite + React
-- ✅ Remix (via Vite)
 
 ## Documentation
 

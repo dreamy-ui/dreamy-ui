@@ -100,13 +100,15 @@ export function patchTsConfigContent(
 
 export async function updateTsConfig(
     config: ResolvedDreamyConfig,
-    options: { useDefaults?: boolean } = {}
+    options: { useDefaults?: boolean; silent?: boolean } = {}
 ): Promise<boolean> {
     const tsconfigPath = join(config.rootDir, "tsconfig.json");
 
     try {
         if (!existsSync(tsconfigPath)) {
-            p.log.info("⊘ No tsconfig.json found, skipping TypeScript configuration");
+            if (!options.silent) {
+                p.log.info("⊘ No tsconfig.json found, skipping TypeScript configuration");
+            }
             return true;
         }
 
@@ -156,21 +158,25 @@ export async function updateTsConfig(
 
         if (changed) {
             await writeFile(tsconfigPath, updated, "utf-8");
-            p.log.success(
-                `✓ Updated tsconfig.json with styled-system include and ${config.aliases.ui} path alias`
-            );
-        } else {
+            if (!options.silent) {
+                p.log.success(
+                    `✓ Updated tsconfig.json with styled-system include and ${config.aliases.ui} path alias`
+                );
+            }
+        } else if (!options.silent) {
             p.log.info("⊘ tsconfig.json already configured");
         }
 
         return true;
     } catch (error) {
-        p.log.error(
-            `✗ Failed to update tsconfig.json: ${error instanceof Error ? error.message : String(error)}`
-        );
-        p.log.warn(
-            `💡 Manually add "styled-system/**/*" to "include" and "${config.aliases.ui}" / "${config.aliases.styledSystem}/*" path aliases in tsconfig.json`
-        );
+        if (!options.silent) {
+            p.log.error(
+                `✗ Failed to update tsconfig.json: ${error instanceof Error ? error.message : String(error)}`
+            );
+            p.log.warn(
+                `💡 Manually add "styled-system/**/*" to "include" and "${config.aliases.ui}" / "${config.aliases.styledSystem}/*" path aliases in tsconfig.json`
+            );
+        }
         return false;
     }
 }

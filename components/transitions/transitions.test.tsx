@@ -22,7 +22,7 @@ function CollapseHarness() {
             </button>
             <Collapse
                 data-testid="collapse"
-                isOpen={isOpen}
+                open={isOpen}
             >
                 <p>Collapse content</p>
             </Collapse>
@@ -47,7 +47,7 @@ function CollapseUnmountHarness() {
             </button>
             <Collapse
                 data-testid="collapse-unmount"
-                isOpen={isOpen}
+                open={isOpen}
                 unmountOnExit
             >
                 <button type="button">Inside collapse</button>
@@ -73,7 +73,7 @@ function ScaleHarness() {
             </button>
             <Scale
                 data-testid="scale"
-                isOpen={isOpen}
+                open={isOpen}
                 unmountOnExit
             >
                 <p>Scale content</p>
@@ -87,7 +87,7 @@ describe("Transitions", () => {
         render(
             <Collapse
                 data-testid="collapse"
-                isOpen
+                open
             >
                 <p>Hello</p>
             </Collapse>
@@ -103,7 +103,7 @@ describe("Transitions", () => {
         render(
             <Scale
                 data-testid="scale"
-                isOpen
+                open
             >
                 <p>Hello</p>
             </Scale>

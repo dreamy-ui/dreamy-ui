@@ -1,11 +1,12 @@
-import { Box, Flex, Grid } from "@/ui";
 import { readFile } from "node:fs/promises";
+import { Box, Flex, Grid } from "@/ui";
 import { data } from "react-router";
 import { CACHE_DURATION, CacheHeaders, cachified } from "~/src/.server/cache";
 import { getLandingPageCodes } from "~/src/.server/codes";
 import { hourToMs } from "~/src/.server/docs";
 import { env } from "~/src/.server/env";
 import { getGithubStars } from "~/src/.server/github";
+import { buildSeoMeta, getOriginFromMatches } from "~/src/functions/seo";
 import AiFirst from "~/src/ui/pages/landing/AiFirst";
 import BuiltFor from "~/src/ui/pages/landing/BuiltFor";
 import Communities from "~/src/ui/pages/landing/Community";
@@ -15,62 +16,18 @@ import FloatingComponents from "~/src/ui/pages/landing/FloatingComponents";
 import Main from "~/src/ui/pages/landing/Main";
 import type { Route } from "./+types/_index";
 
-export const meta: Route.MetaFunction = () => {
-    return [
-        { title: "Dreamy UI - AI-First React Component Library" },
-        {
-            property: "description",
-            content:
-                "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS, with native MCP, Skills, and llms.txt support."
-        },
-        {
-            property: "og:image",
-            content: "/dreamy-ui-wallpaper.png"
-        },
-        {
-            property: "og:image:width",
-            content: "2560"
-        },
-        {
-            property: "og:image:height",
-            content: "1080"
-        },
-        {
-            property: "og:image:type",
-            content: "image/png"
-        },
-        {
-            property: "og:title",
-            content: "Dreamy UI - AI-First React Component Library"
-        },
-        {
-            property: "og:description",
-            content:
-                "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS, with native MCP, Skills, and llms.txt support."
-        },
-        {
-            name: "og:url",
-            content: "https://dreamy-ui.com"
-        },
-        // twitter
-        {
-            name: "twitter:card",
-            content: "summary_large_image"
-        },
-        {
-            name: "twitter:title",
-            content: "Dreamy UI - AI-First React Component Library"
-        },
-        {
-            name: "twitter:description",
-            content:
-                "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS."
-        },
-        {
-            name: "twitter:image",
-            content: "/dreamy-ui-wallpaper.png"
-        }
-    ];
+export const meta: Route.MetaFunction = ({ matches }) => {
+    return buildSeoMeta({
+        title: "Dreamy UI - AI-First React Component Library",
+        description:
+            "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS, with native MCP, Skills, and llms.txt support.",
+        twitterDescription:
+            "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS.",
+        ogImagePath: "/og-image",
+        ogImageAlt: "Dreamy UI - AI-First React Component Library",
+        pathname: "/",
+        origin: getOriginFromMatches(matches)
+    });
 };
 
 export async function loader() {
@@ -104,7 +61,9 @@ export async function loader() {
     );
 }
 
-export const headers = CacheHeaders.cache(CACHE_DURATION.DEFAULT);
+export function headers() {
+    return CacheHeaders.cache(CACHE_DURATION.DEFAULT);
+}
 
 function SectionDivider() {
     return (

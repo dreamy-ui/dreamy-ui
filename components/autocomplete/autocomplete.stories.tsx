@@ -1,5 +1,4 @@
 import { Autocomplete, Button, HStack, VStack } from "@/ui";
-import { createComboboxController } from "@dreamy-ui/components/autocomplete";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 import { LuPlus, LuSearch, LuX } from "react-icons/lu";
@@ -182,7 +181,7 @@ export function MultipleChipsAndCreate() {
 }
 
 export function ControllerAndSheet() {
-    const [controller] = useState(() => createComboboxController<string>());
+    const [controller] = useState(() => Autocomplete.createComboboxController<string>());
     const [value, setValue] = useState<string | null>("banana");
 
     return (

@@ -425,8 +425,7 @@ export function CustomRenderTabs() {
                                 <span>{folder.label}</span>
                                 {folder.count > 0 ? (
                                     <Badge
-                                        size="sm"
-                                        variant={state.selected ? "solid" : "subtle"}
+                                        variant={state.selected ? "pill" : "subtle"}
                                     >
                                         {folder.count}
                                     </Badge>

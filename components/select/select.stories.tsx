@@ -1,5 +1,4 @@
 import { Box, Button, HStack, Modal, Select, Spinner, Text, VStack } from "@/ui";
-import { createSelectController } from "@dreamy-ui/components/select";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 import { LuBanana, LuCheck, LuCherry, LuCitrus, LuMinus } from "react-icons/lu";
@@ -354,7 +353,7 @@ export function SearchableGroupsAndSelectAll() {
 }
 
 export function ControllerAndSheet() {
-    const [controller] = useState(() => createSelectController<string>());
+    const [controller] = useState(() => Select.createSelectController<string>());
     const [value, setValue] = useState<string | null>("banana");
 
     return (

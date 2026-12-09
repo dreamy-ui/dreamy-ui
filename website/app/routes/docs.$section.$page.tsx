@@ -15,6 +15,7 @@ import { getTimings } from "~/src/.server/als";
 import { CACHE_DURATION, CacheHeaders } from "~/src/.server/cache";
 import { Docs } from "~/src/.server/docs";
 import { sectionsContext } from "~/src/.server/middlewares";
+import { buildSeoMeta, getOriginFromMatches } from "~/src/functions/seo";
 import { useDoc } from "~/src/hooks/useDoc";
 import { useSections } from "~/src/hooks/useSections";
 import MDXContent from "~/src/ui/docs/MDXContent";
@@ -24,78 +25,32 @@ import type { ComponentDocFrontmatter } from "~/types";
 import { ErrorBoundary } from "./$";
 import type { Route } from "./+types/docs.$section.$page";
 
-export function meta({ loaderData, params }: Route.MetaArgs) {
-    return [
-        {
-            title: loaderData
-                ? `${loaderData.frontmatter.title} - Dreamy UI`
-                : "Doc not found - Dreamy UI"
-        },
-        {
-            property: "description",
-            content: loaderData?.frontmatter?.description ?? undefined
-        },
-        {
-            property: "og:image",
-            content: `/docs/${params.section}/${params.page}/og-image`
-        },
-        {
-            property: "og:image:width",
-            content: "1920"
-        },
-        {
-            property: "og:image:height",
-            content: "822.857144"
-        },
-        {
-            property: "og:image:type",
-            content: "image/png"
-        },
-        {
-            property: "og:title",
-            content: loaderData?.frontmatter.title
-                ? `${loaderData.frontmatter.title} - Dreamy UI`
-                : "Dreamy UI"
-        },
-        {
-            property: "og:description",
-            content: loaderData?.frontmatter.description ?? undefined
-        },
-        // twitter
-        {
-            name: "twitter:card",
-            content: "summary_large_image"
-        },
-        {
-            name: "twitter:image",
-            content: `/docs/${params.section}/${params.page}/og-image`
-        },
-        {
-            name: "twitter:title",
-            content: loaderData?.frontmatter.title
-                ? `${loaderData.frontmatter.title} - Dreamy UI`
-                : "Dreamy UI"
-        },
-        {
-            name: "twitter:description",
-            content: loaderData?.frontmatter.description ?? undefined
-        },
-        {
-            name: "twitter:image:alt",
-            content: loaderData?.frontmatter.title ?? "Dreamy UI"
-        },
-        {
-            name: "twitter:image:width",
-            content: "1920"
-        },
-        {
-            name: "twitter:image:height",
-            content: "822.857144"
-        }
-    ] satisfies ReturnType<MetaFunction>;
+export function meta({ loaderData, params, matches }: Route.MetaArgs) {
+    const title = loaderData
+        ? `${loaderData.frontmatter.title} - Dreamy UI`
+        : "Doc not found - Dreamy UI";
+    const description =
+        typeof loaderData?.frontmatter?.description === "string"
+            ? loaderData.frontmatter.description
+            : undefined;
+    const ogAlt =
+        typeof loaderData?.frontmatter?.title === "string"
+            ? loaderData.frontmatter.title
+            : "Dreamy UI";
+
+    return buildSeoMeta({
+        title,
+        description,
+        ogImagePath: `/docs/${params.section}/${params.page}/og-image`,
+        ogImageAlt: ogAlt,
+        pathname: `/docs/${params.section}/${params.page}`,
+        origin: getOriginFromMatches(matches)
+    }) satisfies ReturnType<MetaFunction>;
 }
 
-export const headers = CacheHeaders.cache(CACHE_DURATION.DEFAULT);
+export function headers() {
+    return CacheHeaders.cache(CACHE_DURATION.DEFAULT);
+}
 
 export async function loader({ params, context }: Route.LoaderArgs) {
     const section = params.section as string;
@@ -252,37 +207,36 @@ export default function DocsSectionPage() {
                             pt={1}
                             wrapped
                         >
-                            {[
-                                componentMeta?.source ?? pageSource,
-                                componentMeta?.themeSource
-                            ].map((s, i) => {
-                                if (!s) return null;
+                            {[componentMeta?.source ?? pageSource, componentMeta?.themeSource].map(
+                                (s, i) => {
+                                    if (!s) return null;
 
-                                return (
-                                    <Button
-                                        _hover={{
-                                            y: "-1"
-                                        }}
-                                        as={
-                                            <ReactRouterLink
-                                                target="_blank"
-                                                to={`https://github.com/${
-                                                    import.meta.env.VITE_SOURCE_REPO
-                                                }/tree/main/${s.replace(/^\//, "")}`}
-                                            />
-                                        }
-                                        key={`source-${s}-${i}`}
-                                        leftIcon={<BiLogoGithub />}
-                                        size={"sm"}
-                                        transition={
-                                            "translate {durations.fast} {easings.easeInOut}, background-color {durations.normal} {easings.easeInOut}"
-                                        }
-                                        translate={"auto"}
-                                    >
-                                        {i === 0 ? "Source" : "Theme Source"}
-                                    </Button>
-                                );
-                            })}
+                                    return (
+                                        <Button
+                                            _hover={{
+                                                y: "-1"
+                                            }}
+                                            as={
+                                                <ReactRouterLink
+                                                    target="_blank"
+                                                    to={`https://github.com/${
+                                                        import.meta.env.VITE_SOURCE_REPO
+                                                    }/tree/main/${s.replace(/^\//, "")}`}
+                                                />
+                                            }
+                                            key={`source-${s}-${i}`}
+                                            leftIcon={<BiLogoGithub />}
+                                            size={"sm"}
+                                            transition={
+                                                "translate {durations.fast} {easings.easeInOut}, background-color {durations.normal} {easings.easeInOut}"
+                                            }
+                                            translate={"auto"}
+                                        >
+                                            {i === 0 ? "Source" : "Theme Source"}
+                                        </Button>
+                                    );
+                                }
+                            )}
                             {componentMeta && (
                                 <Button
                                     _hover={{

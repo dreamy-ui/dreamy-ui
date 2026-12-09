@@ -1353,7 +1353,7 @@ function TransitionsExample() {
                 >
                     Toggle Collapse
                 </Button>
-                <Collapse isOpen={showCollapse}>
+                <Collapse open={showCollapse}>
                     <Box
                         bg="alpha.100"
                         mt={2}
@@ -1374,7 +1374,7 @@ function TransitionsExample() {
                     Toggle Scale
                 </Button>
                 <Scale
-                    isOpen={showScale}
+                    open={showScale}
                     unmountOnExit
                 >
                     <Box

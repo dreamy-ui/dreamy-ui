@@ -24,7 +24,7 @@ Import components from the CLI-generated UI entry (path alias is set up by `drea
 import { Button, EmptyState, Flex, Text } from "@/ui";
 ```
 
-- Install missing components with `npx dreamy add <id>` (or the install command from MCP `get_component`).
+- Install missing components with `bunx @dreamy-ui/cli add <id> --yes` (or the install command from MCP `get_component`).
 - Prefer MCP `get_component` for the exact export names (including compound parts).
 
 ---
@@ -51,7 +51,7 @@ Exception: `className` is fine when applying a **`cva()` recipe** you defined fo
 
 ## Prefer semantic tokens everywhere
 
-Prefer **semantic tokens** over raw design tokens or hardcoded values. Semantic tokens (`fg`, `bg`, `primary`, `border`, `l2`, …) follow the theme and color mode — one change in `createDreamyPreset` updates the whole UI. Design tokens (`blue.500`, `4`, `md`) and fixed CSS (`#3B82F6`, `16px`) lock you to one look and break dark mode or rebrands.
+Prefer **semantic tokens** over raw design tokens or hardcoded values. Semantic tokens (`fg`, `bg`, `primary`, `border`, `l2`, …) follow the theme and color mode — one change in `createDreamyPresets` updates the whole UI. Design tokens (`blue.500`, `4`, `md`) and fixed CSS (`#3B82F6`, `16px`) lock you to one look and break dark mode or rebrands.
 
 ### Prefer
 

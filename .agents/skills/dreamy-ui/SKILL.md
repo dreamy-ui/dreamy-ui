@@ -59,7 +59,12 @@ Dreamy UI is built on Panda CSS. Use the **Panda CSS MCP server** to look up tok
 - Design tokens, semantic tokens, recipes, patterns, conditions/breakpoints, keyframes, usage reports
 - Treat Panda MCP as the source of truth for token names/values and recipe variants
 
-Setup (if missing): `pnpm panda init-mcp`
+Setup (if missing): `bunx @dreamy-ui/cli add-mcp --panda --yes` (or `bunx panda init-mcp`).
+
+Dreamy UI's MCP server prefers locally installed component/recipe/pattern files when running inside an initialized project and falls back to `https://dreamy-ui.com` for uninstalled components.
+
+For fresh project installation, run non-interactively:
+`bunx @dreamy-ui/cli init --yes --mcp --skills --json` and verify with `bunx @dreamy-ui/cli doctor --json`.
 
 Useful tools: `get_tokens`, `get_semantic_tokens`, `get_color_palette`, `get_recipes`, `get_patterns`, `get_conditions`, `get_usage_report`
 
@@ -81,7 +86,7 @@ Prefer these from `@dreamy-ui/react` when building UI:
 | Skill | When to read |
 |-------|----------------|
 | [dreamy-ui-frontend](../dreamy-ui-frontend/SKILL.md) | Writing real UI: imports, style props, semantic tokens, fallbacks, `cva` |
-| [dreamy-ui-theming](../dreamy-ui-theming/SKILL.md) | Panda config, `createDreamyPreset`, theme / recipe customization |
+| [dreamy-ui-theming](../dreamy-ui-theming/SKILL.md) | Panda v2 config, `createDreamyPresets`, theme / recipe customization |
 
 ---
 

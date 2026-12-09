@@ -19,6 +19,7 @@
 		"build:production": "tsdown",
 		"dev": "tsdown --watch",
 		"typecheck": "tsc --noEmit",
+		"test": "bun test",
 		"serve": "tsx --watch ./src/http.ts"
 	},
 	"dependencies": {

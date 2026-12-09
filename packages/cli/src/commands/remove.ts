@@ -274,6 +274,10 @@ export const RemoveCommand = new Command("remove")
 
         let requestedIds = [...selectedComponents];
         if (requestedIds.length === 0) {
+            if (flags.yes || !process.stdin.isTTY) {
+                p.log.error("Specify component names to remove in non-interactive mode.");
+                process.exit(1);
+            }
             const selectable = installedFiles.filter((f) => !moduleFileStems.has(f.id));
             if (selectable.length === 0) {
                 p.log.info("No removable components found.");

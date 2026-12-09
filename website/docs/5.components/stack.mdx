@@ -1,0 +1,74 @@
+---
+title: Stack
+description: Stack, HStack, and VStack arrange elements vertically or horizontally with consistent spacing and optional separators.
+isServerComponent: true
+source: /components/stack/index.tsx
+themeSource: /components/stack/stack.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add stack
+```
+
+## Usage
+
+Use `Stack` (or `VStack` / `HStack` shortcuts) to arrange children along a single axis with consistent `gap` and optional `separator`.
+
+<Wrapper>
+	<VStack align="start" gap={3} w="full">
+		<Box bg="bg.subtle" border="1px solid" borderColor="border" p={3} rounded="l2" w="full">
+			First item
+		</Box>
+		<Box bg="bg.subtle" border="1px solid" borderColor="border" p={3} rounded="l2" w="full">
+			Second item
+		</Box>
+	</VStack>
+</Wrapper>
+
+```tsx
+import { Box, VStack } from "@/ui";
+
+export function Example() {
+	return (
+		<VStack align="start" gap={3} w="full">
+			<Box bg="bg.subtle" p={3} rounded="l2" w="full">First item</Box>
+			<Box bg="bg.subtle" p={3} rounded="l2" w="full">Second item</Box>
+		</VStack>
+	);
+}
+```
+
+### Horizontal Stack (`HStack`)
+
+```tsx
+import { Button, HStack } from "@/ui";
+
+export function Actions() {
+	return (
+		<HStack gap={3}>
+			<Button variant="outline">Cancel</Button>
+			<Button variant="primary">Save</Button>
+		</HStack>
+	);
+}
+```
+
+### Separators
+
+Pass any React element to `separator` to insert dividers between items:
+
+```tsx
+import { Divider, HStack, Text } from "@/ui";
+
+export function BreadcrumbLine() {
+	return (
+		<HStack gap={3} separator={<Divider orientation="vertical" h="16px" />}>
+			<Text>Docs</Text>
+			<Text>Components</Text>
+			<Text>Stack</Text>
+		</HStack>
+	);
+}
+```

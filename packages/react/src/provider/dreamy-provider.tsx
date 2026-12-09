@@ -1,7 +1,7 @@
 "use client";
 
 import { setClientCookie, type SetClientCookieOptions } from "@/utils/cookie";
-import { useSafeLayoutEffect } from "@/components/descendant/utils";
+import { useSafeLayoutEffect } from "@/hooks/use-safe-layout-effect";
 import { useColorModeScript } from "@/provider/color-mode-script";
 import { objectToDeps } from "@/utils";
 import { nextTick } from "@/utils/ticks";

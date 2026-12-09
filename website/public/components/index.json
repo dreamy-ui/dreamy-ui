@@ -267,18 +267,6 @@
   },
   {
     "type": "component",
-    "id": "dialog",
-    "file": "dialog.tsx",
-    "component": "Dialog",
-    "npmDependencies": [],
-    "fileDependencies": [
-      "./modal"
-    ],
-    "hasRecipe": false,
-    "hasPattern": false
-  },
-  {
-    "type": "component",
     "id": "divider",
     "file": "divider.tsx",
     "component": "Divider",

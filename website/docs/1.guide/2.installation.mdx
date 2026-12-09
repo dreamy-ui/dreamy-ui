@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Set up Dreamy UI in minutes with the automated CLI or configure your project manually.
+description: Set up Dreamy UI in minutes with an AI prompt, the automated CLI, or manual Panda CSS v2 configuration.
 ---
 
 ## Quick Start (Recommended)
@@ -8,18 +8,29 @@ description: Set up Dreamy UI in minutes with the automated CLI or configure you
 Run the automated CLI inside an existing React project (Next.js, React Router v7, TanStack Start, Vite, or custom):
 
 ```bash
-npx @dreamy-ui/cli init
+bunx @dreamy-ui/cli init
 ```
 
-Pass `--yes` (`-y`) to accept all recommended defaults without prompts:
+Pass `--yes` (`-y`) for non-interactive setup, or include `--mcp` and `--skills` for AI coding assistants:
 
 ```bash
-npx @dreamy-ui/cli init --yes
+bunx @dreamy-ui/cli init --yes --mcp --skills
 ```
 
 <Callout status="tip" title="What dreamy init sets up">
-	The CLI detects your framework, installs `@dreamy-ui/react`, `@dreamy-ui/panda-preset`, `motion`, and Panda CSS, writes `dreamy.json` and `panda.config.ts`, configures PostCSS/Vite and CSS `@layer` rules, wires `DreamyProvider` with SSR color mode, adds starter components (`button`, `flex`, `text`, `heading`), and runs `panda codegen`.
+	The CLI detects your framework, installs `@dreamy-ui/react`, `@dreamy-ui/panda-preset`, `motion`, and Panda CSS v2 (`@pandacss/vite` for Vite/React Router/TanStack or `@pandacss/postcss` for Next.js), ensures ESM `"type": "module"`, writes `dreamy.json` and `panda.config.ts` with `createDreamyPresets()` and `importMap`, configures CSS `@layer` rules, wires `DreamyProvider` with SSR color mode, adds starter components (`button`, `flex`, `text`, `heading`), and runs `panda codegen`.
 </Callout>
+
+## Install via Prompt (AI Assistants)
+
+Let your coding agent (Cursor, Claude Code, Codex, Windsurf, Antigravity, VS Code Copilot) install and verify Dreamy UI automatically in one step. Paste this prompt or point your agent to [`https://dreamy-ui.com/install-prompt.txt`](https://dreamy-ui.com/install-prompt.txt):
+
+```text title="Prompt for your AI assistant"
+Install Dreamy UI in this project using the non-interactive CLI:
+1. Run `bunx @dreamy-ui/cli init --yes --mcp --skills --json` (add `--client cursor,claude` or `--force` if needed).
+2. Run `bunx @dreamy-ui/cli doctor --json` and fix any reported warnings/failures.
+3. Read the installed `dreamy-ui`, `dreamy-ui-frontend`, and `dreamy-ui-theming` skills and use the Dreamy UI MCP (`list_components`, `get_component`) before writing UI.
+```
 
 ## Framework Guides
 
@@ -28,25 +39,25 @@ Follow a tailored setup guide for your framework:
 <DocCardGrid columns={2}>
 	<DocCard
 		title="Next.js"
-		description="App Router setup with PostCSS, styled-system aliases, and cookie-based SSR color mode."
+		description="App Router setup with @pandacss/postcss, styled-system aliases, and cookie-based SSR color mode."
 		href="/docs/frameworks/next.js"
 		scheme="primary"
 	/>
 	<DocCard
 		title="React Router v7"
-		description="Framework mode setup with Vite PostCSS plugin and loader-driven SSR color mode."
+		description="Framework mode setup with @pandacss/vite plugin and loader-driven SSR color mode."
 		href="/docs/frameworks/react-router"
 		scheme="info"
 	/>
 	<DocCard
 		title="TanStack Start"
-		description="Vite setup with server-function color mode and __root.tsx head stylesheet links."
+		description="Setup with @pandacss/vite, server-function color mode, and __root.tsx head stylesheet links."
 		href="/docs/frameworks/tanstack"
 		scheme="success"
 	/>
 	<DocCard
 		title="Vite"
-		description="Lightweight client-side SPA setup with Panda CSS PostCSS and DreamyProvider."
+		description="Lightweight client-side SPA setup with @pandacss/vite and DreamyProvider."
 		href="/docs/frameworks/vite"
 		scheme="warning"
 	/>
@@ -54,15 +65,15 @@ Follow a tailored setup guide for your framework:
 
 ## Manual Installation
 
-If you prefer configuring each file yourself, follow these steps:
+If you prefer configuring each file yourself, follow these steps (requires Node.js 22+ or Bun and `"type": "module"` in `package.json` for Panda CSS v2):
 
 <Steps>
 	<Step title="Install dependencies">
-		Install Panda CSS dev dependencies and Dreamy UI runtime packages:
+		Install Panda CSS v2 dev dependencies (`@pandacss/vite` for Vite/React Router/TanStack, or `@pandacss/postcss` for Next.js) and Dreamy UI runtime packages:
 
 		```bash
-		pnpm add -D @pandacss/dev @pandacss/postcss @dreamy-ui/cli
-		pnpm add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		bun add -d @pandacss/dev @pandacss/vite @dreamy-ui/cli
+		bun add @dreamy-ui/react @dreamy-ui/panda-preset motion
 		```
 	</Step>
 
@@ -70,12 +81,12 @@ If you prefer configuring each file yourself, follow these steps:
 		Add at least one component first so `./components/patterns` and `./components/recipes` barrel files exist before Panda runs:
 
 		```bash
-		npx @dreamy-ui/cli add button flex text heading
+		bunx @dreamy-ui/cli add button flex text heading
 		```
 	</Step>
 
 	<Step title="Configure panda.config.ts">
-		Use `createDreamyPresets()` (required for Panda CSS v2) and `splitThemeRecipes()` to register recipes and slot recipes:
+		Use `createDreamyPresets()` (required for Panda CSS v2), `splitThemeRecipes()`, and `importMap` so Panda extracts style props from `@/ui`:
 
 		```ts title="panda.config.ts"
 		import { createDreamyPresets, dreamyPlugin, splitThemeRecipes } from "@dreamy-ui/panda-preset";
@@ -90,6 +101,12 @@ If you prefer configuring each file yourself, follow these steps:
 			jsxFramework: "react",
 			jsxStyleProps: "all",
 			jsxFactory: "dreamy",
+			importMap: {
+				css: ["styled-system/css"],
+				recipes: ["styled-system/recipes"],
+				patterns: ["styled-system/patterns"],
+				jsx: ["styled-system/jsx", "@/ui"]
+			},
 			include: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
 			presets: createDreamyPresets(),
 			plugins: [dreamyPlugin()],
@@ -113,10 +130,11 @@ If you prefer configuring each file yourself, follow these steps:
 		@layer reset, base, tokens, recipes, utilities;
 		```
 
-		Add `panda codegen` to `package.json` so `styled-system` stays fresh after installs:
+		Add `"type": "module"` and `panda codegen` to `package.json`:
 
 		```json title="package.json"
 		{
+			"type": "module",
 			"scripts": {
 				"prepare": "panda codegen"
 			}
@@ -125,13 +143,14 @@ If you prefer configuring each file yourself, follow these steps:
 	</Step>
 
 	<Step title="Configure TypeScript paths">
-		Include `styled-system/**/*` and add the `@/ui` alias in `tsconfig.json` (Next.js projects should also map `"styled-system/*": ["./styled-system/*"]`):
+		Include `styled-system/**/*` and add the `@/ui` and `styled-system/*` aliases in `tsconfig.json`:
 
 		```json title="tsconfig.json"
 		{
 			"compilerOptions": {
 				"paths": {
-					"@/ui": ["./components/ui"]
+					"@/ui": ["./components/ui/index"],
+					"styled-system/*": ["./styled-system/*"]
 				}
 			},
 			"include": ["**/*.ts", "**/*.tsx", "styled-system/**/*"]
@@ -143,7 +162,7 @@ If you prefer configuring each file yourself, follow these steps:
 		Wrap your application root with `DreamyProvider` (see the [framework guides](/docs/frameworks/next.js) for SSR color-mode wiring), then generate `styled-system`:
 
 		```bash
-		npx panda codegen
+		bunx panda codegen
 		```
 
 		Import components directly from `@/ui`:
@@ -160,7 +179,7 @@ If you prefer configuring each file yourself, follow these steps:
 
 ## Project Configuration (`dreamy.json`)
 
-Running `init` generates a `dreamy.json` file that tells the CLI where to write components, recipes, patterns, and aliases:
+Running `init` generates a `dreamy.json` file that tells the CLI (and `@dreamy-ui/mcp`) where to read and write components, recipes, patterns, and aliases:
 
 ```json title="dreamy.json"
 {

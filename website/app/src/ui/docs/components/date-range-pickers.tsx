@@ -1,12 +1,12 @@
 "use client";
 
-import { Button, DateRangePicker, type DreamyDateRange, Field, HStack, Text, VStack } from "@/ui";
+import { Button, DateRangePicker, Field, HStack, Text, VStack } from "@/ui";
 import { useState } from "react";
 import { LuX } from "react-icons/lu";
 import { DemoLog, useDemoLog } from "./demo-log";
 
 export function ControlledDateRangePicker() {
-    const [range, setRange] = useState<DreamyDateRange | null>({
+    const [range, setRange] = useState<DateRangePicker.DreamyDateRange | null>({
         start: new Date(2026, 9, 12),
         end: new Date(2026, 9, 16)
     });
@@ -151,7 +151,7 @@ export function DateRangePickerWithFooter() {
 }
 
 export function DateRangePickerDismissible() {
-    const [value, setValue] = useState<DreamyDateRange | null>(null);
+    const [value, setValue] = useState<DateRangePicker.DreamyDateRange | null>(null);
     const [asking, setAsking] = useState(false);
 
     return (

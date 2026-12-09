@@ -1,4 +1,4 @@
-import { DateRangePicker, type DreamyDateRange, Field, HStack, Text, VStack } from "@/ui";
+import { DateRangePicker, Field, HStack, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -100,7 +100,7 @@ export function WithFooter() {
 }
 
 export function Controlled() {
-    const [range, setRange] = useState<DreamyDateRange | null>({
+    const [range, setRange] = useState<DateRangePicker.DreamyDateRange | null>({
         start: new Date(2026, 9, 12),
         end: new Date(2026, 9, 16)
     });

@@ -48,7 +48,8 @@ css: ['styled-system/css'],
                 light: "#3B82F6",
                 dark: "#74a6f8"
             },
-            secondaryColor: "#fd8ebc",
+            // secondaryColor: "#fd8ebc",
+            secondaryColor: "#908efd",
             rounded: "lg"
         }),
     patterns: {

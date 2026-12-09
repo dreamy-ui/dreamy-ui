@@ -1,12 +1,9 @@
-import { Flex } from "@/ui";
-import { Icon } from "@/ui";
-import { IconButton } from "@/ui";
-import { Image } from "@/ui";
-import { Text } from "@/ui";
+import { Flex, Icon, IconButton, Text } from "@/ui";
 import { TRANSITION_EASINGS, useColorMode } from "@dreamy-ui/react";
 import { AnimatePresence, m } from "motion/react";
 import { BsArrowRight } from "react-icons/bs";
 import { Link } from "../Link";
+import { DreamLogoMark } from "../Logo";
 
 interface Props {
     isOpen: boolean;
@@ -83,10 +80,9 @@ export default function MobileMenu({ isOpen, setIsOpen }: Props) {
                         justifyContent={"space-between"}
                         w="100%"
                     >
-                        <Image
-                            alt="Dream Logo"
+                        <DreamLogoMark
                             h={"5"}
-                            src={"/dream.svg"}
+                            w={"auto"}
                         />
 
                         <IconButton

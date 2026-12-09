@@ -70,11 +70,11 @@ export type TransitionProperties = {
 export type WithTransitionConfig<P extends object> = Omit<P, "transition"> &
     TransitionProperties & {
         /**
-         * If `true`, the element will unmount when `in={false}` and animation is done
+         * If `true`, the element will unmount when `open={false}` and animation is done
          */
         unmountOnExit?: boolean;
         /**
          * Show the component; triggers when enter or exit states
          */
-        isOpen?: boolean;
+        open?: boolean;
     };

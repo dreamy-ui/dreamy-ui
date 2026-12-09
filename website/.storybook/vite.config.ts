@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
     return {
         css: {
             postcss: {
-                plugins: [pandacss({ configPath: "./panda.config.ts" })]
+                plugins: [pandacss({ configPath: "./panda.config.ts" }) as never]
             }
         },
         resolve: {

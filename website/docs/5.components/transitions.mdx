@@ -2,13 +2,13 @@
 title: Transitions
 description: Transitions allow for easy way to animate stuff.
 isServerComponent: false
-source: /packages/react/src/components/transitions/transitions.tsx
+source: /components/transitions/index.tsx
 ---
 
 ## Installation
 
 ```bash
-pnpm dreamy add transitions
+bunx @dreamy-ui/cli add transitions
 ```
 
 ## Collapse
@@ -33,7 +33,7 @@ export function Collapsed() {
             </Button>
             <Collapse
                 w={"full"}
-                isOpen={isOpen}
+                open={isOpen}
             >
                 <Box
                     bg={"fg"}
@@ -72,7 +72,7 @@ export function Scaled() {
             </Button>
             <Scale
                 w={"full"}
-                isOpen={isOpen}
+                open={isOpen}
             >
                 <Box
                     bg={"fg"}
@@ -106,7 +106,7 @@ export function TextCollapsed() {
             <Collapse
                 animateOpacity={false}
                 endingHeight="auto"
-                isOpen={isOpen}
+                open={isOpen}
                 startingHeight="4.5em"
                 w="full"
             >
@@ -159,7 +159,7 @@ export function Collapsed() {
             </Button>
             <Collapse
                 w={"full"}
-                isOpen={isOpen}
+                open={isOpen}
                 startingHeight={10} 
                 endingHeight={80}
             >
@@ -200,7 +200,7 @@ export function Collapsed() {
             </Button>
             <Collapse
                 w={"full"}
-                isOpen={isOpen}
+                open={isOpen}
                 animateOpacity={false}
             >
                 <Box
@@ -240,7 +240,7 @@ export function Collapsed() {
             </Button>
             <Collapse
                 w={"full"}
-                isOpen={isOpen}
+                open={isOpen}
                 unmountOnExit
             >
                 <Box
@@ -280,7 +280,7 @@ export function Scaled() {
             </Button>
             <Scale
                 w={"full"}
-                isOpen={isOpen}
+                open={isOpen}
                 initialScale={0}
             >
                 <Box

@@ -78,8 +78,12 @@ export function buildInstallCommand(
     return commandMap[agent].add(packages, devFlag);
 }
 
-export function buildCodegenCommand(agent: PackageManagerName): string {
-    return commandMap[agent].codegen;
+export function buildCodegenCommand(
+    agent: PackageManagerName,
+    options: { clean?: boolean } = {}
+): string {
+    const base = commandMap[agent].codegen;
+    return options.clean ? `${base} --clean` : base;
 }
 
 export interface InstallCommandOptions {
@@ -115,10 +119,13 @@ export async function installCommand(
     }
 }
 
-export async function pandaCodegenCommand(cwd?: string): Promise<void> {
+export async function pandaCodegenCommand(
+    cwd?: string,
+    options: { clean?: boolean } = {}
+): Promise<void> {
     const detected = await detect({ cwd });
     const agent = normalizePackageManager(detected?.agent);
-    const cmd = buildCodegenCommand(agent);
+    const cmd = buildCodegenCommand(agent, options);
 
     try {
         await execAsync(cmd, { cwd, encoding: "utf-8" });

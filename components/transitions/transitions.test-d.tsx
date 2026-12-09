@@ -3,19 +3,19 @@ import type { CollapseProps, ScaleProps } from "./index";
 
 type ExpectTrue<T extends true> = T;
 
-assertType<boolean | undefined>({} as CollapseProps["isOpen"]);
+assertType<boolean | undefined>({} as CollapseProps["open"]);
 assertType<boolean | undefined>({} as CollapseProps["unmountOnExit"]);
 assertType<boolean | undefined>({} as CollapseProps["animateOpacity"]);
 assertType<number | string | undefined>({} as CollapseProps["startingHeight"]);
 assertType<number | string | undefined>({} as CollapseProps["endingHeight"]);
 
-assertType<boolean | undefined>({} as ScaleProps["isOpen"]);
+assertType<boolean | undefined>({} as ScaleProps["open"]);
 assertType<boolean | undefined>({} as ScaleProps["unmountOnExit"]);
 assertType<boolean | undefined>({} as ScaleProps["reverse"]);
 assertType<number | undefined>({} as ScaleProps["initialScale"]);
 
 type _CollapseHasOpenProps = ExpectTrue<
-    "isOpen" extends keyof CollapseProps
+    "open" extends keyof CollapseProps
         ? "unmountOnExit" extends keyof CollapseProps
             ? true
             : false
@@ -33,7 +33,7 @@ type _CollapseHasMotionProps = ExpectTrue<
 >;
 
 type _ScaleHasOpenProps = ExpectTrue<
-    "isOpen" extends keyof ScaleProps
+    "open" extends keyof ScaleProps
         ? "unmountOnExit" extends keyof ScaleProps
             ? "initialScale" extends keyof ScaleProps
                 ? true
@@ -58,7 +58,7 @@ const _styleProps: _HasStyleProps = true;
 void (_collapseOpen && _collapseMotion && _scaleOpen && _styleProps);
 
 assertType<CollapseProps>({
-    isOpen: true,
+    open: true,
     unmountOnExit: true,
     animateOpacity: false,
     startingHeight: 0,
@@ -69,7 +69,7 @@ assertType<CollapseProps>({
 });
 
 assertType<ScaleProps>({
-    isOpen: false,
+    open: false,
     unmountOnExit: true,
     reverse: true,
     initialScale: 0.95,

@@ -1,6 +1,7 @@
 import { getColorSchemes } from "@dreamy-ui/panda-preset";
 import { defineSlotRecipe } from "@pandacss/dev";
-import type { SystemStyleObject } from "@pandacss/types";
+
+type ColorSchemeStyle = ReturnType<NonNullable<Parameters<typeof getColorSchemes>[1]>>;
 
 export const autocomplete = defineSlotRecipe({
     className: "autocomplete",
@@ -527,7 +528,7 @@ export const autocomplete = defineSlotRecipe({
                                 : scheme === "none"
                                   ? "colors.bg"
                                   : "color-mix(in srgb, white 87%, transparent)"
-                } as SystemStyleObject;
+                } as ColorSchemeStyle;
             },
             "content"
         )

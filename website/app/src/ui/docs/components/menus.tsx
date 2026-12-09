@@ -212,7 +212,7 @@ export function IconsAndShortcutsMenu() {
         <VStack align="flex-start" gap={3} w="full">
             <Menu.Root
                 onAction={(value, details) =>
-                    log(`action="${value}" (${details.reason})`)
+                    log(`action="${value}" (${details.event?.type ?? "shortcut"})`)
                 }
             >
                 <Menu.Trigger render={<Button size="sm" variant="outline" />}>
@@ -451,8 +451,8 @@ export function DisabledItemsMenu() {
                 <Menu.Item disabled value="rename-disabled">
                     Rename (disabled, skipped)
                 </Menu.Item>
-                <Menu.Item disabled disabledFocusable value="publish-locked">
-                    Publish (disabledFocusable)
+                <Menu.Item disabled value="publish-locked">
+                    Publish (disabled)
                 </Menu.Item>
                 <Menu.Separator />
                 <Menu.Item destructive value="archive">
@@ -477,7 +477,7 @@ export function AsyncPendingMenu() {
                 </Menu.Trigger>
                 <Menu.Content>
                     <Menu.Item
-                        onAction={async () => {
+                        onSelect={async () => {
                             log("Exporting CSV...");
                             await new Promise((resolve) => setTimeout(resolve, 900));
                             log("CSV export ready");
@@ -492,7 +492,7 @@ export function AsyncPendingMenu() {
                         )}
                     </Menu.Item>
                     <Menu.Item
-                        onAction={() => log("Copied share URL")}
+                        onSelect={() => log("Copied share URL")}
                         value="copy"
                     >
                         Copy share URL
@@ -560,8 +560,8 @@ export function SharedControllerMenu() {
             <Menu.Root
                 controller={controller}
                 onAction={(value, details) => {
-                    const current = controller.state().payload;
-                    log(`${value} on ${current?.name ?? "unknown"} (${details.reason})`);
+                    const current = controller.getPayload();
+                    log(`${value} on ${current?.name ?? "unknown"} (${details.event?.type ?? "shortcut"})`);
                 }}
             >
                 <Menu.Content<FileRowPayload>>

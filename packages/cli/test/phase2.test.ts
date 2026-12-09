@@ -5,9 +5,19 @@ import { join } from "node:path";
 import { loadDreamyConfig, writeDreamyConfig } from "../src/utils/config";
 import { type ConflictPromptChoice, createConflictResolver } from "../src/utils/conflict";
 import { compareContent, generateDiff, transformRegistryContent } from "../src/utils/diff";
-import { createCustomFrameworkConfig, detectFramework } from "../src/utils/init/framework";
-import { buildPandaConfigContent } from "../src/utils/init/panda";
+import {
+    createCustomFrameworkConfig,
+    createFrameworkConfigForType,
+    detectFramework
+} from "../src/utils/init/framework";
+import {
+    buildPandaConfigContent,
+    ensurePlaceholderBarrels,
+    updateViteConfig
+} from "../src/utils/init/panda";
 import { patchTsConfigContent } from "../src/utils/init/tsconfig";
+import { detectExistingMcpClients } from "../src/utils/mcp-clients";
+import { parseMcpClients } from "../src/commands/add-mcp";
 
 const tempDirs: string[] = [];
 
@@ -108,7 +118,7 @@ describe("buildPandaConfigContent", () => {
         expect(content).toContain('jsx: ["@/styled-system/jsx", "~/ui"]');
     });
 
-    test("does not duplicate include glob when components live inside includePattern", async () => {
+    test("always emits importMap with ui alias and avoids duplicate include globs", async () => {
         const root = createTempDir();
         await writeDreamyConfig(root, {
             tsx: true,
@@ -124,7 +134,9 @@ describe("buildPandaConfigContent", () => {
 
         expect(content).toContain('"./src/**/*.{js,jsx,ts,tsx}"');
         expect(content).not.toContain('"./src/components/ui/**/*.{js,jsx,ts,tsx}"');
-        expect(content).not.toContain("importMap:");
+        expect(content).toContain("importMap:");
+        expect(content).toContain('jsx: ["styled-system/jsx", "@/ui"]');
+        expect(content).not.toContain('outExtension: "js"');
     });
 });
 
@@ -258,5 +270,70 @@ describe("createConflictResolver", () => {
             await resolver.resolve({ filePath: f3, label: "c.tsx", incomingContent: "new 3\n" })
         ).toBe("write");
         expect(promptCalls).toBe(3);
+    });
+});
+
+describe("Panda v2 vite config, barrels, and AI helpers", () => {
+    test("updateViteConfig replaces tailwindcss with @pandacss/vite", async () => {
+        const root = createTempDir();
+        writeFileSync(
+            join(root, "vite.config.ts"),
+            `import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+    plugins: [tailwindcss(), react()]
+});
+`,
+            "utf-8"
+        );
+
+        const fw = createFrameworkConfigForType(root, "vite", true);
+        const ok = await updateViteConfig(root, fw, { skipConfirm: true, silent: true });
+        expect(ok).toBe(true);
+
+        const updated = await Bun.file(join(root, "vite.config.ts")).text();
+        expect(updated).toContain('import pandacss from "@pandacss/vite";');
+        expect(updated).toContain("pandacss()");
+        expect(updated).not.toContain("@tailwindcss/vite");
+        expect(updated).not.toContain("tailwindcss()");
+    });
+
+    test("ensurePlaceholderBarrels creates valid empty barrels when components are skipped", async () => {
+        const root = createTempDir();
+        await writeDreamyConfig(root, {
+            tsx: true,
+            paths: {
+                components: "src/components/ui",
+                recipes: "src/components/recipes",
+                patterns: "src/components/patterns"
+            }
+        });
+        const config = await loadDreamyConfig({ cwd: root });
+        await ensurePlaceholderBarrels(config);
+
+        expect(await Bun.file(join(root, "src/components/recipes/index.ts")).text()).toBe(
+            "export const recipes = {};\n"
+        );
+        expect(await Bun.file(join(root, "src/components/patterns/index.ts")).text()).toBe(
+            "export const patterns = {};\n"
+        );
+        expect(await Bun.file(join(root, "src/components/ui/index.ts")).text()).toBe(
+            "export {};\n"
+        );
+    });
+
+    test("detectExistingMcpClients and parseMcpClients support non-interactive setup", () => {
+        const root = createTempDir();
+        mkdirSync(join(root, ".cursor"));
+        mkdirSync(join(root, ".vscode"));
+        expect(detectExistingMcpClients(root)).toEqual(["cursor", "vscode"]);
+
+        const emptyRoot = createTempDir();
+        expect(detectExistingMcpClients(emptyRoot)).toEqual(["claude", "cursor"]);
+
+        expect(parseMcpClients("all")).toEqual(["claude", "cursor", "vscode", "windsurf", "codex"]);
+        expect(parseMcpClients("cursor,claude")).toEqual(["cursor", "claude"]);
     });
 });
