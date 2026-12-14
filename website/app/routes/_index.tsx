@@ -20,9 +20,9 @@ export const meta: Route.MetaFunction = ({ matches }) => {
     return buildSeoMeta({
         title: "Dreamy UI - AI-First React Component Library",
         description:
-            "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS, with native MCP, Skills, and llms.txt support.",
+            "Build performant, accessible React interfaces for humans and AI agents. Powered by Panda CSS, UI SDK, and Motion with native MCP, Skills, and llms.txt support.",
         twitterDescription:
-            "Build performant, accessible React interfaces for humans and AI agents. Zero-runtime CSS powered by Panda CSS.",
+            "Build performant, accessible React interfaces for humans and AI agents. Powered by Panda CSS, UI SDK, and Motion.",
         ogImagePath: "/og-image",
         ogImageAlt: "Dreamy UI - AI-First React Component Library",
         pathname: "/",

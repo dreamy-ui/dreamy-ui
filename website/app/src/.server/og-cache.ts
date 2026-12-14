@@ -1,7 +1,7 @@
 import { cachified } from "./cache";
 import { env } from "./env";
 
-const OG_CACHE_VERSION = "v5";
+const OG_CACHE_VERSION = "v10";
 
 export async function getCachedOgImageResponse(
     cacheKey: string,
@@ -20,6 +20,7 @@ export async function getCachedOgImageResponse(
     return new Response(new Uint8Array(pngBuffer), {
         headers: {
             "Content-Type": "image/png",
+            "Content-Length": String(pngBuffer.byteLength),
             "Cache-Control":
                 env.NODE_ENV === "production"
                     ? "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800"

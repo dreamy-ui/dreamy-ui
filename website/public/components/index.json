@@ -228,7 +228,8 @@
       "./icon",
       "./icon-button",
       "./input",
-      "./popover",
+      "./motion",
+      "./map-positioning",
       "./date-adapters",
       "./date-picker-ui-context",
       "./ui-sdk-calendar"
@@ -246,8 +247,7 @@
     "component": "DateRangePicker",
     "npmDependencies": [
       "@ui-sdk/core",
-      "@ui-sdk/react",
-      "dayjs"
+      "@ui-sdk/react"
     ],
     "fileDependencies": [
       "./box",
@@ -256,8 +256,10 @@
       "./date-picker-ui-context",
       "./ui-sdk-calendar",
       "./flex",
-      "./input",
-      "./popover"
+      "./icon",
+      "./icon-button",
+      "./motion",
+      "./map-positioning"
     ],
     "hasRecipe": true,
     "hasPattern": false,
@@ -518,7 +520,9 @@
     "id": "link",
     "file": "link.tsx",
     "component": "Link",
-    "npmDependencies": [],
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
     "fileDependencies": [],
     "hasRecipe": false,
     "hasPattern": true,
@@ -884,7 +888,9 @@
     "npmDependencies": [
       "@ui-sdk/react"
     ],
-    "fileDependencies": [],
+    "fileDependencies": [
+      "./spinner"
+    ],
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
@@ -971,9 +977,7 @@
       "@ui-sdk/core",
       "@ui-sdk/react"
     ],
-    "fileDependencies": [
-      "./popover"
-    ],
+    "fileDependencies": [],
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
@@ -1012,8 +1016,11 @@
     "fileDependencies": [
       "./toast"
     ],
-    "hasRecipe": false,
-    "hasPattern": false
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "toast"
+    ]
   },
   {
     "type": "component",
@@ -1103,7 +1110,6 @@
     "file": "date-picker-ui-context.tsx",
     "component": "DatePickerUiContext",
     "npmDependencies": [
-      "@ui-sdk/core",
       "@ui-sdk/react"
     ],
     "fileDependencies": [],

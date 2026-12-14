@@ -253,7 +253,7 @@ export function DialogFormModal() {
             >
                 <Modal.Trigger render={<Button variant="primary" />}>New Article</Modal.Trigger>
                 <Modal.Overlay />
-                <Modal.Content>
+                <Modal.Content initialFocus="#dialog-article-title">
                     <Modal.Header>New article</Modal.Header>
                     <Modal.CloseButton />
                     <Modal.Body>
@@ -266,6 +266,7 @@ export function DialogFormModal() {
                                 <Field.Label>Title</Field.Label>
                                 <Input
                                     defaultValue="Shipping updates for spring"
+                                    id="dialog-article-title"
                                     required
                                 />
                             </Field.Root>
@@ -403,6 +404,7 @@ export function ShortcutModal() {
                                 <Field.Root required>
                                     <Field.Label>Name</Field.Label>
                                     <Input
+                                        data-autofocus=""
                                         name="name"
                                         placeholder="Kofi Mensah"
                                         required

@@ -1,26 +1,58 @@
-import { defineParts } from "@dreamy-ui/panda-preset";
-import { defineRecipe } from "@pandacss/dev";
+import { defineSlotRecipe } from "@pandacss/dev";
 
-const parts = defineParts({
-    root: { selector: "&" },
-    icon: { selector: "& [data-part='icon']" },
-    title: { selector: "& [data-part='title']" },
-    description: { selector: "& [data-part='description']" },
-    container: { selector: "& [data-part='container']" },
-    action: { selector: "& [data-part='action']" },
-    cancel: { selector: "& [data-part='cancel']" },
-    close: { selector: "& [data-part='close']" }
-});
-
-export { parts as toastParts };
-
-export const toast = defineRecipe({
+export const toast = defineSlotRecipe({
     className: "toast",
     description:
-        "A transient toast notification with icon, title, description, and close button for brief feedback. Default styling uses panel background with blur, border, and shadow; status drives icon color — no recipe variant keys beyond size.",
+        "A transient toast notification and fixed region stack with icon, title, description, action, cancel, and close button for brief feedback.",
     staticCss: ["*"],
-    jsx: ["Toast"],
-    base: parts({
+    slots: [
+        "region",
+        "root",
+        "container",
+        "title",
+        "description",
+        "icon",
+        "action",
+        "cancel",
+        "close"
+    ],
+    jsx: ["Toast", "ToastProvider", "ToastRegion"],
+    base: {
+        region: {
+            position: "fixed",
+            zIndex: "toast",
+            pointerEvents: "none",
+            padding: "4",
+            width: "min(380px, calc(100vw - 2rem))",
+            height: "var(--toast-front-height, auto)",
+            "&[data-expanded]": {
+                height: "calc(var(--toast-stack-height, 0px) + max(0, var(--toast-count, 1) - 1) * 12px)"
+            },
+            "&[data-side='top']": {
+                top: 0
+            },
+            "&[data-side='bottom']": {
+                bottom: 0
+            },
+            "&[data-align='start']": {
+                left: 0
+            },
+            "&[data-align='end']": {
+                right: 0
+            },
+            "&[data-align='center']": {
+                left: "50%",
+                transform: "translateX(-50%)"
+            },
+            "& [data-slot='toast-list']": {
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                listStyle: "none",
+                margin: 0,
+                padding: 0
+            }
+        },
         root: {
             "--y": "calc(var(--toast-index, 0) * -12px)",
             position: "absolute",
@@ -100,37 +132,37 @@ export const toast = defineRecipe({
             alignItems: "center",
             gap: 2,
             margin: 0,
-            "[data-closable]&": {
+            "[data-closable] &": {
                 mr: 4
             }
         },
         description: {
-            ml: 7,
-            margin: 0
+            margin: 0,
+            ml: 7
         },
         icon: {
             width: "5",
             height: "5",
             flexShrink: 0,
-            "[data-status='success']&, [data-type='success']&": {
+            "[data-status='success'] &, [data-type='success'] &": {
                 color: "{colors.success}",
                 fill: "{colors.success}",
                 stroke: "{colors.success}"
             },
-            "[data-status='warning']&, [data-type='warning']&": {
+            "[data-status='warning'] &, [data-type='warning'] &": {
                 color: "{colors.warning}",
                 fill: "{colors.warning}"
             },
-            "[data-status='error']&, [data-type='error']&": {
+            "[data-status='error'] &, [data-type='error'] &": {
                 color: "{colors.error}",
                 fill: "{colors.error}"
             },
-            "[data-status='info']&, [data-type='info']&": {
+            "[data-status='info'] &, [data-type='info'] &": {
                 color: "{colors.info}",
                 fill: "{colors.info}",
                 stroke: "{colors.info}"
             },
-            "[data-status='loading']&, [data-type='loading']&": {
+            "[data-status='loading'] &, [data-type='loading'] &": {
                 color: "{colors.info}",
                 fill: "{colors.info}",
                 stroke: "{colors.info}"
@@ -141,5 +173,5 @@ export const toast = defineRecipe({
             top: 1,
             right: 1
         }
-    })
+    }
 });

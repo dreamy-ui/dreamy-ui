@@ -10,6 +10,24 @@ export function Base() {
     return (
         <DateRangePicker.Root>
             <DateRangePicker.Input />
+            <DateRangePicker.Hint />
+            <DateRangePicker.Content>
+                <DateRangePicker.Calendar />
+            </DateRangePicker.Content>
+        </DateRangePicker.Root>
+    );
+}
+
+export function Clearable() {
+    return (
+        <DateRangePicker.Root
+            clearable
+            defaultValue={{
+                start: new Date(2026, 9, 12),
+                end: new Date(2026, 9, 16)
+            }}
+        >
+            <DateRangePicker.Input />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
             </DateRangePicker.Content>
@@ -29,7 +47,7 @@ export function TwoMonths() {
             months={2}
             pageBy="page"
         >
-            <DateRangePicker.Input />
+            <DateRangePicker.Input clearable />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
             </DateRangePicker.Content>
@@ -80,6 +98,7 @@ export function RangeLimitsAndUnavailable() {
             unavailable={{ from: "2026-10-17", to: "2026-10-18" }}
         >
             <DateRangePicker.Input />
+            <DateRangePicker.Hint />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
             </DateRangePicker.Content>
@@ -90,7 +109,7 @@ export function RangeLimitsAndUnavailable() {
 export function WithFooter() {
     return (
         <DateRangePicker.Root showFooter>
-            <DateRangePicker.Input />
+            <DateRangePicker.Input clearable />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
                 <DateRangePicker.Footer />
@@ -119,7 +138,7 @@ export function Controlled() {
                 onValueChange={setRange}
                 value={range}
             >
-                <DateRangePicker.Input />
+                <DateRangePicker.Input clearable />
                 <DateRangePicker.Content>
                     <DateRangePicker.Calendar />
                 </DateRangePicker.Content>
@@ -136,12 +155,12 @@ export function WithField() {
                 endName="checkOut"
                 startName="checkIn"
             >
-                <DateRangePicker.Input />
+                <DateRangePicker.Input clearable />
                 <DateRangePicker.Content>
                     <DateRangePicker.Calendar />
                 </DateRangePicker.Content>
             </DateRangePicker.Root>
-            <Field.Hint>Select check-in and check-out dates</Field.Hint>
+            <Field.Hint>Type check-in and check-out dates or pick from the calendar</Field.Hint>
         </Field.Root>
     );
 }
@@ -152,12 +171,39 @@ export function Sizes() {
             alignItems="flex-start"
             gap={4}
         >
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
                 <DateRangePicker.Root
                     key={size}
                     size={size}
                 >
-                    <DateRangePicker.Input placeholder={`Size ${size}`} />
+                    <DateRangePicker.Input
+                        endPlaceholder="End"
+                        startPlaceholder={`Start (${size})`}
+                    />
+                    <DateRangePicker.Content>
+                        <DateRangePicker.Calendar />
+                    </DateRangePicker.Content>
+                </DateRangePicker.Root>
+            ))}
+        </VStack>
+    );
+}
+
+export function Variants() {
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={4}
+        >
+            {(["outline", "solid", "filledOutline"] as const).map((variant) => (
+                <DateRangePicker.Root
+                    key={variant}
+                    variant={variant}
+                >
+                    <DateRangePicker.Input
+                        endPlaceholder="End"
+                        startPlaceholder={variant}
+                    />
                     <DateRangePicker.Content>
                         <DateRangePicker.Calendar />
                     </DateRangePicker.Content>

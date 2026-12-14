@@ -3,7 +3,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const tabs = defineSlotRecipe({
     className: "tabs",
     description:
-        "A tabbed interface for switching between related content panels with an animated indicator. filled is a segmented control on a tinted rounded track; underline uses a bottom border with a primary indicator line; filled-simple highlights only the active tab with a soft background; fitted stretches tabs to equal width; orientation flips between horizontal and vertical layouts.",
+        "A tabbed interface for switching between related content panels with an animated indicator. filled is a segmented control on a tinted rounded track; underline uses a bottom border (left border when vertical) with a primary indicator line; filled-simple highlights only the active tab with a subtle tinted background; folder uses browser-style tabs with concave outward bottom corners seamlessly joined to the panel; fitted stretches tabs to equal width; orientation flips between horizontal and vertical layouts.",
     jsx: ["Tabs.Root", "Tabs.List", "Tabs.Tab", "Tabs.Panels", "Tabs.Panel"],
     slots: ["root", "tabList", "tab", "tabPanels", "tabPanel", "tabIndicator"],
     base: {
@@ -22,7 +22,7 @@ export const tabs = defineSlotRecipe({
                 display: "none"
             },
             overflowX: "clip",
-            overflowClipMargin: "10px",
+            overflowClipMargin: "12px",
             overflowY: "visible",
             position: "relative",
             isolation: "isolate"
@@ -34,12 +34,16 @@ export const tabs = defineSlotRecipe({
             justifyContent: "center",
             flexShrink: 0,
             whiteSpace: "nowrap",
+            overflow: "visible",
             gap: 1.5,
             minWidth: 20,
             borderRadius: "none",
             cursor: "pointer",
             fontWeight: "medium",
             WebkitTapHighlightColor: "transparent",
+            transitionProperty: "color, background-color, border-color, opacity",
+            transitionDuration: "normal",
+            transitionTimingFunction: "default",
             "&[data-disabled]": {
                 opacity: 0.4,
                 cursor: "not-allowed"
@@ -76,20 +80,30 @@ export const tabs = defineSlotRecipe({
                     width: "fit-content",
                     padding: 1,
                     borderRadius: "l3",
-                    backgroundColor: "{colors.alpha.100}"
+                    backgroundColor: "{colors.alpha.50}",
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: "{colors.border.muted}"
                 },
                 tab: {
                     zIndex: 1,
                     borderRadius: "l2",
-                    _selected: {
-                        zIndex: 0
+                    color: "{colors.fg.medium}",
+                    "&:hover:not([data-selected]):not([data-disabled])": {
+                        backgroundColor: "{colors.alpha.50}",
+                        color: "{colors.fg}"
                     },
-                    _hover: {
-                        backgroundColor: "alpha.50!"
+                    _selected: {
+                        zIndex: 0,
+                        color: "{colors.fg}"
                     }
                 },
                 tabIndicator: {
-                    backgroundColor: { _dark: "alpha.100", _light: "bg" },
+                    backgroundColor: { _light: "{colors.bg}", _dark: "{colors.bg.muted}" },
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: { _light: "{colors.border.muted}", _dark: "{colors.alpha.100}" },
+                    boxShadow: "xs",
                     borderRadius: "l2",
                     top: 0,
                     bottom: 0,
@@ -105,6 +119,7 @@ export const tabs = defineSlotRecipe({
                 },
                 tabIndicator: {
                     backgroundColor: "{colors.primary}",
+                    borderRadius: "full",
                     height: "2px",
                     top: "auto",
                     bottom: "-1px",
@@ -113,8 +128,8 @@ export const tabs = defineSlotRecipe({
                 tab: {
                     overflow: "visible",
                     color: "{colors.fg.medium}",
-                    _hover: {
-                        background: "transparent !important",
+                    "&:hover:not([data-disabled])": {
+                        background: "transparent",
                         color: "{colors.fg.max}"
                     },
                     _selected: {
@@ -126,19 +141,95 @@ export const tabs = defineSlotRecipe({
                 tab: {
                     zIndex: 1,
                     borderRadius: "l2",
+                    color: "{colors.fg.medium}",
+                    "&:hover:not([data-selected]):not([data-disabled])": {
+                        backgroundColor: "{colors.alpha.50}",
+                        color: "{colors.fg}"
+                    },
                     _selected: {
-                        zIndex: 0
+                        zIndex: 0,
+                        color: "{colors.fg}"
                     }
                 },
                 tabList: {
                     width: "fit-content"
                 },
                 tabIndicator: {
-                    backgroundColor: "{colors.alpha.100}",
+                    backgroundColor: "{colors.alpha.50}",
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: "{colors.border.muted}",
                     borderRadius: "l2",
                     top: 0,
                     bottom: 0,
                     zIndex: -1
+                }
+            },
+            folder: {
+                root: {
+                    "--folder-bg": {
+                        _light: "{colors.bg.subtle}",
+                        _dark: "{colors.bg.muted}"
+                    }
+                },
+                tabList: {
+                    width: "100%",
+                    paddingInline: 3,
+                    gap: 1,
+                    overflowClipMargin: "12px"
+                },
+                tab: {
+                    zIndex: 1,
+                    color: "{colors.fg.medium}",
+                    borderTopLeftRadius: "l2",
+                    borderTopRightRadius: "l2",
+                    borderBottomLeftRadius: "none",
+                    borderBottomRightRadius: "none",
+                    "&:hover:not([data-selected]):not([data-disabled])": {
+                        backgroundColor: "{colors.alpha.50}",
+                        color: "{colors.fg}"
+                    },
+                    _selected: {
+                        zIndex: 0,
+                        color: "{colors.fg}"
+                    }
+                },
+                tabIndicator: {
+                    backgroundColor: "var(--folder-bg)",
+                    borderTopLeftRadius: "l2",
+                    borderTopRightRadius: "l2",
+                    borderBottomLeftRadius: "none",
+                    borderBottomRightRadius: "none",
+                    top: 0,
+                    bottom: 0,
+                    zIndex: -1,
+                    _before: {
+                        content: '""',
+                        position: "absolute",
+                        bottom: 0,
+                        left: "-10px",
+                        width: "10px",
+                        height: "10px",
+                        pointerEvents: "none",
+                        backgroundImage:
+                            "radial-gradient(circle at 0 0, transparent 10px, var(--folder-bg) 10.5px)"
+                    },
+                    _after: {
+                        content: '""',
+                        position: "absolute",
+                        bottom: 0,
+                        right: "-10px",
+                        width: "10px",
+                        height: "10px",
+                        pointerEvents: "none",
+                        backgroundImage:
+                            "radial-gradient(circle at 100% 0, transparent 10px, var(--folder-bg) 10.5px)"
+                    }
+                },
+                tabPanels: {
+                    backgroundColor: "var(--folder-bg)",
+                    borderRadius: "l3",
+                    padding: 4
                 }
             }
         },
@@ -211,19 +302,117 @@ export const tabs = defineSlotRecipe({
                     width: "fit-content",
                     overflow: "visible",
                     borderBottomWidth: 0,
-                    borderRightWidth: "1px"
+                    borderLeftWidth: "1px",
+                    borderRightWidth: 0
                 },
                 tab: {
                     width: "100%",
                     justifyContent: "flex-start"
                 },
                 tabIndicator: {
-                    left: "auto",
+                    left: "-1px",
+                    right: "auto",
                     height: "100%",
-                    right: "-1px",
                     top: 0,
                     bottom: 0,
                     width: "2px"
+                }
+            }
+        },
+        {
+            orientation: "horizontal",
+            variant: "folder",
+            css: {
+                tabPanel: {
+                    paddingTop: 0
+                }
+            }
+        },
+        {
+            orientation: "vertical",
+            variant: "folder",
+            css: {
+                root: {
+                    width: "100%",
+                    gap: 0
+                },
+                tabList: {
+                    width: "fit-content",
+                    overflow: "visible",
+                    paddingInline: 0,
+                    paddingBlock: 3
+                },
+                tab: {
+                    width: "100%",
+                    justifyContent: "flex-start",
+                    borderTopLeftRadius: "l2",
+                    borderBottomLeftRadius: "l2",
+                    borderTopRightRadius: "none",
+                    borderBottomRightRadius: "none"
+                },
+                tabIndicator: {
+                    borderTopLeftRadius: "l2",
+                    borderBottomLeftRadius: "l2",
+                    borderTopRightRadius: "none",
+                    borderBottomRightRadius: "none",
+                    _before: {
+                        top: "-10px",
+                        bottom: "auto",
+                        right: 0,
+                        left: "auto",
+                        backgroundImage:
+                            "radial-gradient(circle at 0 0, transparent 10px, var(--folder-bg) 10.5px)"
+                    },
+                    _after: {
+                        bottom: "-10px",
+                        top: "auto",
+                        right: 0,
+                        left: "auto",
+                        backgroundImage:
+                            "radial-gradient(circle at 0 100%, transparent 10px, var(--folder-bg) 10.5px)"
+                    }
+                },
+                tabPanels: {
+                    flex: 1
+                },
+                tabPanel: {
+                    paddingLeft: 0
+                }
+            }
+        },
+        {
+            variant: "folder",
+            size: "sm",
+            css: {
+                tab: {
+                    paddingBlock: 1.5
+                },
+                tabPanels: {
+                    padding: 3
+                }
+            }
+        },
+        {
+            variant: "folder",
+            size: "md",
+            css: {
+                tab: {
+                    paddingBlock: 2
+                },
+                tabPanels: {
+                    padding: 4
+                }
+            }
+        },
+        {
+            variant: "folder",
+            size: "lg",
+            css: {
+                tab: {
+                    paddingBlock: 2.5
+                },
+                tabPanels: {
+                    padding: 5
                 }
             }
         },

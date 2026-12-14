@@ -4,7 +4,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const dateRangePicker = defineSlotRecipe({
     className: "date-range-picker",
     description:
-        "A date range picker with dual calendars, presets, and in-range highlighting for selecting start and end dates. Selected days use a solid primary fill, in-range days use primary/15, and today gets a primary border — only size affects spacing.",
+        "A date range picker with enterable start/end inputs, calendar trigger button, dual-month range calendar, presets, and footer actions. Variants match Input/Select (outline, solid, filledOutline) and sizes scale input height, font size, icon size, and calendar spacing.",
     slots: [
         "root",
         "trigger",
@@ -31,6 +31,12 @@ export const dateRangePicker = defineSlotRecipe({
         "Input",
         "PopoverContent",
         "Content",
+        "Header",
+        "Previous",
+        "Next",
+        "Heading",
+        "MonthSelect",
+        "YearSelect",
         "Calendar",
         "CalendarHeader",
         "CalendarTitle",
@@ -44,27 +50,317 @@ export const dateRangePicker = defineSlotRecipe({
         "CalendarCellButton",
         "RangePreset",
         "RangePresetButton",
+        "Preset",
+        "Clear",
+        "Hint",
         "Footer",
-        "FooterButton"
+        "FooterButton",
+        "CancelButton",
+        "ApplyButton",
+        "AIO"
     ]),
     base: {
         root: {
             display: "flex",
             flexDirection: "column",
-            gap: 2
+            gap: "1.5",
+            position: "relative",
+            width: "fit-content",
+            "&[data-size='xs']": {
+                "--drp-height": "{sizes.7}",
+                "--drp-padding-s": "{spacing.2}",
+                "--drp-padding-e": "{spacing.1}",
+                "--drp-font-size": "{fontSizes.xs}",
+                "--drp-icon-size": "{sizes.3.5}",
+                "--drp-btn-size": "{sizes.5}"
+            },
+            "&[data-size='sm']": {
+                "--drp-height": "{sizes.8}",
+                "--drp-padding-s": "{spacing.2.5}",
+                "--drp-padding-e": "{spacing.1}",
+                "--drp-font-size": "{fontSizes.sm}",
+                "--drp-icon-size": "{sizes.4}",
+                "--drp-btn-size": "{sizes.6}"
+            },
+            "&[data-size='md']": {
+                "--drp-height": "{sizes.9}",
+                "--drp-padding-s": "{spacing.3}",
+                "--drp-padding-e": "{spacing.1.5}",
+                "--drp-font-size": "{fontSizes.md}",
+                "--drp-icon-size": "{sizes.4}",
+                "--drp-btn-size": "{sizes.6}"
+            },
+            "&[data-size='lg']": {
+                "--drp-height": "{sizes.10}",
+                "--drp-padding-s": "{spacing.4}",
+                "--drp-padding-e": "{spacing.1.5}",
+                "--drp-font-size": "{fontSizes.lg}",
+                "--drp-icon-size": "{sizes.4.5}",
+                "--drp-btn-size": "{sizes.7}"
+            },
+            "&[data-size='xl']": {
+                "--drp-height": "{sizes.11}",
+                "--drp-padding-s": "{spacing.4}",
+                "--drp-padding-e": "{spacing.2}",
+                "--drp-font-size": "{fontSizes.lg}",
+                "--drp-icon-size": "{sizes.5}",
+                "--drp-btn-size": "{sizes.7}"
+            },
+            "&[data-size='2xl']": {
+                "--drp-height": "{sizes.12}",
+                "--drp-padding-s": "{spacing.5}",
+                "--drp-padding-e": "{spacing.2}",
+                "--drp-font-size": "{fontSizes.xl}",
+                "--drp-icon-size": "{sizes.5.5}",
+                "--drp-btn-size": "{sizes.8}"
+            },
+            "& [data-slot='date-picker-hint']": {
+                fontSize: "xs",
+                color: "fg.medium"
+            },
+            "& [data-slot='date-picker-clear']": {
+                "&[data-empty]": {
+                    opacity: 0.5
+                }
+            },
+            "& [data-part='control']": {
+                position: "relative",
+                display: "inline-flex",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: "1",
+                width: "fit-content",
+                maxW: "full",
+                h: "var(--drp-height, {sizes.9})",
+                minH: "var(--drp-height, {sizes.9})",
+                ps: "var(--drp-padding-s, {spacing.3})",
+                pe: "var(--drp-padding-e, {spacing.1.5})",
+                borderRadius: "l2",
+                transitionProperty: "background, border-color, box-shadow",
+                transitionDuration: "normal",
+                transitionTimingFunction: "ease-in-out",
+                "&[data-disabled]": {
+                    opacity: 0.4,
+                    cursor: "not-allowed"
+                },
+                "&[data-variant='outline'], &:not([data-variant])": {
+                    bg: "transparent",
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: "border",
+                    _hover: {
+                        borderColor: "border.hover"
+                    },
+                    _focusWithin: {
+                        borderColor: "primary",
+                        boxShadow: "0 0 0 0.5px {colors.primary}",
+                        _hover: {
+                            borderColor: "primary",
+                            boxShadow: "0 0 0 0.5px {colors.primary}"
+                        }
+                    },
+                    "&[data-invalid], &:has([data-invalid])": {
+                        borderColor: "error !important",
+                        _focusWithin: {
+                            borderColor: "error !important",
+                            boxShadow: "0 0 0 0.5px {colors.error} !important"
+                        },
+                        _hover: {
+                            borderColor: "error"
+                        }
+                    }
+                },
+                "&[data-variant='solid']": {
+                    bg: "alpha.50",
+                    borderWidth: "0px",
+                    borderColor: "transparent",
+                    _hover: {
+                        bg: "alpha.100"
+                    },
+                    _focusWithin: {
+                        bg: "alpha.100",
+                        boxShadow: "0 0 0 1.5px {colors.primary}"
+                    },
+                    "&[data-invalid], &:has([data-invalid])": {
+                        boxShadow: "0 0 0 1.5px {colors.error} !important",
+                        _focusWithin: {
+                            boxShadow: "0 0 0 1.5px {colors.error} !important"
+                        }
+                    }
+                },
+                "&[data-variant='filledOutline']": {
+                    bg: "alpha.50",
+                    borderWidth: "2px",
+                    borderStyle: "solid",
+                    borderColor: "border",
+                    _hover: {
+                        borderColor: "border.hover",
+                        bg: "alpha.100"
+                    },
+                    _focusWithin: {
+                        borderColor: "primary",
+                        bg: "alpha.100",
+                        boxShadow: "0 0 0 0.5px {colors.primary}",
+                        _hover: {
+                            borderColor: "primary",
+                            boxShadow: "0 0 0 0.5px {colors.primary}"
+                        }
+                    },
+                    "&[data-invalid], &:has([data-invalid])": {
+                        borderColor: "error !important",
+                        _focusWithin: {
+                            borderColor: "error !important",
+                            boxShadow: "0 0 0 0.5px {colors.error} !important"
+                        },
+                        _hover: {
+                            borderColor: "error"
+                        }
+                    }
+                },
+                "& [data-slot='date-picker-input']": {
+                    flex: "0 1 auto",
+                    width: "auto",
+                    minW: "9.5ch",
+                    maxW: "15ch",
+                    fieldSizing: "content",
+                    h: "full",
+                    px: "1",
+                    bg: "transparent",
+                    borderWidth: 0,
+                    outline: "none",
+                    color: "fg",
+                    fontSize: "var(--drp-font-size, {fontSizes.md})",
+                    fontVariantNumeric: "tabular-nums",
+                    textAlign: "center",
+                    _placeholder: {
+                        color: "fg.medium"
+                    },
+                    _disabled: {
+                        cursor: "not-allowed"
+                    }
+                },
+                "& [data-part='separator']": {
+                    color: "fg.medium",
+                    userSelect: "none",
+                    flexShrink: 0,
+                    px: "0.5",
+                    fontSize: "var(--drp-font-size, {fontSizes.md})",
+                    lineHeight: "1"
+                },
+                "& [data-part='clear-button']": {
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    w: "var(--drp-btn-size, {sizes.6})",
+                    h: "var(--drp-btn-size, {sizes.6})",
+                    borderRadius: "l1",
+                    color: "fg.medium",
+                    bg: "transparent",
+                    borderWidth: 0,
+                    cursor: "pointer",
+                    flexShrink: 0,
+                    ms: "auto",
+                    transitionProperty: "background, color",
+                    transitionDuration: "fast",
+                    _hover: {
+                        color: "fg",
+                        bg: "alpha.100"
+                    },
+                    _disabled: {
+                        opacity: 0.4,
+                        cursor: "not-allowed"
+                    },
+                    "&[data-empty]": {
+                        display: "none"
+                    },
+                    "& svg": {
+                        width: "var(--drp-icon-size, {sizes.4})",
+                        height: "var(--drp-icon-size, {sizes.4})"
+                    }
+                },
+                "& [data-part='clear-button']:not([data-empty]) + [data-part='trigger-button']": {
+                    ms: "0"
+                },
+                "& [data-part='trigger-button']": {
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    w: "var(--drp-btn-size, {sizes.6})",
+                    h: "var(--drp-btn-size, {sizes.6})",
+                    borderRadius: "l1",
+                    color: "fg.medium",
+                    bg: "transparent",
+                    borderWidth: 0,
+                    cursor: "pointer",
+                    flexShrink: 0,
+                    ms: "auto",
+                    outline: "none",
+                    transitionProperty: "background, color",
+                    transitionDuration: "fast",
+                    _hover: {
+                        color: "fg",
+                        bg: "alpha.100"
+                    },
+                    _focusVisible: {
+                        color: "fg",
+                        bg: "alpha.100"
+                    },
+                    "&[data-open]": {
+                        color: "primary",
+                        bg: "primary/10"
+                    },
+                    _disabled: {
+                        opacity: 0.4,
+                        cursor: "not-allowed"
+                    },
+                    "& svg": {
+                        width: "var(--drp-icon-size, {sizes.4})",
+                        height: "var(--drp-icon-size, {sizes.4})"
+                    }
+                }
+            }
         },
         trigger: {
             width: "full"
         },
         popover: {
+            "--popper-z-index": "{zIndex.popover}",
+            display: "flex",
+            flexDirection: "column",
+            position: "relative",
+            overflow: "visible",
+            backgroundColor: "bg.panel",
+            backdropFilter: "blur({blurs.base})",
+            boxShadow: "md",
+            borderWidth: "1px",
+            borderStyle: "solid",
+            borderColor: "{colors.border}",
+            borderRadius: "l2",
+            transformOrigin: "var(--transform-origin, center)",
             width: "fit-content",
-            maxWidth: "none",
+            maxW: "100vw",
+            boxSizing: "border-box",
+            outline: 0,
+            "&[data-presentation='sheet']": {
+                "--sheet-backdrop": "rgba(0, 0, 0, 0.4)",
+                position: "relative",
+                inset: "auto",
+                margin: "0 !important",
+                width: "100% !important",
+                maxWidth: "100% !important",
+                borderBottomLeftRadius: "0 !important",
+                borderBottomRightRadius: "0 !important",
+                maxHeight: "calc(100dvh - 2rem)",
+                overflowY: "auto",
+                paddingBottom: "env(safe-area-inset-bottom, 0px)"
+            },
             "&[data-months]": {
-                width: "fit-content!"
+                width: "fit-content!",
+                maxWidth: "none"
             },
             "& [data-slot='calendar-heading']": {
                 fontSize: "sm",
-                fontWeight: "semibold",
+                fontWeight: "medium",
                 color: "fg"
             },
             "& [data-slot='calendar-month-select'], & [data-slot='calendar-year-select']": {
@@ -88,9 +384,11 @@ export const dateRangePicker = defineSlotRecipe({
                     cursor: "not-allowed"
                 }
             },
-            "& [data-slot='date-range-picker-clear']": {
-                "&[data-empty]": {
-                    opacity: 0.5
+            "& [data-slot='date-picker-preset']": {
+                "&[data-selected]": {
+                    backgroundColor: "primary",
+                    color: "primary.fg",
+                    borderColor: "primary"
                 }
             }
         },
@@ -98,42 +396,46 @@ export const dateRangePicker = defineSlotRecipe({
             display: "flex",
             flexDirection: "column",
             gap: 4,
-            p: 4,
+            "& [data-slot='calendarHeader']": {
+                px: 0
+            },
             "& [data-slot='calendar-grids']": {
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "flex-start",
-                gap: 4
+                gap: 6
             },
             "& [data-slot='calendar-grid']": {
                 display: "grid",
                 gridTemplateColumns: "repeat(7, 1fr)",
-                gap: 0.5,
+                rowGap: 0.5,
+                columnGap: 0,
                 width: "full",
                 borderCollapse: "collapse"
             },
-            "&[data-months] [data-slot='calendar-grid']": {
-                minWidth: "60"
-            },
-            "& [data-slot='calendar-grid'] thead, & [data-slot='calendar-grid'] tbody, & [data-slot='calendar-weekdays'], & [data-slot='calendar-week']": {
-                display: "contents"
-            },
+            "& [data-slot='calendar-grid'] thead, & [data-slot='calendar-grid'] tbody, & [data-slot='calendar-weekdays'], & [data-slot='calendar-week']":
+                {
+                    display: "contents"
+                },
             "& [data-slot='calendar-weekday']": {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
+                textAlign: "center",
                 fontSize: "xs",
                 fontWeight: "medium",
+                width: "full",
                 color: "fg.medium",
                 py: 2
             },
             "& [data-slot='calendar-day']": {
+                position: "relative",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 width: "full",
                 aspectRatio: "1 / 1",
-                borderRadius: "l2",
+                borderRadius: "full",
                 borderWidth: "1px",
                 borderStyle: "solid",
                 borderColor: "transparent",
@@ -142,12 +444,12 @@ export const dateRangePicker = defineSlotRecipe({
                 fontSize: "sm",
                 padding: 0,
                 minWidth: 0,
-                transition: "all",
-                transitionDuration: "fast",
+                transition: "none",
                 userSelect: "none",
-                _hover: {
-                    backgroundColor: "alpha.100"
-                },
+                "&:hover:not([data-outside], [data-disabled], [data-unavailable], [data-selected], [data-range-start], [data-range-end], [data-range-middle], [data-preview])":
+                    {
+                        backgroundColor: "alpha.100"
+                    },
                 _disabled: {
                     opacity: 0.4,
                     cursor: "not-allowed"
@@ -160,25 +462,20 @@ export const dateRangePicker = defineSlotRecipe({
                         backgroundColor: "transparent"
                     }
                 },
-                "&[data-today]": {
-                    borderColor: "primary",
+                "&[data-today]:not([data-selected], [data-range-start], [data-range-end])": {
+                    borderColor: "alpha.200",
+                    backgroundColor: "alpha.100",
+                    color: "fg",
                     fontWeight: "semibold"
                 },
                 "&[data-outside-month], &[data-outside]": {
                     opacity: 0.4
                 },
                 "&[data-preview]": {
-                    backgroundColor: "primary/15",
-                    color: "fg"
-                },
-                "&[data-selected]": {
-                    backgroundColor: "primary",
-                    color: "primary.fg",
-                    borderColor: "primary",
-                    _hover: {
-                        backgroundColor: "primary.hover",
-                        borderColor: "primary.hover"
-                    }
+                    backgroundColor: "primary/12",
+                    color: "fg",
+                    borderColor: "transparent",
+                    borderRadius: "none"
                 },
                 "&[data-range-middle]": {
                     backgroundColor: "primary/15",
@@ -190,67 +487,86 @@ export const dateRangePicker = defineSlotRecipe({
                         borderColor: "transparent"
                     }
                 },
-                "&[data-range-start]": {
+                "&[data-selected]:not([data-range-middle])": {
                     backgroundColor: "primary",
                     color: "primary.fg",
                     borderColor: "primary",
-                    borderStartRadius: "l2",
-                    borderEndRadius: "none"
+                    _hover: {
+                        backgroundColor: "primary.hover",
+                        borderColor: "primary.hover"
+                    }
                 },
-                "&[data-range-end]": {
+                "&[data-range-start]:not([data-range-end])": {
                     backgroundColor: "primary",
                     color: "primary.fg",
                     borderColor: "primary",
-                    borderStartRadius: "none",
-                    borderEndRadius: "l2"
+                    borderRadius: "none",
+                    borderStartRadius: "full",
+                    _hover: {
+                        backgroundColor: "primary.hover",
+                        borderColor: "primary.hover"
+                    }
+                },
+                "&[data-range-end]:not([data-range-start])": {
+                    backgroundColor: "primary",
+                    color: "primary.fg",
+                    borderColor: "primary",
+                    borderRadius: "none",
+                    borderEndRadius: "full",
+                    _hover: {
+                        backgroundColor: "primary.hover",
+                        borderColor: "primary.hover"
+                    }
                 },
                 "&[data-range-start][data-range-end]": {
-                    borderRadius: "l2"
+                    backgroundColor: "primary",
+                    color: "primary.fg",
+                    borderColor: "primary",
+                    borderRadius: "full",
+                    _hover: {
+                        backgroundColor: "primary.hover",
+                        borderColor: "primary.hover"
+                    }
                 }
             },
-            "[data-readonly] & [data-slot='calendar-day'], &[data-readonly] [data-slot='calendar-day']": {
-                cursor: "default"
-            }
+            "[data-readonly] & [data-slot='calendar-day'], &[data-readonly] [data-slot='calendar-day']":
+                {
+                    cursor: "default"
+                }
         },
         calendarHeader: {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 2
+            w: "full",
+            gap: 2,
+            "& [data-slot='calendar-heading']": {
+                flex: 1,
+                textAlign: "center",
+                fontSize: "sm",
+                fontWeight: "medium",
+                color: "fg"
+            }
         },
         calendarTitle: {
-            fontWeight: "semibold",
-            fontSize: "md"
+            fontWeight: "medium",
+            fontSize: "sm",
+            color: "fg.medium"
         },
         calendarNav: {
             display: "flex",
             alignItems: "center",
-            gap: 1
+            justifyContent: "space-between",
+            w: "full",
+            gap: 2
         },
         calendarNavButton: {
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: "l2",
-            borderWidth: "1px",
-            borderStyle: "solid",
-            borderColor: "transparent",
-            backgroundColor: "transparent",
-            cursor: "pointer",
-            transition: "all",
-            transitionDuration: "normal",
-            _hover: {
-                backgroundColor: "alpha.100"
-            },
-            _disabled: {
-                opacity: 0.4,
-                cursor: "not-allowed"
-            }
+            color: "fg.medium"
         },
         calendarGrid: {
             display: "grid",
             gridTemplateColumns: "repeat(7, 1fr)",
-            gap: 1
+            gap: 0
         },
         calendarGridHeader: {
             display: "contents"
@@ -261,7 +577,7 @@ export const dateRangePicker = defineSlotRecipe({
             justifyContent: "center",
             fontSize: "xs",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "fg.medium",
             py: 2
         },
         calendarGridBody: {
@@ -278,81 +594,40 @@ export const dateRangePicker = defineSlotRecipe({
             justifyContent: "center",
             width: "full",
             aspectRatio: "1/1",
-            borderRadius: "l2",
+            borderRadius: "full",
             borderWidth: "1px",
             borderStyle: "solid",
             borderColor: "transparent",
             backgroundColor: "transparent",
             cursor: "pointer",
             fontSize: "sm",
-            transition: "all",
-            transitionDuration: "normal",
+            transition: "none",
             _hover: {
                 backgroundColor: "alpha.100"
             },
             _disabled: {
                 opacity: 0.4,
                 cursor: "not-allowed"
-            },
-            "&[data-unavailable]": {
-                opacity: 0.4,
-                textDecoration: "line-through",
-                cursor: "not-allowed"
-            },
-            "&[data-preview]": {
-                backgroundColor: "primary/15",
-                color: "fg"
-            },
-            "&[data-selected]": {
-                backgroundColor: "primary",
-                color: "primary.fg",
-                borderColor: "primary",
-                _hover: {
-                    backgroundColor: "primary.hover",
-                    borderColor: "primary.hover"
-                }
-            },
-            "&[data-range-middle]": {
-                backgroundColor: "primary/15",
-                color: "fg",
-                borderColor: "transparent"
-            },
-            "&[data-range-start]": {
-                borderStartRadius: "l2",
-                borderEndRadius: "none"
-            },
-            "&[data-range-end]": {
-                borderStartRadius: "none",
-                borderEndRadius: "l2"
-            },
-            "&[data-today]": {
-                borderColor: "primary",
-                fontWeight: "semibold"
-            },
-            "&[data-outside-month], &[data-outside]": {
-                opacity: 0.4
             }
         },
         rangePreset: {
             display: "flex",
-            flexDirection: "column",
-            gap: 2,
-            p: 4,
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 1.5,
             borderBottomWidth: "1px",
             borderBottomStyle: "solid",
             borderBottomColor: "border"
         },
         rangePresetButton: {
-            width: "full",
-            justifyContent: "flex-start",
-            textAlign: "left"
+            justifyContent: "center"
         },
         footer: {
+            w: "full",
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-end",
             gap: 2,
-            p: 4,
             borderTopWidth: "1px",
             borderTopStyle: "solid",
             borderTopColor: "border"
@@ -360,12 +635,60 @@ export const dateRangePicker = defineSlotRecipe({
         footerButton: {}
     },
     variants: {
+        variant: {
+            outline: {},
+            solid: {},
+            filledOutline: {}
+        },
         size: {
-            sm: {
+            xs: {
+                popover: {
+                    width: "2xs!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
+                },
+                calendarHeader: {
+                    pt: 3,
+                    px: 3
+                },
                 calendar: {
-                    p: 3,
+                    px: 3,
+                    "&[data-no-footer]": {
+                        pb: 3
+                    },
                     "&[data-months] [data-slot='calendar-grid']": {
-                        minWidth: "52"
+                        minWidth: "56"
+                    },
+                    "& [data-slot='calendar-day']": {
+                        fontSize: "xs"
+                    }
+                },
+                rangePreset: {
+                    p: 3
+                },
+                footer: {
+                    p: 3
+                }
+            },
+            sm: {
+                popover: {
+                    width: "2xs!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
+                },
+                calendarHeader: {
+                    pt: 3,
+                    px: 3
+                },
+                calendar: {
+                    px: 3,
+                    "&[data-no-footer]": {
+                        pb: 3
+                    },
+                    "&[data-months] [data-slot='calendar-grid']": {
+                        minWidth: "56"
                     },
                     "& [data-slot='calendar-day']": {
                         fontSize: "xs"
@@ -373,10 +696,6 @@ export const dateRangePicker = defineSlotRecipe({
                 },
                 calendarTitle: {
                     fontSize: "sm"
-                },
-                calendarNavButton: {
-                    width: 7,
-                    height: 7
                 },
                 calendarCellButton: {
                     fontSize: "xs"
@@ -389,10 +708,23 @@ export const dateRangePicker = defineSlotRecipe({
                 }
             },
             md: {
+                popover: {
+                    width: "xs!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
+                },
+                calendarHeader: {
+                    pt: 4,
+                    px: 4
+                },
                 calendar: {
-                    p: 4,
+                    px: 4,
+                    "&[data-no-footer]": {
+                        pb: 4
+                    },
                     "&[data-months] [data-slot='calendar-grid']": {
-                        minWidth: "60"
+                        minWidth: "64"
                     },
                     "& [data-slot='calendar-day']": {
                         fontSize: "sm"
@@ -400,10 +732,6 @@ export const dateRangePicker = defineSlotRecipe({
                 },
                 calendarTitle: {
                     fontSize: "md"
-                },
-                calendarNavButton: {
-                    width: 8,
-                    height: 8
                 },
                 calendarCellButton: {
                     fontSize: "sm"
@@ -416,10 +744,23 @@ export const dateRangePicker = defineSlotRecipe({
                 }
             },
             lg: {
+                popover: {
+                    width: "sm!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
+                },
+                calendarHeader: {
+                    pt: 5,
+                    px: 5
+                },
                 calendar: {
-                    p: 5,
+                    px: 5,
+                    "&[data-no-footer]": {
+                        pb: 5
+                    },
                     "&[data-months] [data-slot='calendar-grid']": {
-                        minWidth: "68"
+                        minWidth: "72"
                     },
                     "& [data-slot='calendar-day']": {
                         fontSize: "md"
@@ -428,12 +769,68 @@ export const dateRangePicker = defineSlotRecipe({
                 calendarTitle: {
                     fontSize: "lg"
                 },
-                calendarNavButton: {
-                    width: 9,
-                    height: 9
-                },
                 calendarCellButton: {
                     fontSize: "md"
+                },
+                rangePreset: {
+                    p: 5
+                },
+                footer: {
+                    p: 5
+                }
+            },
+            xl: {
+                popover: {
+                    width: "sm!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
+                },
+                calendarHeader: {
+                    pt: 5,
+                    px: 5
+                },
+                calendar: {
+                    px: 5,
+                    "&[data-no-footer]": {
+                        pb: 5
+                    },
+                    "&[data-months] [data-slot='calendar-grid']": {
+                        minWidth: "72"
+                    },
+                    "& [data-slot='calendar-day']": {
+                        fontSize: "md"
+                    }
+                },
+                rangePreset: {
+                    p: 5
+                },
+                footer: {
+                    p: 5
+                }
+            },
+            "2xl": {
+                popover: {
+                    width: "sm!",
+                    "&[data-months]": {
+                        width: "fit-content!"
+                    }
+                },
+                calendarHeader: {
+                    pt: 5,
+                    px: 5
+                },
+                calendar: {
+                    px: 5,
+                    "&[data-no-footer]": {
+                        pb: 5
+                    },
+                    "&[data-months] [data-slot='calendar-grid']": {
+                        minWidth: "72"
+                    },
+                    "& [data-slot='calendar-day']": {
+                        fontSize: "md"
+                    }
                 },
                 rangePreset: {
                     p: 5
@@ -445,6 +842,7 @@ export const dateRangePicker = defineSlotRecipe({
         }
     },
     defaultVariants: {
-        size: "md"
+        size: "md",
+        variant: "outline"
     }
 });

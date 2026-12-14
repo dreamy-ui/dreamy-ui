@@ -1,17 +1,11 @@
 import type { ReactNode } from "react";
 import { assertType } from "vitest";
-import type {
-    ButtonActionDetails,
-    ButtonOptions,
-    ButtonProps,
-    ButtonState
-} from "./index";
+import type { ButtonActionDetails, ButtonOptions, ButtonProps, ButtonState } from "./index";
 
 type ExpectTrue<T extends true> = T;
 
 assertType<
-    | ((event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => unknown)
-    | undefined
+    ((event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => unknown) | undefined
 >({} as ButtonProps["onClick"]);
 assertType<boolean | undefined>({} as ButtonProps["isLoading"]);
 assertType<boolean | undefined>({} as ButtonProps["isSuccess"]);
@@ -27,6 +21,8 @@ assertType<"button" | "submit" | "reset" | undefined>({} as ButtonProps["type"])
 assertType<boolean | undefined>({} as ButtonProps["focusableWhenDisabled"]);
 
 const _variant: ButtonProps["variant"] = "solid";
+const _dangerVariant: ButtonProps["variant"] = "danger";
+const _dangerSubtleVariant: ButtonProps["variant"] = "dangerSubtle";
 const _size: ButtonProps["size"] = "md";
 const _scheme: ButtonProps["scheme"] = "primary";
 
@@ -59,7 +55,27 @@ type _HasStyleProps = ExpectTrue<
 const _recipeProps: _HasRecipeProps = true;
 const _styleProps: _HasStyleProps = true;
 
-void (_recipeProps && _styleProps && _variant && _size && _scheme);
+void (
+    _recipeProps &&
+    _styleProps &&
+    _variant &&
+    _dangerVariant &&
+    _dangerSubtleVariant &&
+    _size &&
+    _scheme
+);
+
+assertType<ButtonProps>({
+    children: "Delete",
+    variant: "danger",
+    size: "md"
+});
+
+assertType<ButtonProps>({
+    children: "Remove",
+    variant: "dangerSubtle",
+    size: "sm"
+});
 
 assertType<ButtonProps>({
     children: "Save",

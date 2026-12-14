@@ -29,12 +29,11 @@ assertType<string | null | undefined>({} as TimeInputProps["value"]);
 assertType<string | null | undefined>({} as TimeInputProps["defaultValue"]);
 assertType<HourCycle | undefined>({} as TimeInputProps["hourCycle"]);
 assertType<TimeInputGranularity | undefined>({} as TimeInputProps["granularity"]);
-assertType<number | undefined>({} as TimeInputProps["minuteStep"]);
-assertType<number | undefined>({} as TimeInputProps["secondStep"]);
 assertType<boolean | undefined>({} as TimeInputProps["disabled"]);
 assertType<boolean | undefined>({} as TimeInputProps["readOnly"]);
 assertType<boolean | undefined>({} as TimeInputProps["invalid"]);
 assertType<boolean | undefined>({} as TimeInputProps["required"]);
+assertType<boolean | undefined>({} as TimeInputProps["clearable"]);
 assertType<TimeInputController | undefined>({} as TimeInputProps["controller"]);
 
 const _size: TimeInputProps["size"] = "md";
@@ -82,7 +81,9 @@ type _NoLegacyProps = ExpectTrue<
             ? false
             : "popoverProps" extends KnownKeys<TimeInputProps>
               ? false
-              : true
+              : "minuteStep" extends KnownKeys<TimeInputProps>
+                ? false
+                : true
 >;
 
 type _HasRecipeProps = ExpectTrue<
@@ -97,4 +98,17 @@ const _callbackProps: _HasCallbackProps = true;
 const _noLegacyProps: _NoLegacyProps = true;
 const _recipeProps: _HasRecipeProps = true;
 
-void (_callbackProps && _noLegacyProps && _recipeProps && _size && _variant && _controller && _changeOpts);
+void (
+    _callbackProps &&
+    _noLegacyProps &&
+    _recipeProps &&
+    _size &&
+    _variant &&
+    _controller &&
+    _changeOpts
+);
+
+assertType<TimeInputProps>({
+    // @ts-expect-error invalid size
+    size: "3xl"
+});

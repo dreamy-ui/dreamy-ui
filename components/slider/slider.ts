@@ -4,7 +4,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const slider = defineSlotRecipe({
     className: "slider",
     description:
-        "A single-thumb slider for selecting a numeric value along a track. Filled range and thumb use the scheme color; thumb has a white inner circle that shrinks when dragging - no variants beyond scheme.",
+        "A single-thumb slider for selecting a numeric value along a track. Filled range and thumb use the scheme color; thumb has a contrasting inner circle (scheme fg) that shrinks when dragging - no variants beyond scheme.",
     jsx: ["Slider.Root", "Slider.Track", "Slider.TrackFilled", "Slider.Thumb", "Slider.Mark"],
     slots: ["root", "control", "track", "trackFilled", "thumb", "marker"],
     staticCss: ["*"],
@@ -101,7 +101,7 @@ export const slider = defineSlotRecipe({
                 width: "70%",
                 height: "70%",
                 display: "block",
-                bg: "{colors.bg}",
+                bg: "var(--slider-color-fg)",
                 borderRadius: "full",
                 transition: "scale 0.2s {easings.easeInOut}"
             },
@@ -129,6 +129,6 @@ export const slider = defineSlotRecipe({
         scheme: "primary"
     },
     variants: {
-        scheme: getColorSchemes("--slider-color", undefined, "root")
+        scheme: getColorSchemes("--slider-color", undefined, "root", true)
     }
 });

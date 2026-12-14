@@ -11,7 +11,10 @@ export function Base() {
 
 export function Sizes() {
     return (
-        <VStack w="full">
+        <VStack
+            align="start"
+            w="full"
+        >
             <Text size="xs">Extra small</Text>
             <Text size="sm">Small</Text>
             <Text size="md">Medium</Text>
@@ -23,6 +26,18 @@ export function Sizes() {
             <Text size="5xl">5 Extra large</Text>
             <Text size="6xl">6 Extra large</Text>
             <Text size="7xl">7 Extra large</Text>
+        </VStack>
+    );
+}
+
+export function Variants() {
+    return (
+        <VStack
+            align="start"
+            w="full"
+        >
+            <Text variant="heading">Heading variant</Text>
+            <Text variant="link">Link variant</Text>
         </VStack>
     );
 }

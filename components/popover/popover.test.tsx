@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
+import { mapUiSdkPositioning } from "./map-positioning";
 import * as Popover from "./index";
 
 describe("Popover", () => {
@@ -175,12 +176,36 @@ describe("Popover", () => {
 
         const arrowEl = arrow as HTMLElement;
 
-        expect(arrowEl.style.getPropertyValue("--arrow-size")).toBe("8px");
+        expect(arrowEl.style.getPropertyValue("--arrow-size")).toBe("12px");
         expect(arrowEl.style.getPropertyValue("--arrow-background")).toBe(
             "var(--colors-bg-panel)"
         );
         expect(arrowEl).toHaveAttribute("data-side");
         expect(arrowEl).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("supports custom arrowSize prop", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Popover.Root
+                arrowSize={16}
+                hasArrow
+            >
+                <Popover.Trigger>
+                    <button type="button">Custom arrow trigger</button>
+                </Popover.Trigger>
+                <Popover.Content>
+                    <Popover.Body>With custom arrow</Popover.Body>
+                </Popover.Content>
+            </Popover.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Custom arrow trigger" }));
+        await screen.findByRole("dialog");
+
+        const arrow = document.querySelector("[data-slot='popover-arrow']") as HTMLElement;
+        expect(arrow.style.getPropertyValue("--arrow-size")).toBe("16px");
     });
 
     it("respects placement and closeOnEscape props", async () => {
@@ -309,6 +334,87 @@ describe("Popover", () => {
         });
         await waitFor(() => {
             expect(screen.queryByRole("dialog", { name: "Ines" })).not.toBeInTheDocument();
+        });
+    });
+
+    it("focuses the form input via initialFocus even when CloseButton precedes it", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Popover.Root>
+                <Popover.Trigger>
+                    <button type="button">Edit Profile</button>
+                </Popover.Trigger>
+                <Popover.Content initialFocus="#profile-name-input">
+                    <Popover.CloseButton />
+                    <Popover.Header>Edit profile</Popover.Header>
+                    <Popover.Body>
+                        <form>
+                            <input
+                                aria-label="Name"
+                                defaultValue="Hollis Grant"
+                                id="profile-name-input"
+                            />
+                        </form>
+                    </Popover.Body>
+                </Popover.Content>
+            </Popover.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Edit Profile" }));
+
+        const input = await screen.findByRole("textbox", { name: "Name" });
+        await waitFor(() => {
+            expect(input).toHaveFocus();
+        });
+    });
+
+    it("resets scrollPaddingTop on sheet viewport and omits arrow in sheet presentation", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Popover.Root
+                hasArrow
+                presentation="sheet"
+            >
+                <Popover.Trigger>
+                    <button type="button">Open sheet</button>
+                </Popover.Trigger>
+                <Popover.Content data-testid="sheet-popover">
+                    <Popover.Header>Sheet header</Popover.Header>
+                    <Popover.Body>Sheet body</Popover.Body>
+                </Popover.Content>
+            </Popover.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Open sheet" }));
+
+        const sheet = await screen.findByTestId("sheet-popover");
+        const viewport = sheet.parentElement!;
+        expect(viewport).toHaveAttribute("data-slot", "popover-viewport");
+        expect(viewport.style.scrollPaddingTop).toBe("0px");
+        expect(viewport.style.scrollBehavior).toBe("auto");
+        expect(document.querySelector("[data-slot='popover-arrow']")).toBeNull();
+    });
+
+    it("maps arrow-aware default gutter in mapUiSdkPositioning without overriding explicit offsets", () => {
+        expect(mapUiSdkPositioning({ placement: "top" })).toMatchObject({
+            side: "top",
+            align: "center",
+            sideOffset: 8
+        });
+        expect(mapUiSdkPositioning({ placement: "top" }, 12)).toMatchObject({
+            side: "top",
+            align: "center",
+            sideOffset: 12
+        });
+        expect(mapUiSdkPositioning({ placement: "top", gutter: 16 }, 12)).toMatchObject({
+            side: "top",
+            sideOffset: 16
+        });
+        expect(mapUiSdkPositioning({ placement: "top", offset: 20 }, 12)).toMatchObject({
+            side: "top",
+            sideOffset: 20
         });
     });
 });

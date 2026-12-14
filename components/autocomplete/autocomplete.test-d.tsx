@@ -23,6 +23,7 @@ assertType<
 assertType<string | null | undefined>({} as AutocompleteProps["value"]);
 assertType<string | null | undefined>({} as AutocompleteProps["defaultValue"]);
 assertType<boolean | undefined>({} as AutocompleteProps["clearable"]);
+assertType<boolean | undefined>({} as AutocompleteProps["openOnFocus"]);
 assertType<boolean | undefined>({} as AutocompleteProps["open"]);
 assertType<boolean | undefined>({} as AutocompleteProps["defaultOpen"]);
 assertType<

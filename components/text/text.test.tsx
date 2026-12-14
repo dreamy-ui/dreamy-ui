@@ -31,13 +31,59 @@ describe("Text", () => {
     });
 
     it("does not expose heading semantics when styled large", () => {
-        render(
-            <Text size="2xl">
-                Large supporting text
-            </Text>
-        );
+        render(<Text size="2xl">Large supporting text</Text>);
 
         expect(screen.getByText("Large supporting text").tagName).toBe("P");
         expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    });
+
+    it("applies every size class from xs through 7xl and merges custom className", () => {
+        const sizes = [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "4xl",
+            "5xl",
+            "6xl",
+            "7xl"
+        ] as const;
+
+        render(
+            <>
+                {sizes.map((size) => (
+                    <Text
+                        className={size === "5xl" ? "custom-5xl" : undefined}
+                        key={size}
+                        size={size}
+                    >
+                        {`${size} text`}
+                    </Text>
+                ))}
+            </>
+        );
+
+        for (const size of sizes) {
+            expect(screen.getByText(`${size} text`)).toHaveClass(`textStyle_${size}`);
+        }
+        expect(screen.getByText("5xl text")).toHaveClass("custom-5xl");
+    });
+
+    it("applies heading and link variant classes", () => {
+        render(
+            <>
+                <Text variant="heading">Heading text</Text>
+                <Text variant="link">Link text</Text>
+            </>
+        );
+
+        const headingText = screen.getByText("Heading text");
+        const linkText = screen.getByText("Link text");
+
+        expect(headingText).toHaveClass("textStyle_xl", "fw_bold", "ff_heading");
+        expect(linkText).toHaveClass("fw_semibold");
     });
 });

@@ -55,17 +55,43 @@ describe("Badge", () => {
         expect(root).toHaveTextContent("Success");
     });
 
-    it("renders dot variant cleanly", () => {
+    it("renders dot prop across variants and supports dotScheme", () => {
         render(
-            <Badge
-                data-testid="dot-badge"
-                scheme="success"
-                variant="dot"
-            >
-                Online
-            </Badge>
+            <>
+                <Badge
+                    data-testid="dot-badge"
+                    dot
+                    scheme="success"
+                >
+                    Online
+                </Badge>
+                <Badge
+                    data-testid="pill-outline-dot-badge"
+                    dot
+                    dotScheme="primary"
+                    scheme="none"
+                    variant="pillOutline"
+                >
+                    Active
+                </Badge>
+            </>
         );
 
         expect(screen.getByTestId("dot-badge")).toHaveTextContent("Online");
+        expect(screen.getByTestId("pill-outline-dot-badge")).toHaveTextContent("Active");
+    });
+
+    it("renders pillOutline variant cleanly", () => {
+        render(
+            <Badge
+                data-testid="pill-outline-badge"
+                scheme="info"
+                variant="pillOutline"
+            >
+                Beta
+            </Badge>
+        );
+
+        expect(screen.getByTestId("pill-outline-badge")).toHaveTextContent("Beta");
     });
 });

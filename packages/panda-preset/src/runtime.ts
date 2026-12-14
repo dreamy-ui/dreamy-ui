@@ -7,7 +7,7 @@ import {
     genForegroundTokens,
     resolveModeNumber
 } from "./theme/colors";
-import { getContrastColor } from "./theme/contrast";
+import { getContrastColor, getContrastColorFromRgb } from "./theme/contrast";
 import type { ColorTuning, LightDarkNumber } from "./theme/preset";
 import { type RadiiScaleKey, getRadiiScale } from "./theme/radii-scale";
 import type { BorderRadius } from "./types";
@@ -54,8 +54,12 @@ export interface ResolvedModeTokens {
     fgDisabled: string;
     primary: string;
     primaryFg: string;
+    primarySubtle: string;
+    primarySubtleFg: string;
     secondary: string;
     secondaryFg: string;
+    secondarySubtle: string;
+    secondarySubtleFg: string;
     alpha: Record<AlphaStep, string>;
     borderMuted: string;
     border: string;
@@ -116,10 +120,10 @@ function safeContrastColor(color: string, fallback: "#000000" | "#ffffff" = "#ff
     } catch {
         try {
             const c = new Color(color).to("srgb");
-            const r = Math.round((c.coords[0] ?? 0) * 255);
-            const g = Math.round((c.coords[1] ?? 0) * 255);
-            const b = Math.round((c.coords[2] ?? 0) * 255);
-            return r * 0.299 + g * 0.587 + b * 0.114 > 186 ? "#000000" : "#ffffff";
+            const r = Math.max(0, Math.min(255, Math.round((c.coords[0] ?? 0) * 255)));
+            const g = Math.max(0, Math.min(255, Math.round((c.coords[1] ?? 0) * 255)));
+            const b = Math.max(0, Math.min(255, Math.round((c.coords[2] ?? 0) * 255)));
+            return getContrastColorFromRgb(r, g, b);
         } catch {
             return fallback;
         }
@@ -157,9 +161,20 @@ export function getColorHue(color: string, fallback = 245): number {
     }
 }
 
+function buildSubtleColor(color: string, mode: "light" | "dark"): string {
+    return `color-mix(in srgb, ${color} ${mode === "light" ? "12%" : "16%"}, transparent)`;
+}
+
+function buildSubtleFgColor(color: string, mode: "light" | "dark"): string {
+    return mode === "light"
+        ? `color-mix(in srgb, ${color}, black 45%)`
+        : `color-mix(in srgb, ${color}, white 25%)`;
+}
+
 function buildBrandVars(
     prefix: "primary" | "secondary",
     color: string,
+    mode: "light" | "dark",
     fgOverride?: string
 ): string[] {
     const fg = fgOverride && isValidCssColor(fgOverride) ? fgOverride : safeContrastColor(color);
@@ -167,7 +182,9 @@ function buildBrandVars(
         `--colors-${prefix}: ${color};`,
         `--colors-${prefix}-fg: ${fg};`,
         `--colors-${prefix}-hover: color-mix(in srgb, ${color}, currentColor 10%);`,
-        `--colors-${prefix}-active: color-mix(in srgb, ${color}, currentColor 20%);`
+        `--colors-${prefix}-active: color-mix(in srgb, ${color}, currentColor 20%);`,
+        `--colors-${prefix}-subtle: ${buildSubtleColor(color, mode)};`,
+        `--colors-${prefix}-subtle-fg: ${buildSubtleFgColor(color, mode)};`
     ];
 }
 
@@ -237,10 +254,10 @@ export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
             ? normalizeLightDark(options.buttonPrimaryTextColor)
             : undefined;
         if (isValidCssColor(primary.light)) {
-            lightVars.push(...buildBrandVars("primary", primary.light, primaryFg?.light));
+            lightVars.push(...buildBrandVars("primary", primary.light, "light", primaryFg?.light));
         }
         if (isValidCssColor(primary.dark)) {
-            darkVars.push(...buildBrandVars("primary", primary.dark, primaryFg?.dark));
+            darkVars.push(...buildBrandVars("primary", primary.dark, "dark", primaryFg?.dark));
         }
     } else if (options.buttonPrimaryTextColor) {
         const primaryFg = normalizeLightDark(options.buttonPrimaryTextColor);
@@ -258,10 +275,10 @@ export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
             ? normalizeLightDark(options.buttonSecondaryTextColor)
             : undefined;
         if (isValidCssColor(secondary.light)) {
-            lightVars.push(...buildBrandVars("secondary", secondary.light, secondaryFg?.light));
+            lightVars.push(...buildBrandVars("secondary", secondary.light, "light", secondaryFg?.light));
         }
         if (isValidCssColor(secondary.dark)) {
-            darkVars.push(...buildBrandVars("secondary", secondary.dark, secondaryFg?.dark));
+            darkVars.push(...buildBrandVars("secondary", secondary.dark, "dark", secondaryFg?.dark));
         }
     } else if (options.buttonSecondaryTextColor) {
         const secondaryFg = normalizeLightDark(options.buttonSecondaryTextColor);
@@ -449,11 +466,15 @@ export function resolveRuntimeThemeTokens(
                 primaryFgOverride?.light && isValidCssColor(primaryFgOverride.light)
                     ? primaryFgOverride.light
                     : safeContrastColor(primary.light),
+            primarySubtle: buildSubtleColor(primary.light, "light"),
+            primarySubtleFg: buildSubtleFgColor(primary.light, "light"),
             secondary: secondary.light,
             secondaryFg:
                 secondaryFgOverride?.light && isValidCssColor(secondaryFgOverride.light)
                     ? secondaryFgOverride.light
                     : safeContrastColor(secondary.light),
+            secondarySubtle: buildSubtleColor(secondary.light, "light"),
+            secondarySubtleFg: buildSubtleFgColor(secondary.light, "light"),
             alpha: lightAlpha,
             borderMuted: lightAlpha[50],
             border: lightAlpha[200],
@@ -474,11 +495,15 @@ export function resolveRuntimeThemeTokens(
                 primaryFgOverride?.dark && isValidCssColor(primaryFgOverride.dark)
                     ? primaryFgOverride.dark
                     : safeContrastColor(primary.dark),
+            primarySubtle: buildSubtleColor(primary.dark, "dark"),
+            primarySubtleFg: buildSubtleFgColor(primary.dark, "dark"),
             secondary: secondary.dark,
             secondaryFg:
                 secondaryFgOverride?.dark && isValidCssColor(secondaryFgOverride.dark)
                     ? secondaryFgOverride.dark
                     : safeContrastColor(secondary.dark),
+            secondarySubtle: buildSubtleColor(secondary.dark, "dark"),
+            secondarySubtleFg: buildSubtleFgColor(secondary.dark, "dark"),
             alpha: darkAlpha,
             borderMuted: darkAlpha[50],
             border: darkAlpha[200],

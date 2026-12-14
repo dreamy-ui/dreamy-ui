@@ -48,7 +48,11 @@ type UiSdkPickedTextareaProps = Pick<
 >;
 
 export interface TextareaProps
-    extends DreamyHostProps<HTMLDreamyProps<"textarea">, UiSdkPickedTextareaProps, "size" | "style">,
+    extends DreamyHostProps<
+            HTMLDreamyProps<"textarea">,
+            UiSdkPickedTextareaProps,
+            "size" | "style"
+        >,
         TextareaVariantProps,
         UiSdkPickedTextareaProps {
     /**
@@ -122,5 +126,10 @@ export function TextareaNoAutoSize(props: TextareaNoAutoSizeProps) {
     const { style, ...restProps } = props;
     const field = useField(restProps as UseFieldProps<HTMLTextAreaElement>);
 
-    return <StyledTextarea {...field} style={style} />;
+    return (
+        <StyledTextarea
+            {...field}
+            style={style}
+        />
+    );
 }

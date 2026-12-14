@@ -16,12 +16,15 @@ const UI_SDK_SIDES = ["top", "right", "bottom", "left"] as const;
  * `boundary`, and `dir` have no UI SDK equivalent; the popup always flips and
  * shifts within `collisionPadding`.
  */
-export function mapUiSdkPositioning(positioning?: PositioningProps): UiSdkPositioning {
+export function mapUiSdkPositioning(
+    positioning?: PositioningProps,
+    defaultGutter = 8
+): UiSdkPositioning {
     if (!positioning) return {};
 
     const {
         placement = "bottom",
-        gutter = 8,
+        gutter = defaultGutter,
         offset,
         shiftPadding = 8,
         arrowPadding,

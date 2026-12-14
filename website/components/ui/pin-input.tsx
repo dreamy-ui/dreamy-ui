@@ -45,6 +45,7 @@ interface PinInputUiContextValue {
     size?: InputVariantProps["size"];
     variant?: InputVariantProps["variant"];
     mask: boolean;
+    placeholder: string;
     invalid: boolean;
 }
 
@@ -52,7 +53,14 @@ const PinInputUiContext = createContext<PinInputUiContextValue>({
     size: "md",
     variant: "outline",
     mask: false,
+    placeholder: "○",
     invalid: false
+});
+
+const placeholderClass = css({
+    color: "fg.disabled",
+    pointerEvents: "none",
+    userSelect: "none"
 });
 
 function assignFieldIndices(
@@ -83,11 +91,20 @@ function assignFieldIndices(
 export interface PinInputProps
     extends OTPInputOptions,
         Pick<InputVariantProps, "size" | "variant">,
-        DreamyHostProps<HTMLDreamyProps<"div">, OTPInputOptions, "onChange" | "onSelect" | "size" | "mask"> {
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            OTPInputOptions,
+            "onChange" | "onSelect" | "size" | "mask" | "placeholder"
+        > {
     /**
      * Visually mask entered characters in each slot (renders `•`).
      */
     mask?: boolean;
+    /**
+     * Placeholder character shown inside empty, unfocused slots.
+     * @default "○"
+     */
+    placeholder?: string;
     /**
      * Marks the pin input and its slots invalid.
      */
@@ -123,6 +140,7 @@ export function Root(props: PinInputProps) {
         required,
         invalid,
         mask = false,
+        placeholder = "○",
         name,
         form,
         controller,
@@ -171,8 +189,8 @@ export function Root(props: PinInputProps) {
     const resolvedMaxLength = maxLengthProp ?? (fieldCount > 0 ? fieldCount : 6);
 
     const uiValue = useMemo<PinInputUiContextValue>(
-        () => ({ size, variant, mask, invalid: resolvedInvalid }),
-        [mask, resolvedInvalid, size, variant]
+        () => ({ size, variant, mask, placeholder, invalid: resolvedInvalid }),
+        [mask, placeholder, resolvedInvalid, size, variant]
     );
 
     return (
@@ -286,9 +304,23 @@ export function Field(props: PinInputFieldProps) {
     const resolvedChildren =
         children !== undefined
             ? children
-            : ui.mask
-              ? (state: OTPInputSlotState) => (state.char ? "•" : null)
-              : undefined;
+            : (state: OTPInputSlotState) => {
+                  if (state.char !== null) {
+                      return ui.mask ? "•" : state.char;
+                  }
+                  if (state.hasFakeCaret || !ui.placeholder) {
+                      return null;
+                  }
+                  return (
+                      <span
+                          aria-hidden="true"
+                          className={placeholderClass}
+                          data-slot="otp-input-placeholder"
+                      >
+                          {ui.placeholder}
+                      </span>
+                  );
+              };
 
     return (
         <UiSdkOTPInputSlot

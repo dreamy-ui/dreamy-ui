@@ -18,9 +18,7 @@ File Upload is a compound component powered by [UI SDK FileInput](https://ui-sdk
 
 <Wrapper>
     <FileUpload.Root maxW="sm">
-        <FileUpload.Trigger render={<Button variant="outline" />}>
-            Upload file
-        </FileUpload.Trigger>
+        <FileUpload.Trigger render={<Button variant="outline" />}>Upload file</FileUpload.Trigger>
         <FileUpload.List />
     </FileUpload.Root>
 </Wrapper>
@@ -61,9 +59,7 @@ Define accepted file types using the `accept` prop with MIME types or file exten
 
 <Wrapper>
     <FileUpload.Root accept={["image/png"]} maxW="sm">
-        <FileUpload.Trigger render={<Button variant="outline" />}>
-            Upload PNG
-        </FileUpload.Trigger>
+        <FileUpload.Trigger render={<Button variant="outline" />}>Upload PNG</FileUpload.Trigger>
         <FileUpload.List />
     </FileUpload.Root>
 </Wrapper>
@@ -83,9 +79,7 @@ Allow multiple files with `multiple` and limit total count with `maxFiles`.
 
 <Wrapper>
     <FileUpload.Root maxFiles={5} multiple maxW="sm">
-        <FileUpload.Trigger render={<Button variant="outline" />}>
-            Upload files
-        </FileUpload.Trigger>
+        <FileUpload.Trigger render={<Button variant="outline" />}>Upload files</FileUpload.Trigger>
         <FileUpload.List showSize clearable />
     </FileUpload.Root>
 </Wrapper>
@@ -110,9 +104,7 @@ Drop or paste files inside `FileUpload.Dropzone`. Keep a `FileUpload.Trigger` in
                 <Text>Drag and drop files here</Text>
                 <Text color="fg.medium" fontSize="sm">.png, .jpg up to 5MB</Text>
             </FileUpload.DropzoneContent>
-            <FileUpload.Trigger render={<Button size="sm" variant="outline" />}>
-                Browse files
-            </FileUpload.Trigger>
+            <FileUpload.Trigger render={<Button size="sm" variant="outline" />}>Browse files</FileUpload.Trigger>
         </FileUpload.Dropzone>
         <FileUpload.List showSize clearable />
     </FileUpload.Root>
@@ -208,9 +200,7 @@ Use `maxSize` and `minSize` (in bytes) with `onReject` to handle rejected files.
             });
         }}
     >
-        <FileUpload.Trigger render={<Button variant="outline" />}>
-            Upload file (max 3MB)
-        </FileUpload.Trigger>
+        <FileUpload.Trigger render={<Button variant="outline" />}>Upload file (max 3MB)</FileUpload.Trigger>
         <FileUpload.List showSize />
     </FileUpload.Root>
 </Wrapper>
@@ -240,9 +230,7 @@ Use `directory` to allow selecting an entire folder (use `FileUpload.relativePat
 
 <Wrapper>
     <FileUpload.Root directory maxW="sm">
-        <FileUpload.Trigger render={<Button variant="outline" />}>
-            Select folder
-        </FileUpload.Trigger>
+        <FileUpload.Trigger render={<Button variant="outline" />}>Select folder</FileUpload.Trigger>
         <FileUpload.List />
     </FileUpload.Root>
 </Wrapper>

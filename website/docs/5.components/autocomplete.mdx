@@ -289,7 +289,7 @@ const [controller] = useState(() => Autocomplete.createComboboxController<string
 
 ### Multiple, Chips & Select All
 
-Set `multiple` to select an array of values. Compose `Autocomplete.Chips`, `Autocomplete.Value`, `Autocomplete.Chip`, `Autocomplete.ChipRemove`, `Autocomplete.ChipsOverflow`, and `Autocomplete.SelectAll`, and optionally enforce limits with `maxSelected` or keep the search text with `keepQuery`.
+Set `multiple` to select an array of values. Compose `Autocomplete.Chips`, `Autocomplete.Value`, `Autocomplete.Chip`, `Autocomplete.ChipRemove`, `Autocomplete.ChipsOverflow`, and `Autocomplete.SelectAll` so selected chips live directly inside the bordered input container alongside the inline search input and trailing controls, and optionally enforce limits with `maxSelected` or keep the search text with `keepQuery`.
 
 <Wrapper>
     <MultipleChipsAutocomplete />
@@ -325,7 +325,7 @@ Set `multiple` to select an array of values. Compose `Autocomplete.Chips`, `Auto
 
 ### Create Option
 
-Add `Autocomplete.Create` inside `Autocomplete.List` to offer creating a new option when the query has no exact match. Returning a Promise from `onCreate` automatically sets `data-pending` and `aria-busy` until settled.
+Add `Autocomplete.Create` inside `Autocomplete.List` to offer creating a new option when the query has no exact match. By default it renders a plus badge, label, pending spinner, error text, and `Add` hint; returning a Promise from `onCreate` automatically sets `data-pending` and `aria-busy` until settled.
 
 <Wrapper>
     <CreateOptionAutocomplete />
@@ -338,9 +338,7 @@ Add `Autocomplete.Create` inside `Autocomplete.List` to offer creating a new opt
         await saveLabel(query);
         setLabels((prev) => [...prev, { value: query, label: query }]);
     }}
->
-    {(state) => (state.pending ? <Spinner size="sm" /> : `Create "${state.query}"`)}
-</Autocomplete.Create>
+/>
 ```
 
 ### Custom Value
@@ -668,7 +666,7 @@ export function AsyncSearchAutocomplete() {
 
 ### Sheet Presentation
 
-Set `presentation="sheet"` to open the combobox list in a swipeable bottom sheet, or `"auto"` on small touch screens.
+Set `presentation="sheet"` to open the combobox list in a swipeable full-width bottom sheet bounded to the viewport (`100%` width, `border-box`), or `"auto"` on small touch screens. Focusing or clicking the field opens the sheet, focuses the full-width search input in the sheet header, keeps compact scrollable option rows, and preserves the underlying field display. Pass `openOnFocus={false}` to disable opening on focus.
 
 <Wrapper>
     <SheetPresentationAutocomplete />
@@ -789,6 +787,7 @@ You can customise the background color of the selected item with the `selectedIt
 | `multiple`, `maxSelected`, `keepQuery` | `boolean`, `number` | Multi-select mode, selection cap, and preserving query after pick |
 | `query`, `defaultQuery`, `onQueryChange` | `string` / callback | Controlled or uncontrolled search text |
 | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete` | `boolean` / callbacks | Popup open state and lifecycle hooks |
+| `openOnFocus` | `boolean` | Open suggestions when the input receives focus (defaults to `true` in sheet mode) |
 | `filter`, `filterFn` | `ListFilter` / `(item, query) => boolean` | Client filtering mode or `false` for server filtering |
 | `allowCustomValue`, `autoHighlight`, `pendingAnnouncement` | `boolean` / `string` | Custom freeform values, auto-highlight mode, and pending SR announcement |
 | `itemToValue`, `itemToLabel`, `isItemEqualToValue` | functions | Object value identity, label fallback, and equality |

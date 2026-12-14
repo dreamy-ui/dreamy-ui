@@ -229,7 +229,7 @@ export function PopoverFormDemo() {
                 open={open}
             >
                 <Popover.Trigger render={<Button variant="primary" />}>Edit Profile</Popover.Trigger>
-                <Popover.Content>
+                <Popover.Content initialFocus="#popover-profile-name">
                     <Popover.CloseButton />
                     <Popover.Header>Edit profile</Popover.Header>
                     <Popover.Body>
@@ -249,6 +249,7 @@ export function PopoverFormDemo() {
                                 <Field.Label>Name</Field.Label>
                                 <Input
                                     defaultValue="Hollis Grant"
+                                    id="popover-profile-name"
                                     name="name"
                                     required
                                 />
@@ -494,7 +495,7 @@ export function HoverPopoverDemo() {
                 openOnHover
             >
                 <Popover.Trigger render={<Button variant="outline" />}>@kofi</Popover.Trigger>
-                <Popover.Content sideOffset={8}>
+                <Popover.Content>
                     <Popover.Header>Kofi Mensah</Popover.Header>
                     <Popover.Body>
                         <Popover.Description>

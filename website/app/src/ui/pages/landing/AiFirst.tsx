@@ -253,7 +253,7 @@ export default function AiFirst() {
                     <Tabs.Root
                         defaultValue="mcp"
                         size={"sm"}
-                        variant={"filled"}
+                        variant={"folder"}
                     >
                         <HStack
                             contentBetween
@@ -283,7 +283,7 @@ export default function AiFirst() {
                             </HStack>
                         </HStack>
 
-                        <Tabs.Panels mt={4}>
+                        <Tabs.Panels mt={0}>
                             {/* MCP Tab */}
                             <Tabs.Panel value="mcp">
                                 <Flex

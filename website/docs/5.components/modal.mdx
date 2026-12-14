@@ -154,7 +154,7 @@ export default function ScrollBehaviorModal() {
 }
 ```
 
-- **outside**: The modal body will scroll outside the modal. If your content is long and it bugs the modal position, ensure to set the `placement="top"` prop.
+- **outside**: The entire modal scrolls smoothly inside the outer viewport container rather than inside the modal card.
 
 <Wrapper>
 	<ScrollableOutsideModal />
@@ -248,13 +248,15 @@ A form with `method="dialog"` closes the modal on a valid submission. The submit
 >
     <Modal.Trigger render={<Button variant="primary" />}>New Article</Modal.Trigger>
     <Modal.Overlay />
-    <Modal.Content>
+    <Modal.Content initialFocus="#dialog-article-title">
         <Modal.Header>New article</Modal.Header>
+        <Modal.CloseButton />
         <Modal.Body>
+            <Modal.Description>Save it as a draft or publish it now.</Modal.Description>
             <form id="article-form" method="dialog">
                 <Field.Root required>
                     <Field.Label>Title</Field.Label>
-                    <Input defaultValue="Shipping updates for spring" required />
+                    <Input id="dialog-article-title" defaultValue="Shipping updates for spring" required />
                 </Field.Root>
             </form>
         </Modal.Body>

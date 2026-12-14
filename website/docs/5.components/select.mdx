@@ -285,7 +285,7 @@ The dropdown list can be `plain` (padded, rounded items) or `stretched` (edge-to
 You can customize the background color of the selected item. This will only apply if [`selectedStrategy`](#selected-strategy) is set to `both` or `background`.
 
 <Wrapper>
-    {["primary", "success", "warning", "info", "error", "none"].map((scheme) => (
+    {["primary", "secondary", "success", "warning", "info", "error", "none"].map((scheme) => (
         <VStack key={scheme} align="flex-start" gap={1}>
             <Text>{scheme}</Text>
             <Select.Root
@@ -308,6 +308,51 @@ You can customize the background color of the selected item. This will only appl
 ```tsx
 <Select.Root
     selectedItemBackgroundScheme="success"
+    defaultValue="strawberry"
+    items={fruits}
+>
+    <Select.Trigger placeholder="Select a favorite fruit" />
+    <Select.Content />
+</Select.Root>
+```
+
+### Selected Item Variant
+
+Use `selectedItemVariant` to switch selected item styling between `"solid"` (default filled scheme background) and `"subtle"` (a soft alpha-tinted background with high-contrast scheme text). It works with every `selectedItemBackgroundScheme` when [`selectedStrategy`](#selected-strategy) is set to `both` or `background`.
+
+<Wrapper>
+    {["solid", "subtle"].map((itemVariant) => (
+        <VStack key={itemVariant} align="flex-start" gap={2}>
+            <Text>{itemVariant}</Text>
+            <Flex wrapped gap={3}>
+                {["primary", "secondary", "success", "warning", "info", "error", "none"].map((scheme) => (
+                    <VStack key={scheme} align="flex-start" gap={1}>
+                        <Text color="fg.medium">{scheme}</Text>
+                        <Select.Root
+                            width="xs"
+                            selectedItemVariant={itemVariant}
+                            selectedItemBackgroundScheme={scheme}
+                            defaultValue="strawberry"
+                            items={[
+                                { value: "strawberry", label: "Strawberry" },
+                                { value: "banana", label: "Banana" },
+                                { value: "orange", label: "Orange" },
+                            ]}
+                        >
+                            <Select.Trigger placeholder="Select a favorite fruit" />
+                            <Select.Content />
+                        </Select.Root>
+                    </VStack>
+                ))}
+            </Flex>
+        </VStack>
+    ))}
+</Wrapper>
+
+```tsx
+<Select.Root
+    selectedItemVariant="subtle"
+    selectedItemBackgroundScheme="primary"
     defaultValue="strawberry"
     items={fruits}
 >
@@ -851,7 +896,7 @@ You can disable the animation of the Select by setting the `reduceMotion` prop t
 | `name`, `form`, `autoComplete` | `string` | Native form participation and autofill |
 | `controller` | `SelectController` | Imperative controller from `Select.createSelectController()` |
 | `selectedStrategy`, `clearable`, `reduceMotion` | Dreamy options | Selection indicator mode, clear button, reduced motion |
-| `size`, `variant`, `triggerVariant`, `selectedItemBackgroundScheme` | Recipe variants | Visual size, menu layout, trigger style, and highlight scheme |
+| `size`, `variant`, `triggerVariant`, `selectedItemVariant`, `selectedItemBackgroundScheme` | Recipe variants | Visual size, menu layout, trigger style, selected item style (`"solid" \| "subtle"`), and highlight scheme |
 
 Parts: `Select.Root`, `Select.Label`, `Select.Trigger`, `Select.Value`, `Select.ValueIcon`, `Select.Clear`, `Select.Content`, `Select.VirtualContent`, `Select.Input`, `Select.List`, `Select.Group`, `Select.GroupLabel`, `Select.Separator`, `Select.Item`, `Select.ItemText`, `Select.ItemIcon`, `Select.ItemIndicator`, `Select.SelectAll`, `Select.Empty`, `Select.Status`, `Select.Arrow`.
 

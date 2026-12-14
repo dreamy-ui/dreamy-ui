@@ -168,6 +168,226 @@ Due to specificity of the `Input` component, space for `Input.StartAddon` and `I
 </Field.Root>
 ```
 
+### Password Input
+
+Compose `Input.Group`, `Input`, `Input.EndAddon`, and `IconButton` to build a password field with a visibility toggle.
+
+<Wrapper>
+	<PasswordInput />
+</Wrapper>
+
+```tsx
+const [visible, setVisible] = useState(false);
+
+<Field.Root maxW="sm" name="password">
+	<Field.Label>Password</Field.Label>
+	<Input.Group w="full">
+		<Input
+			autoComplete="current-password"
+			placeholder="Enter your password"
+			type={visible ? "text" : "password"}
+		/>
+		<Input.EndAddon>
+			<IconButton
+				aria-label={visible ? "Hide password" : "Show password"}
+				aria-pressed={visible}
+				icon={visible ? <LuEyeOff aria-hidden="true" /> : <LuEye aria-hidden="true" />}
+				onClick={() => setVisible((prev) => !prev)}
+				size="xs"
+				type="button"
+				variant="ghost"
+			/>
+		</Input.EndAddon>
+	</Input.Group>
+	<Field.Hint>Use at least 8 characters.</Field.Hint>
+</Field.Root>
+```
+
+### Number Input
+
+Compose `Input.Group`, `Input.Prefix` / `Input.Suffix`, and custom buttons to build a number stepper with `min`/`max` bounds, `ArrowUp`/`ArrowDown` keyboard stepping, and clamping on blur or `Enter`.
+
+<Wrapper>
+	<NumberInput />
+</Wrapper>
+
+```tsx
+const min = 0;
+const max = 10;
+const step = 1;
+const [value, setValue] = useState(1);
+const [text, setText] = useState("1");
+
+const clamp = (n: number) => Math.min(max, Math.max(min, n));
+const stepBy = (delta: number) => {
+	const next = clamp(value + delta);
+	setValue(next);
+	setText(String(next));
+};
+const commit = (raw: string) => {
+	const parsed = Number(raw);
+	const next = raw.trim() === "" || Number.isNaN(parsed) ? value : clamp(parsed);
+	setValue(next);
+	setText(String(next));
+};
+
+<Field.Root maxW="48">
+	<Field.Label>Quantity</Field.Label>
+	<Input.Group w="full">
+		<Input.Prefix overflow="hidden" p={0} px={0}>
+			<IconButton
+				aria-label="Decrease quantity"
+				borderRadius="none"
+				disabled={value <= min}
+				h="full"
+				icon={<LuMinus aria-hidden="true" />}
+				onClick={() => stepBy(-step)}
+				size="sm"
+				type="button"
+				variant="ghost"
+				w={8}
+			/>
+		</Input.Prefix>
+		<Input
+			inputMode="numeric"
+			onBlur={() => commit(text)}
+			onKeyDown={(e) => {
+				if (e.key === "ArrowUp") {
+					e.preventDefault();
+					stepBy(step);
+				} else if (e.key === "ArrowDown") {
+					e.preventDefault();
+					stepBy(-step);
+				} else if (e.key === "Enter") {
+					commit(text);
+				}
+			}}
+			onValueChange={(nextText) => {
+				setText(nextText);
+				const parsed = Number(nextText);
+				if (nextText.trim() !== "" && !Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+					setValue(parsed);
+				}
+			}}
+			textAlign="center"
+			value={text}
+		/>
+		<Input.Suffix overflow="hidden" p={0} px={0}>
+			<IconButton
+				aria-label="Increase quantity"
+				borderRadius="none"
+				disabled={value >= max}
+				h="full"
+				icon={<LuPlus aria-hidden="true" />}
+				onClick={() => stepBy(step)}
+				size="sm"
+				type="button"
+				variant="ghost"
+				w={8}
+			/>
+		</Input.Suffix>
+	</Input.Group>
+	<Field.Hint>Choose a quantity between 0 and 10.</Field.Hint>
+</Field.Root>
+```
+
+#### Number Input with Stacked Chevrons
+
+Place two stacked chevron buttons inside `Input.Suffix` for a compact spinbutton-style stepper on the right side of the input.
+
+<Wrapper>
+	<NumberInputChevrons />
+</Wrapper>
+
+```tsx
+const min = 0;
+const max = 100;
+const step = 5;
+const [value, setValue] = useState(25);
+const [text, setText] = useState("25");
+
+const clamp = (n: number) => Math.min(max, Math.max(min, n));
+const stepBy = (delta: number) => {
+	const next = clamp(value + delta);
+	setValue(next);
+	setText(String(next));
+};
+const commit = (raw: string) => {
+	const parsed = Number(raw);
+	const next = raw.trim() === "" || Number.isNaN(parsed) ? value : clamp(parsed);
+	setValue(next);
+	setText(String(next));
+};
+
+<Field.Root maxW="48">
+	<Field.Label>Amount</Field.Label>
+	<Input.Group w="full">
+		<Input
+			inputMode="numeric"
+			onBlur={() => commit(text)}
+			onKeyDown={(e) => {
+				if (e.key === "ArrowUp") {
+					e.preventDefault();
+					stepBy(step);
+				} else if (e.key === "ArrowDown") {
+					e.preventDefault();
+					stepBy(-step);
+				} else if (e.key === "Enter") {
+					commit(text);
+				}
+			}}
+			onValueChange={(nextText) => {
+				setText(nextText);
+				const parsed = Number(nextText);
+				if (nextText.trim() !== "" && !Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+					setValue(parsed);
+				}
+			}}
+			value={text}
+		/>
+		<Input.Suffix alignItems="stretch" flexDirection="column" overflow="hidden" p={0} px={0}>
+			<Button
+				aria-label="Increase amount"
+				borderBottom="1px solid"
+				borderColor="border"
+				borderRadius="none"
+				disabled={value >= max}
+				flex={1}
+				h="auto"
+				minH={0}
+				minW={0}
+				onClick={() => stepBy(step)}
+				px={2}
+				py={0}
+				size="xs"
+				type="button"
+				variant="ghost"
+			>
+				<LuChevronUp aria-hidden="true" size={12} />
+			</Button>
+			<Button
+				aria-label="Decrease amount"
+				borderRadius="none"
+				disabled={value <= min}
+				flex={1}
+				h="auto"
+				minH={0}
+				minW={0}
+				onClick={() => stepBy(-step)}
+				px={2}
+				py={0}
+				size="xs"
+				type="button"
+				variant="ghost"
+			>
+				<LuChevronDown aria-hidden="true" size={12} />
+			</Button>
+		</Input.Suffix>
+	</Input.Group>
+	<Field.Hint>Steps by 5 between 0 and 100.</Field.Hint>
+</Field.Root>
+```
+
 ### Disabled & Read Only
 
 - `disabled` prevents editing, removes the input from tab order, and omits its value from form submissions.

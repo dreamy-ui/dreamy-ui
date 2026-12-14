@@ -69,6 +69,63 @@ describe("PinInput", () => {
         }
     });
 
+    it("renders circle placeholders in empty unfocused slots and hides the active focused slot placeholder", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <PinInput.Root aria-label="Placeholder PIN">
+                <PinInput.Field />
+                <PinInput.Field />
+                <PinInput.Field />
+            </PinInput.Root>
+        );
+
+        const slots = document.querySelectorAll('[data-slot="otp-input-slot"]');
+        for (const slot of slots) {
+            expect(slot).toHaveTextContent("○");
+        }
+
+        const input = screen.getByRole("textbox", { name: "Placeholder PIN" });
+        await user.click(input);
+
+        await waitFor(() => {
+            expect(slots[0]).toHaveAttribute("data-fake-caret");
+            expect(slots[0]).not.toHaveTextContent("○");
+            expect(slots[1]).toHaveTextContent("○");
+            expect(slots[2]).toHaveTextContent("○");
+        });
+    });
+
+    it("supports custom placeholder or disabling placeholder with empty string", () => {
+        const { rerender } = render(
+            <PinInput.Root
+                aria-label="Custom placeholder PIN"
+                placeholder="-"
+            >
+                <PinInput.Field />
+                <PinInput.Field />
+            </PinInput.Root>
+        );
+
+        let slots = document.querySelectorAll('[data-slot="otp-input-slot"]');
+        expect(slots[0]).toHaveTextContent("-");
+        expect(slots[1]).toHaveTextContent("-");
+
+        rerender(
+            <PinInput.Root
+                aria-label="Custom placeholder PIN"
+                placeholder=""
+            >
+                <PinInput.Field />
+                <PinInput.Field />
+            </PinInput.Root>
+        );
+
+        slots = document.querySelectorAll('[data-slot="otp-input-slot"]');
+        expect(slots[0]).toBeEmptyDOMElement();
+        expect(slots[1]).toBeEmptyDOMElement();
+    });
+
     it("filters characters by pattern and calls onValueChange and onValueCommit", async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();

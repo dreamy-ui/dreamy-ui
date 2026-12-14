@@ -16,13 +16,28 @@ export interface AutocompleteUiContextValue {
     triggerVariant: string;
     clearable: boolean;
     reduceMotion: boolean;
+    invalid: boolean;
+    openOnFocus: boolean;
     motion: UiSdkMotionController;
     positioning?: PositioningProps;
     inputFieldProps: React.InputHTMLAttributes<HTMLInputElement>;
     registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;
+    openOnFocusTrigger: (event?: FocusEvent) => void;
+    suppressFocusOpen: () => void;
+    markPointerType: (pointerType: string) => void;
+    isTouchInteraction: () => boolean;
 }
 
 const AutocompleteUiContext = createContext<AutocompleteUiContextValue | null>(null);
+const ChipsScopeContext = createContext<boolean>(false);
+
+export function AutocompleteChipsScope({ children }: { children: React.ReactNode }) {
+    return <ChipsScopeContext.Provider value={true}>{children}</ChipsScopeContext.Provider>;
+}
+
+export function useIsInsideChips() {
+    return useContext(ChipsScopeContext);
+}
 
 export function AutocompleteUiProvider({
     value,

@@ -85,9 +85,11 @@ import { MotionBox } from "./motion";
 import { mapUiSdkPositioning } from "./map-positioning";
 import {
     type AutocompleteItem,
+    AutocompleteChipsScope,
     AutocompleteUiProvider,
     type AutocompleteUiContextValue,
-    useAutocompleteUi
+    useAutocompleteUi,
+    useIsInsideChips
 } from "./autocomplete-ui-context";
 
 export {
@@ -137,6 +139,11 @@ export interface AutocompleteProps<Multiple extends boolean = false>
     onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void;
     filterFn?: (item: AutocompleteItem, query: string) => boolean;
     clearable?: boolean;
+    /**
+     * Whether focusing the input opens the options automatically.
+     * Defaults to `true` when `presentation="sheet"` (or `"auto"` on touch devices).
+     */
+    openOnFocus?: boolean;
     positioning?: PositioningProps;
     triggerVariant?: InputProps["variant"];
     children?: ReactNode;
@@ -159,6 +166,7 @@ function AutocompleteRoot<Multiple extends boolean = false>(
         filterFn,
         filter,
         clearable = true,
+        openOnFocus,
         reduceMotion: reduceMotionProp,
         open,
         defaultOpen,
@@ -192,7 +200,7 @@ function AutocompleteRoot<Multiple extends boolean = false>(
         onHighlight,
         dismissible,
         onDismissAttempt,
-        controller,
+        controller: controllerProp,
         debug,
         container,
         className,
@@ -201,10 +209,74 @@ function AutocompleteRoot<Multiple extends boolean = false>(
     } = props;
 
     const [cssProps, domProps] = splitCssProps(rest);
+    const [internalController] = useState(() => createComboboxController<string, boolean>());
+    const activeController = (controllerProp ?? internalController) as ComboboxController<
+        string,
+        boolean
+    >;
     const globalReduceMotion = useReducedMotion();
     const reduceMotion = reduceMotionProp ?? globalReduceMotion ?? false;
     const motion = useUiSdkMotion({ open, defaultOpen, reduceMotion });
-    const handleOpenChange = motion.wrapOnOpenChange(onOpenChange);
+
+    const isOpenRef = useRef(Boolean(open ?? defaultOpen));
+    useEffect(() => {
+        if (open !== undefined) {
+            isOpenRef.current = open;
+        }
+    }, [open]);
+
+    const suppressFocusOpenRef = useRef(false);
+    const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const lastPointerTypeRef = useRef<string>("mouse");
+
+    const clearSuppressTimer = useCallback(() => {
+        if (suppressTimerRef.current !== null) {
+            clearTimeout(suppressTimerRef.current);
+            suppressTimerRef.current = null;
+        }
+    }, []);
+
+    useEffect(() => clearSuppressTimer, [clearSuppressTimer]);
+
+    const suppressFocusOpen = useCallback(() => {
+        suppressFocusOpenRef.current = true;
+        clearSuppressTimer();
+        suppressTimerRef.current = setTimeout(() => {
+            suppressFocusOpenRef.current = false;
+            suppressTimerRef.current = null;
+        }, 200);
+    }, [clearSuppressTimer]);
+
+    const markPointerType = useCallback((pointerType: string) => {
+        lastPointerTypeRef.current = pointerType || "mouse";
+    }, []);
+
+    const isTouchInteraction = useCallback(() => lastPointerTypeRef.current === "touch", []);
+
+    const motionOpenChange = motion.wrapOnOpenChange(onOpenChange);
+    const handleOpenChange = useCallback(
+        (nextOpen: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => {
+            motionOpenChange(nextOpen, details);
+            if (!details.canceled) {
+                isOpenRef.current = nextOpen;
+                if (!nextOpen) {
+                    suppressFocusOpen();
+                }
+            }
+        },
+        [motionOpenChange, suppressFocusOpen]
+    );
+
+    const handleOpenChangeComplete = useCallback(
+        (nextOpen: boolean) => {
+            isOpenRef.current = nextOpen;
+            if (!nextOpen) {
+                suppressFocusOpen();
+            }
+            onOpenChangeComplete?.(nextOpen);
+        },
+        [onOpenChangeComplete, suppressFocusOpen]
+    );
 
     const virtualHighlightHandlerRef = useRef<((index: number) => void) | null>(null);
     const registerVirtualHighlight = useCallback(
@@ -244,6 +316,39 @@ function AutocompleteRoot<Multiple extends boolean = false>(
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
     const resolvedItems = useMemo(() => items ?? [], [items]);
 
+    const resolvedOpenOnFocus =
+        openOnFocus ??
+        (presentation === "sheet" ||
+            (presentation === "auto" &&
+                typeof window !== "undefined" &&
+                Boolean(window.matchMedia?.("(max-width: 640px) and (pointer: coarse)").matches)));
+
+    const openOnFocusTrigger = useCallback(
+        (event?: FocusEvent) => {
+            if (
+                resolvedDisabled ||
+                resolvedReadOnly ||
+                isOpenRef.current ||
+                suppressFocusOpenRef.current
+            ) {
+                return;
+            }
+            const shouldOpen =
+                openOnFocus ??
+                (presentation === "sheet" ||
+                    (presentation === "auto" &&
+                        typeof window !== "undefined" &&
+                        Boolean(
+                            window.matchMedia?.("(max-width: 640px) and (pointer: coarse)").matches
+                        )));
+            if (!shouldOpen) {
+                return;
+            }
+            activeController.setOpen(true, { reason: "imperative" });
+        },
+        [activeController, openOnFocus, presentation, resolvedDisabled, resolvedReadOnly]
+    );
+
     const resolvedFilter = useMemo<UiSdkComboboxBaseProps["filter"]>(() => {
         if (filter !== undefined) return filter;
         if (!filterFn) return undefined;
@@ -280,9 +385,15 @@ function AutocompleteRoot<Multiple extends boolean = false>(
             triggerVariant: triggerVariant as string,
             clearable,
             reduceMotion,
+            invalid: resolvedInvalid,
+            openOnFocus: resolvedOpenOnFocus,
             motion,
             positioning,
             registerVirtualHighlight,
+            openOnFocusTrigger,
+            suppressFocusOpen,
+            markPointerType,
+            isTouchInteraction,
             inputFieldProps: {
                 id: fieldId,
                 "aria-describedby": ariaDescribedByField,
@@ -294,13 +405,18 @@ function AutocompleteRoot<Multiple extends boolean = false>(
             ariaDescribedByField,
             clearable,
             fieldId,
+            isTouchInteraction,
+            markPointerType,
             motion,
+            openOnFocusTrigger,
             positioning,
             reduceMotion,
             registerVirtualHighlight,
             resolvedInvalid,
             resolvedItems,
+            resolvedOpenOnFocus,
             size,
+            suppressFocusOpen,
             triggerVariant
         ]
     );
@@ -316,7 +432,7 @@ function AutocompleteRoot<Multiple extends boolean = false>(
                     announcement={announcement}
                     autoHighlight={autoHighlight}
                     container={container}
-                    controller={controller}
+                    controller={activeController as never}
                     debug={debug}
                     defaultOpen={defaultOpen}
                     defaultQuery={defaultQuery}
@@ -340,7 +456,7 @@ function AutocompleteRoot<Multiple extends boolean = false>(
                     onHighlight={handleHighlight}
                     onLoadMore={onLoadMore}
                     onOpenChange={handleOpenChange}
-                    onOpenChangeComplete={onOpenChangeComplete}
+                    onOpenChangeComplete={handleOpenChangeComplete}
                     onQueryChange={onQueryChange}
                     onValueChange={onValueChange as never}
                     open={open}
@@ -378,6 +494,7 @@ export const Root: <Multiple extends boolean = false>(
 
 const AutocompleteControl = withContext(dreamy.div, "control");
 const AutocompleteIcon = withContext(dreamy.div, "icon");
+const AutocompleteSheetDisplay = withContext(dreamy.div, "sheetDisplay");
 const AutocompleteIndicatorGroup = withContext(dreamy.div, "indicatorGroup");
 
 function AutocompleteIndicatorBase(props: SVGProps<SVGSVGElement>) {
@@ -450,6 +567,45 @@ function CheckIcon(props: SVGProps<SVGSVGElement>) {
     );
 }
 
+function PlusIcon(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg
+            aria-hidden="true"
+            fill="none"
+            height="14"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="14"
+            {...props}
+        >
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+        </svg>
+    );
+}
+
+function CreateSpinnerIcon(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg
+            aria-hidden="true"
+            fill="none"
+            height="14"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="14"
+            {...props}
+        >
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
+    );
+}
+
 const AutocompleteItemIndicator = withContext(CheckIcon, "itemIndicator");
 const AutocompleteNoResults = withContext(dreamy.div, "noResults");
 
@@ -469,43 +625,135 @@ export const Input = withContext(function AutocompleteInput({
     render,
     className,
     style,
+    onFocus,
+    onPointerDown,
     ...rest
 }: AutocompleteInputProps) {
-    const { inputFieldProps, clearable, size, triggerVariant } = useAutocompleteUi();
+    const {
+        inputFieldProps,
+        clearable,
+        size,
+        triggerVariant,
+        openOnFocusTrigger,
+        suppressFocusOpen,
+        markPointerType,
+        isTouchInteraction
+    } = useAutocompleteUi();
+    const inChips = useIsInsideChips();
+    const [inSheetHeader, setInSheetHeader] = useState(false);
     const [cssProps, domProps] = splitCssProps(rest);
+    const { ref: consumerRef, ...restDomProps } = domProps as {
+        ref?: React.Ref<HTMLInputElement>;
+        [key: string]: unknown;
+    };
+
+    const handleInputRef = useCallback(
+        (el: HTMLInputElement | null) => {
+            if (!el) {
+                return;
+            }
+            const insideHeader = Boolean(el.closest('[data-slot="combobox-header"]'));
+            setInSheetHeader(insideHeader);
+            if (!insideHeader || isTouchInteraction()) {
+                return;
+            }
+            const focusHeaderInput = () => {
+                if (el.isConnected && document.activeElement !== el) {
+                    el.focus({ preventScroll: true });
+                }
+            };
+            const contentEl = el.closest('[data-slot="combobox-content"]') as HTMLElement | null;
+            if (contentEl?.hasAttribute("hidden")) {
+                let rafId = 0;
+                const observer = new MutationObserver(() => {
+                    if (!contentEl.hasAttribute("hidden")) {
+                        observer.disconnect();
+                        rafId = requestAnimationFrame(focusHeaderInput);
+                    }
+                });
+                observer.observe(contentEl, {
+                    attributes: true,
+                    attributeFilter: ["hidden"]
+                });
+                return () => {
+                    observer.disconnect();
+                    if (rafId) {
+                        cancelAnimationFrame(rafId);
+                    }
+                };
+            }
+            const rafId = requestAnimationFrame(focusHeaderInput);
+            return () => cancelAnimationFrame(rafId);
+        },
+        [isTouchInteraction]
+    );
+
+    const inputRecipeClass = inputRecipe({
+        size: resolveAutocompleteInputSize(size ?? "md"),
+        variant: triggerVariant as InputProps["variant"]
+    });
+    const useInputRecipe = !inChips || inSheetHeader;
     const mergedClassName = cx(
-        inputRecipe({
-            size: resolveAutocompleteInputSize(size ?? "md"),
-            variant: triggerVariant as InputProps["variant"]
-        }),
+        useInputRecipe ? inputRecipeClass : undefined,
         className as string | undefined,
-        css({ pe: "var(--ac-pe)", ...cssProps })
+        css(cssProps)
     );
 
     return (
-        <AutocompleteControl data-has-icon={dataAttr(!!icon)}>
+        <AutocompleteControl
+            data-has-icon={dataAttr(!!icon)}
+            data-in-chips={dataAttr(inChips)}
+        >
             {icon ? <AutocompleteIcon>{icon}</AutocompleteIcon> : null}
             <UiSdkComboboxInput
                 {...(inputFieldProps as Record<string, unknown>)}
-                {...(domProps as unknown as React.ComponentProps<typeof UiSdkComboboxInput>)}
+                {...(restDomProps as unknown as React.ComponentProps<typeof UiSdkComboboxInput>)}
                 autoComplete="off"
                 className={mergedClassName}
+                onFocus={(event) => {
+                    if (!event.currentTarget.closest('[data-slot="combobox-header"]')) {
+                        openOnFocusTrigger(event.nativeEvent);
+                    }
+                    onFocus?.(event as React.FocusEvent<HTMLInputElement>);
+                }}
+                onPointerDown={(event) => {
+                    markPointerType(event.pointerType);
+                    onPointerDown?.(event as React.PointerEvent<HTMLInputElement>);
+                }}
                 placeholder={placeholder}
+                ref={mergeMotionRefs(consumerRef, handleInputRef)}
                 render={render}
                 style={style as CSSProperties | undefined}
             />
+            <AutocompleteSheetDisplay
+                aria-hidden="true"
+                className={!inChips ? inputRecipeClass : undefined}
+                data-in-chips={dataAttr(inChips)}
+                data-part="sheet-display"
+            >
+                {inChips ? (
+                    <span data-placeholder="">{placeholder ?? ""}</span>
+                ) : (
+                    <UiSdkComboboxValue>
+                        {(state) => (
+                            <span data-placeholder={dataAttr(!state.label)}>
+                                {state.label || placeholder || ""}
+                            </span>
+                        )}
+                    </UiSdkComboboxValue>
+                )}
+            </AutocompleteSheetDisplay>
             <AutocompleteIndicatorGroup>
-                {clearable ? <AutocompleteClearButton aria-label="Clear selection" /> : null}
+                {clearable ? (
+                    <AutocompleteClearButton
+                        aria-label="Clear selection"
+                        onPointerDown={() => suppressFocusOpen()}
+                    />
+                ) : null}
                 <UiSdkComboboxTrigger
                     aria-label="Toggle options"
+                    onPointerDown={() => suppressFocusOpen()}
                     render={<dreamy.button type="button" />}
-                    style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        pointerEvents: "auto",
-                        cursor: "pointer"
-                    }}
                 >
                     <AutocompleteIndicator />
                 </UiSdkComboboxTrigger>
@@ -549,7 +797,37 @@ function renderAutocompletePopoverMotion(
             children: partChildren,
             ...restPartProps
         } = partProps as React.ComponentPropsWithRef<"div">;
-        const isOpen = (state as { open?: boolean })?.open ?? motion.isOpen;
+        const contentState = state as { open?: boolean; presentation?: string } | undefined;
+
+        if (contentState?.presentation === "sheet") {
+            return (
+                <div
+                    {...(restPartProps as React.ComponentProps<"div">)}
+                    ref={mergeMotionRefs(partRef, (el) => {
+                        const viewport = el?.parentElement;
+                        if (
+                            !viewport ||
+                            viewport.getAttribute("data-slot") !== "combobox-viewport"
+                        ) {
+                            return;
+                        }
+                        const prevScrollPaddingTop = viewport.style.scrollPaddingTop;
+                        const prevScrollBehavior = viewport.style.scrollBehavior;
+                        viewport.style.scrollPaddingTop = "0px";
+                        viewport.style.scrollBehavior = "auto";
+                        return () => {
+                            viewport.style.scrollPaddingTop = prevScrollPaddingTop;
+                            viewport.style.scrollBehavior = prevScrollBehavior;
+                        };
+                    })}
+                    style={partStyle as CSSProperties | undefined}
+                >
+                    {partChildren}
+                </div>
+            );
+        }
+
+        const isOpen = contentState?.open ?? motion.isOpen;
 
         return (
             <MotionBox
@@ -1154,14 +1432,45 @@ export interface AutocompleteCreateProps
             "onCreate" | "minLength" | "render" | "children"
         > {}
 
-export function Create({ className, style, ...props }: AutocompleteCreateProps) {
+export function Create({ className, style, children, ...props }: AutocompleteCreateProps) {
     const [cssProps, domProps] = splitCssProps(props);
     return (
         <UiSdkComboboxCreate
             {...(domProps as React.ComponentProps<typeof UiSdkComboboxCreate>)}
             className={cx(className as string | undefined, css(cssProps))}
             style={style as CSSProperties | undefined}
-        />
+        >
+            {children ??
+                ((state) => (
+                    <>
+                        <span
+                            aria-hidden="true"
+                            data-part="create-icon"
+                        >
+                            {state.pending ? <CreateSpinnerIcon /> : <PlusIcon />}
+                        </span>
+                        <span data-part="create-label">
+                            {state.pending
+                                ? `Creating “${state.query}”…`
+                                : `Create “${state.query}”`}
+                        </span>
+                        {state.error ? (
+                            <span data-part="create-error">
+                                {state.error instanceof Error
+                                    ? state.error.message
+                                    : String(state.error)}
+                            </span>
+                        ) : !state.pending ? (
+                            <span
+                                aria-hidden="true"
+                                data-part="create-hint"
+                            >
+                                Add
+                            </span>
+                        ) : null}
+                    </>
+                ))}
+        </UiSdkComboboxCreate>
     );
 }
 
@@ -1230,12 +1539,23 @@ export interface AutocompleteTriggerProps
     extends Omit<HTMLDreamyProps<"button">, "children">,
         Pick<React.ComponentProps<typeof UiSdkComboboxTrigger>, "render" | "children"> {}
 
-export function Trigger({ className, style, children, ...props }: AutocompleteTriggerProps) {
+export function Trigger({
+    className,
+    style,
+    children,
+    onPointerDown,
+    ...props
+}: AutocompleteTriggerProps) {
+    const { suppressFocusOpen } = useAutocompleteUi();
     const [cssProps, domProps] = splitCssProps(props);
     return (
         <UiSdkComboboxTrigger
             {...(domProps as React.ComponentProps<typeof UiSdkComboboxTrigger>)}
             className={cx(className as string | undefined, css(cssProps))}
+            onPointerDown={(event) => {
+                suppressFocusOpen();
+                onPointerDown?.(event as React.PointerEvent<HTMLButtonElement>);
+            }}
             style={style as CSSProperties | undefined}
         >
             {children ?? <AutocompleteIndicator />}
@@ -1250,12 +1570,23 @@ export interface AutocompleteClearProps
             "keepMounted" | "render" | "children"
         > {}
 
-export function Clear({ className, style, children, ...props }: AutocompleteClearProps) {
+export function Clear({
+    className,
+    style,
+    children,
+    onPointerDown,
+    ...props
+}: AutocompleteClearProps) {
+    const { suppressFocusOpen } = useAutocompleteUi();
     const [cssProps, domProps] = splitCssProps(props);
     return (
         <UiSdkComboboxClear
             {...(domProps as React.ComponentProps<typeof UiSdkComboboxClear>)}
             className={cx(className as string | undefined, css(cssProps))}
+            onPointerDown={(event) => {
+                suppressFocusOpen();
+                onPointerDown?.(event as React.PointerEvent<HTMLButtonElement>);
+            }}
             style={style as CSSProperties | undefined}
         >
             {children ?? (
@@ -1315,14 +1646,21 @@ export interface AutocompleteChipsProps
     extends Omit<HTMLDreamyProps<"div">, "children">,
         Pick<React.ComponentProps<typeof UiSdkComboboxChips>, "render" | "children"> {}
 
-export function Chips({ className, style, ...props }: AutocompleteChipsProps) {
+export function Chips({ className, style, children, ...props }: AutocompleteChipsProps) {
+    const { triggerVariant, invalid } = useAutocompleteUi();
     const [cssProps, domProps] = splitCssProps(props);
     return (
-        <UiSdkComboboxChips
-            {...(domProps as React.ComponentProps<typeof UiSdkComboboxChips>)}
-            className={cx(className as string | undefined, css(cssProps))}
-            style={style as CSSProperties | undefined}
-        />
+        <AutocompleteChipsScope>
+            <UiSdkComboboxChips
+                {...(domProps as React.ComponentProps<typeof UiSdkComboboxChips>)}
+                className={cx(className as string | undefined, css(cssProps))}
+                data-invalid={dataAttr(invalid)}
+                data-variant={triggerVariant}
+                style={style as CSSProperties | undefined}
+            >
+                {children}
+            </UiSdkComboboxChips>
+        </AutocompleteChipsScope>
     );
 }
 
@@ -1345,12 +1683,23 @@ export interface AutocompleteChipRemoveProps
     extends Omit<HTMLDreamyProps<"button">, "children">,
         Pick<React.ComponentProps<typeof UiSdkComboboxChipRemove>, "render" | "children"> {}
 
-export function ChipRemove({ className, style, children, ...props }: AutocompleteChipRemoveProps) {
+export function ChipRemove({
+    className,
+    style,
+    children,
+    onPointerDown,
+    ...props
+}: AutocompleteChipRemoveProps) {
+    const { suppressFocusOpen } = useAutocompleteUi();
     const [cssProps, domProps] = splitCssProps(props);
     return (
         <UiSdkComboboxChipRemove
             {...(domProps as React.ComponentProps<typeof UiSdkComboboxChipRemove>)}
             className={cx(className as string | undefined, css(cssProps))}
+            onPointerDown={(event) => {
+                suppressFocusOpen();
+                onPointerDown?.(event as React.PointerEvent<HTMLButtonElement>);
+            }}
             style={style as CSSProperties | undefined}
         >
             {children ?? (

@@ -218,13 +218,7 @@ You can render a menu item as a link using UI SDK's `render` prop.
             <Button w={"fit-content"}>Open Menu</Button>
         </Menu.Trigger>
         <Menu.Content>
-            <Menu.Item
-                icon={<LuWarehouse />}
-                command="{actionKey} h"
-                render={<RemixLink to="/" />}
-            >
-                <>Homepage</>
-            </Menu.Item>
+            <Menu.Item icon={<LuWarehouse />} command="{actionKey} h" render={<RemixLink to="/" />}>Homepage</Menu.Item>
             <Menu.Item icon={<IoAdd />} command="{actionKey} n">Add new</Menu.Item>
             <Menu.Item icon={<LuAlarmClock />} command="{actionKey} a">Set alarm</Menu.Item>
             <Menu.Item icon={<LuBattery />} command="{actionKey} b">Battery</Menu.Item>
@@ -391,9 +385,7 @@ You can add right content to the item with `rightContent` prop.
             <Button w={"fit-content"}>Open Menu</Button>
         </Menu.Trigger>
         <Menu.Content>
-            <Menu.Item rightContent={<Icon as={<LuFileWarning />} color="warning" boxSize={4} />}>
-                <>Select File</>
-            </Menu.Item>
+            <Menu.Item rightContent={<Icon as={<LuFileWarning />} color="warning" boxSize={4} />}>Select File</Menu.Item>
         </Menu.Content>
     </Menu.Root>
 </Wrapper>

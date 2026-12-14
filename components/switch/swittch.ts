@@ -18,41 +18,12 @@ const parts = defineParts({
 
 export { parts as switchParts };
 
-const schemeVariants = getColorSchemes(
-    "--switch-bg",
-    (scheme) =>
-        scheme === "primary"
-            ? {
-                  _checked: {
-                      _dark: {
-                          "--switch-thumb-bg": "{colors.primary.fg}"
-                      }
-                  }
-              }
-            : scheme === "secondary"
-              ? {
-                    _checked: {
-                        _dark: {
-                            "--switch-thumb-bg": "{colors.secondary.fg}"
-                        }
-                    }
-                }
-              : scheme === "none"
-                ? {
-                      _checked: {
-                          _dark: {
-                              "--switch-thumb-bg": "black"
-                          }
-                      }
-                  }
-                : {},
-    "root"
-);
+const schemeVariants = getColorSchemes("--switch-bg", undefined, "root", true);
 
 export const swittch = defineRecipe({
     className: "switch",
     description:
-        "A toggle switch for on/off boolean settings with a sliding thumb. Unchecked track is soft gray; checked track fills with the scheme color and the white thumb slides right, stretching wider on press.",
+        "A toggle switch for on/off boolean settings with a sliding thumb. Unchecked track is soft gray with a white thumb; checked track fills with the scheme color and the contrasting scheme-fg thumb slides right, stretching wider on press.",
     jsx: ["Switch"],
     base: parts({
         root: {
@@ -74,12 +45,6 @@ export const swittch = defineRecipe({
                 {
                     width: "var(--switch-thumb-active-size)"
                 },
-            "&:is(:active, [data-active]) [data-part=thumb][data-checked]:not([data-disabled]):not([data-readonly])":
-                {
-                    transform:
-                        "translateX(calc(var(--switch-width) - var(--switch-thumb-active-size) - var(--switch-thumb-gap)))",
-                    transformOrigin: "right center"
-                },
             "--switch-thumb-bg": "white",
             "--switch-thumb-size": "calc(var(--switch-height) * 0.8)",
             "--switch-thumb-gap": "calc(var(--switch-height) * 0.1)",
@@ -98,6 +63,7 @@ export const swittch = defineRecipe({
             transition: "border-color 0.1s, background-color 0.1s",
             height: "var(--switch-height)",
             width: "var(--switch-width)",
+            paddingInline: "var(--switch-thumb-gap)",
             justifyContent: "flex-start",
             "&[data-disabled]": {
                 cursor: "not-allowed"
@@ -112,7 +78,8 @@ export const swittch = defineRecipe({
                 bg: "var(--switch-bg)"
             },
             "&[data-checked]": {
-                bg: "var(--switch-bg)"
+                bg: "var(--switch-bg)",
+                justifyContent: "flex-end"
             },
             "&[data-invalid]": {
                 boxShadow: "0 0 0 1.5px {colors.error}"
@@ -122,21 +89,40 @@ export const swittch = defineRecipe({
             width: "var(--switch-thumb-size)",
             height: "var(--switch-thumb-size)",
             flexShrink: 0,
-            transform: "translateX(var(--switch-thumb-gap))",
-            transformOrigin: "left center",
-            "&[data-checked]": {
-                transform:
-                    "translateX(calc(var(--switch-width) - var(--switch-thumb-size) - var(--switch-thumb-gap)))",
-                transformOrigin: "right center"
-            },
             transition:
-                "transform {durations.fast} {easings.easeInOut}, width {durations.fast} {easings.easeInOut}, background {durations.normal} {easings.easeInOut}",
+                "width {durations.fast} {easings.easeInOut}, background {durations.normal} {easings.easeInOut}",
             bg: "var(--switch-thumb-bg)",
             borderRadius: "full",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "black"
+            color: "black",
+            "&[data-checked]": {
+                bg: "var(--switch-bg-fg)",
+                color: "var(--switch-bg)"
+            },
+            "& [data-part='thumb-content']": {
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "100%",
+                height: "100%",
+                color: "inherit",
+                lineHeight: 0
+            },
+            "& [data-part='thumb-content'] [data-part='wrapper'], & [data-spinner] [data-part='wrapper']":
+                {
+                    width: "calc(var(--switch-thumb-size) * 0.6)",
+                    height: "calc(var(--switch-thumb-size) * 0.6)"
+                },
+            "& [data-part='thumb-content'] [data-part='circle1'], & [data-part='thumb-content'] [data-part='circle2'], & [data-spinner] [data-part='circle1'], & [data-spinner] [data-part='circle2']":
+                {
+                    borderWidth: "1.5px"
+                },
+            "& [data-part='thumb-content'] svg": {
+                width: "calc(var(--switch-thumb-size) * 0.6)",
+                height: "calc(var(--switch-thumb-size) * 0.6)"
+            }
         },
         label: {
             position: "relative",

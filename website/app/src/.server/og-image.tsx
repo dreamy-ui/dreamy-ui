@@ -3,7 +3,6 @@ import path from "node:path";
 import { renderAsync } from "@resvg/resvg-js";
 import type { ReactNode } from "react";
 import satori, { type Font } from "satori";
-import { renderComponentPreview } from "./og-component-previews";
 
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
@@ -15,10 +14,8 @@ const TEXT_PRIMARY = "#fafafa";
 const TEXT_SECONDARY = "#a1a1aa";
 const TEXT_MUTED = "#71717a";
 
-const ACCENT_BLUE = "#74a6f8";
-const ACCENT_PINK = "#fd8ebc";
-const ACCENT_AMBER = "#fbb36a";
-const ACCENT_GREEN = "#4ade80";
+const ACCENT_PRIMARY = "#74a6f8";
+const ACCENT_SECONDARY = "#908efd";
 
 export interface DocsOgImageOptions {
     title: string;
@@ -29,43 +26,35 @@ export interface DocsOgImageOptions {
     isServerComponent?: boolean;
 }
 
-const SECTION_META: Record<
-    string,
-    { label: string; badge: string; accent: string; secondaryAccent: string }
-> = {
+const SECTION_META: Record<string, { label: string; badge: string; accent: string }> = {
     guide: {
         label: "Guide",
         badge: "DOCUMENTATION",
-        accent: ACCENT_BLUE,
-        secondaryAccent: ACCENT_PINK
+        accent: ACCENT_PRIMARY
     },
     frameworks: {
         label: "Frameworks",
         badge: "FRAMEWORK SETUP",
-        accent: "#38bdf8",
-        secondaryAccent: ACCENT_BLUE
+        accent: ACCENT_PRIMARY
     },
     theming: {
         label: "Theming",
         badge: "THEMING & TOKENS",
-        accent: ACCENT_PINK,
-        secondaryAccent: ACCENT_AMBER
+        accent: ACCENT_SECONDARY
     },
     "ai-agents": {
         label: "AI Agents",
         badge: "AI-NATIVE DX",
-        accent: ACCENT_AMBER,
-        secondaryAccent: ACCENT_PINK
+        accent: ACCENT_SECONDARY
     },
     components: {
         label: "Components",
         badge: "UI COMPONENT",
-        accent: ACCENT_BLUE,
-        secondaryAccent: ACCENT_PINK
+        accent: ACCENT_PRIMARY
     }
 };
 
-function cleanDescription(raw?: string | null, maxLength = 140): string {
+function cleanDescription(raw?: string | null, maxLength = 165): string {
     if (!raw) {
         return "Zero-runtime React components powered by Panda CSS and built for humans and AI agents.";
     }
@@ -85,19 +74,12 @@ function cleanDescription(raw?: string | null, maxLength = 140): string {
     return `${lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced}…`;
 }
 
-function getTitleFontSize(title: string, hasRightPanel: boolean): number {
+function getTitleFontSize(title: string): number {
     const len = title.length;
-    if (hasRightPanel) {
-        if (len <= 10) return 72;
-        if (len <= 16) return 62;
-        if (len <= 24) return 52;
-        return 44;
-    }
-
-    if (len <= 14) return 76;
-    if (len <= 24) return 64;
-    if (len <= 34) return 54;
-    return 46;
+    if (len <= 12) return 82;
+    if (len <= 20) return 70;
+    if (len <= 30) return 58;
+    return 48;
 }
 
 function DreamyLogoMark({ width = 42 }: { width?: number }) {
@@ -112,14 +94,14 @@ function DreamyLogoMark({ width = 42 }: { width?: number }) {
         >
             <path
                 d="M177.64 68.12 C151.87 88.64 139.87 122.12 105.28 130.3 C95 132.74 84.3 134 74.49 138 C30.26 156 34.08 213.39 34.08 253 L34.08 264.58 L544.7 264.58 L544.7 253 C544.7 247.37 544.56 241.74 544.23 236.11 C541.79 194 528.07 151.85 493.8 125 C459.91 98.49 414 96.46 380 70.46 C349.47 47.13 311.35 33.78 273.1 34 C238.349 34.319 204.72 46.339 177.64 68.12 Z"
-                fill="#74a6f8"
+                fill={ACCENT_PRIMARY}
                 fillOpacity="0.2"
                 stroke="none"
             />
             <path
                 d="M177.64 68.121 C151.87 88.641 139.87 122.121 105.28 130.301 C95 132.741 84.3 134.001 74.49 138.001 C30.26 156.001 34.08 213.391 34.08 253.001 L34.08 264.581 L544.7 264.581 L544.7 253.001 C544.7 247.371 544.56 241.741 544.23 236.111 C541.79 194.001 528.07 151.851 493.8 125.001 C459.91 98.491 414 96.461 380 70.461 C349.47 47.131 311.35 33.781 273.1 34.001 C238.349 34.32 204.72 46.34 177.64 68.121 Z"
                 fill="none"
-                stroke="#74a6f8"
+                stroke={ACCENT_PRIMARY}
                 strokeMiterlimit="10"
                 strokeWidth="68"
             />
@@ -151,7 +133,6 @@ function DotGridBackdrop() {
                 overflow: "hidden"
             }}
         >
-            {/* Subtle dot-matrix grid matching HeroBackdrop */}
             <svg
                 aria-hidden="true"
                 height={OG_IMAGE_HEIGHT}
@@ -179,13 +160,13 @@ function OgShell({
     topRight,
     footerLeft,
     footerRight,
-    headerTag
+    footerCenter
 }: {
     children: ReactNode;
     topRight?: ReactNode;
     footerLeft?: ReactNode;
     footerRight?: ReactNode;
-    headerTag?: string;
+    footerCenter?: ReactNode;
 }) {
     return (
         <div
@@ -227,21 +208,6 @@ function OgShell({
                     >
                         Dreamy UI
                     </span>
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            padding: "4px 10px",
-                            borderRadius: 9999,
-                            backgroundColor: "rgba(116, 166, 248, 0.14)",
-                            border: "1px solid rgba(116, 166, 248, 0.28)",
-                            color: ACCENT_BLUE,
-                            fontSize: 13,
-                            fontWeight: 700
-                        }}
-                    >
-                        {headerTag ?? "v2"}
-                    </div>
                 </div>
 
                 {topRight ? <div style={{ display: "flex" }}>{topRight}</div> : null}
@@ -262,20 +228,40 @@ function OgShell({
             </div>
 
             {/* Bottom bar */}
-            <div
-                style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    paddingTop: 22,
-                    borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-                    position: "relative"
-                }}
-            >
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>{footerLeft}</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>{footerRight}</div>
-            </div>
+            {footerCenter ? (
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "100%",
+                        paddingTop: 22,
+                        borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                        position: "relative"
+                    }}
+                >
+                    <div style={{ display: "flex", alignItems: "center" }}>{footerCenter}</div>
+                </div>
+            ) : (
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        width: "100%",
+                        paddingTop: 22,
+                        borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                        position: "relative"
+                    }}
+                >
+                    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                        {footerLeft}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                        {footerRight}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
@@ -314,8 +300,8 @@ function Pill({
 function GenericOgTemplate() {
     return (
         <OgShell
-            footerRight={
-                <span style={{ fontSize: 15, color: TEXT_MUTED, fontWeight: 500 }}>
+            footerCenter={
+                <span style={{ fontSize: 16, color: TEXT_MUTED, fontWeight: 500 }}>
                     dreamy-ui.com
                 </span>
             }
@@ -324,237 +310,82 @@ function GenericOgTemplate() {
             <div
                 style={{
                     display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
-                    justifyContent: "space-between",
+                    justifyContent: "center",
+                    textAlign: "center",
                     width: "100%",
-                    gap: 44
+                    gap: 22
                 }}
             >
-                {/* Left copy */}
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "6px 16px",
+                        borderRadius: 9999,
+                        backgroundColor: "rgba(116, 166, 248, 0.1)",
+                        border: "1px solid rgba(116, 166, 248, 0.25)",
+                        color: ACCENT_PRIMARY,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        letterSpacing: "0.06em"
+                    }}
+                >
+                    <span>ZERO-RUNTIME CSS · OWNED SOURCE</span>
+                </div>
+
                 <div
                     style={{
                         display: "flex",
                         flexDirection: "column",
-                        gap: 20,
-                        maxWidth: 660
+                        alignItems: "center"
                     }}
                 >
-                    <div
+                    <span
                         style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                            alignSelf: "flex-start",
-                            padding: "6px 14px",
-                            borderRadius: 9999,
-                            backgroundColor: "rgba(116, 166, 248, 0.1)",
-                            border: "1px solid rgba(116, 166, 248, 0.25)",
-                            color: ACCENT_BLUE,
-                            fontSize: 13,
+                            fontSize: 68,
                             fontWeight: 700,
-                            letterSpacing: "0.06em"
+                            lineHeight: 1.06,
+                            letterSpacing: "-0.035em",
+                            color: TEXT_PRIMARY
                         }}
                     >
-                        <span>ZERO-RUNTIME CSS · OWNED SOURCE</span>
-                    </div>
-
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                        <span
-                            style={{
-                                fontSize: 58,
-                                fontWeight: 700,
-                                lineHeight: 1.08,
-                                letterSpacing: "-0.035em",
-                                color: TEXT_PRIMARY
-                            }}
-                        >
-                            Craft interfaces for
-                        </span>
-                        <span
-                            style={{
-                                fontSize: 58,
-                                fontWeight: 700,
-                                lineHeight: 1.08,
-                                letterSpacing: "-0.035em",
-                                color: ACCENT_BLUE
-                            }}
-                        >
-                            humans and AI agents
-                        </span>
-                    </div>
-
-                    <p
+                        Craft interfaces for
+                    </span>
+                    <span
                         style={{
-                            fontSize: 22,
-                            lineHeight: 1.48,
-                            color: TEXT_SECONDARY,
-                            margin: 0,
-                            maxWidth: 610
+                            fontSize: 68,
+                            fontWeight: 700,
+                            lineHeight: 1.06,
+                            letterSpacing: "-0.035em",
+                            color: ACCENT_PRIMARY
                         }}
                     >
-                        Accessible React components powered by Panda CSS with full semantic token
-                        control, native MCP, Skills, and llms.txt.
-                    </p>
+                        humans and AI agents
+                    </span>
                 </div>
 
-                {/* Right minimalist UI composition */}
-                <div
+                <p
                     style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        width: 356,
-                        height: 296,
-                        borderRadius: 24,
-                        backgroundColor: "#0e0e12",
-                        border: `1px solid ${BORDER}`,
-                        padding: 24,
-                        position: "relative",
-                        overflow: "hidden",
-                        boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55)"
+                        fontSize: 23,
+                        lineHeight: 1.48,
+                        color: TEXT_SECONDARY,
+                        margin: 0,
+                        maxWidth: 740,
+                        textAlign: "center"
                     }}
                 >
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 32,
-                            right: 32,
-                            height: 1,
-                            background: `linear-gradient(90deg, transparent, ${ACCENT_BLUE}, ${ACCENT_PINK}, transparent)`,
-                            opacity: 0.6
-                        }}
-                    />
-
-                    {/* Card header */}
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between"
-                        }}
-                    >
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    width: 34,
-                                    height: 34,
-                                    borderRadius: 10,
-                                    backgroundColor: "rgba(116, 166, 248, 0.14)",
-                                    border: "1px solid rgba(116, 166, 248, 0.25)"
-                                }}
-                            >
-                                <DreamyLogoMark width={20} />
-                            </div>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                                <span
-                                    style={{ fontSize: 14, fontWeight: 700, color: TEXT_PRIMARY }}
-                                >
-                                    Dreamy System
-                                </span>
-                                <span style={{ fontSize: 12, color: TEXT_MUTED }}>
-                                    @dreamy-ui/react
-                                </span>
-                            </div>
-                        </div>
-                        <div
-                            style={{
-                                display: "flex",
-                                padding: "4px 9px",
-                                borderRadius: 9999,
-                                backgroundColor: "rgba(74, 222, 128, 0.14)",
-                                color: ACCENT_GREEN,
-                                fontSize: 12,
-                                fontWeight: 600
-                            }}
-                        >
-                            SSR Ready
-                        </div>
-                    </div>
-
-                    {/* Feature toggle rows */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                        {[
-                            { label: "Zero-runtime Panda CSS", color: ACCENT_BLUE },
-                            { label: "MCP + Agent Skills", color: ACCENT_PINK }
-                        ].map((row) => (
-                            <div
-                                key={row.label}
-                                style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "space-between",
-                                    padding: "11px 14px",
-                                    borderRadius: 12,
-                                    backgroundColor: SURFACE,
-                                    border: "1px solid rgba(255, 255, 255, 0.07)"
-                                }}
-                            >
-                                <span
-                                    style={{ fontSize: 13, color: TEXT_PRIMARY, fontWeight: 500 }}
-                                >
-                                    {row.label}
-                                </span>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "flex-end",
-                                        width: 38,
-                                        height: 22,
-                                        padding: 3,
-                                        borderRadius: 9999,
-                                        backgroundColor: row.color
-                                    }}
-                                >
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            width: 16,
-                                            height: 16,
-                                            borderRadius: 9999,
-                                            backgroundColor: BG_DARK
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* CLI pill */}
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "10px 14px",
-                            borderRadius: 11,
-                            backgroundColor: "#14141a",
-                            border: `1px solid ${BORDER}`
-                        }}
-                    >
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <span style={{ color: ACCENT_BLUE, fontSize: 13, fontWeight: 700 }}>
-                                $
-                            </span>
-                            <span style={{ color: TEXT_PRIMARY, fontSize: 13, fontWeight: 500 }}>
-                                npx @dreamy-ui/cli init
-                            </span>
-                        </div>
-                        <span style={{ fontSize: 11, color: TEXT_MUTED }}>CLI</span>
-                    </div>
-                </div>
+                    Accessible React components powered by Panda CSS with full semantic token
+                    control, native MCP, Skills, and llms.txt.
+                </p>
             </div>
         </OgShell>
     );
 }
 
 function ThemeBuilderOgTemplate() {
-    const swatches = ["#3B82F6", ACCENT_BLUE, "#a78bfa", ACCENT_PINK, ACCENT_AMBER, ACCENT_GREEN];
-
     return (
         <OgShell
             footerLeft={
@@ -569,7 +400,6 @@ function ThemeBuilderOgTemplate() {
                     dreamy-ui.com/theme-builder
                 </span>
             }
-            headerTag="Theme Builder"
             topRight={<Pill>@dreamy-ui/panda-preset</Pill>}
         >
             <div
@@ -587,7 +417,7 @@ function ThemeBuilderOgTemplate() {
                         display: "flex",
                         flexDirection: "column",
                         gap: 20,
-                        maxWidth: 610
+                        maxWidth: 580
                     }}
                 >
                     <div
@@ -598,9 +428,9 @@ function ThemeBuilderOgTemplate() {
                             alignSelf: "flex-start",
                             padding: "6px 14px",
                             borderRadius: 9999,
-                            backgroundColor: "rgba(253, 142, 188, 0.12)",
-                            border: "1px solid rgba(253, 142, 188, 0.28)",
-                            color: ACCENT_PINK,
+                            backgroundColor: "rgba(144, 142, 253, 0.12)",
+                            border: "1px solid rgba(144, 142, 253, 0.3)",
+                            color: ACCENT_SECONDARY,
                             fontSize: 13,
                             fontWeight: 700,
                             letterSpacing: "0.06em"
@@ -627,7 +457,7 @@ function ThemeBuilderOgTemplate() {
                                 fontWeight: 700,
                                 lineHeight: 1.08,
                                 letterSpacing: "-0.035em",
-                                color: ACCENT_PINK
+                                color: ACCENT_PRIMARY
                             }}
                         >
                             in real time
@@ -640,7 +470,7 @@ function ThemeBuilderOgTemplate() {
                             lineHeight: 1.48,
                             color: TEXT_SECONDARY,
                             margin: 0,
-                            maxWidth: 570
+                            maxWidth: 540
                         }}
                     >
                         Customize backgrounds, semantic palettes, typography, radii, and button
@@ -648,120 +478,151 @@ function ThemeBuilderOgTemplate() {
                     </p>
                 </div>
 
-                {/* Right Theme Studio Card */}
+                {/* Right: Monochrome Theme Showcase (border-radius: none) */}
                 <div
                     style={{
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
-                        width: 406,
-                        height: 304,
-                        borderRadius: 24,
-                        backgroundColor: "#0e0e12",
-                        border: `1px solid ${BORDER}`,
-                        padding: 24,
+                        width: 448,
+                        height: 336,
+                        borderRadius: 0,
+                        backgroundColor: "#09090b",
+                        border: "1px solid rgba(255, 255, 255, 0.16)",
+                        padding: 20,
                         position: "relative",
                         overflow: "hidden",
-                        boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55)"
+                        boxShadow: "0 24px 60px rgba(0, 0, 0, 0.7)"
                     }}
                 >
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 32,
-                            right: 32,
-                            height: 1,
-                            background: `linear-gradient(90deg, transparent, ${ACCENT_PINK}, ${ACCENT_AMBER}, transparent)`,
-                            opacity: 0.65
-                        }}
-                    />
-
-                    {/* Card Header */}
+                    {/* Card Header: Square Mark + Title + Sharp Segmented Tabs */}
                     <div
                         style={{
                             display: "flex",
                             alignItems: "center",
-                            justifyContent: "space-between"
+                            justifyContent: "space-between",
+                            width: "100%"
                         }}
                     >
-                        <span style={{ fontSize: 15, fontWeight: 700, color: TEXT_PRIMARY }}>
-                            Semantic Tokens
-                        </span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    width: 28,
+                                    height: 28,
+                                    borderRadius: 0,
+                                    backgroundColor: "#ffffff",
+                                    color: "#09090b",
+                                    fontSize: 13,
+                                    fontWeight: 700
+                                }}
+                            >
+                                M
+                            </div>
+                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                <span
+                                    style={{
+                                        fontSize: 14,
+                                        fontWeight: 700,
+                                        color: "#fafafa"
+                                    }}
+                                >
+                                    Monochrome
+                                </span>
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        padding: "2px 6px",
+                                        borderRadius: 0,
+                                        backgroundColor: "rgba(255, 255, 255, 0.08)",
+                                        border: "1px solid rgba(255, 255, 255, 0.14)",
+                                        color: "#d4d4d8",
+                                        fontSize: 10,
+                                        fontWeight: 700
+                                    }}
+                                >
+                                    0px
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Segmented Tabs (0px radius) */}
                         <div
                             style={{
                                 display: "flex",
-                                alignItems: "center",
-                                gap: 6,
-                                padding: "4px 10px",
-                                borderRadius: 9999,
-                                backgroundColor: "rgba(74, 222, 128, 0.14)",
-                                color: ACCENT_GREEN,
-                                fontSize: 12,
-                                fontWeight: 700
+                                borderRadius: 0,
+                                backgroundColor: "#0c0c0e",
+                                border: "1px solid rgba(255, 255, 255, 0.12)"
                             }}
                         >
-                            <span>WCAG AA · 7.4:1</span>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    padding: "5px 11px",
+                                    borderRadius: 0,
+                                    backgroundColor: "#27272a",
+                                    color: "#fafafa",
+                                    fontSize: 11,
+                                    fontWeight: 600
+                                }}
+                            >
+                                Preview
+                            </div>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    padding: "5px 11px",
+                                    borderRadius: 0,
+                                    color: "#71717a",
+                                    fontSize: 11,
+                                    fontWeight: 500
+                                }}
+                            >
+                                Tokens
+                            </div>
                         </div>
                     </div>
 
-                    {/* Swatches */}
-                    <div style={{ display: "flex", gap: 10 }}>
-                        {swatches.map((hex, i) => (
-                            <div
-                                key={hex}
-                                style={{
-                                    display: "flex",
-                                    flex: 1,
-                                    height: 48,
-                                    borderRadius: 12,
-                                    backgroundColor: hex,
-                                    border:
-                                        i === 1
-                                            ? "2px solid #ffffff"
-                                            : "1px solid rgba(255,255,255,0.14)"
-                                }}
-                            />
-                        ))}
-                    </div>
-
-                    {/* Radius & Fonts Controls */}
-                    <div style={{ display: "flex", gap: 10 }}>
+                    {/* Stat Cards Row (0px radius) */}
+                    <div style={{ display: "flex", gap: 10, width: "100%" }}>
                         <div
                             style={{
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: 8,
+                                gap: 6,
                                 flex: 1,
-                                padding: "10px 12px",
-                                borderRadius: 12,
-                                backgroundColor: SURFACE,
-                                border: "1px solid rgba(255,255,255,0.07)"
+                                padding: "11px 12px",
+                                borderRadius: 0,
+                                backgroundColor: "#0d0d10",
+                                border: "1px solid rgba(255, 255, 255, 0.1)"
                             }}
                         >
-                            <span style={{ fontSize: 11, color: TEXT_MUTED, fontWeight: 600 }}>
-                                RADIUS
-                            </span>
-                            <div style={{ display: "flex", gap: 6 }}>
-                                {["sm", "md", "lg", "xl"].map((r) => (
-                                    <div
-                                        key={r}
-                                        style={{
-                                            display: "flex",
-                                            flex: 1,
-                                            justifyContent: "center",
-                                            padding: "4px 0",
-                                            borderRadius: 6,
-                                            backgroundColor:
-                                                r === "lg" ? ACCENT_PINK : "transparent",
-                                            color: r === "lg" ? BG_DARK : TEXT_SECONDARY,
-                                            fontSize: 12,
-                                            fontWeight: r === "lg" ? 700 : 500
-                                        }}
-                                    >
-                                        {r}
-                                    </div>
-                                ))}
+                            <span style={{ fontSize: 11, color: "#a1a1aa" }}>Net Revenue</span>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between"
+                                }}
+                            >
+                                <span style={{ fontSize: 18, fontWeight: 700, color: "#fafafa" }}>
+                                    $142,840
+                                </span>
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        padding: "2px 6px",
+                                        borderRadius: 0,
+                                        backgroundColor: "rgba(34, 197, 94, 0.14)",
+                                        color: "#4ade80",
+                                        fontSize: 10,
+                                        fontWeight: 700
+                                    }}
+                                >
+                                    +18.4%
+                                </div>
                             </div>
                         </div>
 
@@ -769,184 +630,227 @@ function ThemeBuilderOgTemplate() {
                             style={{
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: 8,
-                                width: 132,
-                                padding: "10px 12px",
-                                borderRadius: 12,
-                                backgroundColor: SURFACE,
-                                border: "1px solid rgba(255,255,255,0.07)"
+                                justifyContent: "space-between",
+                                width: 158,
+                                padding: "11px 12px",
+                                borderRadius: 0,
+                                backgroundColor: "#0d0d10",
+                                border: "1px solid rgba(255, 255, 255, 0.1)"
                             }}
                         >
-                            <span style={{ fontSize: 11, color: TEXT_MUTED, fontWeight: 600 }}>
-                                FONTS
-                            </span>
-                            <span style={{ fontSize: 13, color: TEXT_PRIMARY, fontWeight: 600 }}>
-                                Geist / Manrope
-                            </span>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between"
+                                }}
+                            >
+                                <span style={{ fontSize: 11, color: "#a1a1aa" }}>Reserve</span>
+                                <span style={{ fontSize: 13, fontWeight: 700, color: "#fafafa" }}>
+                                    28%
+                                </span>
+                            </div>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    width: "100%",
+                                    height: 3,
+                                    borderRadius: 0,
+                                    backgroundColor: "#27272a"
+                                }}
+                            >
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        width: "28%",
+                                        height: 3,
+                                        borderRadius: 0,
+                                        backgroundColor: "#ffffff"
+                                    }}
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    {/* Code snippet bar */}
+                    {/* Input + Checkbox (0px radius) */}
+                    <div
+                        style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 10,
+                            padding: "12px 14px",
+                            borderRadius: 0,
+                            backgroundColor: "#0d0d10",
+                            border: "1px solid rgba(255, 255, 255, 0.1)"
+                        }}
+                    >
+                        <div
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                padding: "8px 10px",
+                                borderRadius: 0,
+                                backgroundColor: "#09090b",
+                                border: "1px solid rgba(255, 255, 255, 0.16)"
+                            }}
+                        >
+                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                <svg
+                                    aria-hidden="true"
+                                    height="13"
+                                    viewBox="0 0 16 16"
+                                    width="13"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <circle
+                                        cx="7"
+                                        cy="7"
+                                        fill="none"
+                                        r="4.5"
+                                        stroke="#71717a"
+                                        strokeWidth="1.5"
+                                    />
+                                    <path
+                                        d="M10.5 10.5L13.5 13.5"
+                                        stroke="#71717a"
+                                        strokeLinecap="round"
+                                        strokeWidth="1.5"
+                                    />
+                                </svg>
+                                <span style={{ fontSize: 12, color: "#e4e4e7", fontWeight: 500 }}>
+                                    Linear Labs
+                                </span>
+                            </div>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    padding: "2px 6px",
+                                    borderRadius: 0,
+                                    backgroundColor: "#18181b",
+                                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                                    color: "#a1a1aa",
+                                    fontSize: 10,
+                                    fontWeight: 600
+                                }}
+                            >
+                                Ctrl K
+                            </div>
+                        </div>
+
+                        <div
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between"
+                            }}
+                        >
+                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        width: 15,
+                                        height: 15,
+                                        borderRadius: 0,
+                                        backgroundColor: "#ffffff"
+                                    }}
+                                >
+                                    <svg
+                                        aria-hidden="true"
+                                        height="11"
+                                        viewBox="0 0 16 16"
+                                        width="11"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                                            fill="none"
+                                            stroke="#09090b"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2.4"
+                                        />
+                                    </svg>
+                                </div>
+                                <span style={{ fontSize: 12, color: "#e4e4e7", fontWeight: 500 }}>
+                                    Send automated PDF receipt
+                                </span>
+                            </div>
+                            <span style={{ fontSize: 11, color: "#71717a" }}>radius: none</span>
+                        </div>
+                    </div>
+
+                    {/* Footer: Outline + Solid Buttons (0px radius) */}
                     <div
                         style={{
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
-                            padding: "10px 14px",
-                            borderRadius: 11,
-                            backgroundColor: "#14141a",
-                            border: `1px solid ${BORDER}`
+                            width: "100%"
                         }}
                     >
-                        <div
-                            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}
-                        >
-                            <span style={{ color: ACCENT_PINK, fontWeight: 600 }}>
-                                createDreamyPresets
-                            </span>
-                            <span style={{ color: TEXT_MUTED }}>(</span>
-                            <span style={{ color: ACCENT_AMBER }}>theme</span>
-                            <span style={{ color: TEXT_MUTED }}>)</span>
-                        </div>
-                        <span style={{ fontSize: 11, color: TEXT_MUTED }}>panda.config.ts</span>
-                    </div>
-                </div>
-            </div>
-        </OgShell>
-    );
-}
-
-function DocsSectionVisual({
-    section,
-    page,
-    accent,
-    secondaryAccent
-}: {
-    section: string;
-    page: string;
-    accent: string;
-    secondaryAccent: string;
-}) {
-    const items =
-        section === "frameworks"
-            ? [
-                  { label: "Next.js App Router", match: ["next.js", "nextjs"] },
-                  { label: "React Router v7", match: ["react-router"] },
-                  { label: "TanStack Start", match: ["tanstack"] },
-                  { label: "Vite", match: ["vite"] }
-              ]
-            : section === "theming"
-              ? [
-                    { label: "Customization", match: ["customization"] },
-                    { label: "Panda Preset", match: ["panda-preset"] },
-                    { label: "Semantic Tokens", match: ["tokens"] },
-                    { label: "Fonts & Typography", match: ["fonts"] }
-                ]
-              : section === "ai-agents"
-                ? [
-                      { label: "@dreamy-ui/mcp", match: ["mcp-server"] },
-                      { label: "Agent Skills", match: ["skills"] },
-                      { label: "/llms.txt Index", match: ["llms"] },
-                      { label: "Raw .mdx Routes", match: ["llms"] }
-                  ]
-                : [
-                      { label: "Zero-Runtime CSS", match: ["introduction", "styling"] },
-                      { label: "CLI & Registry", match: ["installation", "cli"] },
-                      { label: "Forms & Hooks", match: ["forms", "hooks"] },
-                      { label: "Themeable Charts", match: ["charts"] }
-                  ];
-
-    const normalizedPage = page.toLowerCase();
-    const matchedIdx = items.findIndex((item) => item.match.includes(normalizedPage));
-    const activeIdx = matchedIdx === -1 ? 0 : matchedIdx;
-
-    return (
-        <div
-            style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                width: 344,
-                height: 292,
-                borderRadius: 24,
-                backgroundColor: "#0e0e12",
-                border: `1px solid ${BORDER}`,
-                padding: 24,
-                position: "relative",
-                overflow: "hidden",
-                boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55)"
-            }}
-        >
-            <div
-                style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 32,
-                    right: 32,
-                    height: 1,
-                    background: `linear-gradient(90deg, transparent, ${accent}, ${secondaryAccent}, transparent)`,
-                    opacity: 0.6
-                }}
-            />
-
-            <div
-                style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between"
-                }}
-            >
-                <span style={{ fontSize: 13, color: TEXT_MUTED, fontWeight: 600 }}>OVERVIEW</span>
-                <div
-                    style={{
-                        display: "flex",
-                        width: 8,
-                        height: 8,
-                        borderRadius: 9999,
-                        backgroundColor: accent
-                    }}
-                />
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {items.map((item, idx) => {
-                    const isActive = idx === activeIdx;
-                    return (
-                        <div
-                            key={item.label}
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                padding: "10px 14px",
-                                borderRadius: 11,
-                                backgroundColor: isActive ? `${accent}18` : SURFACE,
-                                border: `1px solid ${isActive ? `${accent}48` : "rgba(255,255,255,0.07)"}`
-                            }}
-                        >
-                            <span
-                                style={{
-                                    fontSize: 14,
-                                    color: isActive ? TEXT_PRIMARY : TEXT_SECONDARY,
-                                    fontWeight: isActive ? 600 : 500
-                                }}
-                            >
-                                {item.label}
+                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                            <span style={{ fontSize: 11, color: "#a1a1aa", fontWeight: 500 }}>
+                                Instant RTP
                             </span>
                             <div
                                 style={{
                                     display: "flex",
-                                    width: 6,
-                                    height: 6,
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    width: 13,
+                                    height: 13,
                                     borderRadius: 9999,
-                                    backgroundColor: isActive ? accent : "rgba(255,255,255,0.18)"
+                                    border: "1.5px solid #ffffff"
                                 }}
-                            />
+                            >
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        width: 6,
+                                        height: 6,
+                                        borderRadius: 9999,
+                                        backgroundColor: "#ffffff"
+                                    }}
+                                />
+                            </div>
                         </div>
-                    );
-                })}
+
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    padding: "7px 12px",
+                                    borderRadius: 0,
+                                    backgroundColor: "transparent",
+                                    border: "1px solid rgba(255, 255, 255, 0.16)",
+                                    color: "#e4e4e7",
+                                    fontSize: 12,
+                                    fontWeight: 500
+                                }}
+                            >
+                                Export CSV
+                            </div>
+                            <div
+                                style={{
+                                    display: "flex",
+                                    padding: "7px 14px",
+                                    borderRadius: 0,
+                                    backgroundColor: "#ffffff",
+                                    color: "#09090b",
+                                    fontSize: 12,
+                                    fontWeight: 700
+                                }}
+                            >
+                                + New Payout
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </OgShell>
     );
 }
 
@@ -955,13 +859,12 @@ function DocsOgTemplate(options: DocsOgImageOptions) {
     const meta = SECTION_META[options.section.toLowerCase()] ?? {
         label: options.sectionTitle ?? options.section,
         badge: "DOCUMENTATION",
-        accent: ACCENT_BLUE,
-        secondaryAccent: ACCENT_PINK
+        accent: ACCENT_PRIMARY
     };
 
     const sectionLabel = options.sectionTitle ?? meta.label;
     const description = cleanDescription(options.description);
-    const titleSize = getTitleFontSize(options.title, true);
+    const titleSize = getTitleFontSize(options.title);
 
     return (
         <OgShell
@@ -978,14 +881,16 @@ function DocsOgTemplate(options: DocsOgImageOptions) {
                             border: `1px solid ${BORDER}`
                         }}
                     >
-                        <span style={{ color: ACCENT_BLUE, fontSize: 14, fontWeight: 700 }}>$</span>
+                        <span style={{ color: ACCENT_PRIMARY, fontSize: 14, fontWeight: 700 }}>
+                            $
+                        </span>
                         <span style={{ color: TEXT_PRIMARY, fontSize: 14, fontWeight: 500 }}>
                             bunx dreamy add {options.page}
                         </span>
                     </div>
                 ) : (
                     <span style={{ fontSize: 15, color: TEXT_SECONDARY, fontWeight: 500 }}>
-                        Zero-Runtime · React 19 · Panda CSS
+                        Zero-Runtime · UI SDK · Panda CSS
                     </span>
                 )
             }
@@ -994,7 +899,6 @@ function DocsOgTemplate(options: DocsOgImageOptions) {
                     dreamy-ui.com/docs/{options.section}/{options.page}
                 </span>
             }
-            headerTag="Docs"
             topRight={
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     {isComponent && typeof options.isServerComponent === "boolean" ? (
@@ -1002,14 +906,14 @@ function DocsOgTemplate(options: DocsOgImageOptions) {
                             bg={
                                 options.isServerComponent
                                     ? "rgba(116, 166, 248, 0.12)"
-                                    : "rgba(253, 142, 188, 0.12)"
+                                    : "rgba(144, 142, 253, 0.12)"
                             }
                             borderColor={
                                 options.isServerComponent
                                     ? "rgba(116, 166, 248, 0.28)"
-                                    : "rgba(253, 142, 188, 0.28)"
+                                    : "rgba(144, 142, 253, 0.28)"
                             }
-                            color={options.isServerComponent ? ACCENT_BLUE : ACCENT_PINK}
+                            color={options.isServerComponent ? ACCENT_PRIMARY : ACCENT_SECONDARY}
                         >
                             {options.isServerComponent ? "Server Component" : "Client Component"}
                         </Pill>
@@ -1025,75 +929,60 @@ function DocsOgTemplate(options: DocsOgImageOptions) {
             <div
                 style={{
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    gap: 44
+                    flexDirection: "column",
+                    gap: 20,
+                    maxWidth: 940
                 }}
             >
                 <div
                     style={{
                         display: "flex",
-                        flexDirection: "column",
-                        gap: 18,
-                        maxWidth: 660
+                        alignItems: "center",
+                        gap: 8,
+                        alignSelf: "flex-start",
+                        padding: "6px 14px",
+                        borderRadius: 9999,
+                        backgroundColor:
+                            meta.accent === ACCENT_SECONDARY
+                                ? "rgba(144, 142, 253, 0.12)"
+                                : "rgba(116, 166, 248, 0.12)",
+                        border:
+                            meta.accent === ACCENT_SECONDARY
+                                ? "1px solid rgba(144, 142, 253, 0.3)"
+                                : "1px solid rgba(116, 166, 248, 0.28)",
+                        color: meta.accent,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        letterSpacing: "0.06em"
                     }}
                 >
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                            alignSelf: "flex-start",
-                            padding: "6px 14px",
-                            borderRadius: 9999,
-                            backgroundColor: `${meta.accent}18`,
-                            border: `1px solid ${meta.accent}42`,
-                            color: meta.accent,
-                            fontSize: 13,
-                            fontWeight: 700,
-                            letterSpacing: "0.06em"
-                        }}
-                    >
-                        <span>{meta.badge}</span>
-                    </div>
-
-                    <h1
-                        style={{
-                            fontSize: titleSize,
-                            fontWeight: 700,
-                            lineHeight: 1.06,
-                            letterSpacing: "-0.035em",
-                            color: TEXT_PRIMARY,
-                            margin: 0
-                        }}
-                    >
-                        {options.title}
-                    </h1>
-
-                    <p
-                        style={{
-                            fontSize: 23,
-                            lineHeight: 1.46,
-                            color: TEXT_SECONDARY,
-                            margin: 0,
-                            maxWidth: 620
-                        }}
-                    >
-                        {description}
-                    </p>
+                    <span>{meta.badge}</span>
                 </div>
 
-                {isComponent ? (
-                    renderComponentPreview(options.page)
-                ) : (
-                    <DocsSectionVisual
-                        accent={meta.accent}
-                        page={options.page}
-                        secondaryAccent={meta.secondaryAccent}
-                        section={options.section}
-                    />
-                )}
+                <h1
+                    style={{
+                        fontSize: titleSize,
+                        fontWeight: 700,
+                        lineHeight: 1.05,
+                        letterSpacing: "-0.035em",
+                        color: TEXT_PRIMARY,
+                        margin: 0
+                    }}
+                >
+                    {options.title}
+                </h1>
+
+                <p
+                    style={{
+                        fontSize: 26,
+                        lineHeight: 1.46,
+                        color: TEXT_SECONDARY,
+                        margin: 0,
+                        maxWidth: 860
+                    }}
+                >
+                    {description}
+                </p>
             </div>
         </OgShell>
     );

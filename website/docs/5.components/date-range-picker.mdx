@@ -1,6 +1,6 @@
 ---
 title: Date Range Picker
-description: Date Range Picker allows users to select a start and end date range from a calendar popover.
+description: Date Range Picker combines enterable start/end inputs with a range calendar popover.
 isServerComponent: false
 source: /components/date-range-picker/index.tsx
 themeSource: /components/date-range-picker/date-range-picker.ts
@@ -14,13 +14,14 @@ bunx dreamy add date-range-picker
 
 ## Usage
 
-Date Range Picker lets users pick a start and end date (`DreamyDateRange`) from a single or multi-month calendar popover. For picking a single date, see [Date Picker](/docs/components/date-picker).
+Enter start and end dates directly into the two inputs and press `Enter` or blur to commit, or click the calendar icon on the right to pick a range visually. For picking a single date, see [Date Picker](/docs/components/date-picker).
 
-Calendar keyboard navigation, range previewing, and constraints are powered by [UI SDK Calendar](https://ui-sdk.dev/docs/components/calendar), wrapped in Dreamy `Popover`.
+Input parsing, range previewing, and constraints are powered by [UI SDK Date Picker](https://ui-sdk.dev/docs/components/date-picker).
 
 <Wrapper>
     <DateRangePicker.Root>
         <DateRangePicker.Input />
+        <DateRangePicker.Hint />
         <DateRangePicker.Content>
             <DateRangePicker.Calendar />
         </DateRangePicker.Content>
@@ -30,6 +31,7 @@ Calendar keyboard navigation, range previewing, and constraints are powered by [
 ```tsx
 <DateRangePicker.Root>
     <DateRangePicker.Input />
+    <DateRangePicker.Hint />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
     </DateRangePicker.Content>
@@ -55,7 +57,7 @@ Pass `months={2}` to display two calendar grids side by side, and `pageBy="page"
     months={2}
     pageBy="page"
 >
-    <DateRangePicker.Input />
+    <DateRangePicker.Input clearable />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
     </DateRangePicker.Content>
@@ -64,7 +66,7 @@ Pass `months={2}` to display two calendar grids side by side, and `pageBy="page"
 
 ### Presets and Clear
 
-Provide quick range shortcuts via `presets` and `DateRangePicker.RangePreset` (or standalone `DateRangePicker.RangePresetButton`), and clear the selection with `DateRangePicker.Clear`. Presets automatically expose `aria-pressed` and `data-selected` when active, and disable when outside bounds or range limits.
+Provide quick range shortcuts via `presets` and `DateRangePicker.RangePreset` (or `DateRangePicker.Preset`), and clear the selection with `clearable` or `DateRangePicker.Clear`.
 
 <Wrapper>
     <DateRangePickerWithPresets />
@@ -114,6 +116,7 @@ Use `minDays` and `maxDays` to constrain span length (counting both endpoints), 
     allowUnavailable
 >
     <DateRangePicker.Input />
+    <DateRangePicker.Hint />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
     </DateRangePicker.Content>
@@ -122,7 +125,7 @@ Use `minDays` and `maxDays` to constrain span length (counting both endpoints), 
 
 ### Month and Year Selects
 
-Pass `showMonthSelect` and `showYearSelect` via `headerProps` on `DateRangePicker.Calendar`, or compose `DateRangePicker.MonthSelect` and `DateRangePicker.YearSelect` in a custom `DateRangePicker.Header`.
+Pass `showMonthSelect` and `showYearSelect` via `headerProps` on `DateRangePicker.Calendar`, or compose `DateRangePicker.MonthSelect` and `DateRangePicker.YearSelect` directly.
 
 <Wrapper>
     <DateRangePickerMonthYearSelect />
@@ -158,7 +161,7 @@ const [range, setRange] = useState<DreamyDateRange | null>({
 });
 
 <DateRangePicker.Root value={range} onValueChange={setRange}>
-    <DateRangePicker.Input />
+    <DateRangePicker.Input clearable />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
     </DateRangePicker.Content>
@@ -179,7 +182,7 @@ Set `showFooter` to keep the popover open until the user clicks **Apply** (`onAp
     onApply={() => console.log("Applied")}
     onCancel={() => console.log("Cancelled")}
 >
-    <DateRangePicker.Input />
+    <DateRangePicker.Input clearable />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
         <DateRangePicker.Footer />
@@ -202,7 +205,7 @@ Set `dismissible={false}` while a selection is incomplete and use `onDismissAtte
     dismissible={value !== null}
     onDismissAttempt={() => setAsking(true)}
 >
-    <DateRangePicker.Input />
+    <DateRangePicker.Input startPlaceholder="Check in" endPlaceholder="Check out" />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
     </DateRangePicker.Content>
@@ -211,21 +214,17 @@ Set `dismissible={false}` while a selection is incomplete and use `onDismissAtte
 
 ### Controller
 
-Use `DateRangePicker.createCalendarController()` to set a range (`["YYYY-MM-DD", "YYYY-MM-DD"]`), change months, or focus a day from outside.
+Use `DateRangePicker.createDatePickerController()` to set a range (`["YYYY-MM-DD", "YYYY-MM-DD"]`), change months, open/close the popover, or focus a day from outside.
 
 <Wrapper>
     <DateRangePickerControllerDemo />
 </Wrapper>
 
 ```tsx
-const [controller] = useState(() => DateRangePicker.createCalendarController());
+const [controller] = useState(() => DateRangePicker.createDatePickerController());
 
-<DateRangePicker.Root
-    controller={controller}
-    defaultMonth="2026-10"
-    onAnchorChange={(anchor) => console.log("Anchor:", anchor)}
->
-    <DateRangePicker.Input />
+<DateRangePicker.Root controller={controller} defaultMonth="2026-10">
+    <DateRangePicker.Input clearable />
     <DateRangePicker.Content>
         <DateRangePicker.Calendar />
     </DateRangePicker.Content>
@@ -234,7 +233,7 @@ const [controller] = useState(() => DateRangePicker.createCalendarController());
 
 ### Forms & Field
 
-Use `startName` and `endName` (or `name` for both) with `form` and `required` to submit ISO dates and reset to `defaultValue`. Combine with `Field` for accessible labels, hints, and errors.
+Use `startName` and `endName` (or `name` for both) with `form` and `required` to submit ISO dates and reset to `defaultValue`.
 
 <Wrapper>
     <DateRangePickerFormDemo />
@@ -252,7 +251,7 @@ Use `startName` and `endName` (or `name` for both) with `form` and `required` to
                 end: new Date(2026, 9, 16)
             }}
         >
-            <DateRangePicker.Input />
+            <DateRangePicker.Input clearable />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
             </DateRangePicker.Content>
@@ -264,35 +263,61 @@ Use `startName` and `endName` (or `name` for both) with `form` and `required` to
 
 ### Sizes
 
-Date Range Picker comes in `sm`, `md`, and `lg` sizes, forwarded to `Input`, `Trigger`, and `Footer`.
+Date Range Picker supports `xs`, `sm`, `md`, `lg`, `xl`, and `2xl` sizes.
 
 <Wrapper>
     <VStack gap={4} w="full">
+        <DateRangePicker.Root size="xs">
+            <DateRangePicker.Input startPlaceholder="xs" endPlaceholder="End" />
+            <DateRangePicker.Content />
+        </DateRangePicker.Root>
         <DateRangePicker.Root size="sm">
-            <DateRangePicker.Input placeholder="Small range" />
-            <DateRangePicker.Content>
-                <DateRangePicker.Calendar />
-            </DateRangePicker.Content>
+            <DateRangePicker.Input startPlaceholder="sm" endPlaceholder="End" />
+            <DateRangePicker.Content />
         </DateRangePicker.Root>
         <DateRangePicker.Root size="md">
-            <DateRangePicker.Input placeholder="Medium range" />
-            <DateRangePicker.Content>
-                <DateRangePicker.Calendar />
-            </DateRangePicker.Content>
+            <DateRangePicker.Input startPlaceholder="md" endPlaceholder="End" />
+            <DateRangePicker.Content />
         </DateRangePicker.Root>
         <DateRangePicker.Root size="lg">
-            <DateRangePicker.Input placeholder="Large range" />
-            <DateRangePicker.Content>
-                <DateRangePicker.Calendar />
-            </DateRangePicker.Content>
+            <DateRangePicker.Input startPlaceholder="lg" endPlaceholder="End" />
+            <DateRangePicker.Content />
         </DateRangePicker.Root>
     </VStack>
 </Wrapper>
 
 ```tsx
+<DateRangePicker.Root size="xs">...</DateRangePicker.Root>
 <DateRangePicker.Root size="sm">...</DateRangePicker.Root>
 <DateRangePicker.Root size="md">...</DateRangePicker.Root>
 <DateRangePicker.Root size="lg">...</DateRangePicker.Root>
+```
+
+### Variants
+
+Use `variant` (`outline`, `solid`, `filledOutline`) to match `Input` and `Select`.
+
+<Wrapper>
+    <VStack gap={4} w="full">
+        <DateRangePicker.Root variant="outline">
+            <DateRangePicker.Input startPlaceholder="outline" endPlaceholder="End" />
+            <DateRangePicker.Content />
+        </DateRangePicker.Root>
+        <DateRangePicker.Root variant="solid">
+            <DateRangePicker.Input startPlaceholder="solid" endPlaceholder="End" />
+            <DateRangePicker.Content />
+        </DateRangePicker.Root>
+        <DateRangePicker.Root variant="filledOutline">
+            <DateRangePicker.Input startPlaceholder="filledOutline" endPlaceholder="End" />
+            <DateRangePicker.Content />
+        </DateRangePicker.Root>
+    </VStack>
+</Wrapper>
+
+```tsx
+<DateRangePicker.Root variant="outline">...</DateRangePicker.Root>
+<DateRangePicker.Root variant="solid">...</DateRangePicker.Root>
+<DateRangePicker.Root variant="filledOutline">...</DateRangePicker.Root>
 ```
 
 ## Data Attributes
@@ -301,8 +326,8 @@ Date Range Picker comes in `sm`, `md`, and `lg` sizes, forwarded to `Input`, `Tr
 | --- | --- | --- |
 | `[data-slot="calendar"]` | `data-mode="range"`, `data-disabled`, `data-readonly` | Calendar mode and interactive states |
 | `[data-slot="calendar-day"]` | `data-selected`, `data-range-start`, `data-range-middle`, `data-range-end`, `data-preview`, `data-today`, `data-outside`, `data-unavailable`, `data-disabled` | Range endpoints, middle span, hover/focus preview, and blocked states |
-| `[data-slot="date-range-picker-preset"]` | `data-selected` | Present when the preset matches the active range |
-| `[data-slot="date-range-picker-clear"]` | `data-empty` | Present when no range is selected |
+| `[data-slot="date-picker-preset"]` | `data-selected` | Present when the preset matches the active range |
+| `[data-slot="date-picker-clear"]` | `data-empty` | Present when no range is selected |
 
 ## API Reference
 
@@ -311,16 +336,15 @@ Date Range Picker comes in `sm`, `md`, and `lg` sizes, forwarded to `Input`, `Tr
 | Prop | Type | Description |
 | --- | --- | --- |
 | `value` / `defaultValue` | `DreamyDateRange \| null` | Controlled or initial `{ start, end }` range |
-| `onValueChange` | `(range: DreamyDateRange \| null) => void` | Fires when a complete range is selected or cleared |
+| `onValueChange` | `(range: DreamyDateRange \| null, details?: ChangeDetails<DatePickerValueChangeReason>) => void` | Fires when a complete range is typed, selected, or cleared |
 | `open` / `defaultOpen` | `boolean` | Controlled or initial popover open state |
-| `onOpenChange` / `onOpenChangeComplete` | `PopoverOpenChangeHandler` / `(open: boolean) => void` | Open state change and post-animation callbacks |
+| `onOpenChange` / `onOpenChangeComplete` | `function` | Open state change and post-animation callbacks |
 | `closeOnSelect` | `boolean` | Close when both endpoints or a preset are chosen (defaults to `!showFooter`) |
 | `dismissible` / `onDismissAttempt` | `boolean` / `function` | Control and observe blocked Escape/outside dismissals |
 | `presentation` / `container` | `"popover" \| "sheet" \| "auto"` / `Element \| null` | Popup presentation mode and custom portal container |
-| `minDate` / `maxDate` | `Date` | Earliest and latest selectable dates |
+| `minDate` / `maxDate` / `min` / `max` | `Date` / `string` | Earliest and latest selectable dates |
 | `minDays` / `maxDays` | `number` | Minimum and maximum days in a range (inclusive) |
 | `unavailable` / `allowUnavailable` | `DateMatchers` / `boolean` | Blocked dates and whether ranges can span across them |
-| `onAnchorChange` / `onFocusedChange` | `function` | Callbacks when range start anchor or focused day changes |
 | `month` / `defaultMonth` / `onMonthChange` | `ISOMonth` / `function` | Controlled or initial visible month (`"YYYY-MM"`) |
 | `months` / `pageBy` | `number` / `"month" \| "page"` | Side-by-side grid count and paging step |
 | `locale` / `weekStartsOn` | `string` / `WeekStartsOn` | Locale formatting and first weekday (`1` default) |
@@ -330,25 +354,7 @@ Date Range Picker comes in `sm`, `md`, and `lg` sizes, forwarded to `Input`, `Tr
 | `presets` | `Record<string, { label: string; value: DreamyDateRange }>` | Preset map rendered by `DateRangePicker.RangePreset` |
 | `showFooter` / `onApply` / `onCancel` | `boolean` / `() => void` | Show Apply/Cancel footer and action callbacks |
 | `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interactive and form validation states |
+| `clearable` | `boolean` | Show inline clear button inside `DateRangePicker.Input` |
 | `name` / `startName` / `endName` / `form` | `string` | Hidden ISO input names and external form association |
-| `controller` / `debug` | `CalendarController` / `boolean` | Imperative calendar controller and dev logging |
-| `size` | `"sm" \| "md" \| "lg"` | Component size preset |
-
-### Controller & Reasons
-
-`DateRangePicker.createCalendarController()` returns `{ getValue(), setValue(value, options?), getMonth(), setMonth(month, options?), previous(options?), next(options?), focus(date?) }`.
-- Anchor `details.reason`: `item-press`, `escape-key`.
-- Month `details.reason`: `previous-press`, `next-press`, `list-navigation`, `item-press`, `select-change`, `imperative`.
-
-## Accessibility & Keyboard
-
-Follows the [WAI-ARIA Date Picker Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) with `aria-multiselectable="true"` on range grids.
-
-| Key | Action |
-| --- | --- |
-| `Enter` / `Space` | Pick range start, then pick range end |
-| `ArrowLeft` / `ArrowRight` | Move one day and preview range (reversed in RTL) |
-| `ArrowUp` / `ArrowDown` | Move one week and preview range |
-| `Home` / `End` | Start / end of current week |
-| `PageUp` / `PageDown` | Previous / next month (`Shift` for year) |
-| `Escape` | Cancel an unfinished range first; otherwise close the popover |
+| `controller` / `debug` | `DatePickerController` / `boolean` | Imperative controller and dev logging |
+| `size` / `variant` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` / `"outline" \| "solid" \| "filledOutline"` | Control size and visual variant |

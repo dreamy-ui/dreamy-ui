@@ -27,7 +27,20 @@ export const modal = defineSlotRecipe({
             position: "fixed",
             inset: 0,
             display: "flex",
-            justifyContent: "center"
+            justifyContent: "center",
+            alignItems: "flex-start",
+            overflowY: "auto",
+            overscrollBehavior: "contain",
+            padding: 4,
+            margin: 0,
+            width: "100%",
+            height: "100%",
+            maxWidth: "none",
+            maxHeight: "none",
+            borderWidth: 0,
+            backgroundColor: "transparent",
+            color: "inherit",
+            outline: "none"
         },
         content: {
             zIndex: "modal",
@@ -44,19 +57,27 @@ export const modal = defineSlotRecipe({
             height: "fit-content",
             maxHeight: "calc(100dvh - 2rem)",
             outline: "none",
-            "&[data-scroll-behavior='outside']": {
+            "&[data-scroll-behavior='outside']:not([data-outside-viewport])": {
                 overflowY: "auto"
+            },
+            "&[data-outside-viewport]": {
+                position: "relative",
+                inset: "auto",
+                maxHeight: "none !important",
+                overflowY: "visible"
             },
             "&[data-presentation='sheet']": {
                 "--sheet-backdrop": "rgba(0, 0, 0, 0.4)",
                 position: "relative",
                 inset: "auto",
-                margin: 0,
-                width: "100%",
-                maxWidth: "100%",
-                borderBottomLeftRadius: 0,
-                borderBottomRightRadius: 0,
-                maxHeight: "calc(100dvh - 2rem)"
+                margin: "0 !important",
+                width: "100% !important",
+                maxWidth: "100% !important",
+                borderBottomLeftRadius: "0 !important",
+                borderBottomRightRadius: "0 !important",
+                maxHeight: "calc(100dvh - 2rem) !important",
+                overflowY: "auto",
+                paddingBottom: "env(safe-area-inset-bottom, 0px)"
             },
             "&[data-nested-open]": {
                 scale: "calc(1 - var(--dialog-stack, 0) * 0.04)",
@@ -172,7 +193,8 @@ export const modal = defineSlotRecipe({
             top: {
                 content: {
                     marginTop: 16,
-                    marginBottom: "auto"
+                    marginBottom: "auto",
+                    maxHeight: "calc(100dvh - 6rem)"
                 }
             },
             center: {

@@ -9,7 +9,13 @@ assertType<string | undefined>({} as LinkProps["href"]);
 const _size: LinkProps["size"] = "md";
 
 type _HasLinkProps = ExpectTrue<
-    "isExternal" extends keyof LinkProps ? ("href" extends keyof LinkProps ? true : false) : false
+    "isExternal" extends keyof LinkProps
+        ? "href" extends keyof LinkProps
+            ? "render" extends keyof LinkProps
+                ? true
+                : false
+            : false
+        : false
 >;
 
 type _HasStyleProps = ExpectTrue<
@@ -41,12 +47,18 @@ assertType<LinkProps>({
     "aria-label": "Documentation",
     rel: "noopener noreferrer",
     className: "custom-link",
+    render: <a href="/docs" />,
     bg: "transparent",
     color: "fg",
     p: 1,
     m: 0,
     w: "fit-content",
     h: "auto"
+});
+
+assertType<LinkProps>({
+    render: (props) => <a {...props} href="/docs" />,
+    children: "Docs"
 });
 
 assertType<LinkProps>({

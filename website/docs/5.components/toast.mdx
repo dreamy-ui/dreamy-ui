@@ -14,10 +14,10 @@ bunx dreamy add toast toast-provider
 
 ### Add ToastProvider
 
-You need to wrap your app with `ToastProvider` to use toasts.
+Wrap your app with `ToastProvider` to mount UI SDK toast regions and provide the `useToast` hook.
 
 ```tsx {4,6}
-import { ToastProvider } from "@ui/toast-provider";
+import { ToastProvider } from "@/ui";
 
 export function App() {
 	return (
@@ -35,13 +35,14 @@ export function App() {
 Use the `useToast` hook to trigger toast notifications from any client component inside `ToastProvider`.
 
 <Wrapper>
-	<Button onClick={() => toast({ title: "Welcome!", description: "Make yourself at home!" })}>
-		<>Toast</>
-	</Button>
+	<Button onClick={() => toast({ title: "Welcome!", description: "Make yourself at home!" })}>Toast</Button>
 </Wrapper>
 
 ```tsx
-function Toast() {
+import { Button } from "@/ui";
+import { useToast } from "@dreamy-ui/react";
+
+function ToastDemo() {
 	const { toast } = useToast();
 
 	return (
@@ -54,200 +55,172 @@ function Toast() {
 
 ### Overlay stacking
 
-ToastProvider mounts UI SDK `ToastRegion` instances that render in the browser's top layer, keeping notifications visible and reachable via `F6` even above open modals and drawers without manual z-index configuration.
+`ToastProvider` mounts UI SDK `ToastRegion` instances that render in the browser's top layer, keeping notifications visible and reachable via `F6` even above open modals and drawers without manual `z-index` configuration.
 
 ### Status
 
-The `status` prop changes the color of the Toast and the icon.
+The `status` prop sets the toast's semantic type (`data-status` and UI SDK `data-type`), icon, and default screen reader announcement urgency (`assertive` for `error`, `polite` otherwise). A `loading` toast defaults to `Infinity` duration until updated or dismissed.
 
 <Wrapper>
-  <Flex wrapped gap={2}>
-    {["success", "error", "warning", "info", "loading"].map((status) => (
-      <Button 
-        key={status}
-        onClick={() => toast({ 
-          title: status + "!", 
-          description: `This is a ${status} toast!`, 
-          status 
-        })}
-      >
-        {status}
-      </Button>
-    ))}
-  </Flex>
+	<Flex wrapped gap={2}>
+		{["success", "error", "warning", "info", "loading"].map((status) => (
+			<Button key={status} onClick={() => toast({ title: status + "!", description: `This is a ${status} toast!`, status })}>{status}</Button>
+		))}
+	</Flex>
 </Wrapper>
 
 ```tsx
 <Flex wrapped gap={2}>
-  {["success", "error", "warning", "info", "loading"].map((status) => (
-    <Button 
-      key={status}
-      onClick={() => toast({ 
-        title: status + "!", 
-        description: `This is a ${status} toast!`, 
-        status
-      })}
-    >
-      {status}
-    </Button>
-  ))}
+	{(["success", "error", "warning", "info", "loading"] as const).map((status) => (
+		<Button
+			key={status}
+			onClick={() =>
+				toast({
+					title: `${status}!`,
+					description: `This is a ${status} toast!`,
+					status
+				})
+			}
+		>
+			{status}
+		</Button>
+	))}
 </Flex>
 ```
 
 ### Position
 
-The `position` prop changes the position of the Toast.
+The `position` prop places the toast in one of six screen edges (`top-left`, `top`, `top-right`, `bottom-left`, `bottom`, `bottom-right`). Toasts can be swiped toward the region's edge or aligned side.
 
 <Wrapper>
-  <Flex wrapped gap={2}>
-    {["top-left", "top", "top-right", "bottom-left", "bottom", "bottom-right"].map((position) => (
-      <Button 
-        key={position} 
-        onClick={() => toast({ 
-          title: position, 
-          description: `This toast is at ${position}!`, 
-          position 
-        })}
-      >
-        {position}
-      </Button>
-    ))}
-  </Flex>
+	<Flex wrapped gap={2}>
+		{["top-left", "top", "top-right", "bottom-left", "bottom", "bottom-right"].map((position) => (
+			<Button key={position} onClick={() => toast({ title: position, description: `This toast is at ${position}!`, position })}>{position}</Button>
+		))}
+	</Flex>
 </Wrapper>
 
 ```tsx
 <Flex wrapped gap={2}>
-  {["top-left", "top", "top-right", "bottom-left", "bottom", "bottom-right"].map((position) => (
-    <Button 
-      key={position} 
-      onClick={() => toast({ 
-        title: position, 
-        description: `This toast is at ${position}!`, 
-        position 
-      })}
-    >
-      {position}
-    </Button>
-  ))}
+	{(["top-left", "top", "top-right", "bottom-left", "bottom", "bottom-right"] as const).map((position) => (
+		<Button
+			key={position}
+			onClick={() =>
+				toast({
+					title: position,
+					description: `This toast is at ${position}!`,
+					position
+				})
+			}
+		>
+			{position}
+		</Button>
+	))}
 </Flex>
 ```
 
 ### Duration
 
-The `duration` prop changes the duration of the Toast.
+Set `duration` in milliseconds or `Number.POSITIVE_INFINITY` for persistent toasts. Timers automatically pause while the pointer or keyboard focus is inside the toast region, and while the page is hidden or inactive.
 
 <Wrapper>
-  <HStack>
-    <Button onClick={() => toast({ title: "This toast lasts 10 seconds!", duration: 10_000 })}>
-      <>10 seconds</>
-    </Button>
-    <Button 
-      onClick={() => toast({ 
-        title: "This toast lasts forever!", 
-        description: "To close this toast, you need to click the close button.",
-        duration: Number.POSITIVE_INFINITY, 
-        isClosable: true 
-      })}
-    >
-      <>Infinite</>
-    </Button>
-  </HStack>
+	<HStack>
+		<Button onClick={() => toast({ title: "This toast lasts 10 seconds!", duration: 10_000 })}>10 seconds</Button>
+		<Button onClick={() => toast({ title: "This toast lasts forever!", description: "To close this toast, you need to click the close button.", duration: Number.POSITIVE_INFINITY, isClosable: true })}>Infinite</Button>
+	</HStack>
 </Wrapper>
 
 ```tsx
 <HStack>
-  <Button onClick={() => toast({ title: "This toast lasts!", duration: 10_000 })}>
-    10 seconds
-  </Button>
-  <Button 
-    onClick={() => toast({ 
-      title: "This toast lasts forever!", 
-      description: "To close this toast, you need to click the close button.",
-      duration: Number.POSITIVE_INFINITY, 
-      isClosable: true 
-    })}
-  >
-    Infinite
-  </Button>
+	<Button onClick={() => toast({ title: "This toast lasts 10 seconds!", duration: 10_000 })}>
+		10 seconds
+	</Button>
+	<Button
+		onClick={() =>
+			toast({
+				title: "This toast lasts forever!",
+				description: "To close this toast, you need to click the close button.",
+				duration: Number.POSITIVE_INFINITY,
+				isClosable: true
+			})
+		}
+	>
+		Infinite
+	</Button>
 </HStack>
 ```
 
 ### Closable
 
-The `isClosable` prop allows you to close the toast.
+Set `isClosable` to render an accessible `CloseButton` on the toast.
 
 <Wrapper>
-  <Button onClick={() => toast({ title: "Closable", description: "This toast is closable!", isClosable: true })}>
-    <>Closable</>
-  </Button>
+	<Button onClick={() => toast({ title: "Closable", description: "This toast is closable!", isClosable: true })}>Closable</Button>
 </Wrapper>
 
 ```tsx
 <Button onClick={() => toast({ title: "Closable", description: "This toast is closable!", isClosable: true })}>
-  Closable
+	Closable
 </Button>
 ```
 
 ### Right content
 
-The `rightContent` prop allows you to render custom content to the right of the toast.
+The `rightContent` prop renders custom React content on the right side of the toast.
 
 <Wrapper>
-  <Button 
-    onClick={() => toast({ 
-      title: "Right content", 
-      description: "This toast has a right content!", 
-      rightContent: <Button variant='outline' size='sm'>Okay</Button> 
-    })}
-  >
-    <>Right content</>
-  </Button>
+	<Button onClick={() => toast({ title: "Right content", description: "This toast has custom right content!", rightContent: <Button variant="outline" size="sm">Okay</Button> })}>Right content</Button>
 </Wrapper>
 
 ```tsx
-<Button 
-  onClick={() => toast({ 
-    title: "Right content", 
-    description: "This toast has a right content!", 
-    rightContent: <Button variant='outline' size='sm'>Okay</Button> 
-  })}
+<Button
+	onClick={() =>
+		toast({
+			title: "Right content",
+			description: "This toast has custom right content!",
+			rightContent: (
+				<Button variant="outline" size="sm">
+					Okay
+				</Button>
+			)
+		})
+	}
 >
-  Right content
+	Right content
 </Button>
 ```
 
 ### Custom Render
 
-The `render` prop allows you to render custom toast.
+Pass `render` to completely customize the toast content while keeping UI SDK stacking, swiping, and live-region announcements.
 
 <Wrapper>
-  <Button 
-    onClick={() => toast({ 
-      title: "This toast is custom!", 
-      render: () => <Box p={4} bg="primary" rounded="l2">This is a custom toast!</Box> 
-    })}
-  >
-    <>Custom Render</>
-  </Button>
+	<Button onClick={() => toast({ title: "This toast is custom!", render: () => <Box p={4} bg="primary" rounded="l2">This is a custom toast!</Box> })}>Custom Render</Button>
 </Wrapper>
 
 ```tsx
-<Button 
-  onClick={() => toast({ 
-    title: "This toast is custom!", 
-    render: () => <Box p={4} bg="primary" rounded="l2">This is a custom toast!</Box> 
-  })}
+<Button
+	onClick={() =>
+		toast({
+			title: "This toast is custom!",
+			render: () => (
+				<Box p={4} bg="primary" rounded="l2">
+					This is a custom toast!
+				</Box>
+			)
+		})
+	}
 >
-  Custom Render
+	Custom Render
 </Button>
 ```
 
 ### Update toast
 
-You can use `updateToast` function to update a toast
+Use `updateToast(id, patch)` to update an active toast in place.
 
 <Wrapper>
-  <UpdateToast />
+	<UpdateToast />
 </Wrapper>
 
 ```tsx
@@ -277,7 +250,8 @@ export function UpdateToast() {
 						updateToast(toastId, {
 							title: "Success!",
 							description: "File uploaded successfully!",
-							status: "success"
+							status: "success",
+							duration: 5000
 						});
 					}
 				}}
@@ -291,23 +265,23 @@ export function UpdateToast() {
 
 ### Default toast props
 
-Use `defaultToastProps` in the `DreamyProvider` to set default props for all toasts.
+Pass `defaultToastProps` to `ToastProvider` to configure default options (`position`, `duration`, `isClosable`, `status`, `dismissible`, etc.) for all toasts.
 
 ```tsx
-<DreamyProvider 
-  defaultToastProps={{ 
-    position: "top-right",
-    duration: 10_000,
-    isClosable: true
-  }}
+<ToastProvider
+	defaultToastProps={{
+		position: "top-right",
+		duration: 10_000,
+		isClosable: true
+	}}
 >
-...
-</DreamyProvider>
+	{children}
+</ToastProvider>
 ```
 
 ### Action and Cancel
 
-Pass `action` (`{ label, onAction, href?, dismiss? }`) and `cancel` (`{ label, onCancel }`) to render interactive buttons inside the toast. Returning a Promise from `onAction` keeps the toast open and marks the action button `data-pending` until it resolves. `onDismiss` runs when the toast closes and exposes `details.reason` and `details.cancel()`.
+Pass `action` (`{ label, onAction, href?, dismiss? }`) and `cancel` (`{ label, onCancel }`) to render interactive buttons inside the toast. Returning a Promise from `onAction` keeps the toast open and marks the action button `data-pending` until it settles. `onDismiss` runs when the toast closes and exposes `details.reason` and `details.cancel()`.
 
 <Wrapper>
 	<ActionCancelToast />
@@ -317,15 +291,23 @@ Pass `action` (`{ label, onAction, href?, dismiss? }`) and `cancel` (`{ label, o
 toast({
 	title: "Message archived",
 	description: "Moved to Archive.",
-	action: { label: "Undo", onAction: () => restoreMessage() },
-	cancel: { label: "Dismiss", onCancel: () => console.log("Kept archived") },
+	action: {
+		label: "Undo",
+		onAction: async () => {
+			await restoreMessage();
+		}
+	},
+	cancel: {
+		label: "Dismiss",
+		onCancel: () => console.log("Kept archived")
+	},
 	onDismiss: ({ reason }) => console.log(`Closed (${reason})`)
 });
 ```
 
 ### Action Link
 
-Set `href` on `action` to render the action as an `<a>` link with normal browser link behavior.
+Set `href` on `action` to render the action as a native `<a>` link with normal browser link behavior (middle-click, open in new tab).
 
 <Wrapper>
 	<LinkActionToast />
@@ -342,7 +324,7 @@ toast({
 
 ### Promise
 
-Use `useToast().promise(promise, { loading, success, error }, options?)` to show a loading toast and automatically transition it to `success` or `error` when the promise settles. A loading toast dismissed before settlement stays closed.
+Use `useToast().promise(promise, { loading, success, error }, options?)` to show a loading toast and automatically transition it to `success` or `error` when the promise settles. Each message can be a string, partial toast options, or a function receiving the resolved value or error. A loading toast dismissed before settlement stays closed.
 
 <Wrapper>
 	<PromiseToast />
@@ -353,7 +335,10 @@ const { promise } = useToast();
 
 promise(saveChanges, {
 	loading: "Saving changes…",
-	success: "Changes saved",
+	success: (name) => ({
+		title: `${name} saved`,
+		description: "All team members can see the latest changes."
+	}),
 	error: {
 		title: "Couldn't save changes",
 		description: "Check your connection and try again.",
@@ -383,21 +368,26 @@ toast({
 
 ### Update by ID & Dismiss All
 
-Pass a custom `id` to `toast()` to update an open toast in place. `updateToast(id, patch)` returns `boolean` indicating whether the toast was still open, and calling `removeToast()` without an ID dismisses all active toasts.
+Pass a custom `id` to `toast()` to reuse or update an open toast in place. `updateToast(id, patch)` returns `boolean` indicating whether the toast was still open, and calling `removeToast()` without an ID dismisses all active toasts.
 
 <Wrapper>
 	<IdUpdateAndDismissAllToast />
 </Wrapper>
 
 ```tsx
-const id = toast({ id: "upload-demo", title: "Uploading… 0%", status: "loading", duration: Number.POSITIVE_INFINITY });
+const id = toast({
+	id: "upload-demo",
+	title: "Uploading… 0%",
+	status: "loading",
+	duration: Number.POSITIVE_INFINITY
+});
 const stillOpen = updateToast(id, { title: "Uploaded", status: "success", duration: 4000 });
 removeToast(); // dismisses all toasts
 ```
 
 ### Stacking, Swiping & Keyboard Shortcut
 
-`ToastProvider` supports `maxVisible` (default `3`), `expanded` (always expanded vs expand on hover/focus), `shortcut` (default `"F6"`, or `null` to disable), `pendingAnnouncement`, `aria-label`, and `debug`. Toasts stack with `--toast-index`, `--toast-offset`, `--toast-height`, `--toast-front-height`, and `--toast-stack-height`, and can be swiped toward the region's edge or aligned side.
+`ToastProvider` supports `maxVisible` (default `3`), `expanded` (always expanded vs expand on hover/focus), `shortcut` (default `"F6"`, or `null` to disable), `pendingAnnouncement`, `aria-label`, and `debug`.
 
 ```tsx
 <ToastProvider
@@ -411,15 +401,32 @@ removeToast(); // dismisses all toasts
 </ToastProvider>
 ```
 
+### Composable UI SDK Parts
+
+For custom toast regions or standalone queues outside `ToastProvider`, `toast` also re-exports UI SDK's `createToaster`, `ToastRegion`, `ToastTitle`, `ToastDescription`, `ToastAction`, `ToastClose`, and `uiSdkToast`.
+
+```tsx
+import {
+	ToastAction,
+	ToastClose,
+	ToastDescription,
+	ToastRegion,
+	ToastTitle,
+	createToaster
+} from "@/ui";
+```
+
 ## Styling & Data Attributes
 
-- `[data-slot="toast-region"]`:
+The `toast` slot recipe defines static slots (`region`, `root`, `container`, `title`, `description`, `icon`, `action`, `cancel`, `close`) extracted at build time with zero runtime `css()` generation:
+
+- **Region** (`.toast__region` / `[data-slot="toast-region"]`):
   - `data-side` (`"top" | "bottom"`), `data-align` (`"start" | "center" | "end"`), `data-expanded`, `data-keyboard`.
   - CSS variables: `--toast-front-height`, `--toast-stack-height`, `--toast-count`.
-- `[data-slot="toast"]`:
-  - `data-type` (`"default" | "success" | "error" | "info" | "warning" | "loading"`), `data-status`, `data-front`, `data-expanded`, `data-swiping`, `data-swipe-direction`, `data-starting-style`, `data-ending-style`.
+- **Root** (`.toast__root` / `[data-slot="toast"]`):
+  - `data-status` & `data-type` (`"default" | "success" | "error" | "info" | "warning" | "loading"`), `data-closable`, `data-front`, `data-expanded`, `data-swiping`, `data-swipe-direction`, `data-starting-style`, `data-ending-style`.
   - CSS variables: `--toast-index`, `--toast-offset`, `--toast-height`, `--toast-swipe-x`, `--toast-swipe-y`.
-- `[data-slot="toast-action"]` & `[data-slot="toast-close"]`:
+- **Action & Close** (`.toast__action`, `.toast__cancel`, `.toast__close`):
   - `data-pending` while an async `onAction` / `action` promise is running.
 
 ## API Reference

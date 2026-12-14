@@ -20,19 +20,17 @@ import { useColorMode, useReducedMotion } from "@dreamy-ui/react";
 import { m } from "motion/react";
 import { type RefObject, useRef, useState } from "react";
 import { useCountUp } from "react-countup";
-import { FaReact } from "react-icons/fa";
-import { RiNextjsLine } from "react-icons/ri";
-import { SiTanstack, SiVite } from "react-icons/si";
+import { LuFlaskConical, LuGlobe, LuLaptop, LuLayers } from "react-icons/lu";
 import { useLoaderData } from "react-router";
 import type { Route } from "rr/app/routes/+types/_index";
 import { formatCompactCount } from "~/src/functions/number";
 import ExploreComponents from "./ExploreComponents";
 
-const frameworks = [
-    { value: "react-router", label: "React Router", icon: <FaReact /> },
-    { value: "next", label: "Next.js", icon: <RiNextjsLine /> },
-    { value: "tanstack", label: "TanStack", icon: <SiTanstack /> },
-    { value: "vite", label: "Vite", icon: <SiVite /> }
+const environments = [
+    { value: "production", label: "Production", icon: <LuGlobe /> },
+    { value: "staging", label: "Staging", icon: <LuLayers /> },
+    { value: "preview", label: "Preview", icon: <LuFlaskConical /> },
+    { value: "local", label: "Local", icon: <LuLaptop /> }
 ];
 
 interface GithubStarsCountProps {
@@ -108,14 +106,10 @@ function ComponentCard({ title, delay = 0, children }: ComponentCardProps) {
         >
             <Card.Root
                 _hover={{ borderColor: "border.hover" }}
-                bg={"bg/80"}
-                border={"1px solid"}
-                borderColor={"border"}
                 center
                 col
                 full
-                p={4}
-                rounded={"l3"}
+                size={"sm"}
                 transition={"border-color 0.2s"}
             >
                 <Card.Body
@@ -123,7 +117,6 @@ function ComponentCard({ title, delay = 0, children }: ComponentCardProps) {
                     col
                     gap={4}
                     justify={"space-between"}
-                    p={0}
                     w={"full"}
                 >
                     <Flex
@@ -228,89 +221,6 @@ export default function FloatingComponents() {
                     transition={"opacity 0.25s"}
                 />
 
-                {/* Sandbox header bar */}
-                <HStack
-                    borderBottomWidth={"1px"}
-                    borderColor={"border"}
-                    contentBetween
-                    mb={4}
-                    pb={3}
-                    pos={"relative"}
-                    w={"full"}
-                >
-                    <HStack gap={2}>
-                        <HStack gap={1.5}>
-                            <Box
-                                bg={"alpha.200"}
-                                boxSize={"2"}
-                                rounded={"full"}
-                            />
-                            <Box
-                                bg={"alpha.200"}
-                                boxSize={"2"}
-                                rounded={"full"}
-                            />
-                            <Box
-                                bg={"alpha.200"}
-                                boxSize={"2"}
-                                rounded={"full"}
-                            />
-                        </HStack>
-                        <Text
-                            color={"fg.medium"}
-                            fontFamily={"mono"}
-                            size={"xs"}
-                        >
-                            Interactive Sandbox
-                        </Text>
-                    </HStack>
-
-                    <Badge
-                        gap={1.5}
-                        px={2.5}
-                        py={0.5}
-                        rounded={"full"}
-                        scheme={"primary"}
-                        textTransform={"none"}
-                        variant={"subtle"}
-                    >
-                        <Box
-                            alignItems={"center"}
-                            boxSize={"2"}
-                            display={"inline-flex"}
-                            justifyContent={"center"}
-                            pos={"relative"}
-                        >
-                            {!reduceMotion && (
-                                <m.span
-                                    animate={{
-                                        scale: [1, 2.2],
-                                        opacity: [0.65, 0]
-                                    }}
-                                    style={{
-                                        position: "absolute",
-                                        inset: 0,
-                                        borderRadius: "9999px",
-                                        backgroundColor: "var(--colors-primary)"
-                                    }}
-                                    transition={{
-                                        duration: 1.8,
-                                        repeat: Number.POSITIVE_INFINITY,
-                                        ease: "easeOut"
-                                    }}
-                                />
-                            )}
-                            <Box
-                                bg={"primary"}
-                                boxSize={"1.5"}
-                                pos={"relative"}
-                                rounded={"full"}
-                            />
-                        </Box>
-                        Live Preview
-                    </Badge>
-                </HStack>
-
                 <Flex
                     col
                     gap={3}
@@ -331,11 +241,11 @@ export default function FloatingComponents() {
                                 required
                                 w={"full"}
                             >
-                                <Field.Label>Framework</Field.Label>
+                                <Field.Label>Environment</Field.Label>
                                 <Select.Root
-                                    defaultValue="react-router"
+                                    defaultValue="production"
                                     full
-                                    items={frameworks}
+                                    items={environments}
                                     renderItem={(item) => (
                                         <HStack gap={2}>
                                             {item.icon}
@@ -343,10 +253,10 @@ export default function FloatingComponents() {
                                         </HStack>
                                     )}
                                 >
-                                    <Select.Trigger placeholder="Pick your stack" />
+                                    <Select.Trigger placeholder="Select environment" />
                                     <Select.Content />
                                 </Select.Root>
-                                <Field.Hint>Works across modern React stacks</Field.Hint>
+                                <Field.Hint>Deployments route to this target</Field.Hint>
                             </Field.Root>
                         </ComponentCard>
 
@@ -380,7 +290,7 @@ export default function FloatingComponents() {
                                         px={2}
                                         py={0.5}
                                         rounded={"full"}
-                                        scheme={"primary"}
+                                        scheme={"success"}
                                         variant={"subtle"}
                                     >
                                         <Stat.UpIndicator />
@@ -502,11 +412,7 @@ export default function FloatingComponents() {
                     >
                         <Card.Root
                             _hover={{ borderColor: "border.hover" }}
-                            bg={"bg/80"}
-                            border={"1px solid"}
-                            borderColor={"border"}
-                            p={4}
-                            rounded={"l3"}
+                            size={"sm"}
                             transition={"border-color 0.2s"}
                             w={"full"}
                         >
@@ -515,7 +421,6 @@ export default function FloatingComponents() {
                                 direction={{ base: "column", sm: "row" }}
                                 gap={4}
                                 justify={"space-between"}
-                                p={0}
                                 w={"full"}
                             >
                                 <Flex

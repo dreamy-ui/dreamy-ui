@@ -1,6 +1,6 @@
 ---
 title: Time Input
-description: Time Input lets users pick a time with segmented fields and a scroll wheel popover.
+description: Time Input lets users type a time one segment at a time, powered by UI SDK.
 isServerComponent: false
 source: /components/time-input/index.tsx
 themeSource: /components/time-input/time-input.ts
@@ -14,26 +14,26 @@ bunx dreamy add time-input
 
 ## Usage
 
-Click the control to open the time popover. Use up and down arrows to step the focused segment, and left and right arrows to move between segments.
+Type digits into each segment to advance automatically, use `ArrowUp` and `ArrowDown` to step values, and `ArrowLeft` and `ArrowRight` to move between segments.
 
 <Wrapper>
-    <TimeInput.AIO />
+    <TimeInput.Root />
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO />
+<TimeInput.Root />
 ```
 
 ### 12-hour format
 
-Pass `hourCycle={12}` to show an AM/PM segment and a 1–12 hour wheel, or `hourCycle={24}` for 24-hour time. When omitted, `TimeInput` follows the locale's clock automatically.
+Pass `hourCycle={12}` to show an AM/PM segment, or `hourCycle={24}` for 24-hour time. When omitted, `TimeInput` follows the locale's clock automatically.
 
 <Wrapper>
-    <TimeInput.AIO hourCycle={12} />
+    <TimeInput.Root hourCycle={12} />
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO hourCycle={12} />
+<TimeInput.Root hourCycle={12} />
 ```
 
 ### Granularity
@@ -42,16 +42,16 @@ Use `granularity` (`"hour"`, `"minute"`, or `"second"`) to choose the smallest u
 
 <Wrapper>
     <VStack alignItems="flex-start" gap={3}>
-        <TimeInput.AIO defaultValue="09:00" granularity="hour" hourCycle={24} />
-        <TimeInput.AIO defaultValue="14:30" granularity="minute" hourCycle={12} />
-        <TimeInput.AIO defaultValue="14:30:45" granularity="second" hourCycle={24} />
+        <TimeInput.Root defaultValue="09:00" granularity="hour" hourCycle={24} />
+        <TimeInput.Root defaultValue="14:30" granularity="minute" hourCycle={12} />
+        <TimeInput.Root defaultValue="14:30:45" granularity="second" hourCycle={24} />
     </VStack>
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO defaultValue="09:00" granularity="hour" hourCycle={24} />
-<TimeInput.AIO defaultValue="14:30" granularity="minute" hourCycle={12} />
-<TimeInput.AIO defaultValue="14:30:45" granularity="second" hourCycle={24} />
+<TimeInput.Root defaultValue="09:00" granularity="hour" hourCycle={24} />
+<TimeInput.Root defaultValue="14:30" granularity="minute" hourCycle={12} />
+<TimeInput.Root defaultValue="14:30:45" granularity="second" hourCycle={24} />
 ```
 
 ### Controlled
@@ -65,7 +65,7 @@ Control the ISO time string (`"HH:mm"` or `"HH:mm:ss"`, or `null`) with `value` 
 ```tsx
 const [value, setValue] = useState<string | null>("14:30");
 
-<TimeInput.AIO hourCycle={12} value={value} onValueChange={(next) => setValue(next)} />
+<TimeInput.Root hourCycle={12} value={value} onValueChange={(next) => setValue(next)} />
 ```
 
 ### Min and Max
@@ -73,79 +73,77 @@ const [value, setValue] = useState<string | null>("14:30");
 Use `min` and `max` (24-hour ISO times like `"09:00"` and `"17:30"`) to mark out-of-range times invalid (`data-invalid`) and prevent form submission.
 
 <Wrapper>
-    <TimeInput.AIO defaultValue="08:30" hourCycle={24} min="09:00" max="17:30" />
+    <TimeInput.Root defaultValue="08:30" hourCycle={24} min="09:00" max="17:30" />
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO defaultValue="08:30" hourCycle={24} min="09:00" max="17:30" />
+<TimeInput.Root defaultValue="08:30" hourCycle={24} min="09:00" max="17:30" />
+```
+
+### Clearable
+
+Pass `clearable` to show an inline clear button whenever a value is set.
+
+<Wrapper>
+    <TimeInput.Root clearable defaultValue="14:30" hourCycle={12} />
+</Wrapper>
+
+```tsx
+<TimeInput.Root clearable defaultValue="14:30" hourCycle={12} />
 ```
 
 ### Disabled and Read Only
 
-`disabled` prevents focusing and editing, while `readOnly` keeps segments focusable for inspection without opening the popover or mutating the value.
+`disabled` prevents focusing and editing, while `readOnly` keeps segments focusable for inspection without mutating the value.
 
 <Wrapper>
     <HStack alignItems="flex-start" wrapped>
-        <TimeInput.AIO defaultValue="09:00" disabled hourCycle={12} />
-        <TimeInput.AIO defaultValue="10:30" readOnly hourCycle={12} />
+        <TimeInput.Root defaultValue="09:00" disabled hourCycle={12} />
+        <TimeInput.Root defaultValue="10:30" readOnly hourCycle={12} />
     </HStack>
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO defaultValue="09:00" disabled hourCycle={12} />
-<TimeInput.AIO defaultValue="10:30" readOnly hourCycle={12} />
+<TimeInput.Root defaultValue="09:00" disabled hourCycle={12} />
+<TimeInput.Root defaultValue="10:30" readOnly hourCycle={12} />
 ```
 
 ### Sizes
 
-Use the `size` prop to change the size of the trigger and wheel popover (`sm`, `md`, or `lg`).
+Use the `size` prop to change the size of the control (`xs`, `sm`, `md`, `lg`, `xl`, or `2xl`).
 
 <Wrapper>
     <HStack alignItems="flex-start" wrapped>
-        <TimeInput.AIO size="sm" hourCycle={12} />
-        <TimeInput.AIO size="md" hourCycle={12} />
-        <TimeInput.AIO size="lg" hourCycle={12} />
+        <TimeInput.Root size="xs" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root size="sm" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root size="md" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root size="lg" defaultValue="09:30" hourCycle={12} />
     </HStack>
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO size="sm" hourCycle={12} />
-<TimeInput.AIO size="md" hourCycle={12} />
-<TimeInput.AIO size="lg" hourCycle={12} />
+<TimeInput.Root size="xs" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root size="sm" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root size="md" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root size="lg" defaultValue="09:30" hourCycle={12} />
 ```
 
 ### Variants
 
-Use the `variant` prop to switch between `outline`, `solid`, and `filledOutline` trigger styles.
+Use the `variant` prop to switch between `outline`, `solid`, and `filledOutline` styles.
 
 <Wrapper>
     <VStack alignItems="flex-start">
-        <TimeInput.AIO variant="outline" hourCycle={12} />
-        <TimeInput.AIO variant="solid" hourCycle={12} />
-        <TimeInput.AIO variant="filledOutline" hourCycle={12} />
+        <TimeInput.Root variant="outline" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root variant="solid" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root variant="filledOutline" defaultValue="09:30" hourCycle={12} />
     </VStack>
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO variant="outline" hourCycle={12} />
-<TimeInput.AIO variant="solid" hourCycle={12} />
-<TimeInput.AIO variant="filledOutline" hourCycle={12} />
-```
-
-### Steps
-
-Use `minuteStep` and `secondStep` to snap wheel columns (for example every 5 minutes).
-
-<Wrapper>
-    <HStack alignItems="flex-start">
-        <TimeInput.AIO defaultValue="09:00" hourCycle={12} minuteStep={5} />
-        <TimeInput.AIO defaultValue="14:30:00" granularity="second" secondStep={15} />
-    </HStack>
-</Wrapper>
-
-```tsx
-<TimeInput.AIO defaultValue="09:00" hourCycle={12} minuteStep={5} />
-<TimeInput.AIO defaultValue="14:30:00" granularity="second" secondStep={15} />
+<TimeInput.Root variant="outline" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root variant="solid" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root variant="filledOutline" defaultValue="09:30" hourCycle={12} />
 ```
 
 ### Events and Cancellation
@@ -157,7 +155,7 @@ Use `minuteStep` and `secondStep` to snap wheel columns (for example every 5 min
 </Wrapper>
 
 ```tsx
-<TimeInput.AIO
+<TimeInput.Root
     defaultValue="14:30"
     hourCycle={24}
     onValueChange={(next, details) => {
@@ -179,7 +177,7 @@ Drive the time input from anywhere using `TimeInput.createTimeInputController()`
 ```tsx
 const [controller] = useState(() => TimeInput.createTimeInputController());
 
-<TimeInput.AIO
+<TimeInput.Root
     controller={controller}
     defaultValue="14:30"
     hourCycle={12}
@@ -188,26 +186,28 @@ const [controller] = useState(() => TimeInput.createTimeInputController());
 
 ### Compound API
 
-Compose the parts yourself when you need custom layout, or pass a render function to `TimeInput.Trigger` using `TimeInput.Segment`, `TimeInput.Separator`, and `TimeInput.Indicator`.
+Compose the parts yourself when you need custom layout, or pass a render function to `TimeInput.Trigger` using `TimeInput.Segment`, `TimeInput.Separator`, `TimeInput.Clear`, and `TimeInput.Indicator`.
 
 <Wrapper>
-    <VStack alignItems="flex-start" gap={4}>
-        <TimeInput.Root defaultValue="16:45:00" granularity="second" hourCycle={12}>
-            <TimeInput.Trigger />
-            <TimeInput.Content>
-                <TimeInput.Columns />
-            </TimeInput.Content>
-        </TimeInput.Root>
-        <TimeInputCustomSegments />
-    </VStack>
+    <TimeInputCustomSegments />
 </Wrapper>
 
 ```tsx
 <TimeInput.Root defaultValue="16:45:00" granularity="second" hourCycle={12}>
-    <TimeInput.Trigger />
-    <TimeInput.Content>
-        <TimeInput.Columns />
-    </TimeInput.Content>
+    <TimeInput.Trigger aria-label="Custom time input">
+        {(state) => (
+            <>
+                {state.segments.map((segment) =>
+                    segment.type === "literal" ? (
+                        <TimeInput.Separator key={segment.key} segment={segment} />
+                    ) : (
+                        <TimeInput.Segment key={segment.key} segment={segment} />
+                    )
+                )}
+                <TimeInput.Indicator />
+            </>
+        )}
+    </TimeInput.Trigger>
 </TimeInput.Root>
 ```
 
@@ -223,7 +223,7 @@ Combine `TimeInput` with `Field` and `name`, `form`, `required` to associate lab
 <form onSubmit={handleSubmit}>
     <Field.Root required>
         <Field.Label>Meeting time</Field.Label>
-        <TimeInput.AIO defaultValue="09:30" hourCycle={12} name="meetingTime" />
+        <TimeInput.Root defaultValue="09:30" hourCycle={12} name="meetingTime" />
         <Field.Hint>Always submits a 24-hour ISO time string.</Field.Hint>
     </Field.Root>
 </form>
@@ -233,7 +233,7 @@ Combine `TimeInput` with `Field` and `name`, `form`, `required` to associate lab
 
 | Selector | Attribute | Description |
 | --- | --- | --- |
-| `[data-slot="time-input"]` | `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty`, `data-open` | Root group and trigger interaction/validation states |
+| `[data-slot="time-input"]` | `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty` | Root group interaction and validation states |
 | `[data-slot="time-input-segment"]` | `data-type` (`hour`, `minute`, `second`, `dayPeriod`, `literal`), `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty`, `data-focused` | Individual spinbutton segment state |
 
 ## API Reference
@@ -246,14 +246,14 @@ Combine `TimeInput` with `Field` and `name`, `form`, `required` to associate lab
 | `onValueChange` | `(value: string \| null, details: ChangeDetails<TimeInputValueChangeReason>) => void` | Fires when complete or cleared; `details.cancel()` rejects change |
 | `granularity` | `"hour" \| "minute" \| "second"` | Smallest unit shown (`"minute"` default) |
 | `hourCycle` | `12 \| 24` | 12- or 24-hour clock (defaults to locale's clock) |
-| `minuteStep` / `secondStep` | `number` | Snap step for wheel columns (`1` default) |
 | `min` / `max` | `string` | Earliest and latest valid 24-hour ISO times |
 | `locale` | `string` | BCP 47 locale tag for separators and clock |
 | `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interactive and validation states |
+| `clearable` | `boolean` | Show inline clear button when non-empty |
+| `icon` | `ReactNode \| null` | Custom trailing icon or `null` to hide clock icon |
 | `name` / `form` | `string` | Hidden input field name and external form id |
 | `controller` / `debug` | `TimeInputController` / `boolean` | Imperative controller and dev state logging |
-| `open` / `defaultOpen` / `onOpenChange` | `boolean` / `PopoverOpenChangeHandler` | Controlled or uncontrolled wheel popover state |
-| `size` / `variant` | `"sm" \| "md" \| "lg"` / `"outline" \| "solid" \| "filledOutline"` | Trigger size and visual variant |
+| `size` / `variant` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` / `"outline" \| "solid" \| "filledOutline"` | Control size and visual variant |
 
 ### Controller & Reasons
 
@@ -271,5 +271,5 @@ Each unit renders as a `role="spinbutton"` inside a `role="group"` labelled by `
 | `PageUp` / `PageDown` | Step by larger increments |
 | `Home` / `End` | Jump to segment's minimum / maximum value |
 | `ArrowLeft` / `ArrowRight` | Move focus between segments |
+| `A` / `P` | Select AM or PM on a 12-hour clock |
 | `Backspace` | Clear the focused segment or move back |
-| `Escape` | Close the scroll-wheel popover |

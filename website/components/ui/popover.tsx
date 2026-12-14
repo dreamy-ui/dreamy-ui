@@ -290,7 +290,7 @@ export const Arrow = withContext(function PopoverArrow(props: PopoverArrowProps)
     const { "data-slot": _dataSlot, style, ...arrowProps } = props;
 
     const arrowStyle = {
-        "--arrow-size": `${arrowSize ?? 8}px`,
+        "--arrow-size": `${arrowSize ?? 12}px`,
         "--arrow-background": "var(--colors-bg-panel)",
         ...(arrowShadowColor ? { "--popper-arrow-shadow": arrowShadowColor } : {}),
         ...(style as React.CSSProperties | undefined)
@@ -377,10 +377,13 @@ export const Content = withContext(
 
         const ui = usePopoverUi();
         const { popover: popoverVariants } = useMotionVariants();
-        const mapped = mapUiSdkPositioning(ui.positioning);
+        // A 45deg rotated square extends arrowSize / sqrt(2) beyond the content border.
+        const defaultSideOffset = ui.hasArrow
+            ? Math.ceil((ui.arrowSize ?? 12) / Math.SQRT2) + 3
+            : undefined;
+        const mapped = mapUiSdkPositioning(ui.positioning, defaultSideOffset);
 
         const resolvedStyle: React.CSSProperties = {
-            ...(mapped.matchWidth ? { width: "var(--anchor-width)" } : {}),
             ...rootProps?.style,
             ...(style as React.CSSProperties | undefined)
         };
@@ -400,7 +403,23 @@ export const Content = withContext(
                     return (
                         <div
                             {...(restPartProps as React.ComponentProps<"div">)}
-                            ref={partRef}
+                            ref={mergeMotionRefs(partRef, (el) => {
+                                const viewport = el?.parentElement;
+                                if (
+                                    !viewport ||
+                                    viewport.getAttribute("data-slot") !== "popover-viewport"
+                                ) {
+                                    return;
+                                }
+                                const prevScrollPaddingTop = viewport.style.scrollPaddingTop;
+                                const prevScrollBehavior = viewport.style.scrollBehavior;
+                                viewport.style.scrollPaddingTop = "0px";
+                                viewport.style.scrollBehavior = "auto";
+                                return () => {
+                                    viewport.style.scrollPaddingTop = prevScrollPaddingTop;
+                                    viewport.style.scrollBehavior = prevScrollBehavior;
+                                };
+                            })}
                             style={partStyle as React.CSSProperties | undefined}
                         >
                             {partChildren}
@@ -409,6 +428,12 @@ export const Content = withContext(
                 }
 
                 const isOpen = contentState?.open ?? ui.motion.isOpen;
+                const floatingStyle: React.CSSProperties | undefined = mapped.matchWidth
+                    ? {
+                          width: "var(--anchor-width)",
+                          ...(partStyle as React.CSSProperties | undefined)
+                      }
+                    : (partStyle as React.CSSProperties | undefined);
 
                 return (
                     <MotionBox
@@ -418,7 +443,7 @@ export const Content = withContext(
                         ref={mergeMotionRefs(partRef, (el) => {
                             ui.motion.register("content", el as HTMLElement | null);
                         })}
-                        style={partStyle as React.CSSProperties | undefined}
+                        style={floatingStyle}
                         variants={transformReducedMotion(popoverVariants, ui.reduceMotion)}
                         {...motionProps}
                         onAnimationComplete={(definition) => {
@@ -444,12 +469,14 @@ export const Content = withContext(
                           {children(state)}
                       </>
                   )
-                : (
-                      <>
-                          {ui.hasArrow ? <Arrow {...arrowProps} /> : null}
-                          {children}
-                      </>
-                  );
+                : ui.hasArrow
+                  ? (state: PopoverContentState<Payload>) => (
+                        <>
+                            {state.presentation !== "sheet" ? <Arrow {...arrowProps} /> : null}
+                            {children}
+                        </>
+                    )
+                  : children;
 
         return (
             <UiSdkPopoverContent<Payload>
@@ -468,7 +495,7 @@ export const Content = withContext(
                 keepMounted={keepMounted ?? ui.keepMounted}
                 render={resolvedRender}
                 side={side ?? mapped.side}
-                sideOffset={sideOffset ?? mapped.sideOffset}
+                sideOffset={sideOffset ?? mapped.sideOffset ?? defaultSideOffset}
                 style={resolvedStyle}
             >
                 {contentChildren}

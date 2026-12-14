@@ -88,7 +88,7 @@ assertType<TabsProps>({
     value: "0",
     defaultValue: "1",
     onValueChange: () => {},
-    variant: "filled",
+    variant: "folder",
     fitted: true
 });
 

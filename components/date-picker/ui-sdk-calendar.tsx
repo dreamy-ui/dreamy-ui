@@ -2,8 +2,8 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, dataAttr } from "@dreamy-ui/react";
 import {
-    CalendarDay as UiSdkCalendarDay,
     type CalendarDayState,
+    CalendarDay as UiSdkCalendarDay,
     CalendarGrid as UiSdkCalendarGrid,
     CalendarHeading as UiSdkCalendarHeading,
     CalendarMonthSelect as UiSdkCalendarMonthSelect,
@@ -14,8 +14,7 @@ import {
     CalendarWeeks as UiSdkCalendarWeeks,
     CalendarYearSelect as UiSdkCalendarYearSelect
 } from "@ui-sdk/react/calendar";
-import * as m from "motion/react-m";
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ComponentProps, ReactNode } from "react";
 import { css, cx } from "styled-system/css";
 import { type HTMLDreamyProps, splitCssProps } from "styled-system/jsx";
 import { Box, type BoxProps } from "../box";
@@ -81,70 +80,71 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
     } = props;
 
     return (
-        <Flex {...rest}>
-            <Flex
-                alignItems="center"
-                justifyContent="space-between"
-                w="full"
-            >
-                {children !== undefined ? (
-                    children
-                ) : (
-                    <>
-                        <UiSdkCalendarPrevious
-                            aria-label="Previous month"
-                            render={
-                                <IconButton
-                                    aria-label="Previous month"
-                                    size="sm"
-                                    type="button"
-                                    variant="ghost"
-                                    {...previousButtonProps}
-                                />
-                            }
+        <Flex
+            alignItems="center"
+            gap={2}
+            justifyContent="space-between"
+            w="full"
+            {...rest}
+        >
+            {children !== undefined ? (
+                children
+            ) : (
+                <>
+                    <UiSdkCalendarPrevious
+                        aria-label="Previous month"
+                        render={
+                            <IconButton
+                                aria-label="Previous month"
+                                size="sm"
+                                type="button"
+                                variant="ghost"
+                                {...previousButtonProps}
+                            />
+                        }
+                    >
+                        <Icon as={ChevronLeftIcon} />
+                    </UiSdkCalendarPrevious>
+                    {showMonthSelect || showYearSelect ? (
+                        <Flex
+                            alignItems="center"
+                            gap={1.5}
+                            justifyContent="center"
                         >
-                            <Icon as={ChevronLeftIcon} />
-                        </UiSdkCalendarPrevious>
-                        {showMonthSelect || showYearSelect ? (
-                            <Flex
-                                alignItems="center"
-                                gap={1.5}
-                            >
-                                <UiSdkCalendarHeading
-                                    render={
-                                        <Box
-                                            srOnly
-                                            {...titleProps}
-                                        />
-                                    }
-                                />
-                                {showMonthSelect ? (
-                                    <UiSdkPickerMonthSelect {...monthSelectProps} />
-                                ) : null}
-                                {showYearSelect ? (
-                                    <UiSdkPickerYearSelect {...yearSelectProps} />
-                                ) : null}
-                            </Flex>
-                        ) : (
-                            <UiSdkCalendarHeading render={<Box {...titleProps} />} />
-                        )}
-                        <UiSdkCalendarNext
-                            aria-label="Next month"
-                            render={
-                                <IconButton
-                                    aria-label="Next month"
-                                    size="sm"
-                                    type="button"
-                                    variant="ghost"
-                                    {...nextButtonProps}
-                                />
-                            }
-                        >
-                            <Icon as={ChevronRightIcon} />
-                        </UiSdkCalendarNext>
-                    </>
-                )}
-            </Flex>
+                            <UiSdkCalendarHeading
+                                render={
+                                    <Box
+                                        srOnly
+                                        {...titleProps}
+                                    />
+                                }
+                            />
+                            {showMonthSelect ? (
+                                <UiSdkPickerMonthSelect {...monthSelectProps} />
+                            ) : null}
+                            {showYearSelect ? (
+                                <UiSdkPickerYearSelect {...yearSelectProps} />
+                            ) : null}
+                        </Flex>
+                    ) : (
+                        <UiSdkCalendarHeading render={<Box {...titleProps} />} />
+                    )}
+                    <UiSdkCalendarNext
+                        aria-label="Next month"
+                        render={
+                            <IconButton
+                                aria-label="Next month"
+                                size="sm"
+                                type="button"
+                                variant="ghost"
+                                {...nextButtonProps}
+                            />
+                        }
+                    >
+                        <Icon as={ChevronRightIcon} />
+                    </UiSdkCalendarNext>
+                </>
+            )}
         </Flex>
     );
 }
@@ -159,13 +159,11 @@ export interface UiSdkPickerCalendarProps extends BoxProps {
 function CalendarMonthGrid({
     gridId,
     offset,
-    indicatorId,
     renderDay,
     showSelectionIndicator
 }: {
     gridId?: string;
     offset: number;
-    indicatorId: string;
     renderDay?: (state: CalendarDayState) => ReactNode;
     showSelectionIndicator: boolean;
 }) {
@@ -194,12 +192,7 @@ function CalendarMonthGrid({
                             ) : (
                                 <>
                                     {showSelectionIndicator && state.selected ? (
-                                        <m.div
-                                            data-part="indicator"
-                                            initial={false}
-                                            layout="position"
-                                            layoutId={indicatorId}
-                                        />
+                                        <div data-part="indicator" />
                                     ) : null}
                                     {state.label}
                                 </>
@@ -213,17 +206,10 @@ function CalendarMonthGrid({
 }
 
 export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
-    const { id, hasFooter, months } = useDatePickerUi();
-    const {
-        gridId,
-        offset,
-        renderDay,
-        showSelectionIndicator = true,
-        ...boxProps
-    } = props;
+    const { hasFooter, months } = useDatePickerUi();
+    const { gridId, offset, renderDay, showSelectionIndicator = true, ...boxProps } = props;
 
     const monthCount = Math.max(1, Math.floor(months ?? 1) || 1);
-    const indicatorId = `${id}-date-picker-cell-button-indicator`;
 
     return (
         <Box
@@ -234,7 +220,6 @@ export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
             {offset !== undefined ? (
                 <CalendarMonthGrid
                     gridId={gridId}
-                    indicatorId={indicatorId}
                     offset={offset}
                     renderDay={renderDay}
                     showSelectionIndicator={showSelectionIndicator}
@@ -246,8 +231,9 @@ export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
                 >
                     {Array.from({ length: monthCount }, (_, index) => (
                         <CalendarMonthGrid
-                            gridId={index === 0 ? gridId : gridId ? `${gridId}-${index}` : undefined}
-                            indicatorId={indicatorId}
+                            gridId={
+                                index === 0 ? gridId : gridId ? `${gridId}-${index}` : undefined
+                            }
                             key={index}
                             offset={index}
                             renderDay={renderDay}
@@ -258,7 +244,6 @@ export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
             ) : (
                 <CalendarMonthGrid
                     gridId={gridId}
-                    indicatorId={indicatorId}
                     offset={0}
                     renderDay={renderDay}
                     showSelectionIndicator={showSelectionIndicator}

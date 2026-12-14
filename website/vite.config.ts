@@ -66,7 +66,7 @@ async function openInAntigravity(
 export default defineConfig(({ mode }) => ({
     devtools: true,
     server: {
-        allowedHosts: ["tonight-bicycle-steady-ftp.trycloudflare.com", "context-typing-seemed-parent.trycloudflare.com"]
+        allowedHosts: true
     },
     // css: {
     //     postcss: {

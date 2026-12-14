@@ -189,6 +189,42 @@ describe("Input", () => {
         expect(input).toHaveFocus();
     });
 
+    it("renders Input.Prefix and Input.Suffix with group slot classes and focuses input on click", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Input.Group data-testid="group">
+                <Input.Prefix data-testid="prefix">https://</Input.Prefix>
+                <Input
+                    aria-label="Domain"
+                    placeholder="example"
+                />
+                <Input.Suffix data-testid="suffix">.com</Input.Suffix>
+            </Input.Group>
+        );
+
+        const group = screen.getByTestId("group");
+        const prefix = screen.getByTestId("prefix");
+        const suffix = screen.getByTestId("suffix");
+        const input = screen.getByRole("textbox", { name: "Domain" });
+
+        expect(group).toHaveAttribute("data-input-group", "");
+        expect(group).toHaveClass("inputGroup__root");
+        expect(prefix).toHaveAttribute("data-part", "prefix");
+        expect(prefix).toHaveClass("inputGroup__prefix");
+        expect(suffix).toHaveAttribute("data-part", "suffix");
+        expect(suffix).toHaveClass("inputGroup__suffix");
+
+        await user.click(prefix);
+        expect(input).toHaveFocus();
+
+        input.blur();
+        expect(input).not.toHaveFocus();
+
+        await user.click(suffix);
+        expect(input).toHaveFocus();
+    });
+
     it("supports createInputController() and details.cancel()", async () => {
         const user = userEvent.setup();
         const controller = createInputController();

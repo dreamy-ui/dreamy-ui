@@ -1,4 +1,4 @@
-import { Box, Button, Flex, HStack, Tabs, Text, VStack } from "@/ui";
+import { Badge, Box, Button, Flex, HStack, Tabs, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 import { LuInbox, LuReply, LuSend } from "react-icons/lu";
@@ -36,7 +36,7 @@ export function Variants() {
             col
             gap={6}
         >
-            {(["filled", "underline", "filled-simple"] as const).map((variant) => (
+            {(["filled", "underline", "filled-simple", "folder"] as const).map((variant) => (
                 <Flex
                     col
                     gap={2}
@@ -272,5 +272,70 @@ export function ImperativeController() {
                 </Tabs.Panels>
             </Tabs.Root>
         </VStack>
+    );
+}
+
+export function Vertical() {
+    return (
+        <Tabs.Root
+            orientation="vertical"
+            variant="underline"
+        >
+            <Tabs.List>
+                <Tabs.Tab>General</Tabs.Tab>
+                <Tabs.Tab>Security</Tabs.Tab>
+                <Tabs.Tab>Notifications</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panels>
+                <Tabs.Panel>General settings</Tabs.Panel>
+                <Tabs.Panel>Security settings</Tabs.Panel>
+                <Tabs.Panel>Notification preferences</Tabs.Panel>
+            </Tabs.Panels>
+        </Tabs.Root>
+    );
+}
+
+export function CustomRendering() {
+    const folders = [
+        { value: "inbox", label: "Inbox", count: 12, content: "12 conversations." },
+        { value: "unread", label: "Unread", count: 3, content: "3 unread messages." },
+        { value: "archived", label: "Archived", count: 0, content: "Nothing archived yet." }
+    ];
+
+    return (
+        <Tabs.Root defaultValue="inbox">
+            <Tabs.List aria-label="Mail">
+                {folders.map((folder) => (
+                    <Tabs.Tab
+                        key={folder.value}
+                        value={folder.value}
+                    >
+                        {(state) => (
+                            <HStack gap={1.5}>
+                                <span>{folder.label}</span>
+                                {folder.count > 0 ? (
+                                    <Badge
+                                        scheme={state.selected ? "primary" : "none"}
+                                        variant="pill"
+                                    >
+                                        {folder.count}
+                                    </Badge>
+                                ) : null}
+                            </HStack>
+                        )}
+                    </Tabs.Tab>
+                ))}
+            </Tabs.List>
+            <Tabs.Panels>
+                {folders.map((folder) => (
+                    <Tabs.Panel
+                        key={folder.value}
+                        value={folder.value}
+                    >
+                        {folder.content}
+                    </Tabs.Panel>
+                ))}
+            </Tabs.Panels>
+        </Tabs.Root>
     );
 }

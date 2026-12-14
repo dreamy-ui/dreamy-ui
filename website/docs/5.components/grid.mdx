@@ -16,42 +16,42 @@ bunx @dreamy-ui/cli add grid
 Grid is a wrapper component that provides a way to create responsive layouts.
 
 <Wrapper>
-	<Grid color='white' columns={3} w='full'>
-        <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-        <GridItem bg='blue.400' p={2}>2</GridItem>
-        <GridItem bg='purple.400' p={2}>3</GridItem>
-        <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-        <GridItem bg='blue.400' p={2}>2</GridItem>
-        <GridItem bg='purple.400' p={2}>3</GridItem>
+	<Grid columns={3} gap={2} w="full">
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="border" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)" }}>1</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)" }}>2</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)", backgroundSize: "10px 10px" }}>3</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="border" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)" }}>4</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)" }}>5</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)", backgroundSize: "10px 10px" }}>6</GridItem>
 	</Grid>
 </Wrapper>
 
 ```tsx
-<Grid color='white' columns={3}>
-    <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-    <GridItem bg='blue.400' p={2}>2</GridItem>
-    <GridItem bg='purple.400' p={2}>3</GridItem>
-    <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-    <GridItem bg='blue.400' p={2}>2</GridItem>
-    <GridItem bg='purple.400' p={2}>3</GridItem>
+<Grid columns={3} gap={2} w="full">
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">1</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">2</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">3</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">4</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">5</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">6</GridItem>
 </Grid>
 ```
 
 ### Using columns, colSpan and rowSpan
 
 <Wrapper>
-	<Grid color='white' columns={3} w='full'>
-        <GridItem colSpan={2} bg='green.400' p={2} color='black'>1</GridItem>
-        <GridItem rowSpan={2} bg='blue.400' p={2}>2</GridItem>
-        <GridItem bg='purple.400' p={2}>3</GridItem>
+	<Grid columns={3} gap={2} w="full">
+        <GridItem colSpan={2} bg="bg.subtle" border="1px solid" borderColor="border" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)" }}>1</GridItem>
+        <GridItem rowSpan={2} bg="bg.subtle" border="1px solid" borderColor="primary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)" }}>2</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)", backgroundSize: "10px 10px" }}>3</GridItem>
 	</Grid>
 </Wrapper>
 
 ```tsx
-<Grid color='white' columns={3}>
-    <GridItem colSpan={2} bg='green.400' p={2} color='black'>1</GridItem>
-    <GridItem rowSpan={2} bg='blue.400' p={2}>2</GridItem>
-    <GridItem bg='purple.400' p={2}>3</GridItem>
+<Grid columns={3} gap={2} w="full">
+    <GridItem colSpan={2} bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">1</GridItem>
+    <GridItem rowSpan={2} bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">2</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">3</GridItem>
 </Grid>
 ```
 
@@ -60,30 +60,30 @@ Grid is a wrapper component that provides a way to create responsive layouts.
 Use the `minChildWidth` prop to set the minimum width of the child and make grid responsive.
 
 <Wrapper>
-	<Grid color='white' w='full' minChildWidth='150px'>
-        <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-        <GridItem bg='blue.400' p={2}>2</GridItem>
-        <GridItem bg='purple.400' p={2}>3</GridItem>
-        <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-        <GridItem bg='blue.400' p={2}>2</GridItem>
-        <GridItem bg='purple.400' p={2}>3</GridItem>
-        <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-        <GridItem bg='blue.400' p={2}>2</GridItem>
-        <GridItem bg='purple.400' p={2}>3</GridItem>
+	<Grid gap={2} w="full" minChildWidth="150px">
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="border" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)" }}>1</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)" }}>2</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)", backgroundSize: "10px 10px" }}>3</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="border" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)" }}>4</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)" }}>5</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)", backgroundSize: "10px 10px" }}>6</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="border" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)" }}>7</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)" }}>8</GridItem>
+        <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" color="fg" fontSize="sm" fontWeight={500} p={2} rounded="l2" style={{ backgroundImage: "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)", backgroundSize: "10px 10px" }}>9</GridItem>
 	</Grid>
 </Wrapper>
 
 ```tsx
-<Grid color='white' w='full' minChildWidth='150px'>
-    <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-    <GridItem bg='blue.400' p={2}>2</GridItem>
-    <GridItem bg='purple.400' p={2}>3</GridItem>
-    <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-    <GridItem bg='blue.400' p={2}>2</GridItem>
-    <GridItem bg='purple.400' p={2}>3</GridItem>
-    <GridItem bg='green.400' p={2} color='black'>1</GridItem>
-    <GridItem bg='blue.400' p={2}>2</GridItem>
-    <GridItem bg='purple.400' p={2}>3</GridItem>
+<Grid gap={2} w="full" minChildWidth="150px">
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">1</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">2</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">3</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">4</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">5</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">6</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">7</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">8</GridItem>
+    <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">9</GridItem>
 </Grid>
 ```
 

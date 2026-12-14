@@ -11,7 +11,6 @@ interface GuideCardItem {
     description: string;
     href: string;
     icon: ElementType;
-    scheme: string;
 }
 
 const cards: GuideCardItem[] = [
@@ -19,43 +18,37 @@ const cards: GuideCardItem[] = [
         title: "Installation",
         description: "Set up Dreamy UI in under two minutes with the CLI or follow a framework guide.",
         href: "/docs/guide/installation",
-        icon: LuTerminal,
-        scheme: "success"
+        icon: LuTerminal
     },
     {
         title: "Styling & Utilities",
         description: "Learn boolean style props, polymorphic rendering (as / asChild), and layout shortcuts.",
         href: "/docs/guide/styling",
-        icon: LuSparkles,
-        scheme: "secondary"
+        icon: LuSparkles
     },
     {
         title: "Theming & Tokens",
         description: "Customize semantic tokens, OKLCH color generation, fonts, and component recipes.",
         href: "/docs/theming/customization",
-        icon: HiColorSwatch,
-        scheme: "info"
+        icon: HiColorSwatch
     },
     {
         title: "Frameworks",
         description: "SSR-ready setup guides for Next.js, React Router v7, TanStack Start, and Vite.",
         href: "/docs/frameworks/next.js",
-        icon: LuLayers,
-        scheme: "primary"
+        icon: LuLayers
     },
     {
         title: "AI Agents & MCP",
         description: "Connect MCP servers, Agent Skills, and /llms.txt so coding agents write accurate UI.",
         href: "/docs/ai-agents/mcp-server",
-        icon: LuBot,
-        scheme: "primary"
+        icon: LuBot
     },
     {
         title: "Components",
         description: "Browse 60+ accessible, motion-ready components with interactive examples.",
         href: "/docs/components/accordion",
-        icon: BiSolidComponent,
-        scheme: "warning"
+        icon: BiSolidComponent
     }
 ];
 
@@ -80,9 +73,8 @@ export function IntroductionCards() {
 
 interface GuideCardProps extends GuideCardItem {}
 
-function GuideCard({ title, description, href, icon, scheme }: GuideCardProps) {
+function GuideCard({ title, description, href, icon }: GuideCardProps) {
     const [hovered, setHovered] = useState(false);
-    const colorVar = `var(--colors-${scheme})`;
 
     return (
         <Link
@@ -95,24 +87,22 @@ function GuideCard({ title, description, href, icon, scheme }: GuideCardProps) {
             to={href}
         >
             <Flex
+                _hover={{
+                    bg: "bg.muted",
+                    borderColor: "border.hover"
+                }}
                 backdropBlur={"md"}
                 backdropFilter={"auto"}
+                bg={"bg.subtle"}
                 border={"1px solid"}
+                borderColor={"border"}
                 col
                 gap={4}
                 h={"full"}
                 px={6}
                 py={5}
                 rounded={"xl"}
-                style={{
-                    background: hovered
-                        ? `color-mix(in srgb, ${colorVar} 6%, var(--colors-bg))`
-                        : "color-mix(in srgb, var(--colors-bg) 50%, transparent)",
-                    borderColor: hovered
-                        ? `color-mix(in srgb, ${colorVar} 40%, transparent)`
-                        : "var(--colors-border)",
-                    transition: "background 0.2s, border-color 0.2s"
-                }}
+                transition={"colors"}
             >
                 <Flex
                     align={"center"}
@@ -120,17 +110,15 @@ function GuideCard({ title, description, href, icon, scheme }: GuideCardProps) {
                 >
                     <Flex
                         align={"center"}
+                        bg={"primary/10"}
                         boxSize={"10"}
                         center
                         rounded={"lg"}
-                        style={{
-                            background: `color-mix(in srgb, ${colorVar} 12%, transparent)`
-                        }}
                     >
                         <Icon
                             as={icon}
                             boxSize={"5"}
-                            color={scheme as "primary"}
+                            color={"primary"}
                         />
                     </Flex>
                     <Icon

@@ -17,27 +17,38 @@ Box is the most fundamental layout component that provides basic styling capabil
 
 <Wrapper>
 	<Box
-		bg="green.400"
-		color="black"
+		bg="bg.subtle"
+		border="1px solid"
+		borderColor="border"
+		color="fg"
+		fontSize="sm"
 		fontWeight={500}
+		h="100px"
 		p={3}
 		rounded="l2"
+		style={{
+			backgroundImage:
+				"repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+		}}
 		w="250px"
-		h="100px"
-	>
-		<>This is a box</>
-	</Box>
+	>This is a box</Box>
 </Wrapper>
 
 ```jsx
 <Box
-  bg="green.400"
-  color="black"
+  bg="bg.subtle"
+  border="1px solid"
+  borderColor="border"
+  color="fg"
   fontWeight={500}
+  h="100px"
   p={3}
   rounded="l2"
+  style={{
+    backgroundImage:
+      "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+  }}
   w="250px"
-  h="100px"
 >
   This is a box
 </Box>

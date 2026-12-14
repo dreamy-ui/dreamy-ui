@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: Build-time Panda CSS performance, accessible React primitives, and modular components you own in your repository.
+description: Build-time Panda CSS performance, accessible UI SDK primitives, and modular components you own in your repository.
 ---
 
-Dreamy UI is a React UI library powered by [Panda CSS](https://panda-css.com/) and [Motion](https://motion.dev/). Components are copied directly into your project via the CLI, giving you full ownership over markup, recipes, and layout patterns without runtime CSS-in-JS overhead.
+Dreamy UI is a React UI library powered by [Panda CSS](https://panda-css.com/), [UI SDK](https://ui-sdk.dev/), and [Motion](https://motion.dev/). Components are copied directly into your project via the CLI, giving you full ownership over markup, recipes, and layout patterns without runtime CSS-in-JS overhead.
 
 <IntroductionCards />
 
@@ -13,17 +13,14 @@ Dreamy UI is a React UI library powered by [Panda CSS](https://panda-css.com/) a
 	<DocCard
 		title="Zero-Runtime CSS"
 		description="Panda CSS compiles JSX style props and recipes into atomic static CSS at build time — fast SSR, streaming, and RSC support out of the box."
-		scheme="success"
 	/>
 	<DocCard
 		title="Modular & Owned"
 		description="Compound components compose base primitives (e.g., Autocomplete reuses Input and Popover), so updating one recipe updates every consumer."
-		scheme="primary"
 	/>
 	<DocCard
 		title="AI-Native by Default"
 		description="Ships with an official MCP server, installable Agent Skills, /llms.txt, and clean .mdx endpoints so coding agents write accurate UI."
-		scheme="info"
 	/>
 </DocCardGrid>
 
@@ -35,29 +32,31 @@ Dreamy UI splits styling, structure, and behavior cleanly so you can customize v
 	<Step title="Owned Registry Components (components/ui)">
 		The CLI copies component TSX files, Panda recipes, and layout patterns directly into your project. You import from `@/ui` and can edit any file directly.
 	</Step>
-	<Step title="Headless Behavior (@dreamy-ui/react)">
-		Shared state, accessibility, keyboard navigation, and provider hooks live in `@dreamy-ui/react`, keeping your component files clean and readable.
+	<Step title="Headless Behavior (@ui-sdk/react & @dreamy-ui/react)">
+		Interactive primitives, keyboard navigation, and accessibility state machines are powered by [UI SDK](https://ui-sdk.dev/) (`@ui-sdk/react` and `@ui-sdk/core`), while shared provider hooks and helpers live in `@dreamy-ui/react`, keeping your component files clean and readable.
 	</Step>
 	<Step title="OKLCH Design System (@dreamy-ui/panda-preset)">
 		`createDreamyPresets()` generates semantic tokens (`fg`, `bg`, `border`, `alpha`, `primary`, `secondary`) from your brand colors with automatic light/dark contrast.
 	</Step>
 </Steps>
 
-```tsx title="Example: Modular composition & boolean style props"
-import { Button, Card, Flex, Heading, Text } from "@/ui";
+```tsx title="Example: Compound Card composition"
+import { Button, Card } from "@/ui";
 
 export function WelcomeCard() {
 	return (
-		<Card.Root bg="bg.subtle" border="1px solid" borderColor="border" p={6} rounded="l2">
-			<Flex col gap={3}>
-				<Heading size="xl">Zero runtime overhead</Heading>
-				<Text color="fg.medium">
+		<Card.Root maxW="md">
+			<Card.Header>
+				<Card.Title>Zero runtime overhead</Card.Title>
+			</Card.Header>
+			<Card.Body>
+				<Card.Description>
 					Write expressive JSX style props compiled to static CSS at build time.
-				</Text>
-				<Button variant="primary" w="fit-content">
-					Get started
-				</Button>
-			</Flex>
+				</Card.Description>
+			</Card.Body>
+			<Card.Footer>
+				<Button variant="primary">Get started</Button>
+			</Card.Footer>
 		</Card.Root>
 	);
 }
@@ -69,7 +68,7 @@ export function WelcomeCard() {
 	<Accordion.Item value="panda-vs-tailwind">
 		<Accordion.Trigger>What is the difference between Dreamy UI and Tailwind or Panda CSS?</Accordion.Trigger>
 		<Accordion.Content>
-			Tailwind CSS and Panda CSS are styling engines, not component libraries. Dreamy UI is a full React component library built on top of Panda CSS, giving you accessible components, recipes, patterns, tokens, and Motion animations ready to customize.
+			Tailwind CSS and Panda CSS are styling engines, not component libraries. Dreamy UI is a full React component library built on top of [Panda CSS](https://panda-css.com/), [UI SDK](https://ui-sdk.dev/), and [Motion](https://motion.dev/), giving you accessible components, recipes, patterns, tokens, and animations ready to customize.
 		</Accordion.Content>
 	</Accordion.Item>
 	<Accordion.Item value="ssr">

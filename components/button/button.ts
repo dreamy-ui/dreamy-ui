@@ -52,7 +52,7 @@ const statusRoot = {
 export const button = defineRecipe({
     className: "button",
     description:
-        "An interactive button for primary actions, forms, and toolbars, also used by IconButton and CloseButton. primary and secondary are solid filled buttons; solid uses a subtle currentColor tint; outline has a transparent background with a border; filledOutline combines a tinted fill with a border; ghost is borderless with a hover tint; link looks like inline text with no padding or ripple. The success state (data-success) turns any variant into a filled success button with an animated check icon, and the error state (data-error) turns any variant into a filled error button with an animated error icon.",
+        "An interactive button for primary actions, forms, and toolbars, also used by IconButton and CloseButton. primary and secondary are solid filled buttons; danger is a solid error-filled button for destructive actions; dangerSubtle uses a soft error tint with error text; solid uses a subtle currentColor tint; outline has a transparent background with a border; filledOutline combines a tinted fill with a border; ghost is borderless with a hover tint; link looks like inline text with no padding or ripple. The success state (data-success) turns any variant into a filled success button with an animated check icon, and the error state (data-error) turns any variant into a filled error button with an animated error icon.",
     staticCss: ["*"],
     jsx: [
         "Button",
@@ -209,6 +209,36 @@ export const button = defineRecipe({
                     color: "{colors.secondary.fg}",
                     _hover: {
                         bg: "{colors.secondary.hover}"
+                    },
+                    ...statusRoot
+                }
+            }),
+            danger: parts({
+                root: {
+                    bg: "error",
+                    color: "{colors.error.fg}",
+                    outlineColor: "error",
+                    _hover: {
+                        bg: "error/90"
+                    },
+                    _focusVisible: {
+                        outlineColor: "error",
+                        borderColor: "transparent"
+                    },
+                    ...statusRoot
+                }
+            }),
+            dangerSubtle: parts({
+                root: {
+                    bg: "error/10",
+                    color: "error",
+                    outlineColor: "error",
+                    _hover: {
+                        bg: "error/18"
+                    },
+                    _focusVisible: {
+                        outlineColor: "error",
+                        borderColor: "transparent"
                     },
                     ...statusRoot
                 }

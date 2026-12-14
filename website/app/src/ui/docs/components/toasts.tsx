@@ -130,15 +130,21 @@ export function PromiseToast() {
         const succeeds = ++attempts.current % 2 === 1;
         promise(
             () =>
-                new Promise<void>((resolve, reject) =>
+                new Promise<string>((resolve, reject) =>
                     setTimeout(
-                        () => (succeeds ? resolve() : reject(new Error("Network error"))),
+                        () =>
+                            succeeds
+                                ? resolve("Workspace settings")
+                                : reject(new Error("Network error")),
                         1200
                     )
                 ),
             {
                 loading: "Saving changes…",
-                success: "Changes saved",
+                success: (name) => ({
+                    title: `${name} saved`,
+                    description: "All team members can see the latest changes."
+                }),
                 error: {
                     title: "Couldn't save changes",
                     description: "Check your connection and try again.",

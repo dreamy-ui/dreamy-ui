@@ -12,6 +12,7 @@ export const textarea = defineRecipe({
         borderRadius: "l2",
         borderWidth: "1px",
         minWidth: 0,
+        width: "full",
         p: 2,
         outline: 0,
         position: "relative",

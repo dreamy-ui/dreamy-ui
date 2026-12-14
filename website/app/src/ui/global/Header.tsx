@@ -1,8 +1,4 @@
-import { Flex } from "@/ui";
-import { Icon } from "@/ui";
-import { IconButton } from "@/ui";
-import { HStack } from "@/ui";
-import { Text } from "@/ui";
+import { Flex, HStack, Icon, IconButton } from "@/ui";
 import { useEventListener } from "@dreamy-ui/react";
 import { useState } from "react";
 import { FaDiscord } from "react-icons/fa";
@@ -18,6 +14,33 @@ interface Props {
     isMenuOpen: boolean;
     setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
+
+interface NavItem {
+    label: string;
+    to: string;
+    isExternal?: boolean;
+    icon?: typeof FaDiscord;
+    isActive?: (pathname: string) => boolean;
+}
+
+const navItems: NavItem[] = [
+    {
+        label: "Docs",
+        to: "/docs",
+        isActive: (pathname) => pathname.startsWith("/docs")
+    },
+    {
+        label: "Theme Builder",
+        to: "/theme-builder",
+        isActive: (pathname) => pathname === "/theme-builder"
+    },
+    {
+        label: "Discord",
+        to: "/discord",
+        isExternal: true,
+        icon: FaDiscord
+    }
+];
 
 export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
     const [hasScrolled, setHasScrolled] = useState(false);
@@ -72,54 +95,53 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
                 <HStack
                     gap={{
                         base: 2,
-                        md: 4
+                        md: 3
                     }}
                 >
                     <HStack
-                        as={
-                            <Link
-                                color={"fg.medium"}
-                                display={{
-                                    base: "none",
-                                    md: "inline-flex"
-                                }}
-                                isExternal
-                                mr={4}
-                                prefetch="none"
-                                to={"/discord"}
-                            />
-                        }
+                        aria-label="Primary navigation"
+                        as={"nav"}
+                        display={{
+                            base: "none",
+                            md: "flex"
+                        }}
+                        gap={6}
+                        mr={2}
                     >
-                        <Icon
-                            as={FaDiscord}
-                            h={4}
-                        />
-                        <Text>Discord</Text>
+                        {navItems.map((item) => {
+                            const active = item.isActive?.(pathname) ?? false;
+                            return (
+                                <Link
+                                    _hover={{
+                                        color: "fg",
+                                        textDecoration: "none"
+                                    }}
+                                    alignItems={"center"}
+                                    color={active ? "fg" : "fg.medium"}
+                                    display={"inline-flex"}
+                                    fontSize={"sm"}
+                                    fontWeight={500}
+                                    gap={1.5}
+                                    isExternal={item.isExternal}
+                                    key={item.to}
+                                    prefetch={item.isExternal ? "none" : "intent"}
+                                    to={item.to}
+                                    transition={"colors"}
+                                    unstyled
+                                    whiteSpace={"nowrap"}
+                                >
+                                    {item.icon && (
+                                        <Icon
+                                            as={item.icon}
+                                            boxSize={4}
+                                            flexShrink={0}
+                                        />
+                                    )}
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
                     </HStack>
-
-                    <Link
-                        color={"fg.medium"}
-                        display={{
-                            base: "none",
-                            md: "inline-flex"
-                        }}
-                        prefetch="intent"
-                        to={"/docs"}
-                    >
-                        Docs
-                    </Link>
-
-                    <Link
-                        color={"fg.medium"}
-                        display={{
-                            base: "none",
-                            md: "inline-flex"
-                        }}
-                        prefetch="intent"
-                        to={"/theme-builder"}
-                    >
-                        Theme Builder
-                    </Link>
 
                     <Search />
                     <GithubButton />

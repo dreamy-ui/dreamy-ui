@@ -1,7 +1,16 @@
 import { Box, Button, HStack, Modal, Select, Spinner, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
-import { LuBanana, LuCheck, LuCherry, LuCitrus, LuMinus } from "react-icons/lu";
+import {
+    LuAlignCenter,
+    LuAlignLeft,
+    LuAlignRight,
+    LuBanana,
+    LuCheck,
+    LuCherry,
+    LuCitrus,
+    LuMinus
+} from "react-icons/lu";
 
 const fruits = [
     { value: "strawberry", label: "Strawberry" },
@@ -85,6 +94,116 @@ export function Variant() {
     );
 }
 
+export function SelectedItemVariant() {
+    const schemes = [
+        "primary",
+        "secondary",
+        "success",
+        "warning",
+        "error",
+        "info",
+        "none"
+    ] as const;
+
+    return (
+        <VStack
+            align="start"
+            gap={6}
+        >
+            {(["solid", "subtle"] as const).map((selectedItemVariant) => (
+                <VStack
+                    align="start"
+                    gap={2}
+                    key={selectedItemVariant}
+                >
+                    <Text fontWeight="semibold">{selectedItemVariant}</Text>
+                    <HStack wrap="wrap">
+                        {schemes.map((scheme) => (
+                            <VStack
+                                align="start"
+                                gap={1}
+                                key={scheme}
+                            >
+                                <Text
+                                    color="fg.medium"
+                                    textStyle="xs"
+                                >
+                                    {scheme}
+                                </Text>
+                                <Select.Root
+                                    defaultValue="strawberry"
+                                    items={fruits}
+                                    selectedItemBackgroundScheme={scheme}
+                                    selectedItemVariant={selectedItemVariant}
+                                    width="xs"
+                                >
+                                    <Select.Trigger placeholder="Select a favorite fruit" />
+                                    <Select.Content />
+                                </Select.Root>
+                            </VStack>
+                        ))}
+                    </HStack>
+                </VStack>
+            ))}
+        </VStack>
+    );
+}
+
+export function Icons() {
+    return (
+        <HStack wrap="wrap">
+            {(["solid", "subtle"] as const).map((selectedItemVariant) => (
+                <Select.Root
+                    defaultValue="start"
+                    key={selectedItemVariant}
+                    selectedItemVariant={selectedItemVariant}
+                    width="xs"
+                >
+                    <Select.Trigger>
+                        <Select.ValueIcon />
+                        <Select.Value placeholder="Select alignment" />
+                    </Select.Trigger>
+                    <Select.Content>
+                        <Select.Item
+                            label="Start"
+                            value="start"
+                        >
+                            <HStack gap={2}>
+                                <Select.ItemIcon mirror>
+                                    <LuAlignLeft />
+                                </Select.ItemIcon>
+                                <Select.ItemText>Start</Select.ItemText>
+                            </HStack>
+                        </Select.Item>
+                        <Select.Item
+                            label="Center"
+                            value="center"
+                        >
+                            <HStack gap={2}>
+                                <Select.ItemIcon>
+                                    <LuAlignCenter />
+                                </Select.ItemIcon>
+                                <Select.ItemText>Center</Select.ItemText>
+                            </HStack>
+                        </Select.Item>
+                        <Select.Item
+                            label="End"
+                            value="end"
+                        >
+                            <HStack gap={2}>
+                                <Select.ItemIcon mirror>
+                                    <LuAlignRight />
+                                </Select.ItemIcon>
+                                <Select.ItemText>End</Select.ItemText>
+                            </HStack>
+                        </Select.Item>
+                    </Select.Content>
+                </Select.Root>
+            ))}
+        </HStack>
+    );
+}
+
 export function Controlled() {
     const [value, setValue] = useState<string | null>("strawberry");
 
@@ -104,6 +223,7 @@ export function Controlled() {
 export function WithItems() {
     return (
         <Select.Root
+            defaultValue="cherry"
             items={fruitsWithIcons}
             renderItem={(item) => (
                 <HStack>

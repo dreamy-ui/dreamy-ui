@@ -17,21 +17,17 @@ bunx @dreamy-ui/cli add text
 Text renders styled paragraph text with consistent typography. Use it for body text, descriptions, and other textual content.
 
 <Wrapper>
-  <Text>
-    <>This is a simple text component.</>
-	</Text>
+  <Text>This is a simple text component.</Text>
 </Wrapper>
 
 ```tsx
-<Text>
-  This is a simple text component.
-</Text>
+<Text>This is a simple text component.</Text>
 ```
 
 ### Font sizes
 
 <Wrapper>
-  <VStack w="full">
+  <VStack align="start" w="full">
     <Text size="xs">Extra small</Text>
     <Text size="sm">Small</Text>
     <Text size="md">Medium</Text>
@@ -43,11 +39,11 @@ Text renders styled paragraph text with consistent typography. Use it for body t
     <Text size="5xl">5 Extra large</Text>
     <Text size="6xl">6 Extra large</Text>
     <Text size="7xl">7 Extra large</Text>
-	</VStack>
+  </VStack>
 </Wrapper>
 
 ```tsx
-<VStack w="full">
+<VStack align="start" w="full">
   <Text size="xs">Extra small</Text>
   <Text size="sm">Small</Text>
   <Text size="md">Medium</Text>
@@ -59,5 +55,21 @@ Text renders styled paragraph text with consistent typography. Use it for body t
   <Text size="5xl">5 Extra large</Text>
   <Text size="6xl">6 Extra large</Text>
   <Text size="7xl">7 Extra large</Text>
+</VStack>
+```
+
+### Variants
+
+<Wrapper>
+  <VStack align="start" w="full">
+    <Text variant="heading">Heading variant</Text>
+    <Text variant="link">Link variant</Text>
+  </VStack>
+</Wrapper>
+
+```tsx
+<VStack align="start" w="full">
+  <Text variant="heading">Heading variant</Text>
+  <Text variant="link">Link variant</Text>
 </VStack>
 ```

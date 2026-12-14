@@ -21,7 +21,7 @@ bunx @dreamy-ui/cli init
 	<Step title="Install dependencies">
 		```bash
 		bun add -d @pandacss/dev @pandacss/vite @dreamy-ui/cli
-		bun add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		bun add @dreamy-ui/react @dreamy-ui/panda-preset @ui-sdk/react @ui-sdk/core motion
 		```
 	</Step>
 
@@ -173,3 +173,16 @@ bunx @dreamy-ui/cli init
 		```
 	</Step>
 </Steps>
+
+## Framework Navigation (`Link`)
+
+Dreamy UI's `Link` supports the `render` prop from [UI SDK](https://ui-sdk.dev/), so you can compose React Router's `<Link>` directly with Dreamy styling:
+
+```tsx
+import { Link } from "@/ui";
+import { Link as RouterLink } from "react-router";
+
+export function NavLink() {
+	return <Link render={<RouterLink prefetch="intent" to="/docs" />}>Documentation</Link>;
+}
+```

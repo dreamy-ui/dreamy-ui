@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
 import { render } from "../test/render";
+import { autocomplete } from "./autocomplete";
 import * as Autocomplete from "./index";
 
 const cities = [
@@ -413,5 +414,192 @@ describe("Autocomplete", () => {
         const emptyEl = document.querySelector("[data-slot='noResults']");
         expect(emptyEl).toBeTruthy();
         expect(emptyEl).not.toHaveAttribute("data-empty");
+    });
+
+    it("renders chips inside the field wrapper with triggerVariant/invalid and polished default Create", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Autocomplete.Root
+                defaultValue={["nyc"]}
+                invalid
+                items={cities}
+                multiple
+                reduceMotion
+                triggerVariant="filledOutline"
+            >
+                <Autocomplete.Label>Cities</Autocomplete.Label>
+                <Autocomplete.Chips data-testid="chips">
+                    <Autocomplete.Value>
+                        {(state) =>
+                            (state.value as string[]).map((value, index) => (
+                                <Autocomplete.Chip
+                                    key={value}
+                                    value={value}
+                                >
+                                    {state.labels[index]}
+                                    <Autocomplete.ChipRemove
+                                        aria-label={`Remove ${state.labels[index]}`}
+                                    />
+                                </Autocomplete.Chip>
+                            ))
+                        }
+                    </Autocomplete.Value>
+                    <Autocomplete.Input placeholder="Add city..." />
+                </Autocomplete.Chips>
+                <Autocomplete.Content>
+                    <Autocomplete.List>
+                        {cities.map((city) => (
+                            <Autocomplete.Item
+                                key={city.value}
+                                label={city.label}
+                                value={city.value}
+                            />
+                        ))}
+                        <Autocomplete.Create onCreate={vi.fn()} />
+                    </Autocomplete.List>
+                </Autocomplete.Content>
+            </Autocomplete.Root>
+        );
+
+        const chipsContainer = screen.getByTestId("chips");
+        expect(chipsContainer).toHaveAttribute("data-variant", "filledOutline");
+        expect(chipsContainer).toHaveAttribute("data-invalid", "");
+
+        const input = screen.getByRole("combobox", { name: "Cities" });
+        const control = input.closest("[data-in-chips]");
+        expect(control).toHaveAttribute("data-in-chips", "");
+        expect(input.className.split(/\s+/)).not.toContain("input");
+
+        await user.click(input);
+        await user.type(input, "Berlin");
+
+        const createOption = await screen.findByRole("option", { name: /Create “Berlin”/ });
+        expect(createOption.querySelector("[data-part='create-icon']")).toBeTruthy();
+        expect(createOption.querySelector("[data-part='create-hint']")).toHaveTextContent("Add");
+    });
+
+    it("opens sheet on focus, preserves main control mirror display, and focuses sheet header input", async () => {
+        const user = userEvent.setup();
+        const controller = Autocomplete.createComboboxController<string>();
+
+        render(
+            <Autocomplete.Root
+                controller={controller}
+                defaultValue="ldn"
+                items={cities}
+                presentation="sheet"
+                reduceMotion
+            >
+                <Autocomplete.Label>City</Autocomplete.Label>
+                <Autocomplete.Input placeholder="Search cities..." />
+                <Autocomplete.Content data-testid="sheet-content" />
+            </Autocomplete.Root>
+        );
+
+        const input = screen.getByRole("combobox", { name: "City" });
+        expect(input.closest("[data-slot='combobox-header']")).toBeNull();
+
+        // Focusing via Tab opens the sheet
+        await user.tab();
+
+        await waitFor(() => {
+            expect(controller.isOpen()).toBe(true);
+        });
+
+        const content = await screen.findByTestId("sheet-content");
+        expect(content).toHaveAttribute("data-presentation", "sheet");
+
+        // Input moved into sheet header and received focus
+        await waitFor(() => {
+            const header = document.querySelector("[data-slot='combobox-header']");
+            const sheetInput = screen.getByRole("combobox", { name: "City" });
+            expect(header).toBeTruthy();
+            expect(header).toContainElement(sheetInput);
+            expect(sheetInput).toHaveFocus();
+        });
+
+        // Main field mirror preserves the selected label so no stray chevron remains
+        const mirror = document.querySelector("[data-part='sheet-display']");
+        expect(mirror).toBeTruthy();
+        expect(mirror).toHaveTextContent("London");
+
+        // Pressing Escape closes the sheet without immediately reopening on focus restore
+        await user.keyboard("{Escape}");
+        await waitFor(() => {
+            expect(controller.isOpen()).toBe(false);
+        });
+        expect(controller.isOpen()).toBe(false);
+    });
+
+    it("supports openOnFocus={false} opt-out and does not open sheet when Clear is clicked", async () => {
+        const user = userEvent.setup();
+        const controller = Autocomplete.createComboboxController<string>();
+
+        render(
+            <Autocomplete.Root
+                clearable
+                controller={controller}
+                defaultValue="nyc"
+                items={cities}
+                openOnFocus={false}
+                presentation="sheet"
+                reduceMotion
+            >
+                <Autocomplete.Label>City</Autocomplete.Label>
+                <Autocomplete.Input placeholder="Search cities..." />
+                <Autocomplete.Content />
+            </Autocomplete.Root>
+        );
+
+        await user.tab();
+        expect(controller.isOpen()).toBe(false);
+
+        const clear = screen.getByRole("button", { name: /clear/i });
+        await user.click(clear);
+        expect(controller.isOpen()).toBe(false);
+        expect(controller.getValue()).toBeNull();
+    });
+
+    it("resets viewport scrollPaddingTop in sheet presentation and keeps sheet width bounded without flex-stretching items", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Autocomplete.Root
+                items={cities}
+                presentation="sheet"
+                reduceMotion
+            >
+                <Autocomplete.Label>City</Autocomplete.Label>
+                <Autocomplete.Input placeholder="Search cities..." />
+                <Autocomplete.Content data-testid="sheet-bounded" />
+            </Autocomplete.Root>
+        );
+
+        await user.tab();
+
+        const content = await screen.findByTestId("sheet-bounded");
+        const viewport = content.parentElement!;
+        expect(viewport).toHaveAttribute("data-slot", "combobox-viewport");
+        expect(viewport.style.scrollPaddingTop).toBe("0px");
+        expect(viewport.style.scrollBehavior).toBe("auto");
+
+        const headerInput = content.querySelector(
+            "[data-slot='combobox-header'] [data-slot='combobox-input']"
+        );
+        expect(headerInput).toBeTruthy();
+
+        const sheetStyles = autocomplete.base?.content?.["&[data-presentation='sheet']"] as Record<
+            string,
+            unknown
+        >;
+        expect(sheetStyles.width).toBe("100% !important");
+        expect(sheetStyles.maxW).toBe("100% !important");
+        expect(sheetStyles.minW).toBe("0 !important");
+        expect(sheetStyles.boxSizing).toBe("border-box");
+
+        const itemStyles = autocomplete.base?.item as Record<string, unknown>;
+        expect(itemStyles.flex).toBeUndefined();
+        expect(itemStyles.flexShrink).toBe(0);
     });
 });

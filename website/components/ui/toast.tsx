@@ -146,12 +146,12 @@ export function Toast({
         );
     }
 
-    const recipeClass = toastRecipe();
+    const slots = toastRecipe();
     const containerClassName = toast.containerProps?.className as string | undefined;
 
     return (
         <UiSdkToast
-            className={cx(recipeClass, containerClassName)}
+            className={cx(slots.root, containerClassName)}
             data-closable={dataAttr(toast.isClosable)}
             data-status={toast.status}
             data-variant="default"
@@ -159,8 +159,12 @@ export function Toast({
             render={motionRender}
             style={toast.containerProps?.style as React.CSSProperties | undefined}
         >
-            <div data-part="container">
+            <div
+                className={slots.container}
+                data-part="container"
+            >
                 <UiSdkToastTitle
+                    className={slots.title}
                     data-part="title"
                     render={<h4 />}
                 >
@@ -170,12 +174,16 @@ export function Toast({
                             size="sm"
                         />
                     ) : (
-                        <ToastIcon status={toast.status} />
+                        <ToastIcon
+                            className={slots.icon}
+                            status={toast.status}
+                        />
                     )}
                     {toast.title}
                 </UiSdkToastTitle>
                 {toast.description ? (
                     <UiSdkToastDescription
+                        className={slots.description}
                         data-part="description"
                         render={<p />}
                     >
@@ -186,14 +194,14 @@ export function Toast({
             {toast.rightContent}
             {toast.action ? (
                 <UiSdkToastAction
-                    className={button({ variant: "solid", size: "xs" })}
+                    className={cx(button({ variant: "solid", size: "xs" }), slots.action)}
                     data-part="action"
                 />
             ) : null}
             {toast.cancel ? (
                 <UiSdkToastClose
                     action={toast.cancel.onCancel}
-                    className={button({ variant: "ghost", size: "xs" })}
+                    className={cx(button({ variant: "ghost", size: "xs" }), slots.cancel)}
                     data-part="cancel"
                 >
                     {toast.cancel.label}
@@ -201,6 +209,7 @@ export function Toast({
             ) : null}
             {toast.isClosable ? (
                 <UiSdkToastClose
+                    className={slots.close}
                     data-part="close"
                     render={<CloseButton size="xs" />}
                 />
@@ -209,11 +218,12 @@ export function Toast({
     );
 }
 
-function ToastIcon({ status }: { status: Status }) {
+function ToastIcon({ status, className }: { status: Status; className?: string }) {
     return (
         <Icon
             aria-hidden="true"
             asChild
+            className={className}
             data-part="icon"
         >
             <StatusIcon status={status} />

@@ -23,32 +23,44 @@ const schemes: ColorSchemes = {
     none: "{colors.fg.max}"
 };
 
-export function getColorSchemes<T extends string>(
+export interface GetColorSchemesOptions {
+    generateFg?: boolean;
+    generateSubtle?: boolean;
+}
+
+export function getColorSchemes<T extends string | undefined = undefined>(
     cssVar: string,
     schemeProps?: (scheme: SchemeName) => SystemStyleObject,
     /**
      * if it is a slot recipe, select a main slot to apply the color scheme
      */
     slot?: T,
-    generateFg = false
+    generateFgOrOptions: boolean | GetColorSchemesOptions = false
 ): Record<
     SchemeName,
     T extends string ? Record<T, SystemStyleObject> : SystemStyleObject
 > {
+    const options: GetColorSchemesOptions =
+        typeof generateFgOrOptions === "boolean"
+            ? { generateFg: generateFgOrOptions }
+            : generateFgOrOptions;
+    const { generateFg = false, generateSubtle = false } = options;
+
     const entries = Object.fromEntries(
         schemeNames.map((scheme) => {
-            const val = slot
-                ? {
-                      [slot]: {
-                          [cssVar]: schemes[scheme],
-                          ...schemeProps?.(scheme),
-                          ...(generateFg ? { [cssVar + "-fg"]: addFgToTheScheme(scheme) } : {})
+            const schemeVars = {
+                [cssVar]: schemes[scheme],
+                ...schemeProps?.(scheme),
+                ...(generateFg ? { [`${cssVar}-fg`]: addFgToTheScheme(scheme) } : {}),
+                ...(generateSubtle
+                    ? {
+                          [`${cssVar}-subtle`]: addSubtleToTheScheme(scheme),
+                          [`${cssVar}-subtle-fg`]: addSubtleFgToTheScheme(scheme)
                       }
-                  }
-                : {
-                      [cssVar]: schemes[scheme],
-                      ...schemeProps?.(scheme)
-                  };
+                    : {})
+            };
+
+            const val = slot ? { [slot]: schemeVars } : schemeVars;
 
             return [scheme, val];
         })
@@ -68,4 +80,24 @@ function addFgToTheScheme(scheme: SchemeName) {
     }
 
     return "{colors.bg}";
+}
+
+function addSubtleToTheScheme(scheme: SchemeName) {
+    const s = schemes[scheme];
+
+    if (scheme !== "none") {
+        return s.replace("}", ".subtle}");
+    }
+
+    return "{colors.alpha.100}";
+}
+
+function addSubtleFgToTheScheme(scheme: SchemeName) {
+    const s = schemes[scheme];
+
+    if (scheme !== "none") {
+        return s.replace("}", ".subtleFg}");
+    }
+
+    return "{colors.fg.max}";
 }

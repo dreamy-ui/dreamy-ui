@@ -1,5 +1,6 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type TextProperties, text } from "styled-system/patterns";
 
@@ -16,11 +17,11 @@ export interface TextProps extends HTMLDreamyProps<"p">, TextProperties {}
  * ```
  */
 export function Text(props: TextProps) {
-    const [patternProps, restProps] = splitProps(props, ["variant", "size"]);
+    const [{ variant, size }, { className, ...restProps }] = splitProps(props, ["variant", "size"]);
 
     return (
         <dreamy.p
-            className={text(patternProps)}
+            className={cx(text({ variant, size }), className as string | undefined)}
             {...restProps}
         />
     );

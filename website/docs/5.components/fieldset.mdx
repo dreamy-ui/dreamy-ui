@@ -19,25 +19,23 @@ Fieldset is a component that groups related form controls under a common name, m
 <Wrapper>
     <Fieldset.Root size="lg" maxW="sm" full>
         <Fieldset.Header>
-            <Fieldset.Legend><>Contact details</></Fieldset.Legend>
-            <Fieldset.HelperText>
-                <>Please provide your contact details below.</>
-            </Fieldset.HelperText>
+            <Fieldset.Legend>Contact details</Fieldset.Legend>
+            <Fieldset.HelperText>Please provide your contact details below.</Fieldset.HelperText>
         </Fieldset.Header>
 
         <Fieldset.Content>
             <Field.Root>
-                <Field.Label><>Name</></Field.Label>
+                <Field.Label>Name</Field.Label>
                 <Input name="name" placeholder="Enter your name" />
             </Field.Root>
 
             <Field.Root>
-                <Field.Label><>Email address</></Field.Label>
+                <Field.Label>Email address</Field.Label>
                 <Input name="email" type="email" placeholder="Enter your email" />
             </Field.Root>
 
             <Field.Root name="country">
-                <Field.Label><>Country</></Field.Label>
+                <Field.Label>Country</Field.Label>
                 <Select.Root
                     items={[
                         { value: "uk", label: "United Kingdom" },
@@ -53,9 +51,7 @@ Fieldset is a component that groups related form controls under a common name, m
         </Fieldset.Content>
 
         <Fieldset.Footer>
-            <Button type="submit" variant="primary" alignSelf="flex-start">
-                <>Submit</>
-            </Button>
+            <Button type="submit" variant="primary" alignSelf="flex-start">Submit</Button>
         </Fieldset.Footer>
     </Fieldset.Root>
 </Wrapper>
@@ -109,16 +105,16 @@ Use the `disabled` prop to disable the fieldset, which disables all input elemen
 
 <Wrapper>
     <Fieldset.Root size="lg" disabled maxW="sm" full>
-        <Fieldset.Legend><>Shipping details</></Fieldset.Legend>
+        <Fieldset.Legend>Shipping details</Fieldset.Legend>
         
         <Fieldset.Content>
             <Field.Root>
-                <Field.Label><>Street address</></Field.Label>
+                <Field.Label>Street address</Field.Label>
                 <Input name="address" placeholder="Enter street address" />
             </Field.Root>
 
             <Field.Root>
-                <Field.Label><>Country</></Field.Label>
+                <Field.Label>Country</Field.Label>
                 <Select.Root
                     items={[
                         { value: "uk", label: "United Kingdom" },
@@ -132,7 +128,7 @@ Use the `disabled` prop to disable the fieldset, which disables all input elemen
             </Field.Root>
 
             <Field.Root>
-                <Field.Label><>Delivery notes</></Field.Label>
+                <Field.Label>Delivery notes</Field.Label>
                 <Textarea name="notes" placeholder="Any special instructions?" />
             </Field.Root>
         </Fieldset.Content>
@@ -179,16 +175,16 @@ Use the `invalid` prop to mark the fieldset as invalid. This will show the error
 
 <Wrapper>
     <Fieldset.Root size="lg" invalid maxW="sm" full>
-        <Fieldset.Legend><>Shipping details</></Fieldset.Legend>
+        <Fieldset.Legend>Shipping details</Fieldset.Legend>
         
         <Fieldset.Content>
             <Field.Root>
-                <Field.Label><>Street address</></Field.Label>
+                <Field.Label>Street address</Field.Label>
                 <Input name="address" placeholder="Enter street address" />
             </Field.Root>
 
             <Field.Root invalid>
-                <Field.Label><>Country</></Field.Label>
+                <Field.Label>Country</Field.Label>
                 <Select.Root
                     items={[
                         { value: "uk", label: "United Kingdom" },
@@ -202,14 +198,12 @@ Use the `invalid` prop to mark the fieldset as invalid. This will show the error
             </Field.Root>
 
             <Field.Root invalid>
-                <Field.Label><>Notes</></Field.Label>
+                <Field.Label>Notes</Field.Label>
                 <Textarea name="notes" placeholder="Any special instructions?" />
             </Field.Root>
         </Fieldset.Content>
 
-        <Fieldset.ErrorText>
-            <>Some fields are invalid. Please check them.</>
-        </Fieldset.ErrorText>
+        <Fieldset.ErrorText>Some fields are invalid. Please check them.</Fieldset.ErrorText>
     </Fieldset.Root>
 </Wrapper>
 
@@ -256,61 +250,49 @@ Fieldset comes with three different sizes: `sm`, `md` (default), and `lg`.
 <Wrapper gap={10}>
     <Fieldset.Root size="sm" maxW="sm" full>
         <Fieldset.Header>
-            <Fieldset.Legend><>Small Size</></Fieldset.Legend>
-            <Fieldset.HelperText>
-                <>This is a small fieldset.</>
-            </Fieldset.HelperText>
+            <Fieldset.Legend>Small Size</Fieldset.Legend>
+            <Fieldset.HelperText>This is a small fieldset.</Fieldset.HelperText>
         </Fieldset.Header>
         <Fieldset.Content>
             <Field.Root>
-                <Field.Label><>Name</></Field.Label>
+                <Field.Label>Name</Field.Label>
                 <Input name="name" placeholder="Enter your name" />
             </Field.Root>
         </Fieldset.Content>
         <Fieldset.Footer>
-            <Button type="submit" variant="primary" alignSelf="flex-start">
-                <>Submit</>
-            </Button>
+            <Button type="submit" variant="primary" alignSelf="flex-start">Submit</Button>
         </Fieldset.Footer>
     </Fieldset.Root>
 
     <Fieldset.Root size="md" maxW="sm" full>
         <Fieldset.Header>
-            <Fieldset.Legend><>Medium Size</></Fieldset.Legend>
-            <Fieldset.HelperText>
-                <>This is a medium fieldset (default).</>
-            </Fieldset.HelperText>
+            <Fieldset.Legend>Medium Size</Fieldset.Legend>
+            <Fieldset.HelperText>This is a medium fieldset (default).</Fieldset.HelperText>
         </Fieldset.Header>
         <Fieldset.Content>
             <Field.Root>
-                <Field.Label><>Name</></Field.Label>
+                <Field.Label>Name</Field.Label>
                 <Input name="name" placeholder="Enter your name" />
             </Field.Root>
         </Fieldset.Content>
         <Fieldset.Footer>
-            <Button type="submit" variant="primary" alignSelf="flex-start">
-                <>Submit</>
-            </Button>
+            <Button type="submit" variant="primary" alignSelf="flex-start">Submit</Button>
         </Fieldset.Footer>
     </Fieldset.Root>
 
     <Fieldset.Root size="lg" maxW="sm" full>
         <Fieldset.Header>
-            <Fieldset.Legend><>Large Size</></Fieldset.Legend>
-            <Fieldset.HelperText>
-                <>This is a large fieldset.</>
-            </Fieldset.HelperText>
+            <Fieldset.Legend>Large Size</Fieldset.Legend>
+            <Fieldset.HelperText>This is a large fieldset.</Fieldset.HelperText>
         </Fieldset.Header>
         <Fieldset.Content>
             <Field.Root>
-                <Field.Label><>Name</></Field.Label>
+                <Field.Label>Name</Field.Label>
                 <Input name="name" placeholder="Enter your name" />
             </Field.Root>
         </Fieldset.Content>
         <Fieldset.Footer>
-            <Button type="submit" variant="primary" alignSelf="flex-start">
-                <>Submit</>
-            </Button>
+            <Button type="submit" variant="primary" alignSelf="flex-start">Submit</Button>
         </Fieldset.Footer>
     </Fieldset.Root>
 </Wrapper>

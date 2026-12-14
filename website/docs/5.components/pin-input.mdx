@@ -203,7 +203,8 @@ Use `mask` to hide characters visually, and `pattern` (`"digits"`, `"letters"`, 
 
 <Wrapper>
     <VStack w="full">
-        <PinInput.Root aria-label="Masked pin" mask>
+        <PinInput.Root aria-label="Masked pin" defaultValue="12" mask>
+            <PinInput.Field />
             <PinInput.Field />
             <PinInput.Field />
             <PinInput.Field />
@@ -219,7 +220,8 @@ Use `mask` to hide characters visually, and `pattern` (`"digits"`, `"letters"`, 
 
 ```tsx
 <VStack w="full">
-    <PinInput.Root aria-label="Masked pin" mask>
+    <PinInput.Root aria-label="Masked pin" defaultValue="12" mask>
+        <PinInput.Field />
         <PinInput.Field />
         <PinInput.Field />
         <PinInput.Field />
@@ -415,6 +417,8 @@ Pass `render` or a state-function `children` `(state: OTPInputSlotState) => Reac
   - `data-disabled`: Present when disabled.
   - `data-active`: Present on the active slot while focused.
   - `data-fake-caret`: Present on the active empty slot (animates blinking caret unless `prefers-reduced-motion: reduce`).
+- `[data-slot="otp-input-placeholder"]`:
+  - Placeholder character rendered inside empty, unfocused slots (defaults to `○`).
 - `[data-slot="otp-input-separator"]` (`PinInput.Separator`):
   - `data-disabled`: Present when disabled.
 
@@ -431,6 +435,7 @@ Pass `render` or a state-function `children` `(state: OTPInputSlotState) => Reac
 | `textAlign` | `"start" \| "center" \| "end"` | Native input caret alignment |
 | `autoComplete` | `string` | Defaults to `"one-time-code"` |
 | `mask` | `boolean` | Visually masks characters with `•` |
+| `placeholder` | `string` | Placeholder shown inside empty, unfocused slots (defaults to `"○"`) |
 | `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive and validation states |
 | `name`, `form` | `string` | Native form participation |
 | `controller` | `OTPInputController` | Imperative controller from `createOTPInputController()` |

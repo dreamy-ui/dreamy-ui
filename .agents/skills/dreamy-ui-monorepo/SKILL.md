@@ -98,12 +98,12 @@ See [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md) for UI 
 | **Use for** | Interactive / themed UI (Button, Select, Modal) | Layout primitives (Flex, Stack, Grid) |
 | **Panda API** | `defineRecipe` or `defineSlotRecipe` | `definePattern` |
 | **Has variants/sizes?** | Yes | No |
-| **File** | `components/recipes/<name>.ts` | `components/patterns/<name>.ts` |
+| **File** | `components/<name>/<name>.ts` | `components/<name>/<name>.ts` |
 | **Import in UI** | `styled-system/recipes` | `styled-system/patterns` |
 
-**Compound components** (e.g. `Select.Root`, `Select.Trigger`) use `defineSlotRecipe` with slots mapped to sub-components. Check `select.ts` / `select.tsx` as the reference.
+**Compound components** (e.g. `Select.Root`, `Select.Trigger`) use `defineSlotRecipe` with slots mapped to sub-components. Check `components/select/select.ts` / `components/select/index.tsx` as the reference.
 
-**Layout-only components** (e.g. Flex) use a pattern, not a recipe. Check `flex.ts` / `flex.tsx`.
+**Layout-only components** (e.g. Flex) use a pattern, not a recipe. Check `components/flex/flex.ts` / `components/flex/index.tsx`.
 
 ---
 
@@ -112,7 +112,7 @@ See [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md) for UI 
 Raw source in `components/` is **not** used directly by the website. It flows through a build + CLI sync:
 
 ```
-components/ui|recipes|patterns
+components/<name>/index.tsx & <name>.ts
         │
         ▼  bun run components  (or components:watch)
 website/public/components|recipes|patterns/*.json
@@ -145,20 +145,26 @@ When the user asks to add a variant, size, prop, behavior, or fix a component �
 |--------------|------|
 | Markup, composition, visual structure | `components/<name>/index.tsx` |
 | Variants, sizes, colors, slots | `components/<name>/<name>.ts` |
-| State, a11y, keyboard, controlled logic | `packages/react/src/` (or `@ui-sdk/*`) |
+| State, a11y, keyboard, controlled logic | `packages/react/src/` or `@ui-sdk/*` |
 | Shared utilities | `packages/react/src/utils/` or `packages/react/src/hooks/` |
+| Unit & type tests | `components/<name>/<name>.test.tsx`, `components/<name>/<name>.test-d.tsx` |
 | Component stories | `components/<name>/<name>.stories.tsx` |
 | Docs MDX | `website/docs/5.components/<name>.mdx` |
+| Interactive docs demos (when applicable) | `website/app/src/ui/docs/components/<plural>.tsx` + `website/app/src/ui/docs/MDXContent.tsx` |
 
-**Only edit the main component file, its recipe/pattern, and logic in `@dreamy-ui/react`.** Do not scatter changes across unrelated files.
+**Only edit the component's own directory (`components/<name>/`), its logic/tests/stories/docs, and shared preset/react modules when genuinely required.** Do not scatter changes across unrelated files.
 
 ### Workflow
 
-1. **Read similar components first** — find the closest existing component and mirror its patterns (compound API, recipe structure, hook shape, prop naming).
-2. **Edit source** — component + recipe/pattern + hook as needed.
-3. **Update Storybook automatically** — `website/stories/<name>.stories.tsx`. Add/update stories for every new variant, size, color scheme, or feature. **Do this without the user asking.**
-4. **Update docs automatically** — `website/docs/5.components/<name>.mdx`. Add sections, live `<Wrapper>` demos, and code snippets for every new API surface. **Do this without the user asking.**
-5. **Update interactive demos if needed** — for complex components, add demos in `website/app/src/ui/docs/components/<plural>.tsx` and register them in `website/app/src/ui/docs/MDXContent.tsx`.
+1. **Check UI SDK docs first (when UI SDK-backed)** — before modifying any component backed by `@ui-sdk/react` or `@ui-sdk/core`, read the installed docs in `components/node_modules/@ui-sdk/react/docs/` (start with `llms.txt`, then the specific component doc) and `components/node_modules/@ui-sdk/core/docs/`. Follow [ui-sdk](../ui-sdk/SKILL.md) and [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md) — never guess UI SDK props, `data-slot`/state attributes, or popup behavior from memory.
+2. **Read similar components first** — find the closest existing component and mirror its patterns (compound API, recipe structure, hook shape, prop naming).
+3. **Edit source** — component + recipe/pattern + hook/preset as needed.
+4. **Keep tests, stories, and docs in sync automatically (never wait to be asked)**:
+   - Update `components/<name>/<name>.test.tsx` (and `components/<name>/<name>.test-d.tsx` whenever the public prop/type API changed).
+   - Update `components/<name>/<name>.stories.tsx` with stories covering every new variant, size, color scheme, or state.
+   - Update `website/docs/5.components/<name>.mdx` with updated sections, `<Wrapper>` demos, and code snippets reflecting the full public API.
+   - Update or add interactive demos in `website/app/src/ui/docs/components/<plural>.tsx` and register them in `website/app/src/ui/docs/MDXContent.tsx` when applicable.
+5. **Verify rendered DOM and computed styles in a real browser** — run unit/type tests (`bun --filter @dreamy-ui/registry test`) and verify rendered DOM, interactions, and **computed styles** in a real browser via Playwright/Storybook (`cd website && bun run story` / `cd website && bun run test:e2e`). **Never guess visual styles, contrast, font sizes, or layout from CSS source alone** — jsdom does not compute CSS.
 6. Remind the developer to run `bun run components:watch` + `bun run dev` if changes are not visible — **do not** manually copy into `website/components/` or run `dreamy add` yourself.
 
 ### Storybook conventions
@@ -185,30 +191,33 @@ When the user says e.g. *"make me a new Color Picker with recipe variants and si
 
 ### Step 1 — Research before writing
 
+If the component uses `@ui-sdk/react` or `@ui-sdk/core`, read `components/node_modules/@ui-sdk/react/docs/llms.txt` (and the relevant component/core doc under `components/node_modules/@ui-sdk/react/docs/` or `components/node_modules/@ui-sdk/core/docs/`) first, following [ui-sdk](../ui-sdk/SKILL.md) and [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md).
+
 Pick 2–3 similar existing components and read:
 
-- Their `components/ui/<name>.tsx` (API shape, `"use client"` usage, `dreamy()` calls)
-- Their recipe/pattern file
-- Their hook(s) in `packages/react/src/components/<name>/`
-- Their story and MDX doc
+- Their `components/<name>/index.tsx` (API shape, `"use client"` usage, `dreamy()` calls)
+- Their recipe/pattern file (`components/<name>/<name>.ts`)
+- Their hook(s) in `packages/react/src/components/<name>/` (if applicable)
+- Their tests, story, and MDX doc (`<name>.test.tsx`, `<name>.test-d.tsx`, `<name>.stories.tsx`, `website/docs/5.components/<name>.mdx`)
 
 | Component type | Study these |
 |----------------|-------------|
-| Simple styled control (Button, Badge) | `button.tsx`, `button.ts`, `button.stories.tsx`, `button.mdx` |
-| Compound / overlay (Select, Modal) | `select.tsx`, `select.ts`, `use-select.ts`, `select.stories.tsx`, `select.mdx` |
-| Layout primitive | `flex.tsx`, `flex.ts`, `flex.stories.tsx`, `flex.mdx` |
-| Form input with a11y | `checkbox.tsx`, `use-checkbox.ts`, `field/` utilities |
+| Simple styled control (Button, Badge) | `components/button/index.tsx`, `button.ts`, `button.stories.tsx`, `button.mdx` |
+| Compound / overlay (Select, Modal) | `components/select/index.tsx`, `select.ts`, `select.stories.tsx`, `select.mdx` |
+| Layout primitive | `components/flex/index.tsx`, `flex.ts`, `flex.stories.tsx`, `flex.mdx` |
+| Form input with a11y | `components/checkbox/index.tsx`, `checkbox.ts`, `checkbox.test.tsx`, `field/` |
 
 ### Step 2 — Create source files
 
 | File | Action |
 |------|--------|
-| `components/ui/<kebab-name>.tsx` | Main component(s). PascalCase exports. `"use client"` when hooks/browser APIs are used. |
-| `components/recipes/<kebab-name>.ts` | Recipe with variants, sizes, color schemes. Set `jsx` array to all component names that use it. |
-| `components/patterns/<kebab-name>.ts` | Only if it is a layout primitive (no variants). |
-| `packages/react/src/components/<kebab-name>/use-<kebab-name>.ts` | Headless hook: state, a11y, prop getters, context if compound. |
-| `packages/react/src/components/<kebab-name>/index.ts` | Re-export hook(s) and context. |
-| `packages/react/src/components/index.ts` | Add `export * from "./<kebab-name>"` |
+| `components/<kebab-name>/index.tsx` | Main component(s). PascalCase exports. `"use client"` when hooks/browser APIs are used. |
+| `components/<kebab-name>/<kebab-name>.ts` | Colocated recipe (`defineRecipe`/`defineSlotRecipe`) with variants, sizes, color schemes, `jsx` array — or `definePattern` for layout primitives. |
+| `components/<kebab-name>/<kebab-name>.test.tsx` | Vitest + Testing Library unit/accessibility tests. |
+| `components/<kebab-name>/<kebab-name>.test-d.tsx` | Vitest type tests (`assertType`, invalid prop checks). |
+| `packages/react/src/components/<kebab-name>/use-<kebab-name>.ts` | Headless hook (only when not directly handled by `@ui-sdk/*`). |
+| `packages/react/src/components/<kebab-name>/index.ts` | Re-export hook(s) and context (when applicable). |
+| `packages/react/src/components/index.ts` | Add `export * from "./<kebab-name>"` (when applicable). |
 
 ### Step 3 — Hook design (`@dreamy-ui/react`)
 
@@ -255,9 +264,9 @@ export function ColorPicker(props: ColorPickerProps) {
 - Link to docs: `@See Docs https://dreamy-ui.com/docs/components/<name>`
 - Use `dataAttr` / `ariaAttr` from `@dreamy-ui/react` for state attributes
 
-### Step 6 — Storybook (required, automatic)
+### Step 6 — Storybook & tests (required, automatic)
 
-Create `website/stories/<kebab-name>.stories.tsx` with stories for:
+Create `components/<kebab-name>/<kebab-name>.stories.tsx` (and `*.test.tsx` / `*.test-d.tsx`) with coverage for:
 
 - Base usage
 - Every variant
@@ -275,8 +284,8 @@ Create `website/docs/5.components/<kebab-name>.mdx` with:
 title: Color Picker
 description: Short one-line description.
 isServerComponent: false
-source: /components/ui/color-picker.tsx
-themeSource: /components/recipes/color-picker.ts
+source: /components/color-picker/index.tsx
+themeSource: /components/color-picker/color-picker.ts
 ---
 ```
 
@@ -287,22 +296,25 @@ For complex interactive examples, create `website/app/src/ui/docs/components/<pl
 ### Step 8 — Verify
 
 - No edits in generated `website/components/`, `website/recipes/`, `website/patterns/`
-- Hook exported from `packages/react/src/components/index.ts`
-- Story and MDX reflect the full public API
+- Hook exported from `packages/react/src/components/index.ts` (if applicable)
+- Tests (`*.test.tsx`, `*.test-d.tsx`), story (`*.stories.tsx`), and MDX (`website/docs/5.components/<name>.mdx`) reflect the full public API
+- Run unit/type checks (`bun --filter @dreamy-ui/registry test` and `bun --filter @dreamy-ui/registry typecheck`)
+- Verify rendered DOM and computed styles in a real browser (Playwright/Storybook) — never guess visual styles from CSS source alone
 - Code is performant, accessible, and readable
 
 ### Naming cheat sheet
 
 | Layer | Convention | Example |
 |-------|------------|---------|
-| UI source file | `kebab-case.tsx` | `color-picker.tsx` |
-| Recipe / pattern file | `kebab-case.ts` | `color-picker.ts` |
+| UI source file | `index.tsx` inside `<kebab-case>/` | `components/color-picker/index.tsx` |
+| Recipe / pattern file | `<kebab-case>.ts` | `components/color-picker/color-picker.ts` |
+| Unit / type tests | `<kebab-case>.test.tsx` / `.test-d.tsx` | `color-picker.test.tsx` |
 | Hook file | `use-kebab-case.ts` | `use-color-picker.ts` |
 | Hook export | `usePascalCase` | `useColorPicker` |
 | React export | `PascalCase` | `ColorPicker` |
-| Story file | `kebab-case.stories.tsx` | `color-picker.stories.tsx` |
-| Docs MDX | `kebab-case.mdx` in `5.components/` | `5.components/color-picker.mdx` |
-| Interactive demo | plural `kebab-case.tsx` | `color-pickers.tsx` |
+| Story file | `<kebab-case>.stories.tsx` | `components/color-picker/color-picker.stories.tsx` |
+| Docs MDX | `<kebab-case>.mdx` in `5.components/` | `5.components/color-picker.mdx` |
+| Interactive demo | plural `<kebab-case>.tsx` | `color-pickers.tsx` |
 | Docs URL | `/docs/components/<slug>` | `/docs/components/color-picker` |
 
 ---
@@ -312,12 +324,15 @@ For complex interactive examples, create `website/app/src/ui/docs/components/<pl
 ### Always do (component work)
 
 - **Use Bun for every install, script, and binary** — `bun install`, `bun run <script>`, `bun --filter`, `bunx`
+- **Check UI SDK docs first** in `components/node_modules/@ui-sdk/react/docs/` and `components/node_modules/@ui-sdk/core/docs/` when working on UI SDK-backed components (following [ui-sdk](../ui-sdk/SKILL.md) and [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md))
 - Edit root `components/` and `packages/react/` for component changes
-- **Automatically** update `website/stories/<name>.stories.tsx` when the component API or visuals change
-- **Automatically** update `website/docs/5.components/<name>.mdx` (and interactive demos if needed) — **never wait for the user to ask**
+- **Automatically** update `components/<name>/<name>.test.tsx` (and `*.test-d.tsx` if API changed) when fixing or changing a component
+- **Automatically** update `components/<name>/<name>.stories.tsx` when the component API or visuals change
+- **Automatically** update `website/docs/5.components/<name>.mdx` (and interactive demos in `website/app/src/ui/docs/components/` + `MDXContent.tsx` if needed) — **never wait for the user to ask**
+- **Verify rendered DOM and computed styles in a real browser** (Playwright/Storybook) — never guess visual styles from CSS source alone
 - Study existing similar components before implementing
-- Keep component files thin; put logic in `@dreamy-ui/react`
-- **Never put Panda style props in `components/ui/*.tsx`** — recipes/patterns only
+- Keep component files thin; put logic in `@dreamy-ui/react` or `@ui-sdk/*`
+- **Never put Panda style props in `components/<name>/index.tsx`** — recipes/patterns only
 - Write the best, most performant, cleanest code possible
 
 ### Never do
@@ -325,8 +340,9 @@ For complex interactive examples, create `website/app/src/ui/docs/components/<pl
 - Manually copy files from `components/` into `website/components/`
 - Run `bun run dreamy add` yourself to sync the website
 - Edit `website/components/`, `website/recipes/`, or `website/patterns/` as a shortcut
-- Ship a component change without matching Storybook and docs updates
-- Put heavy logic or utility functions in `components/ui/*.tsx`
+- Ship a component change without matching test, Storybook, and docs updates
+- Guess computed CSS styles, contrast, or layout without verifying in a real browser
+- Put heavy logic or utility functions in `components/<name>/index.tsx`
 
 ### Registry watch
 

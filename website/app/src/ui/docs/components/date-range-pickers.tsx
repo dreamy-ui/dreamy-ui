@@ -26,7 +26,7 @@ export function ControlledDateRangePicker() {
                 onValueChange={setRange}
                 value={range}
             >
-                <DateRangePicker.Input />
+                <DateRangePicker.Input clearable />
                 <DateRangePicker.Content>
                     <DateRangePicker.Calendar />
                 </DateRangePicker.Content>
@@ -47,7 +47,7 @@ export function TwoMonthsDateRangePicker() {
             months={2}
             pageBy="page"
         >
-            <DateRangePicker.Input />
+            <DateRangePicker.Input clearable />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
             </DateRangePicker.Content>
@@ -107,6 +107,7 @@ export function DateRangePickerLimits() {
             unavailable={{ from: "2026-10-17", to: "2026-10-18" }}
         >
             <DateRangePicker.Input />
+            <DateRangePicker.Hint />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
             </DateRangePicker.Content>
@@ -136,7 +137,7 @@ export function DateRangePickerWithFooter() {
                 }
                 showFooter
             >
-                <DateRangePicker.Input />
+                <DateRangePicker.Input clearable />
                 <DateRangePicker.Content>
                     <DateRangePicker.Calendar />
                     <DateRangePicker.Footer />
@@ -166,7 +167,10 @@ export function DateRangePickerDismissible() {
             }}
             value={value}
         >
-            <DateRangePicker.Input placeholder="Check in – Check out" />
+            <DateRangePicker.Input
+                endPlaceholder="Check out"
+                startPlaceholder="Check in"
+            />
             <DateRangePicker.Content>
                 <DateRangePicker.Calendar />
                 {asking ? (
@@ -203,7 +207,7 @@ export function DateRangePickerMonthYearSelect() {
 }
 
 export function DateRangePickerControllerDemo() {
-    const [controller] = useState(() => DateRangePicker.createCalendarController());
+    const [controller] = useState(() => DateRangePicker.createDatePickerController());
     const { entries, log, clear } = useDemoLog();
 
     return (
@@ -240,16 +244,27 @@ export function DateRangePickerControllerDemo() {
                 >
                     Next Month
                 </Button>
+                <Button
+                    onClick={() => controller.open()}
+                    size="sm"
+                    variant="outline"
+                >
+                    Open
+                </Button>
             </HStack>
             <DateRangePicker.Root
                 controller={controller}
                 defaultMonth="2026-10"
-                onAnchorChange={(anchor) =>
-                    log(anchor ? `Anchor started: ${anchor}` : "Anchor cleared")
-                }
                 onMonthChange={(month, details) => log(`Month -> ${month} (${details.reason})`)}
+                onValueChange={(next, details) =>
+                    log(
+                        next?.start && next?.end
+                            ? `Selected ${next.start.toDateString()} – ${next.end.toDateString()} (${details?.reason ?? "unknown"})`
+                            : `Cleared (${details?.reason ?? "unknown"})`
+                    )
+                }
             >
-                <DateRangePicker.Input />
+                <DateRangePicker.Input clearable />
                 <DateRangePicker.Content>
                     <DateRangePicker.Calendar />
                 </DateRangePicker.Content>
@@ -295,10 +310,7 @@ export function DateRangePickerFormDemo() {
                             endName="checkOut"
                             startName="checkIn"
                         >
-                            <HStack gap={2}>
-                                <DateRangePicker.Input />
-                                <DateRangePicker.Clear>Clear</DateRangePicker.Clear>
-                            </HStack>
+                            <DateRangePicker.Input clearable />
                             <DateRangePicker.Content>
                                 <DateRangePicker.Calendar />
                             </DateRangePicker.Content>

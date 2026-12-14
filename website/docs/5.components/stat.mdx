@@ -59,18 +59,12 @@ Display trend indicators using `Stat.UpIndicator` and `Stat.DownIndicator` compo
 		<Stat.Root>
 			<Stat.Label>Sales</Stat.Label>
 			<Stat.ValueText>$4,200</Stat.ValueText>
-			<Badge scheme="success" variant="plain" px={0}>
-				<Stat.UpIndicator />
-				<>12%</>
-			</Badge>
+			<Badge scheme="success" variant="plain" px={0}><Stat.UpIndicator /> 12%</Badge>
 		</Stat.Root>
 		<Stat.Root>
 			<Stat.Label>Conversions</Stat.Label>
 			<Stat.ValueText>2.4%</Stat.ValueText>
-			<Badge scheme="error" variant="plain" px={0}>
-				<Stat.DownIndicator />
-				<>1.2%</>
-			</Badge>
+			<Badge scheme="error" variant="plain" px={0}><Stat.DownIndicator /> 1.2%</Badge>
 		</Stat.Root>
 	</HStack>
 </Wrapper>
@@ -106,20 +100,14 @@ Display badge indicators using `Stat.UpIndicator` and `Stat.DownIndicator` compo
 			<Stat.Label>Sales</Stat.Label>
 			<HStack>
 				<Stat.ValueText>$4,200</Stat.ValueText>
-				<Badge scheme="success" variant="subtle">
-					<Stat.UpIndicator />
-					<>12%</>
-				</Badge>
+				<Badge scheme="success" variant="subtle"><Stat.UpIndicator /> 12%</Badge>
 			</HStack>
 		</Stat.Root>
 		<Stat.Root>
 			<Stat.Label>Conversions</Stat.Label>
 			<HStack>
 				<Stat.ValueText>2.4%</Stat.ValueText>
-				<Badge scheme="error" variant="subtle">
-					<Stat.DownIndicator />
-					<>1.2%</>
-				</Badge>
+				<Badge scheme="error" variant="subtle"><Stat.DownIndicator /> 1.2%</Badge>
 			</HStack>
 		</Stat.Root>
 	</HStack>
@@ -157,10 +145,7 @@ Use `Stat.ValueUnit` to display units alongside values.
 <Wrapper>
 	<Stat.Root>
 		<Stat.Label>Time to complete</Stat.Label>
-		<Stat.ValueText>
-			<>3</> <Stat.ValueUnit>hr</Stat.ValueUnit>
-			<>20</> <Stat.ValueUnit>min</Stat.ValueUnit>
-		</Stat.ValueText>
+		<Stat.ValueText>3 <Stat.ValueUnit>hr</Stat.ValueUnit> 20 <Stat.ValueUnit>min</Stat.ValueUnit></Stat.ValueText>
 	</Stat.Root>
 </Wrapper>
 

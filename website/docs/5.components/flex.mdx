@@ -16,28 +16,99 @@ bunx @dreamy-ui/cli add flex
 Flex provides flexbox layout capabilities for creating responsive layouts. Use it to align and distribute space between items in a container.
 
 <Wrapper>
-	<Flex color="white" w="full" h="100px">
-		<Flex center bg="green.400" w="100px" color='black/87'>
-			<>1</>
-		</Flex>
-		<Flex center bg="blue.400" w="1/3">
-			<>2</>
-		</Flex>
-		<Flex center bg="purple.400" flex={1}>
-			<>3</>
-		</Flex>
+	<Flex gap={2} w="full" h="100px">
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			center
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			rounded="l2"
+			style={{
+				backgroundImage:
+					"repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+			}}
+			w="100px"
+		>1</Flex>
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="primary/30"
+			center
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			rounded="l2"
+			style={{
+				backgroundImage:
+					"repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)"
+			}}
+			w="1/3"
+		>2</Flex>
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="secondary/30"
+			center
+			color="fg"
+			flex={1}
+			fontSize="sm"
+			fontWeight={500}
+			rounded="l2"
+			style={{
+				backgroundImage:
+					"radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)",
+				backgroundSize: "10px 10px"
+			}}
+		>3</Flex>
 	</Flex>
 </Wrapper>
 
 ```tsx
-<Flex color="white" w="full" h="100px">
-  <Flex center bg="green.400" w="100px" color='black/87'>
+<Flex gap={2} w="full" h="100px">
+  <Flex
+    center
+    bg="bg.subtle"
+    border="1px solid"
+    borderColor="border"
+    rounded="l2"
+    w="100px"
+    style={{
+      backgroundImage:
+        "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+    }}
+  >
     1
-   </Flex>
-  <Flex center bg="blue.400" w="1/3">
+  </Flex>
+  <Flex
+    center
+    bg="bg.subtle"
+    border="1px solid"
+    borderColor="primary/30"
+    rounded="l2"
+    w="1/3"
+    style={{
+      backgroundImage:
+        "repeating-linear-gradient(45deg, color-mix(in srgb, var(--colors-primary) 16%, transparent) 0, color-mix(in srgb, var(--colors-primary) 16%, transparent) 1px, transparent 1px, transparent 8px)"
+    }}
+  >
     2
   </Flex>
-  <Flex center bg="purple.400" flex={1}>
+  <Flex
+    center
+    bg="bg.subtle"
+    border="1px solid"
+    borderColor="secondary/30"
+    rounded="l2"
+    flex={1}
+    style={{
+      backgroundImage:
+        "radial-gradient(color-mix(in srgb, var(--colors-secondary) 32%, transparent) 1px, transparent 1px)",
+      backgroundSize: "10px 10px"
+    }}
+  >
     3
   </Flex>
 </Flex>
@@ -50,7 +121,22 @@ Use the `direction` or `flexDir` prop to change the direction of the flex contai
 <Wrapper>
 	<Flex direction="column" gap={4} full>
         {Array.from({length: 3}).map((_, i) => (
-            <Flex p={2} key={i} color="black/87" bg="green.400" w="full">
+            <Flex
+                p={2}
+                key={i}
+                color="fg"
+                fontSize="sm"
+                fontWeight={500}
+                bg="bg.subtle"
+                border="1px solid"
+                borderColor="border"
+                rounded="l2"
+                w="full"
+                style={{
+                    backgroundImage:
+                        "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+                }}
+            >
                 {i}
             </Flex>
         ))}
@@ -60,7 +146,7 @@ Use the `direction` or `flexDir` prop to change the direction of the flex contai
 ```tsx
 <Flex direction="column" gap={4} full>
     {Array.from({length: 3}).map((_, i) => (
-        <Flex p={2} key={i} color="black/87" bg="green.400" w="full">
+        <Flex p={2} key={i} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="full">
             {i}
         </Flex>
     ))}
@@ -73,22 +159,61 @@ Use the `align` or `alignItems` prop to change the alignment of the flex items.
 
 <Wrapper>
 	<Flex align="center" gap={4} full>
-		<Flex bg="green.400" color="black/87" w="100px" h="4" center>
-			<>1</>
-		</Flex>
-		<Flex bg="green.400" color="black/87" w="100px" h="6" center>
-			<>2</>
-		</Flex>
-        <Flex bg="green.400" color="black/87" w="100px" h="8" center>
-			<>3</>
-		</Flex>
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			rounded="l2"
+			style={{
+				backgroundImage:
+					"repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+			}}
+			w="100px"
+			h="4"
+			center
+		>1</Flex>
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			rounded="l2"
+			style={{
+				backgroundImage:
+					"repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+			}}
+			w="100px"
+			h="6"
+			center
+		>2</Flex>
+        <Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			rounded="l2"
+			style={{
+				backgroundImage:
+					"repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+			}}
+			w="100px"
+			h="8"
+			center
+		>3</Flex>
 	</Flex>
 </Wrapper>
 
 ```tsx
 <Flex align="center" gap={4} full>
     {Array.from({length: 3}).map((_, i) => (
-        <Flex p={2} key={i} color="black/87" bg="green.400" w="100px" h="4" center>
+        <Flex p={2} key={i} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" h="4" center>
             {i}
         </Flex>
     ))}
@@ -102,7 +227,23 @@ Use the `justify` or `justifyContent` prop to change the justification of the fl
 <Wrapper>
 	<Flex justify="center" gap={4} full>
 		{Array.from({length: 3}).map((_, i) => (
-            <Flex key={i} bg="green.400" color="black/87" w="100px" p={2} center>
+            <Flex
+                key={i}
+                bg="bg.subtle"
+                border="1px solid"
+                borderColor="border"
+                color="fg"
+                fontSize="sm"
+                fontWeight={500}
+                rounded="l2"
+                w="100px"
+                p={2}
+                center
+                style={{
+                    backgroundImage:
+                        "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+                }}
+            >
                 {i}
             </Flex>
         ))}
@@ -112,7 +253,7 @@ Use the `justify` or `justifyContent` prop to change the justification of the fl
 ```tsx
 <Flex justify="center" gap={4} full>
     {Array.from({length: 3}).map((_, i) => (
-        <Flex key={i} bg="green.400" color="black/87" w="100px" p={2} center>
+        <Flex key={i} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" p={2} center>
             {i}
         </Flex>
     ))}
@@ -127,7 +268,23 @@ Use the `gap` prop to change the gap between the flex items.
 <Wrapper>
 	<Flex gap={10} full>
 		{Array.from({length: 3}).map((_, i) => (
-            <Flex key={i} bg="green.400" color="black/87" w="100px" p={2} center>
+            <Flex
+                key={i}
+                bg="bg.subtle"
+                border="1px solid"
+                borderColor="border"
+                color="fg"
+                fontSize="sm"
+                fontWeight={500}
+                rounded="l2"
+                w="100px"
+                p={2}
+                center
+                style={{
+                    backgroundImage:
+                        "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+                }}
+            >
                 {i}
             </Flex>
         ))}
@@ -137,7 +294,7 @@ Use the `gap` prop to change the gap between the flex items.
 ```tsx
 <Flex gap={10} full>
     {Array.from({length: 3}).map((_, i) => (
-        <Flex key={i} bg="green.400" color="black/87" w="100px" p={2} center>
+        <Flex key={i} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" p={2} center>
             {i}
         </Flex>
     ))}
@@ -152,7 +309,23 @@ Use the `wrap` prop to change the wrapping of the flex items.
 <Wrapper>
 	<Flex wrap="wrap" gap={4} full>
 		{Array.from({length: 10}).map((_, i) => (
-            <Flex key={i} bg="green.400" color="black/87" w="100px" p={2} center>
+            <Flex
+                key={i}
+                bg="bg.subtle"
+                border="1px solid"
+                borderColor="border"
+                color="fg"
+                fontSize="sm"
+                fontWeight={500}
+                rounded="l2"
+                w="100px"
+                p={2}
+                center
+                style={{
+                    backgroundImage:
+                        "repeating-linear-gradient(-45deg, var(--colors-alpha-100) 0, var(--colors-alpha-100) 1px, transparent 1px, transparent 8px)"
+                }}
+            >
                 {i}
             </Flex>
         ))}
@@ -168,7 +341,7 @@ Use the `wrap` prop to change the wrapping of the flex items.
     full
 >
     {Array.from({length: 10}).map((_, i) => (
-        <Flex key={i} bg="green.400" color="black/87" w="100px" p={2} center>
+        <Flex key={i} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" p={2} center>
             {i}
         </Flex>
     ))}

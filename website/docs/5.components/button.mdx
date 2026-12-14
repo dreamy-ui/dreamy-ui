@@ -31,7 +31,9 @@ You can change the variant of the Button by using the `variant` prop.
 <Wrapper>
 	<Flex wrapped gap={2}>
 		<Button variant="primary">Primary</Button>
-    	<Button variant="secondary">Secondary</Button>
+		<Button variant="secondary">Secondary</Button>
+		<Button variant="danger">Danger</Button>
+		<Button variant="dangerSubtle">Danger Subtle</Button>
 		<Button variant="solid">Solid</Button>
 		<Button variant="outline">Outline</Button>
 		<Button variant="filledOutline">Filled Outline</Button>
@@ -43,10 +45,30 @@ You can change the variant of the Button by using the `variant` prop.
 <Flex wrapped gap={2}>
   <Button variant="primary">Primary</Button>
   <Button variant="secondary">Secondary</Button>
+  <Button variant="danger">Danger</Button>
+  <Button variant="dangerSubtle">Danger Subtle</Button>
   <Button variant="solid">Solid</Button>
   <Button variant="outline">Outline</Button>
   <Button variant="filledOutline">Filled Outline</Button>
   <Button variant="ghost">Ghost</Button>
+</Flex>
+```
+
+### Danger
+
+Use `danger` for primary destructive actions and `dangerSubtle` for softer destructive or warning-level actions.
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<Button variant="danger">Delete account</Button>
+		<Button variant="dangerSubtle">Remove item</Button>
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped gap={2}>
+  <Button variant="danger">Delete account</Button>
+  <Button variant="dangerSubtle">Remove item</Button>
 </Flex>
 ```
 

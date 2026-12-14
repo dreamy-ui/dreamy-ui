@@ -3,56 +3,137 @@ title: Link
 description: Link is used to provide a way to navigate to different pages or sections of the same page.
 isServerComponent: true
 source: /components/link/index.tsx
-themeSource: /packages/system/src/recipes/link.ts
+themeSource: /components/text/text.ts
 ---
 
 ## Installation
 
 ```bash
-bunx @dreamy-ui/cli add link
+bunx dreamy add link
 ```
 
 ## Usage
 
-Link provides navigation between pages or sections with proper accessibility support. It can be used for both internal and external links.
+Link provides navigation between pages or sections with proper accessibility support. It renders a styled `<a>` by default and stays a React Server Component (`isServerComponent: true`).
 
 <Wrapper>
-	<Link href="/">
-		<>Home</>
-	</Link>
+	<Link href="/">Home</Link>
 </Wrapper>
+
 ```tsx
 <Link href="/">Home</Link>
 ```
 
-### External Link
+### Sizes
 
-You can use the `isExternal` prop to open the link in a new tab.
+Link inherits typographic `size` tokens from the `text` pattern (`xs` through `7xl`), plus any Panda style props such as `color` or `textDecoration`.
 
 <Wrapper>
-	<Link href="https://www.google.com" isExternal>
-		<>Google</>
-	</Link>
+	<HStack gap={4}>
+		<Link href="#xs" size="xs">Extra small</Link>
+		<Link href="#sm" size="sm">Small</Link>
+		<Link href="#md" size="md">Medium</Link>
+		<Link href="#lg" size="lg">Large</Link>
+	</HStack>
 </Wrapper>
 
 ```tsx
-<Link href="https://www.google.com" isExternal>
-	Google
-</Link>
+<HStack gap={4}>
+	<Link href="#xs" size="xs">Extra small</Link>
+	<Link href="#sm" size="sm">Small</Link>
+	<Link href="#md" size="md">Medium</Link>
+	<Link href="#lg" size="lg">Large</Link>
+</HStack>
 ```
 
-### Using Dream Link with other frameworks
+### External Link
 
-In this example we'll combine React Router Link component with Dream Link component.
+Use `isExternal` to open the link in a new tab (`target="_blank"`). When `rel` is omitted, `Link` automatically adds `rel="noopener noreferrer"`.
+
+<Wrapper>
+	<Link href="https://dreamy-ui.com" isExternal>Dreamy UI</Link>
+</Wrapper>
 
 ```tsx
-import { Link as DreamyLink, type LinkProps as DreamyLinkProps } from "@dreamy-ui/react";
-import { Link as ReactRouterLink, type LinkProps as ReactRouterLinkProps } from "react-router";
-import { forwardRef } from "react";
+<Link href="https://dreamy-ui.com" isExternal>Dreamy UI</Link>
+```
 
-export interface LinkProps extends DreamyLinkProps, Omit<ReactRouterLinkProps, keyof DreamyLinkProps> {}
+### Framework Routers
+
+Pass a framework router link to `render` (matching Dreamy UI's `render` prop convention on `Button`, `Menu.Item`, `Tabs.Tab`, and `Pagination.Item`). Your router's props (`href`, `to`, `prefetch`, typed params) remain 100% type-safe and `Link` stays a Server Component.
+
+<Wrapper>
+	<Link render={<ReactRouterLink to="/docs" />}>Read Docs</Link>
+</Wrapper>
+
+<DocTabs>
+	<DocTabs.Tab label="Next.js">
+		```tsx
+		import NextLink from "next/link";
+		import { Link } from "@/ui";
+
+		export function NavLink() {
+			return (
+				<Link render={<NextLink href="/docs" prefetch={false} />}>
+					Read Docs
+				</Link>
+			);
+		}
+		```
+	</DocTabs.Tab>
+	<DocTabs.Tab label="React Router">
+		```tsx
+		import { Link as RouterLink } from "react-router";
+		import { Link } from "@/ui";
+
+		export function NavLink() {
+			return (
+				<Link render={<RouterLink to="/docs" viewTransition />}>
+					Read Docs
+				</Link>
+			);
+		}
+		```
+	</DocTabs.Tab>
+	<DocTabs.Tab label="TanStack Router">
+		```tsx
+		import { Link as TanStackLink } from "@tanstack/react-router";
+		import { Link } from "@/ui";
+
+		export function PostLink() {
+			return (
+				<Link render={<TanStackLink to="/posts/$postId" params={{ postId: "1" }} />}>
+					View Post
+				</Link>
+			);
+		}
+		```
+	</DocTabs.Tab>
+</DocTabs>
+
+#### App-wide Link Wrapper
+
+If you want a single `<Link to="/..." />` across your app without passing `render` each time, create a small wrapper component in your app (or customize the generated `components/ui/link.tsx` directly):
+
+```tsx
+import { Link as DreamyLink, type LinkProps as DreamyLinkProps } from "@/ui";
+import { forwardRef } from "react";
+import { Link as ReactRouterLink, type LinkProps as ReactRouterLinkProps } from "react-router";
+
+export interface LinkProps
+	extends DreamyLinkProps,
+		Omit<ReactRouterLinkProps, keyof DreamyLinkProps> {}
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
-    return <DreamyLink ref={ref} as={ReactRouterLink} {...props} />;
+	return <DreamyLink as={ReactRouterLink} ref={ref} {...props} />;
 });
 ```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `isExternal` | `boolean` | `false` | Sets `target="_blank"` and defaults `rel="noopener noreferrer"` when `rel` is omitted |
+| `render` | `RenderProp` | — | Renders as another element or framework link component (element or render function) |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl" \| ... \| "7xl"` | — | Typographic scale from the `text` pattern |
+| `as` / `asChild` | `ElementType \| boolean` | — | Polymorphic fallback supported by `dreamy.a` |

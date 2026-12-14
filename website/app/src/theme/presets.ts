@@ -142,7 +142,7 @@ export const DEFAULT_THEME_CUSTOMIZER: ThemeCustomizerState = {
     },
     buttonPrimaryTextColor: {
         mode: "auto",
-        light: "#ffffff",
+        light: "#000000",
         dark: "#000000"
     },
     buttonSecondaryTextColor: {

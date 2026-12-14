@@ -53,6 +53,11 @@ Click any swatch to copy its token value.
 
 Semantic colors automatically adapt to light and dark mode and update whenever you change `primaryColor`, `secondaryColor`, `backgrounds`, or `colorTuning` in `createDreamyPresets()`.
 
+Each scheme color (`primary`, `secondary`, `success`, `warning`, `error`, `info`) also provides two soft-surface semantic tokens for tinted selections, badges, and highlights:
+
+- **`<scheme>.subtle`** — a low-opacity tinted background (`12%` in light mode, `16%` in dark mode).
+- **`<scheme>.subtleFg`** — a readable foreground color calibrated for `<scheme>.subtle` (darkened in light mode, lightened in dark mode).
+
 <TokenSemanticColors />
 
 ## Spacing & Sizing

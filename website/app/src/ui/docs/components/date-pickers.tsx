@@ -14,22 +14,14 @@ export function ControlledDatePicker() {
             onValueChange={setDate}
             value={date}
         >
-            <DatePicker.Input />
+            <DatePicker.Input clearable />
             <DatePicker.Content>
                 <DatePicker.Header>
                     <DatePicker.Previous aria-label="Previous month" />
                     <DatePicker.Heading />
                     <DatePicker.Next aria-label="Next month" />
                 </DatePicker.Header>
-                <DatePicker.Control>
-                    <DatePicker.DateInput />
-                    <DatePicker.TodayButton>Today</DatePicker.TodayButton>
-                </DatePicker.Control>
                 <DatePicker.Calendar />
-                <DatePicker.Footer>
-                    <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
-                    <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
-                </DatePicker.Footer>
             </DatePicker.Content>
         </DatePicker.Root>
     );
@@ -69,10 +61,6 @@ export function DatePickerWithFooter() {
                     <DatePicker.Heading />
                     <DatePicker.Next aria-label="Next month" />
                 </DatePicker.Header>
-                <DatePicker.Control>
-                    <DatePicker.DateInput />
-                    <DatePicker.TodayButton>Today</DatePicker.TodayButton>
-                </DatePicker.Control>
                 <DatePicker.Calendar />
                 <DatePicker.Footer>
                     <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
@@ -96,6 +84,7 @@ export function UnavailableDatesPicker() {
             ]}
         >
             <DatePicker.Input />
+            <DatePicker.Hint />
             <DatePicker.Content>
                 <DatePicker.Header>
                     <DatePicker.Previous aria-label="Previous month" />
@@ -221,7 +210,7 @@ export function DatePickerPresetsAndClear() {
 }
 
 export function DatePickerControllerDemo() {
-    const [controller] = useState(() => DatePicker.createCalendarController());
+    const [controller] = useState(() => DatePicker.createDatePickerController());
     const { entries, log, clear } = useDemoLog();
 
     return (
@@ -258,6 +247,13 @@ export function DatePickerControllerDemo() {
                 >
                     Next Month
                 </Button>
+                <Button
+                    onClick={() => controller.open()}
+                    size="sm"
+                    variant="outline"
+                >
+                    Open
+                </Button>
             </HStack>
             <DatePicker.Root
                 controller={controller}
@@ -267,11 +263,9 @@ export function DatePickerControllerDemo() {
                 onOpenChange={(open, details) =>
                     log(`${open ? "Opened" : "Closed"} (${details.reason})`)
                 }
-                onValueChange={(next) =>
-                    log(`Value -> ${next ? next.toDateString() : "null"}`)
-                }
+                onValueChange={(next) => log(`Value -> ${next ? next.toDateString() : "null"}`)}
             >
-                <DatePicker.Input />
+                <DatePicker.Input clearable />
                 <DatePicker.Content>
                     <DatePicker.Header />
                     <DatePicker.Calendar />
@@ -312,10 +306,7 @@ export function DatePickerFormDemo() {
                             defaultValue={new Date(2026, 9, 16)}
                             name="due"
                         >
-                            <HStack gap={2}>
-                                <DatePicker.Input />
-                                <DatePicker.Clear>Clear</DatePicker.Clear>
-                            </HStack>
+                            <DatePicker.Input clearable />
                             <DatePicker.Content>
                                 <DatePicker.Header />
                                 <DatePicker.Calendar />

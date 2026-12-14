@@ -39,6 +39,8 @@ assertType<string | undefined>({} as SelectTriggerProps["placeholder"]);
 const _size: SingleSelectProps["size"] = "md";
 const _variant: SingleSelectProps["variant"] = "plain";
 const _triggerVariant: SingleSelectProps["triggerVariant"] = "outline";
+const _selectedItemVariant: SingleSelectProps["selectedItemVariant"] = "subtle";
+const _selectedItemScheme: SingleSelectProps["selectedItemBackgroundScheme"] = "secondary";
 
 type _HasCallbackProps = ExpectTrue<
     "onValueChange" extends KnownKeys<SingleSelectProps>
@@ -66,7 +68,11 @@ type _HasRecipeProps = ExpectTrue<
     "size" extends KnownKeys<SingleSelectProps>
         ? "variant" extends KnownKeys<SingleSelectProps>
             ? "triggerVariant" extends KnownKeys<SingleSelectProps>
-                ? true
+                ? "selectedItemVariant" extends KnownKeys<SingleSelectProps>
+                    ? "selectedItemBackgroundScheme" extends KnownKeys<SingleSelectProps>
+                        ? true
+                        : false
+                    : false
                 : false
             : false
         : false
@@ -88,7 +94,9 @@ void (
     _partProps &&
     _size &&
     _variant &&
-    _triggerVariant
+    _triggerVariant &&
+    _selectedItemVariant &&
+    _selectedItemScheme
 );
 
 assertType<SingleSelectProps>({
@@ -99,6 +107,8 @@ assertType<SingleSelectProps>({
     size: "md",
     variant: "plain",
     triggerVariant: "outline",
+    selectedItemVariant: "subtle",
+    selectedItemBackgroundScheme: "primary",
     clearable: true,
     name: "fruit",
     className: "custom-select",
@@ -120,6 +130,12 @@ assertType<SingleSelectProps>({
     items: [{ value: "a", label: "A" }],
     // @ts-expect-error invalid variant
     variant: "ghost"
+});
+
+assertType<SingleSelectProps>({
+    items: [{ value: "a", label: "A" }],
+    // @ts-expect-error invalid selectedItemVariant
+    selectedItemVariant: "ghost"
 });
 
 // Declarative Select without items prop and new UI SDK props

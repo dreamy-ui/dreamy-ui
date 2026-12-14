@@ -334,4 +334,37 @@ describe("Tabs", () => {
         await user.keyboard("{ArrowRight}");
         expect(screen.getByRole("tab", { name: "Two" })).toHaveFocus();
     });
+
+    it("renders the folder variant and moves the active indicator between tabs", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Tabs.Root
+                defaultValue="first"
+                variant="folder"
+            >
+                <Tabs.List aria-label="Folder tabs">
+                    <Tabs.Tab value="first">First</Tabs.Tab>
+                    <Tabs.Tab value="second">Second Tab</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panels>
+                    <Tabs.Panel value="first">First panel</Tabs.Panel>
+                    <Tabs.Panel value="second">Second panel</Tabs.Panel>
+                </Tabs.Panels>
+            </Tabs.Root>
+        );
+
+        const firstTab = screen.getByRole("tab", { name: "First" });
+        const secondTab = screen.getByRole("tab", { name: "Second Tab" });
+        expect(firstTab.querySelector('[data-slot="tabs-indicator"]')).toBeInTheDocument();
+        expect(secondTab.querySelector('[data-slot="tabs-indicator"]')).not.toBeInTheDocument();
+
+        await user.click(secondTab);
+
+        await waitFor(() => {
+            expect(secondTab).toHaveAttribute("aria-selected", "true");
+            expect(secondTab.querySelector('[data-slot="tabs-indicator"]')).toBeInTheDocument();
+            expect(firstTab.querySelector('[data-slot="tabs-indicator"]')).not.toBeInTheDocument();
+        });
+    });
 });

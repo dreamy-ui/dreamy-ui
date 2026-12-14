@@ -66,7 +66,7 @@ export const popover = defineSlotRecipe({
     base: {
         content: {
             "--popper-z-index": "{zIndex.popover}",
-            "--arrow-size": "8px",
+            "--arrow-size": "12px",
             "--arrow-background": "{colors.bg.panel}",
             maxW: "100vw",
             display: "flex",
@@ -83,11 +83,16 @@ export const popover = defineSlotRecipe({
             transformOrigin: "var(--transform-origin, center)",
             "&[data-presentation='sheet']": {
                 "--sheet-backdrop": "rgba(0, 0, 0, 0.4)",
-                width: "100%",
-                maxWidth: "100%",
-                borderBottomLeftRadius: 0,
-                borderBottomRightRadius: 0,
-                maxHeight: "calc(100dvh - 2rem)"
+                position: "relative",
+                inset: "auto",
+                margin: "0 !important",
+                width: "100% !important",
+                maxWidth: "100% !important",
+                borderBottomLeftRadius: "0 !important",
+                borderBottomRightRadius: "0 !important",
+                maxHeight: "calc(100dvh - 2rem)",
+                overflowY: "auto",
+                paddingBottom: "env(safe-area-inset-bottom, 0px)"
             }
         },
         header: {
@@ -118,7 +123,7 @@ export const popover = defineSlotRecipe({
             insetInlineEnd: 2
         },
         arrow: {
-            "--arrow-size": "8px",
+            "--arrow-size": "12px",
             "--arrow-background": "{colors.bg.panel}",
             width: "var(--arrow-size)",
             height: "var(--arrow-size)",
@@ -131,22 +136,22 @@ export const popover = defineSlotRecipe({
             rotate: "45deg",
             pointerEvents: "none",
             "&[data-side='bottom']": {
-                top: "calc(var(--arrow-size) / -2)",
+                top: "calc(var(--arrow-size) / -2 - 1px)",
                 borderTopWidth: "1px",
                 borderLeftWidth: "1px"
             },
             "&[data-side='top']": {
-                bottom: "calc(var(--arrow-size) / -2)",
+                bottom: "calc(var(--arrow-size) / -2 - 1px)",
                 borderBottomWidth: "1px",
                 borderRightWidth: "1px"
             },
             "&[data-side='left']": {
-                right: "calc(var(--arrow-size) / -2)",
+                right: "calc(var(--arrow-size) / -2 - 1px)",
                 borderTopWidth: "1px",
                 borderRightWidth: "1px"
             },
             "&[data-side='right']": {
-                left: "calc(var(--arrow-size) / -2)",
+                left: "calc(var(--arrow-size) / -2 - 1px)",
                 borderBottomWidth: "1px",
                 borderLeftWidth: "1px"
             }

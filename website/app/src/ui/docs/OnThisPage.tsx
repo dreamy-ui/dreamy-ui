@@ -85,33 +85,72 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
         }
         if (ids.length === 0) return;
 
-        setActiveId(ids[0]);
-        const elements = ids
-            .map((id) => document.getElementById(id))
-            .filter((el): el is HTMLElement => el !== null);
+        const HEADER_OFFSET = 120;
+        let frameId: number | null = null;
 
-        if (elements.length === 0) return;
+        const resolveElements = () =>
+            ids
+                .map((id) => {
+                    const matches = document.querySelectorAll(`[id="${CSS.escape(id)}"]`);
+                    for (const el of matches) {
+                        if (el instanceof HTMLElement && el.textContent?.trim() !== "#") {
+                            return el;
+                        }
+                    }
+                    const fallback = document.getElementById(id);
+                    return fallback instanceof HTMLElement ? fallback : null;
+                })
+                .filter((el): el is HTMLElement => el !== null);
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visible = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-                if (visible.length > 0 && visible[0].target.id) {
-                    setActiveId(visible[0].target.id);
-                }
-            },
-            {
-                rootMargin: "-80px 0px -65% 0px",
-                threshold: 0.1
+        const updateActiveHeading = () => {
+            frameId = null;
+            const elements = resolveElements();
+            if (elements.length === 0) {
+                setActiveId(ids[0]);
+                return;
             }
-        );
 
-        for (const el of elements) {
-            observer.observe(el);
-        }
+            const docEl = document.documentElement;
+            const isAtBottom =
+                docEl.scrollHeight > window.innerHeight + 16 &&
+                window.innerHeight + window.scrollY >= docEl.scrollHeight - 8;
 
-        return () => observer.disconnect();
+            if (isAtBottom) {
+                setActiveId(elements[elements.length - 1].id);
+                return;
+            }
+
+            let currentId = elements[0].id;
+            for (const el of elements) {
+                if (el.getBoundingClientRect().top <= HEADER_OFFSET) {
+                    currentId = el.id;
+                } else {
+                    break;
+                }
+            }
+            setActiveId(currentId);
+        };
+
+        const scheduleUpdate = () => {
+            if (frameId !== null) return;
+            frameId = window.requestAnimationFrame(updateActiveHeading);
+        };
+
+        updateActiveHeading();
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+        const observer = new MutationObserver(scheduleUpdate);
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        return () => {
+            if (frameId !== null) {
+                window.cancelAnimationFrame(frameId);
+            }
+            window.removeEventListener("scroll", scheduleUpdate);
+            window.removeEventListener("resize", scheduleUpdate);
+            observer.disconnect();
+        };
     }, [doc?.headings, pathname]);
 
     return (
@@ -130,9 +169,10 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
                             }}
                             color={isActive ? "primary" : "fg.medium"}
                             fontSize={"sm"}
-                            fontWeight={isActive ? 600 : 500}
+                            fontWeight={isActive ? 500 : 400}
                             to={`#${heading.id}`}
                             transition={"color 0.2s"}
+                            unstyled
                         >
                             {heading.text}
                         </Link>
@@ -152,6 +192,7 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
                                         pl={3}
                                         to={`#${subHeading.id}`}
                                         transition={"color 0.2s"}
+                                        unstyled
                                     >
                                         {subHeading.text}
                                     </Link>
@@ -210,53 +251,77 @@ function ActionButtons() {
             col
             color={"fg.medium"}
             gap={2}
-            pl={2}
+            w={"full"}
         >
             <Button
-                as={
+                _hover={{
+                    bg: "transparent",
+                    color: "fg.max"
+                }}
+                color={"fg.medium"}
+                fontWeight={500}
+                h={"fit"}
+                justifyContent={"space-between"}
+                px={0}
+                render={
                     <a
                         href={githubDocUrl}
                         rel="noreferrer"
                         target="_blank"
                     />
                 }
-                fontWeight={500}
-                h={"fit"}
-                justifyContent={"space-between"}
                 rightIcon={<Icon as={BiEdit} />}
                 size={"sm"}
                 variant={"link"}
+                w={"full"}
             >
                 Edit this page
             </Button>
             <Button
-                as={
+                _hover={{
+                    bg: "transparent",
+                    color: "fg.max"
+                }}
+                color={"fg.medium"}
+                fontWeight={500}
+                h={"fit"}
+                justifyContent={"space-between"}
+                px={0}
+                render={
                     <a
                         href={markdownUrl}
                         rel="noreferrer"
                         target="_blank"
                     />
                 }
-                fontWeight={500}
-                h={"fit"}
-                justifyContent={"space-between"}
                 rightIcon={<Icon as={LuFileText} />}
                 size={"sm"}
                 variant={"link"}
+                w={"full"}
             >
                 View as Markdown
             </Button>
             <Button
+                _hover={{
+                    bg: "transparent",
+                    color: "fg.max"
+                }}
+                aria-hidden={!hasScrolled}
+                color={"fg.medium"}
                 fontWeight={500}
                 h={"fit"}
                 justifyContent={"space-between"}
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 opacity={hasScrolled ? 1 : 0}
+                pointerEvents={hasScrolled ? "auto" : "none"}
+                px={0}
                 rightIcon={<Icon as={BiChevronUp} />}
                 size={"sm"}
+                tabIndex={hasScrolled ? 0 : -1}
                 transition={"opacity 0.2s, color 0.2s"}
                 transitionTimingFunction={"ease-in-out"}
                 variant={"link"}
+                w={"full"}
             >
                 Back to top
             </Button>

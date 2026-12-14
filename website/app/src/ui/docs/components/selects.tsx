@@ -21,6 +21,7 @@ const fruits = [
 export function ItemsSelect() {
     return (
         <Select.Root
+            defaultValue="cherry"
             items={fruits}
             renderItem={(item) => (
                 <HStack gap={2}>

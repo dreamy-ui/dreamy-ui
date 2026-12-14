@@ -17,7 +17,7 @@ bunx dreamy add textarea
 Textarea is powered by [UI SDK Textarea](https://ui-sdk.dev/docs/react/components/textarea) and resizes automatically as its content grows.
 
 <Wrapper>
-	<Textarea placeholder="Enter your bio" />
+	<Textarea maxW="sm" placeholder="Enter your bio" />
 </Wrapper>
 
 ```tsx
@@ -29,7 +29,7 @@ Textarea is powered by [UI SDK Textarea](https://ui-sdk.dev/docs/react/component
 Use `minRows` and `maxRows` props to control the number of rows the textarea can expand to.
 
 <Wrapper>
-	<Textarea placeholder="Enter your bio" minRows={2} maxRows={4} />
+	<Textarea maxW="sm" placeholder="Enter your bio" minRows={2} maxRows={4} />
 </Wrapper>
 
 ```tsx
@@ -40,11 +40,13 @@ Use `minRows` and `maxRows` props to control the number of rows the textarea can
 
 Pass `resize` prop to the `Textarea` to enable resizing.
 
-<Wrapper>	
-	<Textarea placeholder="Enter your bio" resize="none" />
-	<Textarea placeholder="Enter your bio" resize="vertical" />
-	<Textarea placeholder="Enter your bio" resize="horizontal" />
-	<Textarea placeholder="Enter your bio" resize="both" />
+<Wrapper>
+	<VStack maxW="sm" w="full">
+		<Textarea placeholder="Enter your bio" resize="none" />
+		<Textarea placeholder="Enter your bio" resize="vertical" />
+		<Textarea w="xs" placeholder="Enter your bio" resize="horizontal" />
+		<Textarea w="xs" placeholder="Enter your bio" resize="both" />
+	</VStack>
 </Wrapper>
 
 ```tsx
@@ -59,7 +61,7 @@ Pass `resize` prop to the `Textarea` to enable resizing.
 Use the `size` prop to change the size of the `Textarea` (`sm`, `md`, `lg`, `xl`, or `2xl`).
 
 <Wrapper>
-	<VStack w="full">
+	<VStack maxW="sm" w="full">
 		<Textarea placeholder="Enter your bio" size="sm" />
 		<Textarea placeholder="Enter your bio" size="md" />
 		<Textarea placeholder="Enter your bio" size="lg" />
@@ -82,8 +84,8 @@ Use the `size` prop to change the size of the `Textarea` (`sm`, `md`, `lg`, `xl`
 
 Use the `variant` prop to switch between `outline`, `filled`, `flushed`, and `filledOutline` styles.
 
-<Wrapper>	
-	<VStack w="full">
+<Wrapper>
+	<VStack maxW="sm" w="full">
 		<Textarea placeholder="Enter your bio" variant="outline" />
 		<Textarea placeholder="Enter your bio" variant="filled" />
 		<Textarea placeholder="Enter your bio" variant="flushed" />
@@ -104,8 +106,8 @@ Use the `variant` prop to switch between `outline`, `filled`, `flushed`, and `fi
 
 Pass `aria-invalid` prop to the `Textarea` to show the error state.
 
-<Wrapper>	
-	<VStack w="full">
+<Wrapper>
+	<VStack maxW="sm" w="full">
 		<Textarea placeholder="Enter your bio" variant="outline" aria-invalid />
 		<Textarea placeholder="Enter your bio" variant="filled" aria-invalid />
 		<Textarea placeholder="Enter your bio" variant="flushed" aria-invalid />
@@ -127,11 +129,11 @@ Pass `aria-invalid` prop to the `Textarea` to show the error state.
 Combine `Textarea` with `Field` to create a nice looking form element.
 
 <Wrapper>
-	<Field.Root>
+	<Field.Root maxW="sm">
 		<Field.Label>Biography</Field.Label>
 		<Textarea placeholder="Enter your bio" />
 		<Field.Hint>Biography should not contain any bad words.</Field.Hint>
-	</Field.Root>	
+	</Field.Root>
 </Wrapper>
 
 ```tsx
@@ -163,7 +165,7 @@ Combine `Textarea` with `Field` to create a nice looking form element.
 If you want to disable the auto resize of the textarea, simply use `TextareaNoAutoSize` component.
 
 <Wrapper>
-	<TextareaNoAutoSize placeholder="Enter your bio" />
+	<TextareaNoAutoSize maxW="sm" placeholder="Enter your bio" />
 </Wrapper>
 
 ```tsx

@@ -5,6 +5,7 @@ export const OG_IMAGE_HEIGHT = "630";
 export const DEFAULT_SITE_ORIGIN = "https://dreamy-ui.com";
 
 export function resolveSiteOrigin(request: Request): string {
+    const url = new URL(request.url);
     const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
     const forwardedProto =
         request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
@@ -21,7 +22,14 @@ export function resolveSiteOrigin(request: Request): string {
         return DEFAULT_SITE_ORIGIN;
     }
 
-    return new URL(request.url).origin;
+    if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+        const proto =
+            request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
+            url.protocol.replace(":", "");
+        return `${proto}://${url.host}`;
+    }
+
+    return url.origin;
 }
 
 export function getOriginFromMatches(

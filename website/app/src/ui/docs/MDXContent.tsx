@@ -440,6 +440,9 @@ const ControlledTimeInput = wrapLazy(
 const LinkButton = wrapLazy(
     lazy(() => import("./components/others").then((m) => ({ default: m.LinkButton })))
 );
+const BouncySwitchDemo = wrapLazy(
+    lazy(() => import("./components/others").then((m) => ({ default: m.BouncySwitchDemo })))
+);
 
 const ControlledPagination = wrapLazy(
     lazy(() =>
@@ -736,6 +739,15 @@ const FilteredInput = wrapLazy(
 );
 const ControllerInput = wrapLazy(
     lazy(() => import("./components/inputs").then((m) => ({ default: m.ControllerInput })))
+);
+const PasswordInput = wrapLazy(
+    lazy(() => import("./components/inputs").then((m) => ({ default: m.PasswordInput })))
+);
+const NumberInput = wrapLazy(
+    lazy(() => import("./components/inputs").then((m) => ({ default: m.NumberInput })))
+);
+const NumberInputChevrons = wrapLazy(
+    lazy(() => import("./components/inputs").then((m) => ({ default: m.NumberInputChevrons })))
 );
 const PinInputPattern = wrapLazy(
     lazy(() => import("./components/inputs").then((m) => ({ default: m.PinInputPattern })))
@@ -1578,6 +1590,7 @@ const DreamComponents = {
     LightTheme,
     Group,
     LinkButton,
+    BouncySwitchDemo,
     Wrap,
     VariantMenus,
     VariantMenu,
@@ -1638,6 +1651,9 @@ const DreamComponents = {
     ControlledInput,
     FilteredInput,
     ControllerInput,
+    PasswordInput,
+    NumberInput,
+    NumberInputChevrons,
     PinInputPattern,
     PinInputValidation,
     PinInputCommit,

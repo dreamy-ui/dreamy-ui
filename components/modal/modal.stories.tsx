@@ -1,4 +1,4 @@
-import { Button, HStack, Modal, Text, VStack } from "@/ui";
+import { Button, Field, HStack, Input, Modal, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -140,7 +140,6 @@ export function ScrollBehaviorOutside() {
             <Modal.Root
                 open={open}
                 onOpenChange={(nextOpen) => setOpen(nextOpen)}
-                placement="top"
                 scrollBehavior="outside"
                 size="lg"
             >
@@ -162,6 +161,52 @@ export function ScrollBehaviorOutside() {
                 </Modal.Content>
             </Modal.Root>
         </>
+    );
+}
+
+export function DialogForm() {
+    return (
+        <Modal.Root>
+            <Modal.Trigger render={<Button variant="primary" />}>New Article</Modal.Trigger>
+            <Modal.Overlay />
+            <Modal.Content initialFocus="#story-article-title">
+                <Modal.Header>New article</Modal.Header>
+                <Modal.CloseButton />
+                <Modal.Body>
+                    <form
+                        id="story-article-form"
+                        method="dialog"
+                    >
+                        <Field.Root required>
+                            <Field.Label>Title</Field.Label>
+                            <Input
+                                defaultValue="Shipping updates for spring"
+                                id="story-article-title"
+                                required
+                            />
+                        </Field.Root>
+                    </form>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        form="story-article-form"
+                        type="submit"
+                        value="draft"
+                        variant="outline"
+                    >
+                        Save Draft
+                    </Button>
+                    <Button
+                        form="story-article-form"
+                        type="submit"
+                        value="published"
+                        variant="primary"
+                    >
+                        Publish
+                    </Button>
+                </Modal.Footer>
+            </Modal.Content>
+        </Modal.Root>
     );
 }
 

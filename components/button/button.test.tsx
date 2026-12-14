@@ -332,7 +332,9 @@ describe("Button", () => {
 
         render(
             <Button onClick={onClick}>
-                {(state) => (state.pending ? "Saving..." : state.error ? "Try Again" : "Save Changes")}
+                {(state) =>
+                    state.pending ? "Saving..." : state.error ? "Try Again" : "Save Changes"
+                }
             </Button>
         );
 
@@ -365,6 +367,43 @@ describe("Button", () => {
 
         const link = screen.getByRole("link", { name: "Read docs" });
         expect(link).toHaveAttribute("href", "#docs");
+    });
+
+    it("renders danger and dangerSubtle variants and respects disabled and status states", async () => {
+        const user = userEvent.setup();
+        const onDangerClick = vi.fn();
+        const onSubtleClick = vi.fn();
+
+        render(
+            <>
+                <Button
+                    onClick={onDangerClick}
+                    variant="danger"
+                >
+                    Delete
+                </Button>
+                <Button
+                    onClick={onSubtleClick}
+                    variant="dangerSubtle"
+                >
+                    Remove
+                </Button>
+                <Button
+                    isSuccess
+                    successText="Deleted"
+                    variant="danger"
+                >
+                    Delete
+                </Button>
+            </>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Remove" }));
+
+        expect(onDangerClick).toHaveBeenCalledTimes(1);
+        expect(onSubtleClick).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("button", { name: "Deleted" })).toHaveAttribute("data-success");
     });
 
     it("animates cleanly between idle, loading, success, error, and back with motion enabled", async () => {

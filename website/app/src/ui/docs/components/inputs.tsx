@@ -2,14 +2,23 @@ import {
     Button,
     Field,
     HStack,
+    IconButton,
     Input,
     PinInput,
     Text,
     VStack,
     createInputController
 } from "@/ui";
-import { useState } from "react";
-import { LuX } from "react-icons/lu";
+import { type KeyboardEvent, useState } from "react";
+import {
+    LuChevronDown,
+    LuChevronUp,
+    LuEye,
+    LuEyeOff,
+    LuMinus,
+    LuPlus,
+    LuX
+} from "react-icons/lu";
 import { DemoLog, useDemoLog } from "./demo-log";
 
 export function ClearableInput() {
@@ -44,6 +53,241 @@ export function ClearableInput() {
                 onClear={clear}
             />
         </VStack>
+    );
+}
+
+export function PasswordInput() {
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <Field.Root
+            maxW="sm"
+            name="password"
+        >
+            <Field.Label>Password</Field.Label>
+            <Input.Group w="full">
+                <Input
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    type={visible ? "text" : "password"}
+                />
+                <Input.EndAddon>
+                    <IconButton
+                        aria-label={visible ? "Hide password" : "Show password"}
+                        aria-pressed={visible}
+                        icon={
+                            visible ? (
+                                <LuEyeOff aria-hidden="true" />
+                            ) : (
+                                <LuEye aria-hidden="true" />
+                            )
+                        }
+                        onClick={() => setVisible((prev) => !prev)}
+                        size="xs"
+                        type="button"
+                        variant="ghost"
+                    />
+                </Input.EndAddon>
+            </Input.Group>
+            <Field.Hint>Use at least 8 characters.</Field.Hint>
+        </Field.Root>
+    );
+}
+
+function useNumberInputState({
+    defaultValue = 1,
+    min = 0,
+    max = 10,
+    step = 1
+}: {
+    defaultValue?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+}) {
+    const [value, setValue] = useState(defaultValue);
+    const [text, setText] = useState(String(defaultValue));
+
+    function clamp(next: number) {
+        return Math.min(max, Math.max(min, next));
+    }
+
+    function stepBy(delta: number) {
+        const next = clamp(value + delta);
+        setValue(next);
+        setText(String(next));
+    }
+
+    function commit(raw: string) {
+        const parsed = Number(raw);
+        if (raw.trim() === "" || Number.isNaN(parsed)) {
+            setText(String(value));
+            return;
+        }
+        const next = clamp(parsed);
+        setValue(next);
+        setText(String(next));
+    }
+
+    function handleValueChange(nextText: string) {
+        setText(nextText);
+        const parsed = Number(nextText);
+        if (nextText.trim() !== "" && !Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+            setValue(parsed);
+        }
+    }
+
+    function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+        if (event.key === "ArrowUp") {
+            event.preventDefault();
+            stepBy(step);
+        } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            stepBy(-step);
+        } else if (event.key === "Enter") {
+            commit(text);
+        }
+    }
+
+    return {
+        value,
+        text,
+        min,
+        max,
+        step,
+        stepBy,
+        commit,
+        handleValueChange,
+        handleKeyDown
+    };
+}
+
+export function NumberInput() {
+    const { value, text, min, max, step, stepBy, commit, handleValueChange, handleKeyDown } =
+        useNumberInputState({ defaultValue: 1, min: 0, max: 10, step: 1 });
+
+    return (
+        <Field.Root maxW="48">
+            <Field.Label>Quantity</Field.Label>
+            <Input.Group w="full">
+                <Input.Prefix
+                    overflow="hidden"
+                    p={0}
+                    px={0}
+                >
+                    <IconButton
+                        aria-label="Decrease quantity"
+                        borderRadius="none"
+                        disabled={value <= min}
+                        h="full"
+                        icon={<LuMinus aria-hidden="true" />}
+                        onClick={() => stepBy(-step)}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                        w={8}
+                    />
+                </Input.Prefix>
+                <Input
+                    inputMode="numeric"
+                    onBlur={() => commit(text)}
+                    onKeyDown={handleKeyDown}
+                    onValueChange={handleValueChange}
+                    textAlign="center"
+                    value={text}
+                />
+                <Input.Suffix
+                    overflow="hidden"
+                    p={0}
+                    px={0}
+                >
+                    <IconButton
+                        aria-label="Increase quantity"
+                        borderRadius="none"
+                        disabled={value >= max}
+                        h="full"
+                        icon={<LuPlus aria-hidden="true" />}
+                        onClick={() => stepBy(step)}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                        w={8}
+                    />
+                </Input.Suffix>
+            </Input.Group>
+            <Field.Hint>Choose a quantity between 0 and 10.</Field.Hint>
+        </Field.Root>
+    );
+}
+
+export function NumberInputChevrons() {
+    const { value, text, min, max, step, stepBy, commit, handleValueChange, handleKeyDown } =
+        useNumberInputState({ defaultValue: 25, min: 0, max: 100, step: 5 });
+
+    return (
+        <Field.Root maxW="48">
+            <Field.Label>Amount</Field.Label>
+            <Input.Group w="full">
+                <Input
+                    inputMode="numeric"
+                    onBlur={() => commit(text)}
+                    onKeyDown={handleKeyDown}
+                    onValueChange={handleValueChange}
+                    value={text}
+                />
+                <Input.Suffix
+                    alignItems="stretch"
+                    flexDirection="column"
+                    overflow="hidden"
+                    p={0}
+                    px={0}
+                >
+                    <Button
+                        aria-label="Increase amount"
+                        borderBottom="1px solid"
+                        borderColor="border"
+                        borderRadius="none"
+                        disabled={value >= max}
+                        flex={1}
+                        h="auto"
+                        minH={0}
+                        minW={0}
+                        onClick={() => stepBy(step)}
+                        px={2}
+                        py={0}
+                        size="xs"
+                        type="button"
+                        variant="ghost"
+                    >
+                        <LuChevronUp
+                            aria-hidden="true"
+                            size={12}
+                        />
+                    </Button>
+                    <Button
+                        aria-label="Decrease amount"
+                        borderRadius="none"
+                        disabled={value <= min}
+                        flex={1}
+                        h="auto"
+                        minH={0}
+                        minW={0}
+                        onClick={() => stepBy(-step)}
+                        px={2}
+                        py={0}
+                        size="xs"
+                        type="button"
+                        variant="ghost"
+                    >
+                        <LuChevronDown
+                            aria-hidden="true"
+                            size={12}
+                        />
+                    </Button>
+                </Input.Suffix>
+            </Input.Group>
+            <Field.Hint>Steps by 5 between 0 and 100.</Field.Hint>
+        </Field.Root>
     );
 }
 

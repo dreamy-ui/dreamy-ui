@@ -16,7 +16,7 @@ bunx dreamy add popover
 
 Popover behavior (focus, dismiss, positioning, top-layer rendering) is provided by [UI SDK Popover](https://ui-sdk.dev/docs/components/popover). Dreamy owns styling, compound parts, and CSS enter/exit transitions on the content surface. Use `open`, `defaultOpen`, and `onOpenChange` for controlled state — `onOpenChange` receives `(open, details)` where `details.reason` explains the change and `details.cancel()` can veto it.
 
-Floating content renders through the UI SDK popup, which positions itself against the trigger (or `Popover.Anchor`) and shows in the browser top layer. Set `hasArrow` on `Popover.Root` to render the pointer (with optional `arrowSize` / `arrowShadowColor`).
+Floating content renders through the UI SDK popup, which positions itself against the trigger (or `Popover.Anchor`) and shows in the browser top layer. Set `hasArrow` on `Popover.Root` to render the pointer (with optional `arrowSize` / `arrowShadowColor`); when `hasArrow` is enabled, `Popover.Content` automatically scales its default `sideOffset` (e.g. `12px` for the default `12px` rotated arrow) so the arrow tip clears the trigger cleanly unless you pass an explicit `sideOffset` or `positioning.gutter`.
 
 When Popover opens, focus moves into the panel. When it closes, focus returns to the trigger. Use `reduceMotion` on `Popover.Root` (or rely on `DreamyProvider`) to skip transitions, and pass `keepMounted` on `Popover.Content` if you need the content to stay mounted in the DOM when closed.
 
@@ -319,11 +319,40 @@ You can customize the reduce motion behavior of the popover using the `reduceMot
 
 ### Forms
 
-An ordinary form or a `method="dialog"` form can live inside `Popover.Content`. Pass `container` if the popover is rendered inside another form to avoid nested HTML `<form>` elements.
+An ordinary form or a `method="dialog"` form can live inside `Popover.Content`. Use `initialFocus` to focus the first input directly when `Popover.CloseButton` is present, and pass `container` if the popover is rendered inside another form to avoid nested HTML `<form>` elements.
 
 <Wrapper>
 	<PopoverFormDemo />
 </Wrapper>
+
+```tsx
+<Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Trigger render={<Button variant="primary" />}>Edit Profile</Popover.Trigger>
+    <Popover.Content initialFocus="#popover-profile-name">
+        <Popover.CloseButton />
+        <Popover.Header>Edit profile</Popover.Header>
+        <Popover.Body>
+            <Popover.Description>Your name shows on your posts.</Popover.Description>
+            <form
+                id="popover-profile-form"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    setOpen(false);
+                }}
+            >
+                <Field.Root required>
+                    <Field.Label>Name</Field.Label>
+                    <Input id="popover-profile-name" name="name" defaultValue="Hollis Grant" required />
+                </Field.Root>
+            </form>
+        </Popover.Body>
+        <Popover.Footer>
+            <Popover.Close render={<Button variant="ghost" />}>Cancel</Popover.Close>
+            <Button form="popover-profile-form" type="submit" variant="primary">Save</Button>
+        </Popover.Footer>
+    </Popover.Content>
+</Popover.Root>
+```
 
 ### Keep It Open While Editing (`dismissible`)
 

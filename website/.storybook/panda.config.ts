@@ -46,6 +46,9 @@ export default defineConfig({
             "*": {
                 scrollPaddingTop: 24
             },
+            "[data-slot$='-viewport']": {
+                scrollPaddingTop: 0
+            },
             html: {
                 scrollBehavior: "smooth"
             },

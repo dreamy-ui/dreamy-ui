@@ -1,7 +1,6 @@
 import { createColorTokens } from "@/theme/semantic-tokens/colors";
 import createRadiiTokens from "@/theme/semantic-tokens/radii";
 import { defineSemanticTokens } from "@pandacss/dev";
-import { fontSizes } from "./font-sizes";
 import { shadows } from "./shadows";
 
 export function createSemanticTokens() {
@@ -9,7 +8,6 @@ export function createSemanticTokens() {
     const colors = createColorTokens();
 
     return defineSemanticTokens({
-        fontSizes,
         colors,
         shadows,
         radii

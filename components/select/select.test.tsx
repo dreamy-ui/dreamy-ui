@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import * as Field from "../field";
 import { render } from "../test/render";
 import * as Select from "./index";
+import { select as selectRecipe } from "./select";
 
 const fruits = [
     { value: "strawberry", label: "Strawberry" },
@@ -498,5 +499,82 @@ describe("Select", () => {
         await waitFor(() => {
             expect(onHighlight).toHaveBeenCalled();
         });
+    });
+
+    it("defines selectedItemVariant solid/subtle and inherits selected item icon color", () => {
+        expect(selectRecipe.defaultVariants).toMatchObject({
+            selectedItemBackgroundScheme: "primary",
+            selectedItemVariant: "solid"
+        });
+
+        expect(selectRecipe.variants?.selectedItemVariant).toEqual({
+            solid: {
+                content: {
+                    "--selected-item-background": "var(--selected-item-scheme)",
+                    "--selected-item-color": "var(--selected-item-scheme-fg)"
+                }
+            },
+            subtle: {
+                content: {
+                    "--selected-item-background": "var(--selected-item-scheme-subtle)",
+                    "--selected-item-color": "var(--selected-item-scheme-subtle-fg)"
+                }
+            }
+        });
+
+        const schemes = ["primary", "secondary", "success", "warning", "error", "info", "none"] as const;
+        for (const scheme of schemes) {
+            const contentVars = selectRecipe.variants?.selectedItemBackgroundScheme?.[scheme]?.content;
+            expect(contentVars).toHaveProperty("--selected-item-scheme");
+            expect(contentVars).toHaveProperty("--selected-item-scheme-fg");
+            expect(contentVars).toHaveProperty("--selected-item-scheme-subtle");
+            expect(contentVars).toHaveProperty("--selected-item-scheme-subtle-fg");
+        }
+
+        const itemStyles = selectRecipe.base?.item as Record<string, unknown>;
+        expect(itemStyles["& [data-slot='select-item-icon']"]).toMatchObject({
+            color: "fg.medium"
+        });
+        expect(
+            itemStyles[
+                "&:is([data-selected-strategy='both'][data-selected], [data-selected-strategy='background'][data-selected])"
+            ]
+        ).toMatchObject({
+            bg: "var(--selected-item-background)",
+            color: "var(--selected-item-color)",
+            "& [data-slot='select-item-icon']": {
+                color: "inherit"
+            }
+        });
+    });
+
+    it("supports selectedItemVariant across schemes and selectedStrategy without DOM prop leaks", async () => {
+        const user = userEvent.setup();
+
+        const { container } = render(
+            <Select.Root
+                defaultValue="banana"
+                items={fruits}
+                reduceMotion
+                selectedItemBackgroundScheme="secondary"
+                selectedItemVariant="subtle"
+                selectedStrategy="both"
+            >
+                <Select.Trigger
+                    aria-label="Fruit"
+                    placeholder="Select a fruit"
+                />
+                <Select.Content />
+            </Select.Root>
+        );
+
+        const root = container.querySelector("[data-slot='root']");
+        expect(root).toHaveAttribute("data-selected-strategy", "both");
+        expect(root).not.toHaveAttribute("selectedItemVariant");
+
+        await user.click(screen.getByRole("combobox", { name: "Fruit" }));
+        const selectedOption = await screen.findByRole("option", { name: "Banana" });
+        expect(selectedOption).toHaveAttribute("data-selected");
+        expect(selectedOption).toHaveAttribute("data-selected-strategy", "both");
     });
 });

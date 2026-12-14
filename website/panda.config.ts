@@ -80,6 +80,9 @@ css: ['styled-system/css'],
             "*": {
                 scrollPaddingTop: 24
             },
+            "[data-slot$='-viewport']": {
+                scrollPaddingTop: 0
+            },
             html: {
                 scrollBehavior: "smooth"
             },
@@ -142,8 +145,11 @@ css: ['styled-system/css'],
                         animationDelay: ["0s", "0.5s", "1s", "1.5s", "2s"],
                         minW: [20],
                         maxW: ["300px"],
-                        bg: ["secondary", "blue.400", "purple.400", "green.400"],
-                        color: ["white", "secondary", "black/87"],
+                        bg: ["secondary", "bg.subtle"],
+                        border: ["1px solid"],
+                        borderColor: ["border", "primary/30", "secondary/30"],
+                        color: ["white", "secondary", "fg", "fg.medium"],
+                        fontSize: ["sm"],
                         fontWeight: [500],
                         p: [3, 2, 10],
                         justifyContent: ["between", "center"],
@@ -154,7 +160,8 @@ css: ['styled-system/css'],
                         center: [true],
                         full: [true],
                         wrapped: [true],
-                        rounded: ["md", "inherit"],
+                        rounded: ["md", "inherit", "l2"],
+                        boxSize: ["100px", "150px"],
                         w: ["250px", "100px", "1/3", "auto", "xs", "sm", "full"],
                         h: ["100px", "150px", "200px", "300px", 4, 6, 8],
                         resize: ["none", "vertical", "horizontal", "both"],
@@ -174,7 +181,7 @@ css: ['styled-system/css'],
                         marginEnd: ["-0.75rem"],
                         marginStart: ["-0.75rem"],
                         visibility: ["visible", "hidden"],
-                        gap: [6, 4, 10]
+                        gap: [2, 3, 4, 6, 10]
                     }
                 }
             ]

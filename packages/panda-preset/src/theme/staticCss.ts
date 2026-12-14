@@ -36,7 +36,12 @@ export const staticCss: ReturnType<typeof defineConfig>["staticCss"] = {
 			text: [
 				{
 					properties: {
-						variant: ["heading"]
+						variant: ["heading", "link"]
+					}
+				},
+				{
+					properties: {
+						size: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]
 					}
 				}
 			]

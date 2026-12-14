@@ -31,21 +31,67 @@ You can change the variant of the Badge by using the `variant` prop. `pill` is t
 <Wrapper>
 	<HStack wrapped>
 		<Badge variant="pill">Pill</Badge>
+		<Badge variant="pillOutline">Pill Outline</Badge>
 		<Badge variant="outline">Outline</Badge>
 		<Badge variant="subtle">Subtle</Badge>
 		<Badge variant="plain">Plain</Badge>
-		<Badge variant="dot">Dot</Badge>
 	</HStack>
 </Wrapper>
 
 ```tsx
 <HStack wrapped>
 	<Badge variant="pill">Pill</Badge>
+	<Badge variant="pillOutline">Pill Outline</Badge>
 	<Badge variant="outline">Outline</Badge>
 	<Badge variant="subtle">Subtle</Badge>
 	<Badge variant="plain">Plain</Badge>
-	<Badge variant="dot">Dot</Badge>
 </HStack>
+```
+
+### With Dot
+
+Pass the `dot` boolean prop to prepend an indicator dot to any badge variant. By default, the dot matches the badge's `scheme`.
+
+<Wrapper>
+	<Wrap>
+		<Badge dot variant="pill">Pill</Badge>
+		<Badge dot variant="pillOutline">Pill Outline</Badge>
+		<Badge dot variant="outline">Outline</Badge>
+		<Badge dot variant="subtle">Subtle</Badge>
+		<Badge dot variant="plain">Plain</Badge>
+	</Wrap>
+</Wrapper>
+
+```tsx
+<Wrap>
+	<Badge dot variant="pill">Pill</Badge>
+	<Badge dot variant="pillOutline">Pill Outline</Badge>
+	<Badge dot variant="outline">Outline</Badge>
+	<Badge dot variant="subtle">Subtle</Badge>
+	<Badge dot variant="plain">Plain</Badge>
+</Wrap>
+```
+
+Use `dotScheme` to color the indicator dot independently from the badge `scheme` — for example, a neutral `scheme="none"` bordered pill with a colored status dot.
+
+<Wrapper>
+	<Wrap>
+		<Badge dot scheme="none" variant="pillOutline" dotScheme="primary">Active</Badge>
+		<Badge dot scheme="none" variant="pillOutline" dotScheme="success">Online</Badge>
+		<Badge dot scheme="none" variant="pillOutline" dotScheme="warning">Degraded</Badge>
+		<Badge dot scheme="none" variant="pillOutline" dotScheme="error">Offline</Badge>
+		<Badge dot scheme="none" variant="pillOutline" dotScheme="info">Syncing</Badge>
+	</Wrap>
+</Wrapper>
+
+```tsx
+<Wrap>
+	<Badge dot scheme="none" variant="pillOutline" dotScheme="primary">Active</Badge>
+	<Badge dot scheme="none" variant="pillOutline" dotScheme="success">Online</Badge>
+	<Badge dot scheme="none" variant="pillOutline" dotScheme="warning">Degraded</Badge>
+	<Badge dot scheme="none" variant="pillOutline" dotScheme="error">Offline</Badge>
+	<Badge dot scheme="none" variant="pillOutline" dotScheme="info">Syncing</Badge>
+</Wrap>
 ```
 
 ### (Color) Schemes
@@ -82,27 +128,13 @@ You can combine the `variant` and `scheme` props to create a badge with differen
 
 <Wrapper>
 	<Wrap>
-		<Badge variant="outline" scheme="primary">
-			<>Primary</>
-		</Badge>
-		<Badge variant="outline" scheme="secondary">
-			<>Secondary</>
-		</Badge>
-		<Badge variant="outline" scheme="success">
-			<>Success</>
-		</Badge>
-		<Badge variant="outline" scheme="warning">
-			<>Warning</>
-		</Badge>
-		<Badge variant="outline" scheme="error">
-			<>Error</>
-		</Badge>
-		<Badge variant="outline" scheme="info">
-			<>Info</>
-		</Badge>
-		<Badge variant="outline" scheme="none">
-			<>None</>
-		</Badge>
+		<Badge variant="outline" scheme="primary">Primary</Badge>
+		<Badge variant="outline" scheme="secondary">Secondary</Badge>
+		<Badge variant="outline" scheme="success">Success</Badge>
+		<Badge variant="outline" scheme="warning">Warning</Badge>
+		<Badge variant="outline" scheme="error">Error</Badge>
+		<Badge variant="outline" scheme="info">Info</Badge>
+		<Badge variant="outline" scheme="none">None</Badge>
 	</Wrap>
 </Wrapper>
 

@@ -440,6 +440,25 @@ describe("Switch", () => {
         expect(screen.getByTestId("thumb-state")).toHaveTextContent("ON");
     });
 
+    it("renders a spinner inside the thumb when aria-busy is set without a custom icon", () => {
+        const { container } = render(
+            <Switch
+                aria-busy
+                data-testid="switch-root"
+            >
+                Automatic backups
+            </Switch>
+        );
+
+        const control = getSwitch("Automatic backups");
+        const thumbContent = container.querySelector('[data-part="thumb"] [data-part="thumb-content"]');
+        const spinnerWrapper = thumbContent?.querySelector('[data-part="wrapper"]');
+
+        expect(control).toHaveAttribute("aria-busy", "true");
+        expect(thumbContent).toHaveAttribute("data-spinner", "");
+        expect(spinnerWrapper).toBeInTheDocument();
+    });
+
     it("supports canceling changes via details.cancel() and committing imperatively", async () => {
         const user = userEvent.setup();
         const controller = createSwitchController();

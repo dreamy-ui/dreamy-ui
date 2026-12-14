@@ -1,4 +1,4 @@
-import { Button, HStack, Popover, Text, VStack } from "@/ui";
+import { Button, Field, HStack, Input, Popover, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useCallback, useRef, useState } from "react";
 
@@ -201,7 +201,7 @@ export function HoverPopover() {
             openOnHover
         >
             <Popover.Trigger render={<Button variant="outline" />}>@kofi</Popover.Trigger>
-            <Popover.Content sideOffset={8}>
+            <Popover.Content>
                 <Popover.Title>Kofi Mensah</Popover.Title>
                 <Popover.Description>Engineering manager, platform team.</Popover.Description>
             </Popover.Content>
@@ -264,6 +264,53 @@ export function SheetPresentation() {
                 </Popover.Description>
                 <Popover.Footer>
                     <Popover.Close render={<Button variant="primary" />}>Save</Popover.Close>
+                </Popover.Footer>
+            </Popover.Content>
+        </Popover.Root>
+    );
+}
+
+export function FormPopover() {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <Popover.Root
+            hasArrow
+            open={open}
+            onOpenChange={setOpen}
+        >
+            <Popover.Trigger render={<Button variant="primary" />}>Edit Profile</Popover.Trigger>
+            <Popover.Content initialFocus="#story-popover-name">
+                <Popover.CloseButton />
+                <Popover.Header>Edit profile</Popover.Header>
+                <Popover.Body>
+                    <form
+                        id="story-popover-form"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            setOpen(false);
+                        }}
+                    >
+                        <Field.Root required>
+                            <Field.Label>Name</Field.Label>
+                            <Input
+                                defaultValue="Hollis Grant"
+                                id="story-popover-name"
+                                name="name"
+                                required
+                            />
+                        </Field.Root>
+                    </form>
+                </Popover.Body>
+                <Popover.Footer>
+                    <Popover.Close render={<Button variant="ghost" />}>Cancel</Popover.Close>
+                    <Button
+                        form="story-popover-form"
+                        type="submit"
+                        variant="primary"
+                    >
+                        Save
+                    </Button>
                 </Popover.Footer>
             </Popover.Content>
         </Popover.Root>

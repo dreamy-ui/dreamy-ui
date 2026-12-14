@@ -10,21 +10,29 @@ export function Base() {
     return (
         <DatePicker.Root>
             <DatePicker.Input />
+            <DatePicker.Hint />
             <DatePicker.Content>
                 <DatePicker.Header>
                     <DatePicker.Previous aria-label="Previous month" />
                     <DatePicker.Heading />
                     <DatePicker.Next aria-label="Next month" />
                 </DatePicker.Header>
-                <DatePicker.Control>
-                    <DatePicker.DateInput />
-                    <DatePicker.TodayButton>Today</DatePicker.TodayButton>
-                </DatePicker.Control>
                 <DatePicker.Calendar />
-                <DatePicker.Footer>
-                    <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
-                    <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
-                </DatePicker.Footer>
+            </DatePicker.Content>
+        </DatePicker.Root>
+    );
+}
+
+export function Clearable() {
+    return (
+        <DatePicker.Root
+            clearable
+            defaultValue={new Date(2026, 9, 16)}
+        >
+            <DatePicker.Input />
+            <DatePicker.Content>
+                <DatePicker.Header />
+                <DatePicker.Calendar />
             </DatePicker.Content>
         </DatePicker.Root>
     );
@@ -59,7 +67,7 @@ export function Controlled() {
                 onValueChange={setDate}
                 value={date}
             >
-                <DatePicker.Input />
+                <DatePicker.Input clearable />
                 <DatePicker.Content>
                     <DatePicker.Header />
                     <DatePicker.Calendar />
@@ -99,6 +107,7 @@ export function UnavailableDates() {
             unavailable={[{ weekday: [0, 6] }]}
         >
             <DatePicker.Input />
+            <DatePicker.Hint />
             <DatePicker.Content>
                 <DatePicker.Header>
                     <DatePicker.Previous aria-label="Previous month" />
@@ -146,8 +155,8 @@ export function PresetsAndClear() {
                 <DatePicker.Calendar />
                 <HStack
                     gap={2}
-                    px={4}
                     pb={4}
+                    px={4}
                 >
                     <DatePicker.Preset value={new Date(2026, 9, 16)}>Today</DatePicker.Preset>
                     <DatePicker.Preset value={new Date(2026, 9, 17)}>Tomorrow</DatePicker.Preset>
@@ -188,7 +197,7 @@ export function CustomDays() {
 }
 
 export function WithController() {
-    const [controller] = useState(() => DatePicker.createCalendarController());
+    const [controller] = useState(() => DatePicker.createDatePickerController());
 
     return (
         <VStack
@@ -206,11 +215,17 @@ export function WithController() {
                 >
                     Jump to Dec 25
                 </Button>
+                <Button
+                    onClick={() => controller.open()}
+                    size="sm"
+                    variant="outline"
+                >
+                    Open
+                </Button>
             </HStack>
             <DatePicker.Root
                 controller={controller}
                 defaultMonth="2026-10"
-                open
             >
                 <DatePicker.Input />
                 <DatePicker.Content>
@@ -227,13 +242,13 @@ export function WithField() {
         <Field.Root required>
             <Field.Label>Due date</Field.Label>
             <DatePicker.Root name="dueDate">
-                <DatePicker.Input />
+                <DatePicker.Input clearable />
                 <DatePicker.Content>
                     <DatePicker.Header />
                     <DatePicker.Calendar />
                 </DatePicker.Content>
             </DatePicker.Root>
-            <Field.Hint>Choose a target completion date</Field.Hint>
+            <Field.Hint>Type a date or choose one from the calendar</Field.Hint>
         </Field.Root>
     );
 }
@@ -244,7 +259,7 @@ export function Sizes() {
             alignItems="flex-start"
             gap={4}
         >
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
                 <DatePicker.Root
                     key={size}
                     size={size}
@@ -256,6 +271,56 @@ export function Sizes() {
                     </DatePicker.Content>
                 </DatePicker.Root>
             ))}
+        </VStack>
+    );
+}
+
+export function Variants() {
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={4}
+        >
+            {(["outline", "solid", "filledOutline"] as const).map((variant) => (
+                <DatePicker.Root
+                    key={variant}
+                    variant={variant}
+                >
+                    <DatePicker.Input placeholder={`Variant ${variant}`} />
+                    <DatePicker.Content>
+                        <DatePicker.Header />
+                        <DatePicker.Calendar />
+                    </DatePicker.Content>
+                </DatePicker.Root>
+            ))}
+        </VStack>
+    );
+}
+
+export function States() {
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={4}
+        >
+            <DatePicker.Root
+                defaultValue={new Date(2026, 9, 16)}
+                disabled
+            >
+                <DatePicker.Input />
+                <DatePicker.Content />
+            </DatePicker.Root>
+            <DatePicker.Root
+                defaultValue={new Date(2026, 9, 16)}
+                readOnly
+            >
+                <DatePicker.Input />
+                <DatePicker.Content />
+            </DatePicker.Root>
+            <DatePicker.Root invalid>
+                <DatePicker.Input />
+                <DatePicker.Content />
+            </DatePicker.Root>
         </VStack>
     );
 }

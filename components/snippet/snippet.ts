@@ -42,6 +42,7 @@ export const snippet = defineSlotRecipe({
             alignItems: "center",
             gap: 2,
             minWidth: 0,
+            flex: 1,
             flexWrap: "wrap"
         },
         copy: {

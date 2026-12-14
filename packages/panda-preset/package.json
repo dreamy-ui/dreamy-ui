@@ -24,6 +24,7 @@
 		"build:dev": "tsdown",
 		"build:production": "tsdown",
 		"dev": "tsdown --watch",
+		"test": "bun test",
 		"typecheck": "tsc --noEmit"
 	},
 	"files": [

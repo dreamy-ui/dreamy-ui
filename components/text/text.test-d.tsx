@@ -41,6 +41,10 @@ assertType<TextProps>({
     h: "auto"
 });
 
+assertType<TextProps>({ size: "5xl" });
+assertType<TextProps>({ size: "6xl" });
+assertType<TextProps>({ size: "7xl" });
+
 assertType<TextProps>({
     // @ts-expect-error invalid size
     size: "huge"

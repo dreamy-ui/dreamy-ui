@@ -33,10 +33,13 @@ export function VariantTabs() {
                 col
                 gap={2}
             >
-                {(["filled", "underline", "filled-simple"] as const).map((variant) => (
+                {(["filled", "underline", "filled-simple", "folder"] as const).map((variant) => (
                     <React.Fragment key={variant}>
                         <Text bold>{capitalize(variant)} Variant</Text>
-                        <Tabs.Root variant={variant}>
+                        <Tabs.Root
+                            defaultValue="0"
+                            variant={variant}
+                        >
                             <Tabs.List>
                                 <Tabs.Tab>
                                     <HStack gap={1.5}>
@@ -123,7 +126,10 @@ export function SizeTabs() {
                 {(["sm", "md", "lg"] as const).map((size) => (
                     <React.Fragment key={size}>
                         <Text bold>{size.toUpperCase()} Size</Text>
-                        <Tabs.Root size={size}>
+                        <Tabs.Root
+                            defaultValue="0"
+                            size={size}
+                        >
                             <Tabs.List>
                                 <Tabs.Tab>
                                     <HStack gap={1.5}>
@@ -425,7 +431,8 @@ export function CustomRenderTabs() {
                                 <span>{folder.label}</span>
                                 {folder.count > 0 ? (
                                     <Badge
-                                        variant={state.selected ? "pill" : "subtle"}
+                                        scheme={state.selected ? "primary" : "none"}
+                                        variant="pill"
                                     >
                                         {folder.count}
                                     </Badge>

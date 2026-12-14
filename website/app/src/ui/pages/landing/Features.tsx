@@ -7,6 +7,11 @@ import { LuPaintbrushVertical } from "react-icons/lu";
 import { useLoaderData } from "react-router";
 import type { Route } from "rr/app/routes/+types/_index";
 
+const PANDA_YELLOW = "#F6E458";
+const PANDA_YELLOW_TEXT = { _light: "#A16207", _dark: PANDA_YELLOW } as const;
+const PANDA_YELLOW_BG = { _light: "rgba(234, 179, 8, 0.14)", _dark: "rgba(246, 228, 88, 0.14)" } as const;
+const PANDA_YELLOW_HOVER_BG = { _light: "rgba(234, 179, 8, 0.24)", _dark: "rgba(246, 228, 88, 0.22)" } as const;
+
 const highlights = [
     {
         text: "Slot & config recipes.",
@@ -55,7 +60,7 @@ export default function Features() {
                     gap={2}
                 >
                     <Text
-                        color={"primary"}
+                        color={PANDA_YELLOW_TEXT}
                         fontFamily={"mono"}
                         fontWeight={"semibold"}
                         letterSpacing={"widest"}
@@ -72,10 +77,10 @@ export default function Features() {
                         Powered by{" "}
                         <Link
                             _hover={{
-                                bg: "primary/16"
+                                bg: PANDA_YELLOW_HOVER_BG
                             }}
-                            bg={"primary/10"}
-                            color={"primary"}
+                            bg={PANDA_YELLOW_BG}
+                            color={PANDA_YELLOW_TEXT}
                             href="https://panda-css.com"
                             px={2.5}
                             py={0.5}
@@ -114,7 +119,7 @@ export default function Features() {
                         >
                             <Flex
                                 align={"center"}
-                                bg={"primary/10"}
+                                bg={PANDA_YELLOW_BG}
                                 boxSize={"9"}
                                 center
                                 rounded={"lg"}
@@ -123,7 +128,7 @@ export default function Features() {
                                 <Icon
                                     as={item.icon}
                                     boxSize={"4"}
-                                    color={"primary"}
+                                    color={PANDA_YELLOW_TEXT}
                                 />
                             </Flex>
                             <Text
@@ -184,8 +189,11 @@ export default function Features() {
 
                     <HStack gap={1.5}>
                         <Button
-                            bg={activeFile === "panda" ? "primary/10" : "transparent"}
-                            color={activeFile === "panda" ? "primary" : "fg.medium"}
+                            _hover={{
+                                bg: activeFile === "panda" ? PANDA_YELLOW_BG : "alpha.50"
+                            }}
+                            bg={activeFile === "panda" ? PANDA_YELLOW_BG : "transparent"}
+                            color={activeFile === "panda" ? PANDA_YELLOW_TEXT : "fg.medium"}
                             fontFamily={"mono"}
                             onClick={() => setActiveFile("panda")}
                             px={2.5}
@@ -194,11 +202,14 @@ export default function Features() {
                             size={"xs"}
                             variant={"ghost"}
                         >
-                            Card.tsx
+                            DeployCard.tsx
                         </Button>
                         <Button
-                            bg={activeFile === "theme" ? "primary/10" : "transparent"}
-                            color={activeFile === "theme" ? "primary" : "fg.medium"}
+                            _hover={{
+                                bg: activeFile === "theme" ? PANDA_YELLOW_BG : "alpha.50"
+                            }}
+                            bg={activeFile === "theme" ? PANDA_YELLOW_BG : "transparent"}
+                            color={activeFile === "theme" ? PANDA_YELLOW_TEXT : "fg.medium"}
                             fontFamily={"mono"}
                             onClick={() => setActiveFile("theme")}
                             px={2.5}
@@ -214,6 +225,7 @@ export default function Features() {
 
                 <Box
                     fontSize={"sm"}
+                    h={{ base: "380px", md: "440px" }}
                     overflow={"auto"}
                     p={5}
                 >

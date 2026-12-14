@@ -113,6 +113,13 @@ export interface SelectProps<
     positioning?: PositioningProps;
     multiple?: T;
     selectedStrategy?: "checkmark" | "background" | "both";
+    /**
+     * Visual style of selected items when `selectedStrategy` is `"both"` or `"background"`.
+     * @default "solid"
+     */
+    selectedItemVariant?: SelectVariantProps extends { selectedItemVariant?: infer V }
+        ? V
+        : "solid" | "subtle";
     clearable?: boolean;
     reduceMotion?: boolean;
     invalid?: boolean;
@@ -137,6 +144,7 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
         positioning,
         multiple = false as T,
         selectedStrategy = "both",
+        selectedItemVariant: _selectedItemVariant,
         clearable = false,
         reduceMotion: reduceMotionProp,
         open,

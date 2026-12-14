@@ -124,7 +124,7 @@ export default function Communities() {
                 overflow={"hidden"}
                 pos={"relative"}
                 px={{ base: 6, md: 16 }}
-                py={{ base: 12, md: 18 }}
+                py={{ base: 12, md: 20 }}
                 rounded={"2xl"}
                 textCenter
             >

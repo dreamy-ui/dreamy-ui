@@ -13,20 +13,27 @@ describe("TimeInput", () => {
                 hourCycle={24}
             >
                 <TimeInput.Trigger aria-label="Meeting time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
         const group = screen.getByRole("group", { name: "Meeting time" });
         expect(group).toHaveAttribute("data-slot", "time-input");
-        expect(group).toHaveAttribute("aria-expanded", "false");
-        expect(group).toHaveAttribute("aria-haspopup", "dialog");
 
         expect(screen.getByRole("spinbutton", { name: /hour/i })).toHaveValue("14");
         expect(screen.getByRole("spinbutton", { name: /minute/i })).toHaveValue("30");
         expect(screen.queryByRole("spinbutton", { name: /second/i })).not.toBeInTheDocument();
+    });
+
+    it("renders directly via Root without explicit Trigger", () => {
+        render(
+            <TimeInput.Root
+                defaultValue="09:45"
+                hourCycle={24}
+            />
+        );
+
+        expect(screen.getByRole("spinbutton", { name: /hour/i })).toHaveValue("09");
+        expect(screen.getByRole("spinbutton", { name: /minute/i })).toHaveValue("45");
     });
 
     it("renders second segment when granularity is second", () => {
@@ -37,9 +44,6 @@ describe("TimeInput", () => {
                 hourCycle={24}
             >
                 <TimeInput.Trigger aria-label="Precise time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -53,9 +57,6 @@ describe("TimeInput", () => {
                 hourCycle={12}
             >
                 <TimeInput.Trigger aria-label="12h time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -66,35 +67,6 @@ describe("TimeInput", () => {
             (screen.getByRole("spinbutton", { name: /am\/pm|day period/i }) as HTMLInputElement)
                 .value
         ).toMatch(/PM/i);
-    });
-
-    it("opens the wheel popover on click and exposes columns", async () => {
-        const user = userEvent.setup();
-
-        render(
-            <TimeInput.Root
-                defaultValue="09:15"
-                hourCycle={24}
-            >
-                <TimeInput.Trigger aria-label="Appointment" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
-            </TimeInput.Root>
-        );
-
-        await user.click(screen.getByRole("spinbutton", { name: /hour/i }));
-
-        await waitFor(() => {
-            expect(screen.getByRole("dialog", { name: "Choose time" })).toBeInTheDocument();
-            expect(screen.getByRole("group", { name: "Appointment" })).toHaveAttribute(
-                "aria-expanded",
-                "true"
-            );
-        });
-
-        expect(screen.getByText("Hour")).toBeInTheDocument();
-        expect(screen.getByText("Min")).toBeInTheDocument();
     });
 
     it("increments the focused segment with ArrowUp and calls onValueChange", async () => {
@@ -108,9 +80,6 @@ describe("TimeInput", () => {
                 onValueChange={onValueChange}
             >
                 <TimeInput.Trigger aria-label="Time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -132,9 +101,6 @@ describe("TimeInput", () => {
                 hourCycle={24}
             >
                 <TimeInput.Trigger aria-label="Time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -149,34 +115,6 @@ describe("TimeInput", () => {
         expect(hour).toHaveFocus();
     });
 
-    it("closes the popover on Escape", async () => {
-        const user = userEvent.setup();
-
-        render(
-            <TimeInput.Root
-                defaultValue="09:00"
-                hourCycle={24}
-            >
-                <TimeInput.Trigger aria-label="Time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
-            </TimeInput.Root>
-        );
-
-        await user.click(screen.getByRole("spinbutton", { name: /hour/i }));
-        expect(await screen.findByRole("dialog", { name: "Choose time" })).toBeInTheDocument();
-
-        await user.keyboard("{Escape}");
-
-        await waitFor(() => {
-            expect(screen.getByRole("group", { name: "Time" })).toHaveAttribute(
-                "aria-expanded",
-                "false"
-            );
-        });
-    });
-
     it("submits the value through a hidden input and restores defaultValue on form reset", async () => {
         const user = userEvent.setup();
 
@@ -188,9 +126,6 @@ describe("TimeInput", () => {
                     name="appointmentTime"
                 >
                     <TimeInput.Trigger aria-label="Appointment" />
-                    <TimeInput.Content>
-                        <TimeInput.Columns />
-                    </TimeInput.Content>
                 </TimeInput.Root>
             </form>
         );
@@ -199,6 +134,7 @@ describe("TimeInput", () => {
         const input = document.querySelector('input[name="appointmentTime"]');
         expect(input).toBeInTheDocument();
         expect(input).toHaveValue("08:15");
+        expect(new FormData(form).get("appointmentTime")).toBe("08:15");
 
         const hour = screen.getByRole("spinbutton", { name: /hour/i });
         await user.click(hour);
@@ -230,9 +166,6 @@ describe("TimeInput", () => {
                 onValueChange={onValueChange}
             >
                 <TimeInput.Trigger aria-label="Time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -241,10 +174,6 @@ describe("TimeInput", () => {
 
         await user.click(hour);
         expect(onValueChange).not.toHaveBeenCalled();
-        expect(screen.getByRole("group", { name: "Time" })).toHaveAttribute(
-            "aria-expanded",
-            "false"
-        );
     });
 
     it("works as an all-in-one composed control inside Field", async () => {
@@ -275,6 +204,30 @@ describe("TimeInput", () => {
         });
     });
 
+    it("supports inline clearable button", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <TimeInput.Root
+                clearable
+                defaultValue="14:30"
+                hourCycle={24}
+                onValueChange={onValueChange}
+            />
+        );
+
+        const clearBtn = screen.getByRole("button", { name: "Clear time" });
+        expect(clearBtn).not.toHaveAttribute("data-empty");
+
+        await user.click(clearBtn);
+
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+            expect(clearBtn).toHaveAttribute("data-empty");
+        });
+    });
+
     it("cancels value changes when details.cancel() is called", async () => {
         const user = userEvent.setup();
 
@@ -288,9 +241,6 @@ describe("TimeInput", () => {
                 }}
             >
                 <TimeInput.Trigger aria-label="Time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -314,9 +264,6 @@ describe("TimeInput", () => {
                 onValueChange={onValueChange}
             >
                 <TimeInput.Trigger aria-label="Time" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
             </TimeInput.Root>
         );
 
@@ -363,9 +310,6 @@ describe("TimeInput", () => {
                     readOnly
                 >
                     <TimeInput.Trigger aria-label="ReadOnly time" />
-                    <TimeInput.Content>
-                        <TimeInput.Columns />
-                    </TimeInput.Content>
                 </TimeInput.Root>
             </>
         );
@@ -380,26 +324,6 @@ describe("TimeInput", () => {
         await user.click(roHour);
         await user.keyboard("{ArrowUp}");
         expect(roHour).toHaveValue("10");
-        expect(readOnlyGroup).toHaveAttribute("aria-expanded", "false");
-    });
-
-    it("detects 12-hour clock in Columns when hourCycle is omitted in 12-hour locale", async () => {
-        const user = userEvent.setup();
-
-        render(
-            <TimeInput.Root
-                defaultValue="14:30"
-                locale="en-US"
-            >
-                <TimeInput.Trigger aria-label="Locale 12h" />
-                <TimeInput.Content>
-                    <TimeInput.Columns />
-                </TimeInput.Content>
-            </TimeInput.Root>
-        );
-
-        await user.click(screen.getByRole("spinbutton", { name: /hour/i }));
-        expect(await screen.findByText("AM/PM")).toBeInTheDocument();
     });
 
     it("supports custom Trigger children render function with Segment, Separator, and Indicator", () => {
@@ -426,7 +350,9 @@ describe("TimeInput", () => {
                                     />
                                 )
                             )}
-                            <TimeInput.Indicator data-testid="custom-indicator">T</TimeInput.Indicator>
+                            <TimeInput.Indicator data-testid="custom-indicator">
+                                T
+                            </TimeInput.Indicator>
                         </>
                     )}
                 </TimeInput.Trigger>
@@ -437,5 +363,29 @@ describe("TimeInput", () => {
         expect(screen.getByTestId("custom-seg-minute")).toHaveValue("20");
         expect(screen.getByTestId("custom-sep")).toHaveTextContent(":");
         expect(screen.getByTestId("custom-indicator")).toHaveTextContent("T");
+    });
+
+    it("applies compact intrinsic segment sizes and recipe classes", () => {
+        render(
+            <TimeInput.Root
+                defaultValue="14:30:45"
+                granularity="second"
+                hourCycle={12}
+            >
+                <TimeInput.Trigger aria-label="Compact time" />
+            </TimeInput.Root>
+        );
+
+        const hour = screen.getByRole("spinbutton", { name: /hour/i });
+        const minute = screen.getByRole("spinbutton", { name: /minute/i });
+        const second = screen.getByRole("spinbutton", { name: /second/i });
+        const dayPeriod = screen.getByRole("spinbutton", { name: /am\/pm|day period/i });
+
+        expect(hour).toHaveAttribute("size", "2");
+        expect(minute).toHaveAttribute("size", "2");
+        expect(second).toHaveAttribute("size", "2");
+        expect(dayPeriod).toHaveAttribute("size", "2");
+        expect(hour).toHaveClass("time-input__segment");
+        expect(dayPeriod).toHaveAttribute("data-type", "dayPeriod");
     });
 });

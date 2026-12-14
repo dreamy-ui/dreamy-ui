@@ -49,7 +49,7 @@ import {
     splitCssProps
 } from "styled-system/jsx";
 import { type TabsVariantProps, tabs } from "styled-system/recipes";
-import { MotionFlex, type MotionFlexProps } from "./motion";
+import { MotionBox, type MotionBoxProps } from "./motion";
 
 const { withProvider, withContext } = createStyleContext(tabs, {
     forwardVariants: ["orientation"]
@@ -101,14 +101,17 @@ function assignIndices(children: ReactNode, part: symbol) {
     });
 }
 
+export type TabsVariant = NonNullable<TabsVariantProps["variant"]> | "folder";
+
 export interface TabsProps
     extends TabsOptions<string>,
-        Omit<TabsVariantProps, "orientation">,
+        Omit<TabsVariantProps, "orientation" | "variant">,
         DreamyHostProps<
             HTMLDreamyProps<"div">,
             TabsOptions<string>,
             "onChange" | "size" | "children" | "render"
         > {
+    variant?: TabsVariant;
     reduceMotion?: boolean;
     render?: RenderProp<TabsState<string>>;
     children?: ReactNode | ((state: TabsState<string>) => ReactNode);
@@ -318,7 +321,7 @@ export const Panel = withContext(TabPanelComponent, "tabPanel") as typeof TabPan
 };
 Panel.partType = PANEL_PART;
 
-const TabIndicator = withContext(function TabsIndicatorSlot(props: MotionFlexProps) {
+const TabIndicator = withContext(function TabsIndicatorSlot(props: MotionBoxProps) {
     const { reduceMotion, indicatorLayoutId } = useContext(TabsUiContext);
     const transition = useDefaultTransition();
 
@@ -342,14 +345,15 @@ const TabIndicator = withContext(function TabsIndicatorSlot(props: MotionFlexPro
     );
 
     return (
-        <MotionFlex
+        <MotionBox
             aria-hidden="true"
             data-reduce-motion={reduceMotion ? "" : undefined}
-            data-slot="tabs-indicator"
-            layout={reduceMotion ? false : "position"}
+            initial={false}
+            layout={!reduceMotion}
             layoutId={indicatorLayoutId}
             transition={indicatorTransition}
             {...props}
+            data-slot="tabs-indicator"
         />
     );
 }, "tabIndicator");

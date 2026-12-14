@@ -1,7 +1,7 @@
 import { Autocomplete, Button, HStack, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
-import { LuPlus, LuSearch, LuX } from "react-icons/lu";
+import { LuSearch, LuX } from "react-icons/lu";
 
 const fruits = [
     { value: "strawberry", label: "Strawberry" },
@@ -116,18 +116,18 @@ export function MultipleChipsAndCreate() {
         { value: "docs", label: "Documentation" },
         { value: "design", label: "Design" }
     ]);
-    const [value, setValue] = useState<string[]>(["bug"]);
+    const [value, setValue] = useState<string[]>(["bug", "design"]);
 
     return (
         <Autocomplete.Root
             items={labels}
-            maxSelected={3}
+            maxSelected={4}
             multiple
             onValueChange={setValue}
             value={value}
             width="sm"
         >
-            <Autocomplete.Label>Labels (up to 3)</Autocomplete.Label>
+            <Autocomplete.Label>Labels (up to 4)</Autocomplete.Label>
             <Autocomplete.Chips>
                 <Autocomplete.Value>
                     {(state) =>
@@ -147,7 +147,6 @@ export function MultipleChipsAndCreate() {
                 <Autocomplete.Input placeholder="Add or create label..." />
             </Autocomplete.Chips>
             <Autocomplete.Content>
-                <Autocomplete.Empty>No labels found.</Autocomplete.Empty>
                 <Autocomplete.List>
                     {labels.map((label) => (
                         <Autocomplete.Item
@@ -166,16 +165,27 @@ export function MultipleChipsAndCreate() {
                             setLabels((prev) => [...prev, next]);
                             setValue((prev) => [...prev, next.value]);
                         }}
-                    >
-                        {(state) => (
-                            <HStack gap={1.5}>
-                                <LuPlus />
-                                <span>Create “{state.query}”</span>
-                            </HStack>
-                        )}
-                    </Autocomplete.Create>
+                    />
                 </Autocomplete.List>
             </Autocomplete.Content>
+        </Autocomplete.Root>
+    );
+}
+
+export function SheetPresentation() {
+    const [value, setValue] = useState<string | null>("banana");
+
+    return (
+        <Autocomplete.Root
+            items={fruits}
+            onValueChange={setValue}
+            presentation="sheet"
+            value={value}
+            width="xs"
+        >
+            <Autocomplete.Label>Fruit (sheet)</Autocomplete.Label>
+            <Autocomplete.Input placeholder="Search a fruit..." />
+            <Autocomplete.Content />
         </Autocomplete.Root>
     );
 }

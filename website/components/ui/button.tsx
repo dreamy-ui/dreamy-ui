@@ -227,8 +227,7 @@ export function Button({
 
     const motionVariants = useMotionVariants();
     const reduceMotion = useReducedMotion();
-    const baseContentVariants =
-        motionVariants.buttonContent ?? defaultMotionVariants.buttonContent;
+    const baseContentVariants = motionVariants.buttonContent ?? defaultMotionVariants.buttonContent;
     const contentVariants = useMemo(
         () => createButtonContentVariants(baseContentVariants),
         [baseContentVariants]
@@ -266,9 +265,7 @@ export function Button({
             if (disableRipple || isDisabled || isDisabledRipple || isLoading) return result;
 
             if (isMobile()) {
-                onPointerDownRipple(
-                    event as unknown as React.PointerEvent<HTMLButtonElement>
-                );
+                onPointerDownRipple(event as unknown as React.PointerEvent<HTMLButtonElement>);
                 nextTick(() => {
                     nextTick(() => {
                         onRippleClickHandler(
@@ -277,9 +274,7 @@ export function Button({
                     });
                 });
             } else {
-                onRippleClickHandler(
-                    event as unknown as React.MouseEvent<HTMLButtonElement>
-                );
+                onRippleClickHandler(event as unknown as React.MouseEvent<HTMLButtonElement>);
             }
             return result;
         },
@@ -299,14 +294,7 @@ export function Button({
             (onPointerDownProp as React.PointerEventHandler<HTMLButtonElement> | undefined)?.(
                 event
             );
-            if (
-                disableRipple ||
-                isDisabled ||
-                isDisabledRipple ||
-                isMobile() ||
-                isLoading
-            )
-                return;
+            if (disableRipple || isDisabled || isDisabledRipple || isMobile() || isLoading) return;
             onPointerDownRipple(event);
         },
         [
@@ -456,11 +444,9 @@ export function Button({
         );
     };
 
-    const childrenProp = (
-        typeof resolvedChildren === "function"
-            ? (state: ButtonState) => renderContent(state)
-            : renderContent()
-    ) as unknown as React.ReactNode;
+    const childrenProp = (typeof resolvedChildren === "function"
+        ? (state: ButtonState) => renderContent(state)
+        : renderContent()) as unknown as React.ReactNode;
 
     return (
         <StyledButton

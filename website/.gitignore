@@ -16,3 +16,4 @@ prisma/dev.db-journal
 
 storybook-static
 .vite-inspect
+test-results

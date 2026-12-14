@@ -17,7 +17,7 @@ bunx dreamy add tabs
 Tabs are powered by [UI SDK Tabs](https://ui-sdk.dev/docs/components/tabs). Compose tabbed views with `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panels`, and `Tabs.Panel`.
 
 <Wrapper>
-  <Tabs.Root>
+  <Tabs.Root defaultValue="0">
     <Tabs.List>
       <Tabs.Tab>
         <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -44,7 +44,7 @@ Tabs are powered by [UI SDK Tabs](https://ui-sdk.dev/docs/components/tabs). Comp
 </Wrapper>
 
 ```tsx
-<Tabs.Root>
+<Tabs.Root defaultValue="0">
   <Tabs.List>
     <Tabs.Tab>
       <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -83,10 +83,10 @@ function TabsVariants() {
     return (
         <VStack gap={6}>
             <Flex col gap={2}>
-                {(["filled", "underline", "filled-simple"] as const).map((variant) => (
+                {(["filled", "underline", "filled-simple", "folder"] as const).map((variant) => (
                     <React.Fragment key={variant}>
                         <Text bold>{capitalize(variant)} Variant</Text>
-                        <Tabs.Root variant={variant}>
+                        <Tabs.Root defaultValue="0" variant={variant}>
                             <Tabs.List>
                                 <Tabs.Tab>
                                     <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -128,7 +128,7 @@ function SizeTabs() {
                 {(["sm", "md", "lg"] as const).map((size) => (
                     <React.Fragment key={size}>
                         <Text bold>{size.toUpperCase()} Size</Text>
-                        <Tabs.Root size={size}>
+                        <Tabs.Root defaultValue="0" size={size}>
                             <Tabs.List>
                                 <Tabs.Tab>
                                     <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -159,7 +159,7 @@ function SizeTabs() {
 Use the `orientation="vertical"` prop to render tabs vertically. Arrow up and down move between tabs; left and right are ignored.
 
 <Wrapper>
-  <Tabs.Root orientation="vertical" variant="underline" >
+  <Tabs.Root defaultValue="0" orientation="vertical" variant="underline">
     <Tabs.List>
       <Tabs.Tab>
         <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -186,7 +186,7 @@ Use the `orientation="vertical"` prop to render tabs vertically. Arrow up and do
 </Wrapper>
 
 ```tsx
-<Tabs.Root orientation="vertical" variant="underline" h="48">
+<Tabs.Root defaultValue="0" orientation="vertical" variant="underline" h="48">
   <Tabs.List>
     <Tabs.Tab>
       <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -217,7 +217,7 @@ Use the `orientation="vertical"` prop to render tabs vertically. Arrow up and do
 Add `fitted` prop, to fit the tabs width to the container.
 
 <Wrapper>
-  <Tabs.Root fitted>
+  <Tabs.Root defaultValue="0" fitted>
     <Tabs.List>
       <Tabs.Tab>
         <HStack gap={1.5}><LuLayoutDashboard />Dashboard</HStack>
@@ -244,7 +244,7 @@ Add `fitted` prop, to fit the tabs width to the container.
 </Wrapper>
 
 ```tsx
-<Tabs.Root fitted>
+<Tabs.Root defaultValue="0" fitted>
   <Tabs.List>
     <Tabs.Tab>
       <HStack gap={1.5}><LuLayoutDashboard />Dashboard</HStack>
@@ -318,7 +318,7 @@ function ControlledTabs() {
 Inactive panels unmount automatically by default. Add `keepMounted` on a `Tabs.Panel` when you want its local state preserved while inactive.
 
 <Wrapper>
-	<Tabs.Root>
+	<Tabs.Root defaultValue="0">
 		<Tabs.List>
 			<Tabs.Tab>
         <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -339,7 +339,7 @@ Inactive panels unmount automatically by default. Add `keepMounted` on a `Tabs.P
 </Wrapper>
 
 ```tsx
-<Tabs.Root>
+<Tabs.Root defaultValue="0">
   <Tabs.List>
     <Tabs.Tab>
       <HStack gap={1.5}><LuHouse />Home</HStack>
@@ -365,7 +365,7 @@ Add `overflowX="scroll"` to the `Tabs.List` if your tabs are overflowing the con
 
 <Wrapper>
   <Box maxW="xs" w='xs' >
-    <Tabs.Root>
+    <Tabs.Root defaultValue="0">
       <Tabs.List overflowX="scroll">
         <Tabs.Tab><HStack gap={1.5}><LuHouse />Home</HStack></Tabs.Tab>
         <Tabs.Tab><HStack gap={1.5}><LuSettings />Settings</HStack></Tabs.Tab>
@@ -390,7 +390,7 @@ Add `overflowX="scroll"` to the `Tabs.List` if your tabs are overflowing the con
 
 ```tsx
 <Box maxW="xs" w="xs">
-  <Tabs.Root>
+  <Tabs.Root defaultValue="0">
     <Tabs.List overflowX="scroll">
       <Tabs.Tab><HStack gap={1.5}><LuHouse />Home</HStack></Tabs.Tab>
       <Tabs.Tab><HStack gap={1.5}><LuSettings />Settings</HStack></Tabs.Tab>
@@ -568,7 +568,7 @@ Both `Tabs.Tab` and `Tabs.Panel` support `render` and state-function `children` 
 	{(state) => (
 		<HStack gap={1.5}>
 			<span>Inbox</span>
-			<Badge variant={state.selected ? "solid" : "subtle"}>12</Badge>
+			<Badge scheme={state.selected ? "primary" : "none"} variant="pill">12</Badge>
 		</HStack>
 	)}
 </Tabs.Tab>
@@ -600,7 +600,7 @@ Both `Tabs.Tab` and `Tabs.Panel` support `render` and state-function `children` 
 | `loop` | `boolean` | Wrap focus at first/last tabs (default `true`) |
 | `hiddenUntilFound` | `boolean` | Keep panels in the page with `hidden="until-found"` |
 | `controller` | `TabsController` | Imperative controller from `Tabs.createTabsController()` |
-| `variant`, `size`, `fitted` | Recipe variants | `filled` \| `underline` \| `filled-simple`, `sm` \| `md` \| `lg`, equal-width tabs |
+| `variant`, `size`, `fitted` | Recipe variants | `filled` \| `underline` \| `filled-simple` \| `folder`, `sm` \| `md` \| `lg`, equal-width tabs |
 | `reduceMotion`, `debug` | `boolean` | Disable indicator motion / log state changes in dev |
 
 ### Tabs.Tab / TabIcon / Panel

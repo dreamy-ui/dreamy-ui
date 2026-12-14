@@ -41,9 +41,12 @@ describe("ToastProvider", () => {
             expect(screen.getByText("Hello")).toBeInTheDocument();
         });
 
-        const toastNode = screen.getByText("Hello").closest("[id]") ?? screen.getByText("Hello");
+        const toastNode = screen.getByText("Hello").closest("[data-slot='toast']") ?? screen.getByText("Hello");
         expect(document.body.contains(toastNode)).toBe(true);
         expect(toastNode.closest("[aria-hidden='true']")).toBeNull();
+        expect(toastNode).toHaveClass("toast__root");
+        const region = toastNode.closest("[data-slot='toast-region']");
+        expect(region).toHaveClass("toast__region");
     });
 
     it("applies defaultToastProps to created toasts", async () => {

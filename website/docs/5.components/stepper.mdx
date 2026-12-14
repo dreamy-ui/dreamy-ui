@@ -30,9 +30,7 @@ Stepper guides users through a sequence of steps using `Stepper.Root`, `Stepper.
             ))}
         </Stepper.List>
         {["Account", "Profile", "Done"].map((title, index) => (
-            <Stepper.Content key={index} index={index}>
-                Step {index + 1}: {title}
-            </Stepper.Content>
+            <Stepper.Content key={index} index={index}>Step {index + 1}: {title}</Stepper.Content>
         ))}
         <Stepper.CompletedContent>All steps complete!</Stepper.CompletedContent>
         <HStack mt={4}>
@@ -174,9 +172,7 @@ Use the `orientation="vertical"` prop to render the stepper vertically.
         </Stepper.List>
         <VStack align="flex-start">
             {["Account", "Profile", "Done"].map((title, index) => (
-                <Stepper.Content key={index} index={index}>
-                    Step {index + 1}: {title}
-                </Stepper.Content>
+                <Stepper.Content key={index} index={index}>Step {index + 1}: {title}</Stepper.Content>
             ))}
             <Stepper.CompletedContent>All steps complete!</Stepper.CompletedContent>
             <HStack>
@@ -285,9 +281,7 @@ export function ControlledStepper() {
                 ))}
             </Stepper.List>
             {["Account", "Profile", "Done"].map((title, index) => (
-                <Stepper.Content key={index} index={index}>
-                    Step {index + 1}: {title}
-                </Stepper.Content>
+                <Stepper.Content key={index} index={index}>Step {index + 1}: {title}</Stepper.Content>
             ))}
             <Stepper.CompletedContent>All done!</Stepper.CompletedContent>
             <HStack mt={4}>
@@ -311,9 +305,7 @@ Use `Stepper.Context` to access the stepper state from within any child componen
     <Stepper.Root count={3}>
         <Stepper.Context>
             {({ step, count }) => (
-                <Text mb={2} color="fg.medium" fontSize="sm">
-                    Step {Math.min(step + 1, count)} of {count}
-                </Text>
+                <Text mb={2} color="fg.medium" fontSize="sm">Step {Math.min(step + 1, count)} of {count}</Text>
             )}
         </Stepper.Context>
         <Stepper.List>
@@ -328,9 +320,7 @@ Use `Stepper.Context` to access the stepper state from within any child componen
             ))}
         </Stepper.List>
         {["Account", "Profile", "Done"].map((title, index) => (
-            <Stepper.Content key={index} index={index}>
-                Step {index + 1}: {title}
-            </Stepper.Content>
+            <Stepper.Content key={index} index={index}>Step {index + 1}: {title}</Stepper.Content>
         ))}
         <Stepper.CompletedContent>All steps complete!</Stepper.CompletedContent>
         <HStack mt={4}>

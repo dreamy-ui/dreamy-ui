@@ -12,13 +12,15 @@ import type {
     DatePickerAIOProps,
     DatePickerCalendarProps,
     DatePickerContentProps,
+    DatePickerController,
     DatePickerInputProps,
     DatePickerPresetProps,
     DatePickerRootProps,
+    DatePickerValueChangeReason,
     ISOMonth,
     WeekStartsOn
 } from "./index";
-import { createCalendarController } from "./index";
+import { createCalendarController, createDatePickerController } from "./index";
 
 type ExpectTrue<T extends true> = T;
 type KnownKeys<T> = keyof {
@@ -28,7 +30,9 @@ type KnownKeys<T> = keyof {
 assertType<Date | null | undefined>({} as DatePickerRootProps["value"]);
 assertType<Date | null | undefined>({} as DatePickerRootProps["defaultValue"]);
 assertType<((date: Date | null) => void) | undefined>({} as DatePickerRootProps["onValueChange"]);
-assertType<string | undefined>({} as DatePickerRootProps["dateFormat"]);
+assertType<
+    ((date: Date | null, details?: ChangeDetails<DatePickerValueChangeReason>) => void) | undefined
+>({} as DatePickerRootProps["onValueChange"]);
 assertType<string | undefined>({} as DatePickerRootProps["placeholder"]);
 assertType<Date | undefined>({} as DatePickerRootProps["minDate"]);
 assertType<Date | undefined>({} as DatePickerRootProps["maxDate"]);
@@ -36,23 +40,37 @@ assertType<WeekStartsOn | undefined>({} as DatePickerRootProps["weekStartsOn"]);
 assertType<ISOMonth | undefined>({} as DatePickerRootProps["month"]);
 assertType<ISOMonth | undefined>({} as DatePickerRootProps["defaultMonth"]);
 assertType<
-    ((month: ISOMonth, details: ChangeDetails<CalendarMonthChangeReason>) => void) | undefined
+    | ((
+          month: ISOMonth,
+          details: ChangeDetails<
+              DatePickerRootProps["onMonthChange"] extends
+                  | ((m: ISOMonth, d: ChangeDetails<infer R>) => void)
+                  | undefined
+                  ? R
+                  : never
+          >
+      ) => void)
+    | undefined
 >({} as DatePickerRootProps["onMonthChange"]);
 assertType<DateMatchers | undefined>({} as DatePickerRootProps["unavailable"]);
-assertType<boolean | undefined>({} as DatePickerRootProps["deselectable"]);
 assertType<number | undefined>({} as DatePickerRootProps["months"]);
 assertType<"month" | "page" | undefined>({} as DatePickerRootProps["pageBy"]);
-assertType<CalendarController | undefined>({} as DatePickerRootProps["controller"]);
+assertType<DatePickerController | CalendarController | undefined>(
+    {} as DatePickerRootProps["controller"]
+);
 assertType<boolean | undefined>({} as DatePickerRootProps["closeOnSelect"]);
 assertType<boolean | undefined>({} as DatePickerRootProps["dismissible"]);
+assertType<boolean | undefined>({} as DatePickerRootProps["clearable"]);
 assertType<string | undefined>({} as DatePickerRootProps["name"]);
 assertType<string | undefined>({} as DatePickerRootProps["form"]);
 assertType<boolean | undefined>({} as DatePickerRootProps["required"]);
 assertType<Date>({} as DatePickerPresetProps["value"]);
 
-const _controller: CalendarController = createCalendarController();
+const _controller: DatePickerController = createDatePickerController();
+const _calController: CalendarController = createCalendarController();
 const _matcher: DateMatcher = { weekday: [0, 6] };
 const _size: DatePickerRootProps["size"] = "md";
+const _variant: DatePickerRootProps["variant"] = "outline";
 
 type _HasValueProps = ExpectTrue<
     "value" extends KnownKeys<DatePickerRootProps>
@@ -74,12 +92,20 @@ type _NoLegacyProps = ExpectTrue<
           : true
 >;
 
-type _HasRecipeProps = ExpectTrue<"size" extends KnownKeys<DatePickerRootProps> ? true : false>;
-
-type _HasInputGroupProps = ExpectTrue<
-    "inputGroupProps" extends KnownKeys<DatePickerInputProps>
-        ? "endAddonProps" extends KnownKeys<DatePickerInputProps>
+type _HasRecipeProps = ExpectTrue<
+    "size" extends KnownKeys<DatePickerRootProps>
+        ? "variant" extends KnownKeys<DatePickerRootProps>
             ? true
+            : false
+        : false
+>;
+
+type _HasInputControlProps = ExpectTrue<
+    "clearable" extends KnownKeys<DatePickerInputProps>
+        ? "triggerProps" extends KnownKeys<DatePickerInputProps>
+            ? "controlProps" extends KnownKeys<DatePickerInputProps>
+                ? true
+                : false
             : false
         : false
 >;
@@ -95,7 +121,7 @@ type _HasAIOContentProps = ExpectTrue<
 const _valueProps: _HasValueProps = true;
 const _noLegacyProps: _NoLegacyProps = true;
 const _recipeProps: _HasRecipeProps = true;
-const _inputGroupProps: _HasInputGroupProps = true;
+const _inputControlProps: _HasInputControlProps = true;
 const _contentProps: _HasContentProps = true;
 const _aioContentProps: _HasAIOContentProps = true;
 
@@ -104,10 +130,12 @@ void (
     _noLegacyProps &&
     _recipeProps &&
     _size &&
-    _inputGroupProps &&
+    _variant &&
+    _inputControlProps &&
     _contentProps &&
     _aioContentProps &&
     _controller &&
+    _calController &&
     _matcher
 );
 
@@ -117,7 +145,6 @@ assertType<DatePickerRootProps>({
     onValueChange: () => {},
     open: true,
     onOpenChange: () => {},
-    dateFormat: "MMM D, YYYY",
     placeholder: "Select date",
     minDate: new Date(2020, 0, 1),
     maxDate: new Date(2030, 0, 1),
@@ -126,8 +153,6 @@ assertType<DatePickerRootProps>({
     defaultMonth: "2026-10",
     onMonthChange: () => {},
     unavailable: [{ weekday: [0, 6] }],
-    deselectable: true,
-    onFocusedChange: () => {},
     months: 2,
     pageBy: "page",
     locale: "en-US",
@@ -148,7 +173,9 @@ assertType<DatePickerRootProps>({
     name: "due",
     form: "my-form",
     required: true,
+    clearable: true,
     size: "md",
+    variant: "outline",
     bg: "transparent",
     color: "fg",
     p: 2,
@@ -170,23 +197,25 @@ assertType<CalendarWeekdayState>({
 
 assertType<CalendarFocusedChangeReason>("list-navigation");
 assertType<CalendarValueChangeReason>("item-press");
+assertType<CalendarMonthChangeReason>("next-press");
 
 assertType<DatePickerInputProps>({
     placeholder: "Pick a date",
-    inputGroupProps: { w: "full" },
-    endAddonProps: { "aria-hidden": true }
+    clearable: true,
+    controlProps: { w: "full" },
+    triggerProps: { "aria-label": "Open calendar" }
 });
 
 assertType<DatePickerAIOProps>({
     contentProps: {},
     inputProps: {
-        inputGroupProps: { w: "full" }
+        clearable: true
     }
 });
 
 assertType<DatePickerRootProps>({
     // @ts-expect-error invalid size
-    size: "xl"
+    size: "3xl"
 });
 
 assertType<DatePickerRootProps>({

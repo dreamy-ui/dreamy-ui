@@ -390,4 +390,127 @@ describe("Modal", () => {
         });
         expect(outer).toBeInTheDocument();
     });
+
+    it("renders scrollBehavior='outside' inside an outer viewport container and closes on backdrop click", async () => {
+        const user = userEvent.setup();
+        const onOpenChange = vi.fn();
+
+        render(
+            <Modal.Root onOpenChange={onOpenChange} scrollBehavior="outside">
+                <Modal.Trigger>Open outside modal</Modal.Trigger>
+                <Modal.Overlay />
+                <Modal.Content data-testid="outside-dialog">
+                    <Modal.Header>Long modal</Modal.Header>
+                    <Modal.Body>Lots of content</Modal.Body>
+                </Modal.Content>
+            </Modal.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Open outside modal" }));
+
+        const dialog = await screen.findByTestId("outside-dialog");
+        expect(dialog).toHaveAttribute("data-outside-viewport", "");
+        expect(dialog).toHaveAttribute("data-scroll-behavior", "outside");
+
+        const viewport = dialog.parentElement!;
+        expect(viewport).toHaveClass("modal__container");
+        expect(viewport).toHaveAttribute("data-scroll-behavior", "outside");
+
+        // Clicking inside dialog keeps it open
+        await user.click(screen.getByText("Lots of content"));
+        expect(onOpenChange).not.toHaveBeenCalledWith(false, expect.anything());
+
+        // Clicking the outer scrollable viewport backdrop closes it with outside-press
+        await user.click(viewport);
+        await waitFor(() => {
+            expect(onOpenChange).toHaveBeenCalledWith(
+                false,
+                expect.objectContaining({ reason: "outside-press" })
+            );
+        });
+    });
+
+    it("respects dismissible={false} when clicking the outer viewport container", async () => {
+        const user = userEvent.setup();
+        const onOpenChange = vi.fn();
+        const onDismissAttempt = vi.fn();
+
+        render(
+            <Modal.Root
+                dismissible={false}
+                onDismissAttempt={onDismissAttempt}
+                onOpenChange={onOpenChange}
+                open
+                scrollBehavior="outside"
+            >
+                <Modal.Content data-testid="non-dismissible-outside">
+                    <Modal.Header>Form</Modal.Header>
+                    <Modal.Body>Body</Modal.Body>
+                </Modal.Content>
+            </Modal.Root>
+        );
+
+        const dialog = await screen.findByTestId("non-dismissible-outside");
+        await user.click(dialog.parentElement!);
+
+        expect(onDismissAttempt).toHaveBeenCalledWith(
+            expect.objectContaining({ reason: "outside-press" })
+        );
+        expect(onOpenChange).not.toHaveBeenCalledWith(false, expect.anything());
+        expect(dialog).toBeInTheDocument();
+    });
+
+    it("focuses the form input instead of CloseButton when initialFocus or data-autofocus is set", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Modal.Root>
+                <Modal.Trigger>New Article</Modal.Trigger>
+                <Modal.Overlay />
+                <Modal.Content initialFocus="#article-title">
+                    <Modal.Header>New article</Modal.Header>
+                    <Modal.CloseButton />
+                    <Modal.Body>
+                        <form method="dialog">
+                            <input
+                                aria-label="Title"
+                                defaultValue="Shipping updates"
+                                id="article-title"
+                            />
+                        </form>
+                    </Modal.Body>
+                </Modal.Content>
+            </Modal.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: "New Article" }));
+
+        const input = await screen.findByRole("textbox", { name: "Title" });
+        await waitFor(() => {
+            expect(input).toHaveFocus();
+        });
+    });
+
+    it("resets scrollPaddingTop on the sheet viewport for mobile scroll-snap alignment", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Modal.Root presentation="sheet">
+                <Modal.Trigger>Open sheet</Modal.Trigger>
+                <Modal.Overlay />
+                <Modal.Content data-testid="sheet-dialog">
+                    <Modal.Header>Sheet</Modal.Header>
+                    <Modal.Body>Content</Modal.Body>
+                </Modal.Content>
+            </Modal.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Open sheet" }));
+
+        const sheet = await screen.findByTestId("sheet-dialog");
+        const viewport = sheet.parentElement!;
+        expect(viewport).toHaveAttribute("data-slot", "dialog-viewport");
+        expect(viewport.style.scrollPaddingTop).toBe("0px");
+        expect(viewport.style.scrollBehavior).toBe("auto");
+    });
 });

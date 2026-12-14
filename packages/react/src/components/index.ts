@@ -7,5 +7,4 @@ export * from "./ripple";
 export * from "./slider";
 export * from "./snippet";
 export * from "./stat";
-export * from "./time-input";
 export * from "./toast";

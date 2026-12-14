@@ -172,7 +172,7 @@ Set `name` to include the switch in native `FormData`. When on, it submits `valu
 
 ### Saving on Toggle
 
-Call `details.cancel()` inside `onCheckedChange` to keep the current value while an async save runs, set `aria-busy`, show a `<Spinner />` via `icon`, and commit with `controller.setChecked(next, { reason: "imperative" })`.
+Call `details.cancel()` inside `onCheckedChange` to keep the current value while an async save runs, set `aria-busy` to render a spinner inside the thumb (or pass a custom `<Spinner />` via `icon`), and commit with `controller.setChecked(next, { reason: "imperative" })`.
 
 <Wrapper>
 	<AsyncSaveSwitch />
@@ -270,7 +270,7 @@ Change the Switch size (`sm`, `md`, `lg`).
 | `isInvalid` | `boolean` | Marks the switch as invalid for styling and ARIA |
 | `name`, `value`, `form` | `string` | Native form participation |
 | `icon` | `ReactNode \| ((state: SwitchThumbState) => ReactNode)` | Static or state-aware content inside the thumb |
-| `thumbProps` | `MotionProps` | Motion props for the thumb content wrapper |
+| `thumbProps` | `MotionProps` | Motion props for the thumb |
 | `reduceMotion` | `boolean` | Disables thumb motion animation |
 | `controller` | `SwitchController` | Imperative controller from `createSwitchController()` |
 | `scheme`, `size` | Recipe variants | Color scheme and size (`sm`, `md`, `lg`) |

@@ -9,7 +9,7 @@ import { Link } from "~/src/ui/global/Link";
 import { useThemeCustomizer } from "~/src/ui/global/ThemeCustomizerContext";
 import { LandingSnippet } from "./LandingSnippet";
 
-const capabilities = ["React 19", "Panda CSS", "100% TypeScript", "MCP + Skills"];
+const capabilities = ["React 19", "Panda CSS", "UI SDK", "Motion", "MCP + Skills"];
 
 export default function Main() {
     const { version } = useLoaderData<Route.ComponentProps["loaderData"]>();
@@ -110,9 +110,9 @@ export default function Main() {
                             maxW={"xl"}
                             size="lg"
                         >
-                            60+ accessible React components powered by Panda CSS. Zero runtime
-                            overhead, full semantic token control, and native MCP, Skills, and
-                            llms.txt support out of the box.
+                            60+ accessible React components powered by Panda CSS, UI SDK, and
+                            Motion. Zero runtime overhead, full semantic token control, and native
+                            MCP, Skills, and llms.txt support out of the box.
                         </Text>
                     </Flex>
                 </m.div>

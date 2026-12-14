@@ -6,7 +6,6 @@ import {
     LuAlignRight,
     LuCheck,
     LuMinus,
-    LuPlus,
     LuSearch,
     LuX
 } from "react-icons/lu";
@@ -475,21 +474,7 @@ export function CreateOptionAutocomplete() {
                             setLabels((prev) => [...prev, next]);
                             setValue((prev) => [...prev, next.value]);
                         }}
-                    >
-                        {(state) =>
-                            state.pending ? (
-                                <HStack gap={2}>
-                                    <Spinner size="sm" />
-                                    <span>Creating “{state.query}”…</span>
-                                </HStack>
-                            ) : (
-                                <HStack gap={2}>
-                                    <LuPlus aria-hidden="true" />
-                                    <span>Create “{state.query}”</span>
-                                </HStack>
-                            )
-                        }
-                    </Autocomplete.Create>
+                    />
                 </Autocomplete.List>
             </Autocomplete.Content>
         </Autocomplete.Root>

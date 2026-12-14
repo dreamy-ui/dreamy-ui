@@ -18,12 +18,7 @@ Base usage of a Visually Hidden component and a Visually Hidden Input component.
 
 <Wrapper>
     <VisuallyHiddenInput name="intent" value="update" />
-    <Button color="error" w='fit-content'>
-        <>Destroy</>
-        <VisuallyHidden>
-            <>Content accessible only to screen readers</>
-		</VisuallyHidden>
-	</Button>
+    <Button color="error" w="fit-content">Destroy<VisuallyHidden>Content accessible only to screen readers</VisuallyHidden></Button>
 </Wrapper>
 
 ```tsx

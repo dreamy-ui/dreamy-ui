@@ -21,7 +21,8 @@ export const inputGroup = defineSlotRecipe({
             position: "relative",
             isolation: "isolate",
             "& > input, & > textarea": {
-                flex: 1
+                flex: 1,
+                minWidth: 0
             },
             "& [data-part='clear'], & [data-slot='input-clear']": {
                 position: "absolute",
@@ -57,8 +58,11 @@ export const inputGroup = defineSlotRecipe({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            flex: 1,
-            px: 4,
+            flex: "0 0 auto",
+            flexShrink: 0,
+            width: "auto",
+            whiteSpace: "nowrap",
+            px: 3,
             bg: "alpha.50",
             border: "1px solid",
             borderColor: "border",
@@ -69,8 +73,11 @@ export const inputGroup = defineSlotRecipe({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            flex: 1,
-            px: 4,
+            flex: "0 0 auto",
+            flexShrink: 0,
+            width: "auto",
+            whiteSpace: "nowrap",
+            px: 3,
             bg: "alpha.50",
             border: "1px solid",
             borderColor: "border",
@@ -80,26 +87,28 @@ export const inputGroup = defineSlotRecipe({
         startAddon: {
             position: "absolute",
             top: "50%",
-            left: 0,
+            insetInlineStart: 0,
             transform: "translateY(-50%)",
             flex: "0 0 auto",
             width: "2.5rem",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            whiteSpace: "nowrap"
+            whiteSpace: "nowrap",
+            zIndex: 1
         },
         endAddon: {
             position: "absolute",
             top: "50%",
-            right: 0,
+            insetInlineEnd: 0,
             transform: "translateY(-50%)",
             flex: "0 0 auto",
             width: "2.5rem",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            whiteSpace: "nowrap"
+            whiteSpace: "nowrap",
+            zIndex: 1
         }
     }
 });

@@ -32,10 +32,12 @@ export const emptyState = defineSlotRecipe({
             }
         },
         title: {
+            width: "full",
             fontWeight: "semibold",
             textAlign: "center"
         },
         description: {
+            width: "full",
             textStyle: "sm",
             color: "fg.medium",
             textAlign: "center"

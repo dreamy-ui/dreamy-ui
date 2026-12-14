@@ -11,7 +11,7 @@ export function ControlledTimeInput() {
     return (
         <VStack alignItems="flex-start">
             <Text fontSize="sm">Value: {value || "(empty)"}</Text>
-            <TimeInput.AIO
+            <TimeInput.Root
                 hourCycle={12}
                 onValueChange={(next) => setValue(next)}
                 value={value}
@@ -37,7 +37,7 @@ export function TimeInputEventsAndCancel() {
             >
                 {blockChanges ? "Canceling Changes" : "Allowing Changes"}
             </Button>
-            <TimeInput.AIO
+            <TimeInput.Root
                 defaultValue="14:30"
                 hourCycle={24}
                 onValueChange={(next, details) => {
@@ -93,7 +93,7 @@ export function TimeInputControllerDemo() {
                     Clear
                 </Button>
             </HStack>
-            <TimeInput.AIO
+            <TimeInput.Root
                 controller={controller}
                 defaultValue="14:30"
                 hourCycle={12}
@@ -132,7 +132,7 @@ export function TimeInputFormDemo() {
                 >
                     <Field.Root required>
                         <Field.Label>Meeting time</Field.Label>
-                        <TimeInput.AIO
+                        <TimeInput.Root
                             defaultValue="09:30"
                             hourCycle={12}
                             name="meetingTime"
@@ -175,15 +175,15 @@ export function TimeInputCustomSegments() {
             <TimeInput.Trigger aria-label="Custom time input">
                 {(state) => (
                     <>
-                        {state.segments.map((segment, index) =>
+                        {state.segments.map((segment) =>
                             segment.type === "literal" ? (
                                 <TimeInput.Separator
-                                    key={`sep-${index}`}
+                                    key={segment.key}
                                     segment={segment}
                                 />
                             ) : (
                                 <TimeInput.Segment
-                                    key={`${segment.type}-${index}`}
+                                    key={segment.key}
                                     segment={segment}
                                 />
                             )
@@ -194,9 +194,6 @@ export function TimeInputCustomSegments() {
                     </>
                 )}
             </TimeInput.Trigger>
-            <TimeInput.Content>
-                <TimeInput.Columns />
-            </TimeInput.Content>
         </TimeInput.Root>
     );
 }

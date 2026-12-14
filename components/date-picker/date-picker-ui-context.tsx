@@ -1,28 +1,27 @@
 "use client";
 
-import { createContext } from "@dreamy-ui/react";
-import type { ChangeDetails } from "@ui-sdk/core";
-import type {
-    CalendarController,
-    CalendarFocusedChangeReason,
-    CalendarMonthChangeReason,
-    DateMatchers,
-    ISOMonth
-} from "@ui-sdk/react/calendar";
+import { type PositioningProps, type UiSdkMotionController, createContext } from "@dreamy-ui/react";
+import type { DateMatchers } from "@ui-sdk/react/calendar";
+import type { DatePickerController } from "@ui-sdk/react/date-picker";
 import type { DatePickerVariantProps } from "styled-system/recipes";
 
 export type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DatePickerSize = DatePickerVariantProps["size"] | "xs" | "xl" | "2xl";
+export type DatePickerVariant = "outline" | "solid" | "filledOutline";
 
 export interface DatePickerUiContextValue {
     id: string;
     value: Date | null;
     setValue: (next: Date | null) => void;
-    dateFormat: string;
-    placeholder: string;
-    size?: DatePickerVariantProps["size"];
+    placeholder?: string;
+    size?: DatePickerSize;
+    variant?: DatePickerVariant;
+    clearable?: boolean;
     minDate?: Date;
     maxDate?: Date;
-    weekStartsOn: WeekStartsOn;
+    min?: string;
+    max?: string;
+    unavailable?: DateMatchers;
     disabled?: boolean;
     readOnly?: boolean;
     required?: boolean;
@@ -32,27 +31,15 @@ export interface DatePickerUiContextValue {
     closeOnSelect?: boolean;
     onApply?: () => void;
     onCancel?: () => void;
-    focusCalendar: () => void;
     closePopover: () => void;
-    inputRef?: React.RefObject<HTMLInputElement | null>;
+    controlEl: HTMLElement | null;
+    setControlEl: (el: HTMLElement | null) => void;
     container?: DocumentFragment | Element | null;
-    month?: ISOMonth;
-    defaultMonth?: ISOMonth;
-    onMonthChange?: (month: ISOMonth, details: ChangeDetails<CalendarMonthChangeReason>) => void;
-    unavailable?: DateMatchers;
-    deselectable?: boolean;
-    onFocusedChange?: (date: string, details: ChangeDetails<CalendarFocusedChangeReason>) => void;
     months?: number;
-    pageBy?: "month" | "page";
-    locale?: string;
-    weekdayFormat?: "narrow" | "short" | "long";
-    monthFormat?: "narrow" | "short" | "long";
-    fixedWeeks?: boolean;
-    showOutsideDays?: boolean;
-    today?: string;
-    timeZone?: string;
-    controller?: CalendarController;
-    debug?: boolean;
+    controller?: DatePickerController;
+    positioning?: PositioningProps;
+    reduceMotion: boolean;
+    motion: UiSdkMotionController;
 }
 
 export const [DatePickerUiProvider, useDatePickerUi] = createContext<DatePickerUiContextValue>({

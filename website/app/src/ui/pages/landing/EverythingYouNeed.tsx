@@ -24,10 +24,10 @@ const features = [
             "Configure brand colors, dark mode, typography, and radii once in createDreamyPresets to update every surface."
     },
     {
-        title: "WCAG Accessible by Default",
+        title: "WCAG Accessible via UI SDK",
         icon: LuShield,
         description:
-            "Keyboard navigation, focus management, and semantic ARIA attributes are engineered into every component."
+            "Powered by UI SDK (@ui-sdk/react & @ui-sdk/core) for keyboard navigation, focus management, and semantic ARIA out of the box."
     },
     {
         title: "Motion Micro-Interactions",

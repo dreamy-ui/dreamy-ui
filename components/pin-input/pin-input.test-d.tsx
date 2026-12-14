@@ -28,6 +28,7 @@ assertType<string | undefined>({} as PinInputProps["defaultValue"]);
 assertType<number | undefined>({} as PinInputProps["maxLength"]);
 assertType<OTPInputPattern | undefined>({} as PinInputProps["pattern"]);
 assertType<boolean | undefined>({} as PinInputProps["mask"]);
+assertType<string | undefined>({} as PinInputProps["placeholder"]);
 assertType<boolean | undefined>({} as PinInputProps["disabled"]);
 assertType<boolean | undefined>({} as PinInputProps["invalid"]);
 

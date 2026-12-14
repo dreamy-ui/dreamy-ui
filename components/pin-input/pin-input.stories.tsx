@@ -99,8 +99,10 @@ export function Mask() {
     return (
         <PinInput.Root
             aria-label="Masked pin"
+            defaultValue="12"
             mask
         >
+            <PinInput.Field />
             <PinInput.Field />
             <PinInput.Field />
             <PinInput.Field />

@@ -50,7 +50,9 @@ import {
     type ReactNode,
     createContext,
     useContext,
-    useMemo
+    useMemo,
+    useRef,
+    useState
 } from "react";
 import { css, cx } from "styled-system/css";
 import {
@@ -98,6 +100,8 @@ interface ModalUiContextValue {
     scrollBehavior: ModalScrollBehavior;
     reduceMotion: boolean;
     motion: UiSdkMotionController;
+    modal: ModalProps["modal"];
+    controller: DialogController<any, any>;
 }
 
 const ModalUiContext = createContext<ModalUiContextValue | null>(null);
@@ -148,16 +152,25 @@ export const Root = withRootProvider(function ModalRoot(props: ModalProps) {
     const reduceMotion = reduceMotionProp ?? globalReduceMotion ?? false;
     const motion = useUiSdkMotion({ open, defaultOpen, reduceMotion });
     const handleOpenChange = motion.wrapOnOpenChange(onOpenChange);
+    const [fallbackController] = useState(() => createDialogController<any, any>());
+    const resolvedController = dialogOptions.controller ?? fallbackController;
 
     const uiValue = useMemo<ModalUiContextValue>(
-        () => ({ scrollBehavior, reduceMotion, motion }),
-        [motion, reduceMotion, scrollBehavior]
+        () => ({
+            scrollBehavior,
+            reduceMotion,
+            motion,
+            modal: dialogOptions.modal,
+            controller: resolvedController
+        }),
+        [dialogOptions.modal, motion, reduceMotion, resolvedController, scrollBehavior]
     );
 
     return (
         <ModalUiContext.Provider value={uiValue}>
             <UiSdkDialog
                 {...dialogOptions}
+                controller={resolvedController}
                 defaultOpen={defaultOpen}
                 onOpenChange={handleOpenChange}
                 open={open}
@@ -317,10 +330,18 @@ export const Content = withContext(
             "data-slot": _dataSlot,
             ...rest
         } = props;
-        const { scrollBehavior, reduceMotion, motion } = useModalUi();
+        const {
+            scrollBehavior,
+            reduceMotion,
+            motion,
+            modal: modalOption,
+            controller
+        } = useModalUi();
         const { modal: modalVariants } = useMotionVariants();
         const transition = useDefaultTransition();
         const [cssProps, domProps] = splitCssProps(rest);
+        const outsideContainerClass = useMemo(() => modal().container, []);
+        const outsidePressStartedRef = useRef(false);
 
         const resolvedRender: UiSdkDialogContentComponentProps<Payload>["render"] =
             render ??
@@ -337,7 +358,23 @@ export const Content = withContext(
                     return (
                         <div
                             {...(restPartProps as React.ComponentProps<"div">)}
-                            ref={partRef}
+                            ref={mergeMotionRefs(partRef, (el) => {
+                                const viewport = el?.parentElement;
+                                if (
+                                    !viewport ||
+                                    viewport.getAttribute("data-slot") !== "dialog-viewport"
+                                ) {
+                                    return;
+                                }
+                                const prevScrollPaddingTop = viewport.style.scrollPaddingTop;
+                                const prevScrollBehavior = viewport.style.scrollBehavior;
+                                viewport.style.scrollPaddingTop = "0px";
+                                viewport.style.scrollBehavior = "auto";
+                                return () => {
+                                    viewport.style.scrollPaddingTop = prevScrollPaddingTop;
+                                    viewport.style.scrollBehavior = prevScrollBehavior;
+                                };
+                            })}
                             style={partStyle as CSSProperties | undefined}
                         >
                             {partChildren}
@@ -346,6 +383,68 @@ export const Content = withContext(
                 }
 
                 const isOpen = contentState?.open ?? motion.isOpen;
+                const useOutsideViewport =
+                    scrollBehavior === "outside" && !inline && modalOption !== false;
+
+                if (useOutsideViewport) {
+                    const { hidden, onKeyDown, ...cardRestPartProps } =
+                        restPartProps as React.ComponentProps<"div">;
+
+                    return (
+                        <div
+                            className={outsideContainerClass}
+                            data-scroll-behavior="outside"
+                            hidden={hidden}
+                            onKeyDown={onKeyDown}
+                            onPointerDown={(event) => {
+                                const target = event.currentTarget;
+                                const rect = target.getBoundingClientRect();
+                                const hasVerticalScrollbar =
+                                    target.offsetWidth > target.clientWidth;
+                                const hasHorizontalScrollbar =
+                                    target.offsetHeight > target.clientHeight;
+                                const onScrollbar =
+                                    (hasVerticalScrollbar &&
+                                        event.clientX >= rect.left + target.clientWidth) ||
+                                    (hasHorizontalScrollbar &&
+                                        event.clientY >= rect.top + target.clientHeight);
+                                outsidePressStartedRef.current =
+                                    event.target === target && event.button === 0 && !onScrollbar;
+                            }}
+                            onPointerUp={(event) => {
+                                const startedOnBackdrop = outsidePressStartedRef.current;
+                                outsidePressStartedRef.current = false;
+                                if (startedOnBackdrop && event.target === event.currentTarget) {
+                                    controller.close({
+                                        reason: "outside-press",
+                                        event: event.nativeEvent
+                                    });
+                                }
+                            }}
+                            ref={mergeMotionRefs(partRef, (el) => {
+                                motion.register("content", el as HTMLElement | null);
+                            })}
+                            tabIndex={-1}
+                        >
+                            <MotionFlex
+                                {...(cardRestPartProps as Record<string, unknown>)}
+                                animate={isOpen ? "animate" : "exit"}
+                                data-outside-viewport=""
+                                initial={reduceMotion ? false : "initial"}
+                                onAnimationComplete={() => {
+                                    if (!isOpen) {
+                                        motion.notifyAnimationComplete("content");
+                                    }
+                                }}
+                                style={partStyle as CSSProperties | undefined}
+                                transition={transition}
+                                variants={transformReducedMotion(modalVariants, reduceMotion)}
+                            >
+                                {partChildren}
+                            </MotionFlex>
+                        </div>
+                    );
+                }
 
                 return (
                     <MotionFlex

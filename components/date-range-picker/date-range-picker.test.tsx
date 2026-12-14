@@ -6,7 +6,7 @@ import { render } from "../test/render";
 import * as DateRangePicker from "./index";
 
 describe("DateRangePicker", () => {
-    it("shows the formatted range value and is named by Field.Label", () => {
+    it("renders enterable start/end inputs with Field.Label accessible name", () => {
         render(
             <Field.Root>
                 <Field.Label>Stay dates</Field.Label>
@@ -25,9 +25,52 @@ describe("DateRangePicker", () => {
             </Field.Root>
         );
 
-        const input = screen.getByPlaceholderText("Select date range");
-        expect(input).toHaveValue("Jan 1, 2026 – Jan 7, 2026");
-        expect(input).toHaveAccessibleName(/Stay dates/i);
+        const startInput = screen.getByPlaceholderText("Start date");
+        const endInput = screen.getByPlaceholderText("End date");
+        expect(startInput).not.toHaveAttribute("readonly");
+        expect(endInput).not.toHaveAttribute("readonly");
+        expect(startInput).toHaveValue("01/01/2026");
+        expect(endInput).toHaveValue("01/07/2026");
+        expect(startInput).toHaveAccessibleName(/Stay dates/i);
+    });
+
+    it("commits typed start and end dates on Enter and flags end before start as invalid", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <DateRangePicker.Root onValueChange={onValueChange}>
+                <DateRangePicker.Input />
+                <DateRangePicker.Content />
+            </DateRangePicker.Root>
+        );
+
+        const startInput = screen.getByPlaceholderText("Start date");
+        const endInput = screen.getByPlaceholderText("End date");
+
+        await user.click(startInput);
+        await user.type(startInput, "10/16/2026{Enter}");
+
+        await user.click(endInput);
+        await user.type(endInput, "10/10/2026{Enter}");
+
+        await waitFor(() => {
+            expect(endInput).toHaveAttribute("aria-invalid", "true");
+        });
+
+        await user.clear(endInput);
+        await user.type(endInput, "10/20/2026{Enter}");
+
+        await waitFor(() => {
+            expect(endInput).not.toHaveAttribute("aria-invalid", "true");
+            expect(onValueChange).toHaveBeenCalledWith(
+                {
+                    start: new Date(2026, 9, 16),
+                    end: new Date(2026, 9, 20)
+                },
+                expect.anything()
+            );
+        });
     });
 
     it("exposes a calendar grid with labelled nav and full-date day names when open", async () => {
@@ -48,21 +91,13 @@ describe("DateRangePicker", () => {
 
         expect(await screen.findByRole("dialog")).toBeInTheDocument();
         expect(await screen.findByRole("grid")).toBeInTheDocument();
-        expect(
-            await screen.findByRole("button", { name: "Previous month" })
-        ).toBeInTheDocument();
-        expect(
-            await screen.findByRole("button", { name: "Next month" })
-        ).toBeInTheDocument();
-        expect(
-            await screen.findByRole("gridcell", { name: /July 1, 2026/i })
-        ).toBeInTheDocument();
-        expect(
-            await screen.findByRole("gridcell", { name: /July 10, 2026/i })
-        ).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Previous month" })).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Next month" })).toBeInTheDocument();
+        expect(await screen.findByRole("gridcell", { name: /July 1, 2026/i })).toBeInTheDocument();
+        expect(await screen.findByRole("gridcell", { name: /July 10, 2026/i })).toBeInTheDocument();
     });
 
-    it("closes on Escape and restores focus to the trigger", async () => {
+    it("closes on Escape and restores focus to the trigger button", async () => {
         const user = userEvent.setup();
 
         render(
@@ -74,8 +109,8 @@ describe("DateRangePicker", () => {
             </DateRangePicker.Root>
         );
 
-        const input = screen.getByPlaceholderText("Select date range");
-        await user.click(input);
+        const trigger = screen.getByRole("button", { name: /Choose dates/i });
+        await user.click(trigger);
 
         await waitFor(function assertOpen() {
             expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -86,7 +121,7 @@ describe("DateRangePicker", () => {
         await waitFor(function assertClosed() {
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         });
-        expect(input).toHaveFocus();
+        expect(trigger).toHaveFocus();
     });
 
     it("names preset and footer buttons when provided", async () => {
@@ -171,7 +206,7 @@ describe("DateRangePicker", () => {
             </DateRangePicker.Root>
         );
 
-        await user.click(screen.getByPlaceholderText("Select date range"));
+        await user.click(screen.getByRole("button", { name: /Choose dates/i }));
         expect(await screen.findByRole("dialog")).toBeInTheDocument();
 
         await user.click(screen.getByRole("gridcell", { name: /Monday, October 12, 2026/i }));
@@ -185,7 +220,7 @@ describe("DateRangePicker", () => {
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         });
 
-        await user.click(screen.getByPlaceholderText("Select date range"));
+        await user.click(screen.getByRole("button", { name: /Choose dates/i }));
         expect(await screen.findByRole("dialog")).toBeInTheDocument();
         await user.keyboard("{Escape}");
 
@@ -250,20 +285,54 @@ describe("DateRangePicker", () => {
         expect(screen.getByRole("button", { name: "14 days" })).toBeDisabled();
 
         await user.click(screen.getByRole("button", { name: "5 days" }));
-        expect(onValueChange).toHaveBeenCalledWith({
-            start: new Date(2026, 9, 12),
-            end: new Date(2026, 9, 16)
-        });
+        expect(onValueChange).toHaveBeenCalledWith(
+            {
+                start: new Date(2026, 9, 12),
+                end: new Date(2026, 9, 16)
+            },
+            expect.anything()
+        );
 
         const clearBtn = screen.getByRole("button", { name: "Clear" });
         await user.click(clearBtn);
-        expect(onValueChange).toHaveBeenCalledWith(null);
+        expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
         expect(clearBtn).toHaveAttribute("data-empty");
+    });
+
+    it("supports inline clearable button inside Input", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(
+            <DateRangePicker.Root
+                clearable
+                defaultValue={{
+                    start: new Date(2026, 9, 10),
+                    end: new Date(2026, 9, 16)
+                }}
+                onValueChange={onValueChange}
+            >
+                <DateRangePicker.Input />
+                <DateRangePicker.Content />
+            </DateRangePicker.Root>
+        );
+
+        const clearBtn = screen.getByRole("button", { name: "Clear range" });
+        expect(clearBtn).not.toHaveAttribute("data-empty");
+
+        await user.click(clearBtn);
+
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+            expect(screen.getByPlaceholderText("Start date")).toHaveValue("");
+            expect(screen.getByPlaceholderText("End date")).toHaveValue("");
+            expect(clearBtn).toHaveAttribute("data-empty");
+        });
     });
 
     it("supports MonthSelect, YearSelect, controller, and dismissible={false}", async () => {
         const user = userEvent.setup();
-        const controller = DateRangePicker.createCalendarController();
+        const controller = DateRangePicker.createDatePickerController();
         const onDismissAttempt = vi.fn();
 
         render(
@@ -284,7 +353,7 @@ describe("DateRangePicker", () => {
                         <DateRangePicker.YearSelect />
                         <DateRangePicker.Next />
                     </DateRangePicker.Header>
-                    <DateRangePicker.Calendar />
+                    <DateRangePicker.Calendar showHeader={false} />
                 </DateRangePicker.Content>
             </DateRangePicker.Root>
         );
@@ -299,9 +368,8 @@ describe("DateRangePicker", () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByPlaceholderText("Select date range")).toHaveValue(
-                "Dec 20, 2026 – Dec 25, 2026"
-            );
+            expect(screen.getByPlaceholderText("Start date")).toHaveValue("12/20/2026");
+            expect(screen.getByPlaceholderText("End date")).toHaveValue("12/25/2026");
         });
 
         await user.keyboard("{Escape}");
@@ -351,8 +419,8 @@ describe("DateRangePicker", () => {
         });
     });
 
-    it("wires Field attributes and forwards inputGroupProps and endAddonProps", () => {
-        const { container } = render(
+    it("wires Field attributes to the range inputs", () => {
+        render(
             <Field.Root
                 invalid
                 readOnly
@@ -360,10 +428,7 @@ describe("DateRangePicker", () => {
             >
                 <Field.Label>Stay</Field.Label>
                 <DateRangePicker.Root size="lg">
-                    <DateRangePicker.Input
-                        endAddonProps={{ id: "range-end-addon" }}
-                        inputGroupProps={{ w: "full" }}
-                    />
+                    <DateRangePicker.Input />
                     <DateRangePicker.Content>
                         <DateRangePicker.Calendar />
                     </DateRangePicker.Content>
@@ -373,12 +438,84 @@ describe("DateRangePicker", () => {
             </Field.Root>
         );
 
-        const input = screen.getByPlaceholderText("Select date range");
-        expect(input).toHaveAttribute("aria-invalid", "true");
-        expect(input).toHaveAttribute("aria-required", "true");
-        expect(input).toHaveAttribute("data-readonly");
-        expect(input).toHaveAttribute("aria-describedby");
-        expect(container.querySelector("[data-input-group]")).toBeInTheDocument();
-        expect(container.querySelector("#range-end-addon")).toBeInTheDocument();
+        const startInput = screen.getByPlaceholderText("Start date");
+        const endInput = screen.getByPlaceholderText("End date");
+        expect(startInput).toHaveAttribute("aria-invalid", "true");
+        expect(startInput).toHaveAttribute("aria-required", "true");
+        expect(startInput).toHaveAttribute("data-readonly");
+        expect(startInput).toHaveAttribute("aria-describedby");
+        expect(endInput).toHaveAttribute("aria-invalid", "true");
+        expect(endInput).toHaveAttribute("aria-required", "true");
+    });
+
+    it("uses compact input sizes, forwards variant, and sets calendar header/no-footer attributes", async () => {
+        render(
+            <DateRangePicker.Root
+                defaultMonth="2026-10"
+                open
+                size="lg"
+                variant="filledOutline"
+            >
+                <DateRangePicker.Input />
+                <DateRangePicker.Content>
+                    <DateRangePicker.Calendar />
+                </DateRangePicker.Content>
+            </DateRangePicker.Root>
+        );
+
+        const root = document.querySelector('[data-slot="date-picker"]') as HTMLElement;
+        expect(root).toHaveClass("date-range-picker__root");
+        expect(root).toHaveAttribute("data-size", "lg");
+        expect(root).toHaveAttribute("data-variant", "filledOutline");
+
+        const control = root.querySelector('[data-part="control"]') as HTMLElement;
+        expect(control).toHaveAttribute("data-variant", "filledOutline");
+
+        const startInput = screen.getByPlaceholderText("Start date");
+        const endInput = screen.getByPlaceholderText("End date");
+        expect(startInput).toHaveAttribute("size", "10");
+        expect(endInput).toHaveAttribute("size", "10");
+
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveClass("date-range-picker__popover");
+        const calendar = dialog.querySelector('[data-slot="calendar"]') as HTMLElement;
+        expect(calendar).toHaveClass("date-range-picker__calendar");
+        expect(calendar).toHaveAttribute("data-no-footer", "");
+        expect(calendar.querySelector('[data-slot="calendarHeader"]')).toHaveClass(
+            "date-range-picker__calendarHeader"
+        );
+    });
+
+    it("applies range preview and range boundary attributes while hovering an unfinished range", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <DateRangePicker.Root
+                defaultMonth="2026-10"
+                open
+            >
+                <DateRangePicker.Input />
+                <DateRangePicker.Content>
+                    <DateRangePicker.Calendar />
+                </DateRangePicker.Content>
+            </DateRangePicker.Root>
+        );
+
+        const day12 = await screen.findByRole("gridcell", { name: /Monday, October 12, 2026/i });
+        const day14 = screen.getByRole("gridcell", { name: /Wednesday, October 14, 2026/i });
+        const day16 = screen.getByRole("gridcell", { name: /Friday, October 16, 2026/i });
+
+        await user.click(day12);
+        await user.hover(day16);
+
+        await waitFor(() => {
+            expect(day12).toHaveAttribute("data-range-start");
+            expect(day12).not.toHaveAttribute("data-range-end");
+            expect(day14).toHaveAttribute("data-preview");
+            expect(day14).toHaveAttribute("data-range-middle");
+            expect(day16).toHaveAttribute("data-range-end");
+            expect(day16).toHaveAttribute("data-preview");
+            expect(day16).not.toHaveAttribute("data-range-start");
+        });
     });
 });

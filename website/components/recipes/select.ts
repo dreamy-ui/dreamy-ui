@@ -1,12 +1,10 @@
 import { getColorSchemes } from "@dreamy-ui/panda-preset";
 import { defineSlotRecipe } from "@pandacss/dev";
 
-type ColorSchemeStyle = ReturnType<NonNullable<Parameters<typeof getColorSchemes>[1]>>;
-
 export const select = defineSlotRecipe({
     className: "select",
     description:
-        "A dropdown select for choosing one value from a list with chevron indicator and clear button. triggerVariant outline shows a bordered transparent trigger; solid uses a tinted background with no border; filledOutline combines border and tinted fill; variant plain pads and rounds dropdown items while stretched makes them edge-to-edge; selectedItemBackgroundScheme controls the selected item highlight color.",
+        "A dropdown select for choosing one value from a list with chevron indicator and clear button. triggerVariant outline shows a bordered transparent trigger; solid uses a tinted background with no border; filledOutline combines border and tinted fill; variant plain pads and rounds dropdown items while stretched makes them edge-to-edge; selectedItemVariant solid uses a filled scheme background while subtle uses a tinted alpha background with high-contrast scheme text; selectedItemBackgroundScheme controls the selected item highlight color.",
     jsx: [
         "Select.Root",
         "Select.Trigger",
@@ -143,13 +141,17 @@ export const select = defineSlotRecipe({
             borderColor: "{colors.border}",
             transformOrigin: "var(--transform-origin, center)",
             "&[data-presentation='sheet']": {
+                "--sheet-backdrop": "rgba(0, 0, 0, 0.4)",
                 width: "full",
                 maxW: "full",
                 maxH: "85vh",
                 borderRadius: "0 !important",
                 borderTopRadius: "l3 !important",
-                pt: "3",
-                pb: "calc(env(safe-area-inset-bottom, 0px) + 1rem)",
+                borderLeftWidth: "0",
+                borderRightWidth: "0",
+                borderBottomWidth: "0",
+                pt: "3!",
+                pb: "calc(env(safe-area-inset-bottom, 0px) + 1rem)!",
                 boxShadow: "lg"
             },
             "& [data-slot='select-input']": {
@@ -290,7 +292,10 @@ export const select = defineSlotRecipe({
             "&:is([data-selected-strategy='both'][data-selected], [data-selected-strategy='background'][data-selected])":
                 {
                     bg: "var(--selected-item-background)",
-                    color: "var(--selected-item-color)"
+                    color: "var(--selected-item-color)",
+                    "& [data-slot='select-item-icon']": {
+                        color: "inherit"
+                    }
                 },
             _disabled: {
                 pointerEvents: "none",
@@ -610,28 +615,31 @@ export const select = defineSlotRecipe({
             }
         },
         selectedItemBackgroundScheme: getColorSchemes(
-            "--selected-item-background",
-            (scheme) => {
-                return {
-                    "--selected-item-color":
-                        scheme === "primary"
-                            ? "{colors.primary.fg}"
-                            : scheme === "secondary"
-                              ? "{colors.secondary.fg}"
-                              : scheme === "success" || scheme === "warning" || scheme === "info"
-                                ? "color-mix(in srgb, black 87%, transparent)"
-                                : scheme === "none"
-                                  ? "colors.bg"
-                                  : "color-mix(in srgb, white 87%, transparent)"
-                } as ColorSchemeStyle;
+            "--selected-item-scheme",
+            undefined,
+            "content",
+            { generateFg: true, generateSubtle: true }
+        ),
+        selectedItemVariant: {
+            solid: {
+                content: {
+                    "--selected-item-background": "var(--selected-item-scheme)",
+                    "--selected-item-color": "var(--selected-item-scheme-fg)"
+                }
             },
-            "content"
-        )
+            subtle: {
+                content: {
+                    "--selected-item-background": "var(--selected-item-scheme-subtle)",
+                    "--selected-item-color": "var(--selected-item-scheme-subtle-fg)"
+                }
+            }
+        }
     },
     defaultVariants: {
         size: "md",
         variant: "plain",
         triggerVariant: "outline",
-        selectedItemBackgroundScheme: "primary"
+        selectedItemBackgroundScheme: "primary",
+        selectedItemVariant: "solid"
     }
 });

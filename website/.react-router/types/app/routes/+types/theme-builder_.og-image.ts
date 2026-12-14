@@ -2,10 +2,10 @@
 
 import type { GetInfo, GetAnnotations } from "react-router/internal";
 
-type Module = typeof import("../theme-builder.og-image.js")
+type Module = typeof import("../theme-builder_.og-image.js")
 
 type Info = GetInfo<{
-  file: "routes/theme-builder.og-image.tsx",
+  file: "routes/theme-builder_.og-image.tsx",
   module: Module
 }>
 
@@ -13,11 +13,8 @@ type Matches = [{
   id: "root";
   module: typeof import("../../root.js");
 }, {
-  id: "routes/theme-builder";
-  module: typeof import("../theme-builder.js");
-}, {
-  id: "routes/theme-builder.og-image";
-  module: typeof import("../theme-builder.og-image.js");
+  id: "routes/theme-builder_.og-image";
+  module: typeof import("../theme-builder_.og-image.js");
 }];
 
 type Annotations = GetAnnotations<Info & { module: Module, matches: Matches }>;

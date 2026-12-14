@@ -120,10 +120,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 Dreamy UI ships `bouncyMotionVariants` and `bouncyDefaultTransition` for a springier feel:
 
 <Wrapper>
-	<Switch defaultChecked>Default motion</Switch>
-	<Switch defaultChecked thumbProps={{ transition: { type: "spring", stiffness: 380, damping: 18 } }}>
-		Bouncy spring
-	</Switch>
+	<BouncySwitchDemo />
 </Wrapper>
 
 ```tsx

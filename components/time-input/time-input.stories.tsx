@@ -7,16 +7,16 @@ export default {
 } satisfies Meta;
 
 export function Base() {
-    return <TimeInput.AIO />;
+    return <TimeInput.Root />;
 }
 
 export function Hour12() {
-    return <TimeInput.AIO hourCycle={12} />;
+    return <TimeInput.Root hourCycle={12} />;
 }
 
 export function WithSeconds() {
     return (
-        <TimeInput.AIO
+        <TimeInput.Root
             defaultValue="14:30:45"
             granularity="second"
             hourCycle={12}
@@ -26,10 +26,20 @@ export function WithSeconds() {
 
 export function HourOnly() {
     return (
-        <TimeInput.AIO
+        <TimeInput.Root
             defaultValue="09:00"
             granularity="hour"
             hourCycle={24}
+        />
+    );
+}
+
+export function Clearable() {
+    return (
+        <TimeInput.Root
+            clearable
+            defaultValue="14:30"
+            hourCycle={12}
         />
     );
 }
@@ -41,8 +51,9 @@ export function Sizes() {
             gap={4}
             wrap="wrap"
         >
-            {(["sm", "md", "lg"] as const).map((size) => (
-                <TimeInput.AIO
+            {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
+                <TimeInput.Root
+                    defaultValue="09:30"
                     hourCycle={12}
                     key={size}
                     size={size}
@@ -56,7 +67,8 @@ export function Variants() {
     return (
         <VStack alignItems="flex-start">
             {(["outline", "solid", "filledOutline"] as const).map((variant) => (
-                <TimeInput.AIO
+                <TimeInput.Root
+                    defaultValue="09:30"
                     hourCycle={12}
                     key={variant}
                     variant={variant}
@@ -72,7 +84,7 @@ export function Controlled() {
     return (
         <VStack alignItems="flex-start">
             <Text>Value: {value || "(empty)"}</Text>
-            <TimeInput.AIO
+            <TimeInput.Root
                 hourCycle={12}
                 onValueChange={(next) => setValue(next)}
                 value={value}
@@ -81,19 +93,9 @@ export function Controlled() {
     );
 }
 
-export function MinuteStep() {
-    return (
-        <TimeInput.AIO
-            defaultValue="09:00"
-            hourCycle={12}
-            minuteStep={5}
-        />
-    );
-}
-
 export function MinAndMax() {
     return (
-        <TimeInput.AIO
+        <TimeInput.Root
             defaultValue="08:30"
             hourCycle={24}
             max="17:30"
@@ -104,7 +106,7 @@ export function MinAndMax() {
 
 export function ReadOnly() {
     return (
-        <TimeInput.AIO
+        <TimeInput.Root
             defaultValue="10:30"
             hourCycle={12}
             readOnly
@@ -129,6 +131,13 @@ export function WithController() {
                     9:00 AM
                 </Button>
                 <Button
+                    onClick={() => controller.focus("minute")}
+                    size="sm"
+                    variant="outline"
+                >
+                    Focus Minute
+                </Button>
+                <Button
                     onClick={() => controller.clear()}
                     size="sm"
                     variant="outline"
@@ -136,7 +145,7 @@ export function WithController() {
                     Clear
                 </Button>
             </HStack>
-            <TimeInput.AIO
+            <TimeInput.Root
                 controller={controller}
                 defaultValue="14:30"
                 hourCycle={12}
@@ -149,15 +158,15 @@ export function WithField() {
     return (
         <Field.Root>
             <Field.Label>Appointment time</Field.Label>
-            <TimeInput.AIO hourCycle={12} />
-            <Field.Hint>Use arrows or scroll the wheels</Field.Hint>
+            <TimeInput.Root hourCycle={12} />
+            <Field.Hint>Type digits or use ArrowUp / ArrowDown to adjust segments</Field.Hint>
         </Field.Root>
     );
 }
 
 export function Invalid() {
     return (
-        <TimeInput.AIO
+        <TimeInput.Root
             hourCycle={12}
             invalid
         />
@@ -166,7 +175,7 @@ export function Invalid() {
 
 export function Disabled() {
     return (
-        <TimeInput.AIO
+        <TimeInput.Root
             defaultValue="08:15"
             disabled
             hourCycle={12}
@@ -174,17 +183,33 @@ export function Disabled() {
     );
 }
 
-export function Compound() {
+export function CustomSegments() {
     return (
         <TimeInput.Root
             defaultValue="16:45:00"
             granularity="second"
             hourCycle={12}
         >
-            <TimeInput.Trigger />
-            <TimeInput.Content>
-                <TimeInput.Columns />
-            </TimeInput.Content>
+            <TimeInput.Trigger aria-label="Custom time input">
+                {(state) => (
+                    <>
+                        {state.segments.map((segment) =>
+                            segment.type === "literal" ? (
+                                <TimeInput.Separator
+                                    key={segment.key}
+                                    segment={segment}
+                                />
+                            ) : (
+                                <TimeInput.Segment
+                                    key={segment.key}
+                                    segment={segment}
+                                />
+                            )
+                        )}
+                        <TimeInput.Indicator />
+                    </>
+                )}
+            </TimeInput.Trigger>
         </TimeInput.Root>
     );
 }

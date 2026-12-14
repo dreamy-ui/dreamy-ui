@@ -4,7 +4,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const rangeSlider = defineSlotRecipe({
     className: "rangeSlider",
     description:
-        "A dual-thumb range slider for selecting a min-max value interval. Filled track and thumbs use the scheme color with a white inner dot on each thumb that shrinks when dragging - no variants beyond scheme.",
+        "A dual-thumb range slider for selecting a min-max value interval. Filled track and thumbs use the scheme color with a contrasting inner dot (scheme fg) on each thumb that shrinks when dragging - no variants beyond scheme.",
     jsx: [
         "RangeSlider.Root",
         "RangeSlider.Track",
@@ -97,7 +97,7 @@ export const rangeSlider = defineSlotRecipe({
                 width: "70%",
                 height: "70%",
                 display: "block",
-                bg: "{colors.bg}",
+                bg: "var(--range-slider-color-fg)",
                 borderRadius: "full",
                 transition: "scale 0.2s {easings.easeInOut}"
             },
@@ -121,6 +121,6 @@ export const rangeSlider = defineSlotRecipe({
         scheme: "primary"
     },
     variants: {
-        scheme: getColorSchemes("--range-slider-color", undefined, "root")
+        scheme: getColorSchemes("--range-slider-color", undefined, "root", true)
     }
 });

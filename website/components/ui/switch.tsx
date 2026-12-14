@@ -8,7 +8,13 @@ import {
     type SwitchState,
     type SwitchThumbState
 } from "@ui-sdk/react/switch";
-import { type DreamyHostProps, dataAttr, useFieldProps } from "@dreamy-ui/react";
+import {
+    type DreamyHostProps,
+    dataAttr,
+    useDefaultTransition,
+    useFieldProps,
+    useReducedMotion
+} from "@dreamy-ui/react";
 import type { FocusEvent } from "react";
 import type { MotionProps } from "motion/react";
 import { m } from "motion/react";
@@ -16,6 +22,7 @@ import { useState } from "react";
 import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type SwittchVariantProps, swittch } from "styled-system/recipes";
+import { Spinner } from "./spinner";
 
 type UiSdkSwitchPickedProps = Pick<
     React.ComponentProps<typeof UiSdkSwitch>,
@@ -61,7 +68,7 @@ export interface SwitchProps
      */
     icon?: React.ReactNode | ((state: SwitchThumbState) => React.ReactNode);
     /**
-     * Motion props applied to the thumb content.
+     * Motion props applied to the thumb.
      */
     thumbProps?: MotionProps;
 }
@@ -112,9 +119,14 @@ export function Switch(props: SwitchProps) {
         onPointerDown,
         onPointerUp,
         onPointerLeave,
-        reduceMotion: _reduceMotion,
+        reduceMotion: reduceMotionProp,
         ...rest
     } = props;
+
+    const reduceMotionGlobal = useReducedMotion();
+    const defaultTransition = useDefaultTransition();
+    const reduceMotion = reduceMotionProp ?? reduceMotionGlobal ?? false;
+    const isBusy = ariaBusy === true || ariaBusy === "true";
 
     const isDisabled = disabledProp ?? field.isDisabled;
     const isReadOnly = readOnlyProp ?? field.isReadOnly;
@@ -205,16 +217,32 @@ export function Switch(props: SwitchProps) {
                 value={value as string | undefined}
                 controller={controller}
             >
-                <UiSdkSwitchThumb data-part="thumb">
+                <UiSdkSwitchThumb
+                    data-part="thumb"
+                    render={
+                        <m.span
+                            layout={reduceMotion ? false : "position"}
+                            transition={defaultTransition}
+                            {...thumbProps}
+                        />
+                    }
+                >
                     {(state) => {
-                        const resolvedIcon = typeof icon === "function" ? icon(state) : icon;
-                        return resolvedIcon != null || thumbProps ? (
-                            <m.span
+                        const resolvedIcon =
+                            icon !== undefined
+                                ? typeof icon === "function"
+                                    ? icon(state)
+                                    : icon
+                                : isBusy
+                                  ? <Spinner size="sm" />
+                                  : undefined;
+                        return resolvedIcon != null ? (
+                            <span
                                 data-part="thumb-content"
-                                {...thumbProps}
+                                data-spinner={isBusy && icon === undefined ? "" : undefined}
                             >
                                 {resolvedIcon}
-                            </m.span>
+                            </span>
                         ) : null;
                     }}
                 </UiSdkSwitchThumb>

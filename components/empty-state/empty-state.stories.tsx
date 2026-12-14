@@ -14,7 +14,7 @@ export function Base() {
                 <EmptyState.Indicator>
                     <LuShoppingCart />
                 </EmptyState.Indicator>
-                <VStack textAlign="center">
+                <VStack align="center">
                     <EmptyState.Title>Your cart is empty</EmptyState.Title>
                     <EmptyState.Description>
                         Explore our products and add items to your cart
@@ -33,7 +33,7 @@ export function Sizes() {
                     <EmptyState.Indicator>
                         <LuShoppingCart />
                     </EmptyState.Indicator>
-                    <VStack textAlign="center">
+                    <VStack align="center">
                         <EmptyState.Title>Your cart is empty</EmptyState.Title>
                         <EmptyState.Description>
                             Explore our products and add items to your cart
@@ -47,7 +47,7 @@ export function Sizes() {
                     <EmptyState.Indicator>
                         <LuShoppingCart />
                     </EmptyState.Indicator>
-                    <VStack textAlign="center">
+                    <VStack align="center">
                         <EmptyState.Title>Your cart is empty</EmptyState.Title>
                         <EmptyState.Description>
                             Explore our products and add items to your cart
@@ -61,7 +61,7 @@ export function Sizes() {
                     <EmptyState.Indicator>
                         <LuShoppingCart />
                     </EmptyState.Indicator>
-                    <VStack textAlign="center">
+                    <VStack align="center">
                         <EmptyState.Title>Your cart is empty</EmptyState.Title>
                         <EmptyState.Description>
                             Explore our products and add items to your cart
@@ -80,7 +80,7 @@ export function WithAction() {
                 <EmptyState.Indicator>
                     <HiColorSwatch />
                 </EmptyState.Indicator>
-                <VStack textAlign="center">
+                <VStack align="center">
                     <EmptyState.Title>Start adding tokens</EmptyState.Title>
                     <EmptyState.Description>
                         Add a new design token to get started
@@ -102,11 +102,9 @@ export function WithList() {
                 <EmptyState.Indicator>
                     <HiColorSwatch />
                 </EmptyState.Indicator>
-                <VStack textAlign="center">
+                <VStack align="center">
                     <EmptyState.Title>No results found</EmptyState.Title>
-                    <EmptyState.Description>
-                        Try adjusting your search
-                    </EmptyState.Description>
+                    <EmptyState.Description>Try adjusting your search</EmptyState.Description>
                 </VStack>
                 <List.Root>
                     <List.Item>Try removing filters</List.Item>

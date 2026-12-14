@@ -20,10 +20,37 @@ export function Variants() {
         >
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
+            <Button variant="danger">Danger</Button>
+            <Button variant="dangerSubtle">Danger Subtle</Button>
             <Button variant="solid">Solid</Button>
             <Button variant="outline">Outline</Button>
             <Button variant="filledOutline">Filled Outline</Button>
             <Button variant="ghost">Ghost</Button>
+        </Flex>
+    );
+}
+
+export function Danger() {
+    return (
+        <Flex
+            gap={2}
+            wrapped
+        >
+            <Button variant="danger">Delete account</Button>
+            <Button variant="dangerSubtle">Remove item</Button>
+            <Button
+                disabled
+                variant="danger"
+            >
+                Disabled danger
+            </Button>
+            <Button
+                isLoading
+                loadingText="Deleting"
+                variant="danger"
+            >
+                Delete
+            </Button>
         </Flex>
     );
 }
@@ -210,6 +237,16 @@ export function SuccessVariants() {
             />
             <Button
                 isSuccess
+                successText="Danger"
+                variant="danger"
+            />
+            <Button
+                isSuccess
+                successText="Danger Subtle"
+                variant="dangerSubtle"
+            />
+            <Button
+                isSuccess
                 successText="Solid"
                 variant="solid"
             />
@@ -321,6 +358,16 @@ export function ErrorVariants() {
                 errorText="Secondary"
                 isError
                 variant="secondary"
+            />
+            <Button
+                errorText="Danger"
+                isError
+                variant="danger"
+            />
+            <Button
+                errorText="Danger Subtle"
+                isError
+                variant="dangerSubtle"
             />
             <Button
                 errorText="Solid"

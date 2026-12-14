@@ -25,7 +25,7 @@ import {
     useRef,
     useState
 } from "react";
-import { css } from "styled-system/css";
+import { toast as toastRecipe } from "styled-system/recipes";
 import { Toast } from "./toast";
 
 export interface ToastProviderProps extends PropsWithChildren {
@@ -466,41 +466,7 @@ export function ToastManager({
     if (!ctx) return null;
     const { toasters, motionControl } = ctx;
 
-    const regionClass = css({
-        position: "fixed",
-        zIndex: "toast",
-        pointerEvents: "none",
-        padding: "4",
-        width: "min(380px, calc(100vw - 2rem))",
-        height: "var(--toast-front-height, auto)",
-        "&[data-expanded]": {
-            height: "calc(var(--toast-stack-height, 0px) + max(0, var(--toast-count, 1) - 1) * 12px)"
-        },
-        "&[data-side='top']": {
-            top: 0
-        },
-        "&[data-side='bottom']": {
-            bottom: 0
-        },
-        "&[data-align='start']": {
-            left: 0
-        },
-        "&[data-align='end']": {
-            right: 0
-        },
-        "&[data-align='center']": {
-            left: "50%",
-            transform: "translateX(-50%)"
-        },
-        "& [data-slot='toast-list']": {
-            position: "relative",
-            width: "100%",
-            height: "100%",
-            listStyle: "none",
-            margin: 0,
-            padding: 0
-        }
-    });
+    const { region: regionClass } = toastRecipe();
 
     return (
         <>

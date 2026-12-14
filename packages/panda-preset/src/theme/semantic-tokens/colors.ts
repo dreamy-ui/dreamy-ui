@@ -108,6 +108,30 @@ export function createColorTokens() {
                               _light: `color-mix(in srgb, ${primaryColor.light}, currentColor 20%)`,
                               _dark: `color-mix(in srgb, ${primaryColor.dark}, currentColor 20%)`
                           }
+            },
+            subtle: {
+                value:
+                    typeof primaryColor === "string"
+                        ? {
+                              _light: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
+                              _dark: `color-mix(in srgb, ${primaryColor} 16%, transparent)`
+                          }
+                        : {
+                              _light: `color-mix(in srgb, ${primaryColor.light} 12%, transparent)`,
+                              _dark: `color-mix(in srgb, ${primaryColor.dark} 16%, transparent)`
+                          }
+            },
+            subtleFg: {
+                value:
+                    typeof primaryColor === "string"
+                        ? {
+                              _light: `color-mix(in srgb, ${primaryColor}, black 45%)`,
+                              _dark: `color-mix(in srgb, ${primaryColor}, white 25%)`
+                          }
+                        : {
+                              _light: `color-mix(in srgb, ${primaryColor.light}, black 45%)`,
+                              _dark: `color-mix(in srgb, ${primaryColor.dark}, white 25%)`
+                          }
             }
         },
         secondary: {
@@ -145,6 +169,30 @@ export function createColorTokens() {
                         : {
                               _light: `color-mix(in srgb, ${secondaryColor.light}, currentColor 20%)`,
                               _dark: `color-mix(in srgb, ${secondaryColor.dark}, currentColor 20%)`
+                          }
+            },
+            subtle: {
+                value:
+                    typeof secondaryColor === "string"
+                        ? {
+                              _light: `color-mix(in srgb, ${secondaryColor} 12%, transparent)`,
+                              _dark: `color-mix(in srgb, ${secondaryColor} 16%, transparent)`
+                          }
+                        : {
+                              _light: `color-mix(in srgb, ${secondaryColor.light} 12%, transparent)`,
+                              _dark: `color-mix(in srgb, ${secondaryColor.dark} 16%, transparent)`
+                          }
+            },
+            subtleFg: {
+                value:
+                    typeof secondaryColor === "string"
+                        ? {
+                              _light: `color-mix(in srgb, ${secondaryColor}, black 45%)`,
+                              _dark: `color-mix(in srgb, ${secondaryColor}, white 25%)`
+                          }
+                        : {
+                              _light: `color-mix(in srgb, ${secondaryColor.light}, black 45%)`,
+                              _dark: `color-mix(in srgb, ${secondaryColor.dark}, white 25%)`
                           }
             }
         },
@@ -220,6 +268,18 @@ export function createColorTokens() {
                     _light: "white",
                     _dark: "rgba(0, 0, 0, 0.87)"
                 }
+            },
+            subtle: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.success} 12%, transparent)",
+                    _dark: "color-mix(in srgb, {colors.success} 16%, transparent)"
+                }
+            },
+            subtleFg: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.success}, black 45%)",
+                    _dark: "color-mix(in srgb, {colors.success}, white 25%)"
+                }
             }
         },
         warning: {
@@ -231,6 +291,18 @@ export function createColorTokens() {
             },
             fg: {
                 value: "rgba(0, 0, 0, 0.87)"
+            },
+            subtle: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.warning} 12%, transparent)",
+                    _dark: "color-mix(in srgb, {colors.warning} 16%, transparent)"
+                }
+            },
+            subtleFg: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.warning}, black 45%)",
+                    _dark: "color-mix(in srgb, {colors.warning}, white 25%)"
+                }
             }
         },
         error: {
@@ -245,6 +317,18 @@ export function createColorTokens() {
                     _light: "white",
                     _dark: "rgba(0, 0, 0, 0.87)"
                 }
+            },
+            subtle: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.error} 12%, transparent)",
+                    _dark: "color-mix(in srgb, {colors.error} 16%, transparent)"
+                }
+            },
+            subtleFg: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.error}, black 45%)",
+                    _dark: "color-mix(in srgb, {colors.error}, white 25%)"
+                }
             }
         },
         info: {
@@ -256,6 +340,18 @@ export function createColorTokens() {
             },
             fg: {
                 value: "rgba(0, 0, 0, 0.87)"
+            },
+            subtle: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.info} 12%, transparent)",
+                    _dark: "color-mix(in srgb, {colors.info} 16%, transparent)"
+                }
+            },
+            subtleFg: {
+                value: {
+                    _light: "color-mix(in srgb, {colors.info}, black 45%)",
+                    _dark: "color-mix(in srgb, {colors.info}, white 25%)"
+                }
             }
         },
         border: {

@@ -1,9 +1,7 @@
-import { Box, Button, Flex, HStack, ToastProvider } from "@/ui";
+import { Box, Button, Checkbox, Flex, HStack, ToastProvider, VStack } from "@/ui";
 import { useToast } from "@dreamy-ui/react";
 import type { Meta } from "@storybook/react-vite";
-import { useState } from "react";
-
-import type { ComponentType } from "react";
+import { type ComponentType, useRef, useState } from "react";
 
 export default {
     title: "Toast",
@@ -48,7 +46,7 @@ export function Status() {
                     key={status}
                     onClick={() =>
                         toast({
-                            title: status + "!",
+                            title: `${status}!`,
                             description: `This is a ${status} toast!`,
                             status
                         })
@@ -146,7 +144,7 @@ export function RightContent() {
             onClick={() =>
                 toast({
                     title: "Right content",
-                    description: "This toast has a right content!",
+                    description: "This toast has custom right content!",
                     rightContent: (
                         <Button
                             size="sm"
@@ -189,15 +187,16 @@ export function CustomRender() {
 }
 
 export function UpdateToast() {
-    const { toast, updateToast } = useToast();
+    const { toast, updateToast, removeToast } = useToast();
     const [toastId, setToastId] = useState<string | null>(null);
 
     return (
-        <HStack>
+        <HStack gap={2}>
             <Button
                 onClick={() => {
                     setToastId(
                         toast({
+                            id: "story-upload",
                             title: "Loading",
                             description: "Please wait till file is uploaded!",
                             status: "loading",
@@ -214,12 +213,20 @@ export function UpdateToast() {
                         updateToast(toastId, {
                             title: "Success!",
                             description: "File uploaded successfully!",
-                            status: "success"
+                            status: "success",
+                            duration: 5000
                         });
                     }
                 }}
+                variant="outline"
             >
                 Update Toast
+            </Button>
+            <Button
+                onClick={() => removeToast()}
+                variant="ghost"
+            >
+                Dismiss All
             </Button>
         </HStack>
     );
@@ -229,7 +236,10 @@ export function ActionAndCancel() {
     const { toast } = useToast();
 
     return (
-        <HStack gap={2}>
+        <HStack
+            gap={2}
+            wrap="wrap"
+        >
             <Button
                 onClick={() =>
                     toast({
@@ -250,8 +260,24 @@ export function ActionAndCancel() {
             <Button
                 onClick={() =>
                     toast({
+                        title: "File deleted",
+                        description: "Q3 report.pdf",
+                        action: {
+                            label: "Restore",
+                            onAction: () => new Promise((resolve) => setTimeout(resolve, 1200))
+                        }
+                    })
+                }
+                variant="outline"
+            >
+                Async Action
+            </Button>
+            <Button
+                onClick={() =>
+                    toast({
                         title: "Invoice sent",
                         description: "Hollis Grant · $240.00",
+                        status: "success",
                         action: {
                             label: "View",
                             href: "#invoice"
@@ -268,21 +294,113 @@ export function ActionAndCancel() {
 
 export function PromiseToast() {
     const { promise } = useToast();
+    const attempts = useRef(0);
+
+    function runPromise() {
+        const succeeds = ++attempts.current % 2 === 1;
+        promise(
+            () =>
+                new Promise<string>((resolve, reject) =>
+                    setTimeout(
+                        () =>
+                            succeeds
+                                ? resolve("report.pdf")
+                                : reject(new Error("Network error")),
+                        1200
+                    )
+                ),
+            {
+                loading: "Uploading report.pdf...",
+                success: (file) => ({
+                    title: `${file} uploaded`,
+                    description: "Ready to share with your team."
+                }),
+                error: {
+                    title: "Upload failed",
+                    description: "Check your connection and retry.",
+                    action: {
+                        label: "Retry",
+                        onAction: runPromise
+                    }
+                }
+            }
+        );
+    }
+
+    return <Button onClick={runPromise}>Run Promise Toast</Button>;
+}
+
+export function NonDismissibleAndPriority() {
+    const { toast } = useToast();
 
     return (
         <Button
             onClick={() =>
-                promise(
-                    () => new Promise<string>((resolve) => setTimeout(() => resolve("report.pdf"), 1200)),
-                    {
-                        loading: "Uploading report.pdf...",
-                        success: (file) => `${file} uploaded`,
-                        error: "Upload failed"
-                    }
-                )
+                toast({
+                    title: "Your session expires in 5 minutes",
+                    description: "Save your work before being signed out.",
+                    status: "warning",
+                    duration: Number.POSITIVE_INFINITY,
+                    dismissible: false,
+                    priority: "assertive",
+                    cancel: { label: "Got It" }
+                })
             }
         >
-            Run Promise Toast
+            Non-dismissible Warning
         </Button>
+    );
+}
+
+function StackingDemoControls() {
+    const { toast, removeToast } = useToast();
+    const count = useRef(0);
+
+    return (
+        <HStack gap={2}>
+            <Button
+                onClick={() => {
+                    const index = ++count.current;
+                    toast({
+                        title: `Notification #${index}`,
+                        description: "Hover or press Alt+T to inspect the stack."
+                    });
+                }}
+            >
+                Add Toast
+            </Button>
+            <Button
+                onClick={() => removeToast()}
+                variant="ghost"
+            >
+                Dismiss All
+            </Button>
+        </HStack>
+    );
+}
+
+export function StackingAndExpanded() {
+    const [expanded, setExpanded] = useState(false);
+
+    return (
+        <ToastProvider
+            aria-label="Workspace alerts"
+            expanded={expanded}
+            maxVisible={4}
+            shortcut="alt+t"
+        >
+            <VStack
+                align="start"
+                gap={3}
+            >
+                <Checkbox
+                    checked={expanded}
+                    onCheckedChange={(checked) => setExpanded(checked === true)}
+                >
+                    Always expanded
+                </Checkbox>
+                <StackingDemoControls />
+            </VStack>
+        </ToastProvider>
     );
 }

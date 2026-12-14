@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Set up Dreamy UI in minutes with an AI prompt, the automated CLI, or manual Panda CSS v2 configuration.
+description: Set up Dreamy UI powered by Panda CSS v2, UI SDK, and Motion using an AI prompt, the automated CLI, or manual configuration.
 ---
 
 ## Quick Start (Recommended)
@@ -18,7 +18,7 @@ bunx @dreamy-ui/cli init --yes --mcp --skills
 ```
 
 <Callout status="tip" title="What dreamy init sets up">
-	The CLI detects your framework, installs `@dreamy-ui/react`, `@dreamy-ui/panda-preset`, `motion`, and Panda CSS v2 (`@pandacss/vite` for Vite/React Router/TanStack or `@pandacss/postcss` for Next.js), ensures ESM `"type": "module"`, writes `dreamy.json` and `panda.config.ts` with `createDreamyPresets()` and `importMap`, configures CSS `@layer` rules, wires `DreamyProvider` with SSR color mode, adds starter components (`button`, `flex`, `text`, `heading`), and runs `panda codegen`.
+	The CLI detects your framework, installs `@dreamy-ui/react`, `@dreamy-ui/panda-preset`, `@ui-sdk/react`, `@ui-sdk/core`, `motion`, and Panda CSS v2 (`@pandacss/vite` for Vite/React Router/TanStack or `@pandacss/postcss` for Next.js), ensures ESM `"type": "module"`, writes `dreamy.json` and `panda.config.ts` with `createDreamyPresets()` and `importMap`, configures CSS `@layer` rules, wires `DreamyProvider` with SSR color mode, adds starter components (`button`, `flex`, `text`, `heading`), and runs `panda codegen`.
 </Callout>
 
 ## Install via Prompt (AI Assistants)
@@ -69,11 +69,11 @@ If you prefer configuring each file yourself, follow these steps (requires Node.
 
 <Steps>
 	<Step title="Install dependencies">
-		Install Panda CSS v2 dev dependencies (`@pandacss/vite` for Vite/React Router/TanStack, or `@pandacss/postcss` for Next.js) and Dreamy UI runtime packages:
+		Install Panda CSS v2 dev dependencies (`@pandacss/vite` for Vite/React Router/TanStack, or `@pandacss/postcss` for Next.js), [UI SDK](https://ui-sdk.dev/) behavior primitives, Motion, and Dreamy UI runtime packages:
 
 		```bash
 		bun add -d @pandacss/dev @pandacss/vite @dreamy-ui/cli
-		bun add @dreamy-ui/react @dreamy-ui/panda-preset motion
+		bun add @dreamy-ui/react @dreamy-ui/panda-preset @ui-sdk/react @ui-sdk/core motion
 		```
 	</Step>
 

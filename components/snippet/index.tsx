@@ -137,7 +137,7 @@ export const Header = withContext(function SnippetHeader(props: SnippetHeaderPro
             {!hideCopyButton && (
                 <CopyTrigger
                     icon={copied ? clonedCheckIcon : clonedCopyIcon}
-                    {...getCopyButtonProps({ isDisabled: disableCopy })}
+                    {...getCopyButtonProps({ disabled: disableCopy })}
                 />
             )}
         </dreamy.div>
