@@ -412,9 +412,9 @@ function buildManifest(opts: {
         : {};
 
     const registryVersion = opts.registryPkg.version ?? "0.0.0";
-    const pandaVersion = opts.registryPkg.devDependencies?.["@pandacss/dev"] ?? "^2.0.0";
-    const pandaViteVersion = "^2.0.0";
-    const motionVersion = opts.registryPkg.dependencies?.motion ?? "^12.0.0";
+    const pandaVersion = opts.registryPkg.devDependencies?.["@pandacss/dev"] ?? "^2.7.0";
+    const pandaViteVersion = pandaVersion;
+    const motionVersion = opts.registryPkg.dependencies?.motion ?? "^15.0.3";
     const reactPkgVersion = reactPkg.version ? `^${reactPkg.version}` : `^${registryVersion}`;
     const pandaPresetVersion = pandaPresetPkg.version
         ? `^${pandaPresetPkg.version}`

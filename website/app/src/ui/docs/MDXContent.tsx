@@ -2,6 +2,7 @@ import {
     Accordion,
     ActionBar,
     Alert,
+    AlertDialog,
     Autocomplete,
     Avatar,
     AvatarGroup,
@@ -14,6 +15,8 @@ import {
     CheckboxCard,
     CheckboxGroup,
     CloseButton,
+    ColorPicker,
+    Command,
     DarkTheme,
     DatePicker,
     DateRangePicker,
@@ -35,13 +38,17 @@ import {
     HoverCard,
     Icon,
     Image,
+    ImageCropper,
     Input,
+    JsonTreeView,
     Kbd,
     LightTheme,
     List,
     Menu,
     MotionBox,
+    NumberInput,
     Pagination,
+    PasswordInput,
     PinInput,
     Popover,
     Progress,
@@ -50,6 +57,8 @@ import {
     RadioCard,
     RadioGroup,
     RangeSlider,
+    Rating,
+    SegmentedControl,
     Select,
     Skeleton,
     SkeletonText,
@@ -67,7 +76,9 @@ import {
     Textarea,
     TextareaNoAutoSize,
     TimeInput,
+    Timeline,
     Tooltip,
+    Tree,
     VStack,
     VisuallyHidden,
     VisuallyHiddenInput,
@@ -740,11 +751,227 @@ const FilteredInput = wrapLazy(
 const ControllerInput = wrapLazy(
     lazy(() => import("./components/inputs").then((m) => ({ default: m.ControllerInput })))
 );
-const PasswordInput = wrapLazy(
+const InputPasswordDemo = wrapLazy(
     lazy(() => import("./components/inputs").then((m) => ({ default: m.PasswordInput })))
 );
-const NumberInput = wrapLazy(
+const InputNumberDemo = wrapLazy(
     lazy(() => import("./components/inputs").then((m) => ({ default: m.NumberInput })))
+);
+const ControlledNumberInput = wrapLazy(
+    lazy(() =>
+        import("./components/number-inputs").then((m) => ({ default: m.ControlledNumberInput }))
+    )
+);
+const NumberInputScrubDemo = wrapLazy(
+    lazy(() =>
+        import("./components/number-inputs").then((m) => ({ default: m.NumberInputScrubDemo }))
+    )
+);
+const NumberInputControllerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/number-inputs").then((m) => ({
+            default: m.NumberInputControllerDemo
+        }))
+    )
+);
+const NumberInputFormDemo = wrapLazy(
+    lazy(() =>
+        import("./components/number-inputs").then((m) => ({ default: m.NumberInputFormDemo }))
+    )
+);
+const ControlledPasswordInput = wrapLazy(
+    lazy(() =>
+        import("./components/password-inputs").then((m) => ({ default: m.ControlledPasswordInput }))
+    )
+);
+const PasswordChecklistDemo = wrapLazy(
+    lazy(() =>
+        import("./components/password-inputs").then((m) => ({ default: m.PasswordChecklistDemo }))
+    )
+);
+const PasswordCapsLockDemo = wrapLazy(
+    lazy(() =>
+        import("./components/password-inputs").then((m) => ({ default: m.PasswordCapsLockDemo }))
+    )
+);
+const PasswordControllerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/password-inputs").then((m) => ({ default: m.PasswordControllerDemo }))
+    )
+);
+const PasswordFormDemo = wrapLazy(
+    lazy(() =>
+        import("./components/password-inputs").then((m) => ({ default: m.PasswordFormDemo }))
+    )
+);
+const SizesRating = wrapLazy(
+    lazy(() => import("./components/ratings").then((m) => ({ default: m.SizesRating })))
+);
+const SchemesRating = wrapLazy(
+    lazy(() => import("./components/ratings").then((m) => ({ default: m.SchemesRating })))
+);
+const CustomIconRating = wrapLazy(
+    lazy(() => import("./components/ratings").then((m) => ({ default: m.CustomIconRating })))
+);
+const ControlledRating = wrapLazy(
+    lazy(() => import("./components/ratings").then((m) => ({ default: m.ControlledRating })))
+);
+const FormRating = wrapLazy(
+    lazy(() => import("./components/ratings").then((m) => ({ default: m.FormRating })))
+);
+const VariantsSegmentedControl = wrapLazy(
+    lazy(() =>
+        import("./components/segmented-controls").then((m) => ({
+            default: m.VariantsSegmentedControl
+        }))
+    )
+);
+const SizesSegmentedControl = wrapLazy(
+    lazy(() =>
+        import("./components/segmented-controls").then((m) => ({
+            default: m.SizesSegmentedControl
+        }))
+    )
+);
+const IconsSegmentedControl = wrapLazy(
+    lazy(() =>
+        import("./components/segmented-controls").then((m) => ({
+            default: m.IconsSegmentedControl
+        }))
+    )
+);
+const ControlledSegmentedControl = wrapLazy(
+    lazy(() =>
+        import("./components/segmented-controls").then((m) => ({
+            default: m.ControlledSegmentedControl
+        }))
+    )
+);
+const FormSegmentedControl = wrapLazy(
+    lazy(() =>
+        import("./components/segmented-controls").then((m) => ({
+            default: m.FormSegmentedControl
+        }))
+    )
+);
+const BasicAlertDialog = wrapLazy(
+    lazy(() => import("./components/alert-dialogs").then((m) => ({ default: m.BasicAlertDialog })))
+);
+const DestructiveAlertDialog = wrapLazy(
+    lazy(() =>
+        import("./components/alert-dialogs").then((m) => ({ default: m.DestructiveAlertDialog }))
+    )
+);
+const ControlledAlertDialog = wrapLazy(
+    lazy(() =>
+        import("./components/alert-dialogs").then((m) => ({ default: m.ControlledAlertDialog }))
+    )
+);
+const AsyncAlertDialog = wrapLazy(
+    lazy(() => import("./components/alert-dialogs").then((m) => ({ default: m.AsyncAlertDialog })))
+);
+const ConfirmAlertDialog = wrapLazy(
+    lazy(() =>
+        import("./components/alert-dialogs").then((m) => ({ default: m.ConfirmAlertDialog }))
+    )
+);
+const ShortcutAlertDialog = wrapLazy(
+    lazy(() =>
+        import("./components/alert-dialogs").then((m) => ({ default: m.ShortcutAlertDialog }))
+    )
+);
+const BasicCommand = wrapLazy(
+    lazy(() => import("./components/commands").then((m) => ({ default: m.BasicCommand })))
+);
+const DialogCommand = wrapLazy(
+    lazy(() => import("./components/commands").then((m) => ({ default: m.DialogCommand })))
+);
+const SizesCommand = wrapLazy(
+    lazy(() => import("./components/commands").then((m) => ({ default: m.SizesCommand })))
+);
+const PagesCommand = wrapLazy(
+    lazy(() => import("./components/commands").then((m) => ({ default: m.PagesCommand })))
+);
+const LoadingCommand = wrapLazy(
+    lazy(() => import("./components/commands").then((m) => ({ default: m.LoadingCommand })))
+);
+const BasicColorPickerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/color-pickers").then((m) => ({ default: m.BasicColorPickerDemo }))
+    )
+);
+const InlineColorPickerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/color-pickers").then((m) => ({ default: m.InlineColorPickerDemo }))
+    )
+);
+const WheelToggleColorPickerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/color-pickers").then((m) => ({
+            default: m.WheelToggleColorPickerDemo
+        }))
+    )
+);
+const FullColorPickerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/color-pickers").then((m) => ({ default: m.FullColorPickerDemo }))
+    )
+);
+const ControlledColorPickerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/color-pickers").then((m) => ({
+            default: m.ControlledColorPickerDemo
+        }))
+    )
+);
+const BasicImageCropperDemo = wrapLazy(
+    lazy(() =>
+        import("./components/image-croppers").then((m) => ({ default: m.BasicImageCropperDemo }))
+    )
+);
+const AspectRatioImageCropperDemo = wrapLazy(
+    lazy(() =>
+        import("./components/image-croppers").then((m) => ({
+            default: m.AspectRatioImageCropperDemo
+        }))
+    )
+);
+const AvatarFrameCropperDemo = wrapLazy(
+    lazy(() =>
+        import("./components/image-croppers").then((m) => ({ default: m.AvatarFrameCropperDemo }))
+    )
+);
+const TimelineWithController = wrapLazy(
+    lazy(() =>
+        import("./components/timelines").then((m) => ({ default: m.TimelineWithController }))
+    )
+);
+const TimelineFeedDemo = wrapLazy(
+    lazy(() => import("./components/timelines").then((m) => ({ default: m.TimelineFeedDemo })))
+);
+const BasicTreeDemo = wrapLazy(
+    lazy(() => import("./components/trees").then((m) => ({ default: m.BasicTreeDemo })))
+);
+const CheckableTreeDemo = wrapLazy(
+    lazy(() => import("./components/trees").then((m) => ({ default: m.CheckableTreeDemo })))
+);
+const ControlledTreeDemo = wrapLazy(
+    lazy(() => import("./components/trees").then((m) => ({ default: m.ControlledTreeDemo })))
+);
+const BasicJsonTreeDemo = wrapLazy(
+    lazy(() =>
+        import("./components/json-tree-views").then((m) => ({ default: m.BasicJsonTreeDemo }))
+    )
+);
+const RichTypesJsonTreeDemo = wrapLazy(
+    lazy(() =>
+        import("./components/json-tree-views").then((m) => ({ default: m.RichTypesJsonTreeDemo }))
+    )
+);
+const ControlledJsonTreeDemo = wrapLazy(
+    lazy(() =>
+        import("./components/json-tree-views").then((m) => ({ default: m.ControlledJsonTreeDemo }))
+    )
 );
 const NumberInputChevrons = wrapLazy(
     lazy(() => import("./components/inputs").then((m) => ({ default: m.NumberInputChevrons })))
@@ -1651,9 +1878,66 @@ const DreamComponents = {
     ControlledInput,
     FilteredInput,
     ControllerInput,
-    PasswordInput,
-    NumberInput,
+    InputPasswordDemo,
+    InputNumberDemo,
     NumberInputChevrons,
+    NumberInput,
+    ControlledNumberInput,
+    NumberInputScrubDemo,
+    NumberInputControllerDemo,
+    NumberInputFormDemo,
+    PasswordInput,
+    ControlledPasswordInput,
+    PasswordChecklistDemo,
+    PasswordCapsLockDemo,
+    PasswordControllerDemo,
+    PasswordFormDemo,
+    Rating,
+    SizesRating,
+    SchemesRating,
+    CustomIconRating,
+    ControlledRating,
+    FormRating,
+    SegmentedControl,
+    VariantsSegmentedControl,
+    SizesSegmentedControl,
+    IconsSegmentedControl,
+    ControlledSegmentedControl,
+    FormSegmentedControl,
+    AlertDialog,
+    BasicAlertDialog,
+    DestructiveAlertDialog,
+    ControlledAlertDialog,
+    AsyncAlertDialog,
+    ConfirmAlertDialog,
+    ShortcutAlertDialog,
+    Command,
+    BasicCommand,
+    DialogCommand,
+    SizesCommand,
+    PagesCommand,
+    LoadingCommand,
+    ColorPicker,
+    BasicColorPickerDemo,
+    InlineColorPickerDemo,
+    WheelToggleColorPickerDemo,
+    FullColorPickerDemo,
+    ControlledColorPickerDemo,
+    ImageCropper,
+    BasicImageCropperDemo,
+    AspectRatioImageCropperDemo,
+    AvatarFrameCropperDemo,
+    Timeline,
+    TimelineWithController,
+    TimelineFeedDemo,
+    Tree,
+    BasicTreeDemo,
+    CheckableTreeDemo,
+    ControlledTreeDemo,
+    JsonTreeView,
+    BasicJsonTreeDemo,
+    RichTypesJsonTreeDemo,
+    ControlledJsonTreeDemo,
     PinInputPattern,
     PinInputValidation,
     PinInputCommit,

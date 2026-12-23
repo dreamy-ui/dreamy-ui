@@ -106,6 +106,8 @@ function ComponentCard({ title, delay = 0, children }: ComponentCardProps) {
         >
             <Card.Root
                 _hover={{ borderColor: "border.hover" }}
+                bg={"bg.surface/90"}
+                boxShadow={{ _light: "xs", _dark: "none" }}
                 center
                 col
                 full
@@ -195,9 +197,10 @@ export default function FloatingComponents() {
             <Box
                 backdropBlur={"md"}
                 backdropFilter={"auto"}
-                bg={"bg.panel/70"}
+                bg={{ _light: "bg/60", _dark: "bg.panel/70" }}
                 border={"1px solid"}
                 borderColor={"border"}
+                boxShadow={{ _light: "sm", _dark: "none" }}
                 onMouseLeave={handleMouseLeave}
                 onMouseMove={handleMouseMove}
                 overflow={"hidden"}
@@ -319,6 +322,7 @@ export default function FloatingComponents() {
                                     <Field.Label>Dark mode</Field.Label>
                                     <Switch
                                         checked={colorMode === "dark"}
+                                        data-preserve-transition=""
                                         onCheckedChange={() => toggleColorMode()}
                                     />
                                 </Field.Root>
@@ -412,6 +416,8 @@ export default function FloatingComponents() {
                     >
                         <Card.Root
                             _hover={{ borderColor: "border.hover" }}
+                            bg={"bg.surface/90"}
+                            boxShadow={{ _light: "xs", _dark: "none" }}
                             size={"sm"}
                             transition={"border-color 0.2s"}
                             w={"full"}
@@ -455,9 +461,10 @@ export default function FloatingComponents() {
 
                                 <Flex
                                     align={"center"}
-                                    bg={"bg.panel"}
+                                    bg={"bg.subtle"}
                                     border={"1px solid"}
                                     borderColor={"border"}
+                                    boxShadow={{ _light: "2xs", _dark: "none" }}
                                     gap={3}
                                     overflow={"hidden"}
                                     pos={"relative"}

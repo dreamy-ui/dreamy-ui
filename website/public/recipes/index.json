@@ -56,6 +56,16 @@
   },
   {
     "type": "recipe",
+    "id": "color-picker",
+    "file": "color-picker.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "command",
+    "file": "command.ts"
+  },
+  {
+    "type": "recipe",
     "id": "date-picker",
     "file": "date-picker.ts"
   },
@@ -116,6 +126,11 @@
   },
   {
     "type": "recipe",
+    "id": "image-cropper",
+    "file": "image-cropper.ts"
+  },
+  {
+    "type": "recipe",
     "id": "input-group",
     "file": "input-group.ts"
   },
@@ -123,6 +138,11 @@
     "type": "recipe",
     "id": "input",
     "file": "input.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "json-tree-view",
+    "file": "json-tree-view.ts"
   },
   {
     "type": "recipe",
@@ -146,8 +166,18 @@
   },
   {
     "type": "recipe",
+    "id": "number-input",
+    "file": "number-input.ts"
+  },
+  {
+    "type": "recipe",
     "id": "pagination",
     "file": "pagination.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "password-input",
+    "file": "password-input.ts"
   },
   {
     "type": "recipe",
@@ -178,6 +208,16 @@
     "type": "recipe",
     "id": "range-slider",
     "file": "range-slider.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "rating",
+    "file": "rating.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "segmented-control",
+    "file": "segmented-control.ts"
   },
   {
     "type": "recipe",
@@ -246,6 +286,11 @@
   },
   {
     "type": "recipe",
+    "id": "timeline",
+    "file": "timeline.ts"
+  },
+  {
+    "type": "recipe",
     "id": "toast",
     "file": "toast.ts"
   },
@@ -258,5 +303,10 @@
     "type": "recipe",
     "id": "collapse",
     "file": "collapse.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "tree",
+    "file": "tree.ts"
   }
 ]

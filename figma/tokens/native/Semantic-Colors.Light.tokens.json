@@ -1,0 +1,1184 @@
+{
+  "$type": "color",
+  "primary": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2314,
+          0.5098,
+          0.9647
+        ],
+        "alpha": 1,
+        "hex": "#3b82f6"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "$description": "Primary brand accent color."
+    },
+    "fg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "hover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3082,
+          0.5588,
+          0.9682
+        ],
+        "alpha": 1,
+        "hex": "#4f8ff7"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "$description": "Computed with currentColor = primary.fg (matches Button primary hover)."
+    },
+    "active": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3851,
+          0.6078,
+          0.9718
+        ],
+        "alpha": 1,
+        "hex": "#629bf8"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "$description": "Computed with currentColor = primary.fg (matches Button primary active)."
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2314,
+          0.5098,
+          0.9647
+        ],
+        "alpha": 0.12,
+        "hex": "#3b82f6"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "subtleFg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1273,
+          0.2804,
+          0.5306
+        ],
+        "alpha": 1,
+        "hex": "#204887"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    }
+  },
+  "secondary": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5647,
+          0.5569,
+          0.9922
+        ],
+        "alpha": 1,
+        "hex": "#908efd"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "$description": "Secondary brand accent color."
+    },
+    "fg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "hover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6082,
+          0.6012,
+          0.9929
+        ],
+        "alpha": 1,
+        "hex": "#9b99fd"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "$description": "Computed with currentColor = secondary.fg (matches Button secondary hover)."
+    },
+    "active": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6518,
+          0.6455,
+          0.9937
+        ],
+        "alpha": 1,
+        "hex": "#a6a5fd"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "$description": "Computed with currentColor = secondary.fg (matches Button secondary active)."
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5647,
+          0.5569,
+          0.9922
+        ],
+        "alpha": 0.12,
+        "hex": "#908efd"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "subtleFg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3106,
+          0.3063,
+          0.5457
+        ],
+        "alpha": 1,
+        "hex": "#4f4e8b"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    }
+  },
+  "bg": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Default page/canvas background surface."
+    },
+    "light": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Static light background color."
+    },
+    "dark": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0314,
+          0.0314,
+          0.0314
+        ],
+        "alpha": 1,
+        "hex": "#080808"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Static dark background color."
+    },
+    "panel": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 0.9,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Floating overlay surfaces ONLY (Modal, Drawer, Popover, Select, Menu, HoverCard, ActionBar, Toast)."
+    },
+    "surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Cards and elevated inline containers (never use bg.panel here)."
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9803,
+          0.9803,
+          0.9803
+        ],
+        "alpha": 1,
+        "hex": "#fafafa"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Subtle inset wells and secondary containers."
+    },
+    "muted": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9606,
+          0.9606,
+          0.9606
+        ],
+        "alpha": 1,
+        "hex": "#f5f5f5"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Recessed tracks, folder tabs, and card hover fills."
+    }
+  },
+  "fg": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0792,
+          0.0874,
+          0.0948
+        ],
+        "alpha": 1,
+        "hex": "#141618"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Default body text color."
+    },
+    "max": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Highest-contrast text (headings, primary labels)."
+    },
+    "medium": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2171,
+          0.2313,
+          0.244
+        ],
+        "alpha": 1,
+        "hex": "#373b3e"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Secondary / muted descriptive text."
+    },
+    "disabled": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.27,
+          0.2827,
+          0.2941
+        ],
+        "alpha": 1,
+        "hex": "#45484b"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      },
+      "$description": "Disabled text and icon color."
+    }
+  },
+  "success": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0863,
+          0.6392,
+          0.2902
+        ],
+        "alpha": 1,
+        "hex": "#16a34a"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.green.600",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "fg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0863,
+          0.6392,
+          0.2902
+        ],
+        "alpha": 0.12,
+        "hex": "#16a34a"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "subtleFg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0475,
+          0.3516,
+          0.1596
+        ],
+        "alpha": 1,
+        "hex": "#0c5a29"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    }
+  },
+  "warning": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9176,
+          0.702,
+          0.0314
+        ],
+        "alpha": 1,
+        "hex": "#eab308"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.yellow.500",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "fg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.87,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9176,
+          0.702,
+          0.0314
+        ],
+        "alpha": 0.12,
+        "hex": "#eab308"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "subtleFg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5047,
+          0.3861,
+          0.0173
+        ],
+        "alpha": 1,
+        "hex": "#816204"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    }
+  },
+  "error": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8392,
+          0.0431,
+          0.2431
+        ],
+        "alpha": 1,
+        "hex": "#d60b3e"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "fg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8392,
+          0.0431,
+          0.2431
+        ],
+        "alpha": 0.12,
+        "hex": "#d60b3e"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "subtleFg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4616,
+          0.0237,
+          0.1337
+        ],
+        "alpha": 1,
+        "hex": "#760622"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    }
+  },
+  "info": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2314,
+          0.5098,
+          0.9647
+        ],
+        "alpha": 1,
+        "hex": "#3b82f6"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blue.500",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "fg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.87,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2314,
+          0.5098,
+          0.9647
+        ],
+        "alpha": 0.12,
+        "hex": "#3b82f6"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      }
+    },
+    "subtleFg": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1273,
+          0.2804,
+          0.5306
+        ],
+        "alpha": 1,
+        "hex": "#204887"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "TEXT_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    }
+  },
+  "border": {
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.12,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "STROKE_COLOR"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.alpha.200",
+          "collection": "Primitives"
+        }
+      },
+      "$description": "Default border / divider color."
+    },
+    "muted": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.04,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "STROKE_COLOR"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.alpha.50",
+          "collection": "Primitives"
+        }
+      },
+      "$description": "Subtle hairline border color."
+    },
+    "hover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.16,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "STROKE_COLOR"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.alpha.300",
+          "collection": "Primitives"
+        }
+      },
+      "$description": "Hovered / emphasized border color."
+    }
+  },
+  "alpha": {
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.04,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.50",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.08,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.100",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.12,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.200",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.16,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.300",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.24,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.400",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.32,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.500",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "600": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.4,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.600",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.48,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.700",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "800": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.56,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.800",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.64,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.900",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "950": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.72,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "color.blackAlpha.950",
+          "collection": "Primitives"
+        }
+      }
+    }
+  },
+  "inverted": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0314,
+        0.0314,
+        0.0314
+      ],
+      "alpha": 1,
+      "hex": "#080808"
+    },
+    "$extensions": {
+      "com.figma": {
+        "scopes": [
+          "ALL_SCOPES"
+        ]
+      },
+      "com.dreamy-ui": {
+        "alias": "color.bg.dark",
+        "collection": "Primitives"
+      }
+    },
+    "$description": "High-contrast inverted surface (bg.dark in light mode, bg.light in dark mode)."
+  },
+  "tertiary": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9843,
+        0.702,
+        0.4157
+      ],
+      "alpha": 1,
+      "hex": "#fbb36a"
+    },
+    "$extensions": {
+      "com.figma": {
+        "scopes": [
+          "ALL_SCOPES"
+        ]
+      }
+    }
+  }
+}

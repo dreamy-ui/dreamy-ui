@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Flex, Grid, Heading, HStack, Icon, Snippet, Tabs, Text } from "@/ui";
+import { Badge, Box, Button, Flex, Grid, HStack, Heading, Icon, Snippet, Tabs, Text } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
 import { m } from "motion/react";
 import { MDXRemote } from "next-mdx-remote";
@@ -267,6 +267,11 @@ export default function AiFirst() {
                                 <Tabs.Tab value="llms">llms.txt</Tabs.Tab>
                             </Tabs.List>
 
+                            
+                        </HStack>
+
+                        <Tabs.Panels mt={0}>
+                            
                             <HStack gap={2}>
                                 <Icon
                                     as={LuBot}
@@ -281,9 +286,6 @@ export default function AiFirst() {
                                     Authoritative Agent Context
                                 </Text>
                             </HStack>
-                        </HStack>
-
-                        <Tabs.Panels mt={0}>
                             {/* MCP Tab */}
                             <Tabs.Panel value="mcp">
                                 <Flex
@@ -391,9 +393,7 @@ export default function AiFirst() {
                                                                 {item.step}
                                                             </Text>
                                                             <Text
-                                                                color={
-                                                                    isActive ? "fg.max" : "fg"
-                                                                }
+                                                                color={isActive ? "fg.max" : "fg"}
                                                                 fontFamily={"mono"}
                                                                 size={"xs"}
                                                             >
@@ -402,11 +402,7 @@ export default function AiFirst() {
                                                         </HStack>
 
                                                         <Box
-                                                            bg={
-                                                                isActive
-                                                                    ? "primary"
-                                                                    : "alpha.200"
-                                                            }
+                                                            bg={isActive ? "primary" : "alpha.200"}
                                                             boxSize={"1.5"}
                                                             rounded={"full"}
                                                             transition={"background-color 0.2s"}

@@ -1,6 +1,6 @@
 ---
 title: Date Picker
-description: Date Picker combines an enterable date input with a calendar popover trigger.
+description: Date Picker combines a segmented date input with a calendar popover trigger.
 isServerComponent: false
 source: /components/date-picker/index.tsx
 themeSource: /components/date-picker/date-picker.ts
@@ -14,9 +14,9 @@ bunx dreamy add date-picker
 
 ## Usage
 
-Type a date directly into the input (for example `10/16/2026` or `2026-10-16`) and press `Enter` or blur to commit, or click the calendar icon on the right to open the calendar popover. For selecting a start and end date range, see [Date Range Picker](/docs/components/date-range-picker).
+Type directly into individual month, day, and year segments (auto-advancing as each segment fills, or stepping with `ArrowUp`/`ArrowDown`) without breaking the date format, or click the calendar icon on the right to open the calendar popover (`Alt+ArrowDown` from any segment). For selecting a start and end date range, see [Date Range Picker](/docs/components/date-range-picker).
 
-Calendar and input semantics are powered by [UI SDK Date Picker](https://ui-sdk.dev/docs/components/date-picker).
+Calendar and segmented input semantics are powered by [UI SDK Date Picker](https://ui-sdk.dev/docs/components/date-picker) and [UI SDK Date Input](https://ui-sdk.dev/docs/components/date-input).
 
 ### Basic
 

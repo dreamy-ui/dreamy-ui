@@ -16,7 +16,7 @@
 		"build:dev": "tsdown",
 		"build:production": "tsdown",
 		"dev": "tsdown --watch",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "bun check"
 	},
 	"repository": {
 		"type": "git",
@@ -46,10 +46,10 @@
 	},
 	"dependencies": {
 		"@react-aria/focus": "^3.19.0",
-		"@ui-sdk/core": "0.1.0-beta.17",
-		"@ui-sdk/react": "0.1.0-beta.17",
+		"@ui-sdk/core": "0.1.0-beta.25",
+		"@ui-sdk/react": "0.1.0-beta.25",
 		"match-sorter": "^8.2.0",
-		"motion": "^12.42.2",
+		"motion": "^15.0.3",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.6"
 	}

@@ -1,9 +1,10 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
-import { type TextProperties, text } from "styled-system/patterns";
+import { type HeadingProperties, heading } from "styled-system/patterns";
 
-export interface HeadingProps extends HTMLDreamyProps<"h3">, TextProperties {}
+export interface HeadingProps extends HTMLDreamyProps<"h3">, HeadingProperties {}
 
 /**
  * Heading component — semantic heading with typographic styles.
@@ -16,14 +17,11 @@ export interface HeadingProps extends HTMLDreamyProps<"h3">, TextProperties {}
  * ```
  */
 export function Heading(props: HeadingProps) {
-    const [patternProps, restProps] = splitProps(props, ["variant", "size"]);
+    const [patternProps, { className, ...restProps }] = splitProps(props, ["variant", "size"]);
 
     return (
         <dreamy.h3
-            className={text({
-                variant: "heading",
-                ...patternProps
-            })}
+            className={cx(heading(patternProps), className as string | undefined)}
             {...restProps}
         />
     );

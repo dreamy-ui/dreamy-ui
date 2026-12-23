@@ -1,0 +1,3478 @@
+{
+  "$description": "Dreamy UI design tokens (Dreamy UI Default Neutral Preset). Generated from @dreamy-ui/panda-preset by scripts/export-figma-tokens.mjs.",
+  "$extensions": {
+    "com.dreamy-ui": {
+      "source": "@dreamy-ui/panda-preset",
+      "preset": "Dreamy UI Default Neutral Preset",
+      "rounded": "md",
+      "fonts": {
+        "body": "sans-serif",
+        "heading": "sans-serif",
+        "mono": "monospace"
+      }
+    }
+  },
+  "primitives": {
+    "color": {
+      "$type": "color",
+      "blackAlpha": {
+        "50": {
+          "$value": "#0000000a"
+        },
+        "100": {
+          "$value": "#00000014"
+        },
+        "200": {
+          "$value": "#0000001f"
+        },
+        "300": {
+          "$value": "#00000029"
+        },
+        "400": {
+          "$value": "#0000003d"
+        },
+        "500": {
+          "$value": "#00000052"
+        },
+        "600": {
+          "$value": "#00000066"
+        },
+        "700": {
+          "$value": "#0000007a"
+        },
+        "800": {
+          "$value": "#0000008f"
+        },
+        "900": {
+          "$value": "#000000a3"
+        },
+        "950": {
+          "$value": "#000000b8"
+        }
+      },
+      "whiteAlpha": {
+        "50": {
+          "$value": "#ffffff0a"
+        },
+        "100": {
+          "$value": "#ffffff14"
+        },
+        "200": {
+          "$value": "#ffffff1f"
+        },
+        "300": {
+          "$value": "#ffffff29"
+        },
+        "400": {
+          "$value": "#ffffff3d"
+        },
+        "500": {
+          "$value": "#ffffff52"
+        },
+        "600": {
+          "$value": "#ffffff66"
+        },
+        "700": {
+          "$value": "#ffffff7a"
+        },
+        "800": {
+          "$value": "#ffffff8f"
+        },
+        "900": {
+          "$value": "#ffffffa3"
+        },
+        "950": {
+          "$value": "#ffffffb8"
+        }
+      },
+      "transparent": {
+        "$value": "#00000000"
+      },
+      "black": {
+        "$value": "#000000"
+      },
+      "white": {
+        "$value": "#ffffff"
+      },
+      "rose": {
+        "50": {
+          "$value": "#fff1f2"
+        },
+        "100": {
+          "$value": "#ffe4e6"
+        },
+        "200": {
+          "$value": "#fecdd3"
+        },
+        "300": {
+          "$value": "#fda4af"
+        },
+        "400": {
+          "$value": "#fb7185"
+        },
+        "500": {
+          "$value": "#f43f5e"
+        },
+        "600": {
+          "$value": "#e11d48"
+        },
+        "700": {
+          "$value": "#be123c"
+        },
+        "800": {
+          "$value": "#9f1239"
+        },
+        "900": {
+          "$value": "#881337"
+        },
+        "950": {
+          "$value": "#4c0519"
+        }
+      },
+      "pink": {
+        "50": {
+          "$value": "#fdf2f8"
+        },
+        "100": {
+          "$value": "#fce7f3"
+        },
+        "200": {
+          "$value": "#fbcfe8"
+        },
+        "300": {
+          "$value": "#f9a8d4"
+        },
+        "400": {
+          "$value": "#f472b6"
+        },
+        "500": {
+          "$value": "#ec4899"
+        },
+        "600": {
+          "$value": "#db2777"
+        },
+        "700": {
+          "$value": "#be185d"
+        },
+        "800": {
+          "$value": "#9d174d"
+        },
+        "900": {
+          "$value": "#831843"
+        },
+        "950": {
+          "$value": "#500724"
+        }
+      },
+      "fuchsia": {
+        "50": {
+          "$value": "#fdf4ff"
+        },
+        "100": {
+          "$value": "#fae8ff"
+        },
+        "200": {
+          "$value": "#f5d0fe"
+        },
+        "300": {
+          "$value": "#f0abfc"
+        },
+        "400": {
+          "$value": "#e879f9"
+        },
+        "500": {
+          "$value": "#d946ef"
+        },
+        "600": {
+          "$value": "#c026d3"
+        },
+        "700": {
+          "$value": "#a21caf"
+        },
+        "800": {
+          "$value": "#86198f"
+        },
+        "900": {
+          "$value": "#701a75"
+        },
+        "950": {
+          "$value": "#4a044e"
+        }
+      },
+      "purple": {
+        "50": {
+          "$value": "#faf5ff"
+        },
+        "100": {
+          "$value": "#f3e8ff"
+        },
+        "200": {
+          "$value": "#e9d5ff"
+        },
+        "300": {
+          "$value": "#d8b4fe"
+        },
+        "400": {
+          "$value": "#c084fc"
+        },
+        "500": {
+          "$value": "#a855f7"
+        },
+        "600": {
+          "$value": "#9333ea"
+        },
+        "700": {
+          "$value": "#7e22ce"
+        },
+        "800": {
+          "$value": "#6b21a8"
+        },
+        "900": {
+          "$value": "#581c87"
+        },
+        "950": {
+          "$value": "#3b0764"
+        }
+      },
+      "violet": {
+        "50": {
+          "$value": "#f5f3ff"
+        },
+        "100": {
+          "$value": "#ede9fe"
+        },
+        "200": {
+          "$value": "#ddd6fe"
+        },
+        "300": {
+          "$value": "#c4b5fd"
+        },
+        "400": {
+          "$value": "#a78bfa"
+        },
+        "500": {
+          "$value": "#8b5cf6"
+        },
+        "600": {
+          "$value": "#7c3aed"
+        },
+        "700": {
+          "$value": "#6d28d9"
+        },
+        "800": {
+          "$value": "#5b21b6"
+        },
+        "900": {
+          "$value": "#4c1d95"
+        },
+        "950": {
+          "$value": "#2e1065"
+        }
+      },
+      "indigo": {
+        "50": {
+          "$value": "#eef2ff"
+        },
+        "100": {
+          "$value": "#e0e7ff"
+        },
+        "200": {
+          "$value": "#c7d2fe"
+        },
+        "300": {
+          "$value": "#a5b4fc"
+        },
+        "400": {
+          "$value": "#818cf8"
+        },
+        "500": {
+          "$value": "#6366f1"
+        },
+        "600": {
+          "$value": "#4f46e5"
+        },
+        "700": {
+          "$value": "#4338ca"
+        },
+        "800": {
+          "$value": "#3730a3"
+        },
+        "900": {
+          "$value": "#312e81"
+        },
+        "950": {
+          "$value": "#1e1b4b"
+        }
+      },
+      "blue": {
+        "50": {
+          "$value": "#eff6ff"
+        },
+        "100": {
+          "$value": "#dbeafe"
+        },
+        "200": {
+          "$value": "#bfdbfe"
+        },
+        "300": {
+          "$value": "#93c5fd"
+        },
+        "400": {
+          "$value": "#60a5fa"
+        },
+        "500": {
+          "$value": "#3b82f6"
+        },
+        "600": {
+          "$value": "#2563eb"
+        },
+        "700": {
+          "$value": "#1d4ed8"
+        },
+        "800": {
+          "$value": "#1e40af"
+        },
+        "900": {
+          "$value": "#1e3a8a"
+        },
+        "950": {
+          "$value": "#172554"
+        }
+      },
+      "sky": {
+        "50": {
+          "$value": "#f0f9ff"
+        },
+        "100": {
+          "$value": "#e0f2fe"
+        },
+        "200": {
+          "$value": "#bae6fd"
+        },
+        "300": {
+          "$value": "#7dd3fc"
+        },
+        "400": {
+          "$value": "#38bdf8"
+        },
+        "500": {
+          "$value": "#0ea5e9"
+        },
+        "600": {
+          "$value": "#0284c7"
+        },
+        "700": {
+          "$value": "#0369a1"
+        },
+        "800": {
+          "$value": "#075985"
+        },
+        "900": {
+          "$value": "#0c4a6e"
+        },
+        "950": {
+          "$value": "#082f49"
+        }
+      },
+      "cyan": {
+        "50": {
+          "$value": "#ecfeff"
+        },
+        "100": {
+          "$value": "#cffafe"
+        },
+        "200": {
+          "$value": "#a5f3fc"
+        },
+        "300": {
+          "$value": "#67e8f9"
+        },
+        "400": {
+          "$value": "#22d3ee"
+        },
+        "500": {
+          "$value": "#06b6d4"
+        },
+        "600": {
+          "$value": "#0891b2"
+        },
+        "700": {
+          "$value": "#0e7490"
+        },
+        "800": {
+          "$value": "#155e75"
+        },
+        "900": {
+          "$value": "#164e63"
+        },
+        "950": {
+          "$value": "#083344"
+        }
+      },
+      "teal": {
+        "50": {
+          "$value": "#f0fdfa"
+        },
+        "100": {
+          "$value": "#ccfbf1"
+        },
+        "200": {
+          "$value": "#99f6e4"
+        },
+        "300": {
+          "$value": "#5eead4"
+        },
+        "400": {
+          "$value": "#2dd4bf"
+        },
+        "500": {
+          "$value": "#14b8a6"
+        },
+        "600": {
+          "$value": "#0d9488"
+        },
+        "700": {
+          "$value": "#0f766e"
+        },
+        "800": {
+          "$value": "#115e59"
+        },
+        "900": {
+          "$value": "#134e4a"
+        },
+        "950": {
+          "$value": "#042f2e"
+        }
+      },
+      "emerald": {
+        "50": {
+          "$value": "#ecfdf5"
+        },
+        "100": {
+          "$value": "#d1fae5"
+        },
+        "200": {
+          "$value": "#a7f3d0"
+        },
+        "300": {
+          "$value": "#6ee7b7"
+        },
+        "400": {
+          "$value": "#34d399"
+        },
+        "500": {
+          "$value": "#10b981"
+        },
+        "600": {
+          "$value": "#059669"
+        },
+        "700": {
+          "$value": "#047857"
+        },
+        "800": {
+          "$value": "#065f46"
+        },
+        "900": {
+          "$value": "#064e3b"
+        },
+        "950": {
+          "$value": "#022c22"
+        }
+      },
+      "green": {
+        "50": {
+          "$value": "#f0fdf4"
+        },
+        "100": {
+          "$value": "#dcfce7"
+        },
+        "200": {
+          "$value": "#bbf7d0"
+        },
+        "300": {
+          "$value": "#86efac"
+        },
+        "400": {
+          "$value": "#4ade80"
+        },
+        "500": {
+          "$value": "#22c55e"
+        },
+        "600": {
+          "$value": "#16a34a"
+        },
+        "700": {
+          "$value": "#15803d"
+        },
+        "800": {
+          "$value": "#166534"
+        },
+        "900": {
+          "$value": "#14532d"
+        },
+        "950": {
+          "$value": "#052e16"
+        }
+      },
+      "lime": {
+        "50": {
+          "$value": "#f7fee7"
+        },
+        "100": {
+          "$value": "#ecfccb"
+        },
+        "200": {
+          "$value": "#d9f99d"
+        },
+        "300": {
+          "$value": "#bef264"
+        },
+        "400": {
+          "$value": "#a3e635"
+        },
+        "500": {
+          "$value": "#84cc16"
+        },
+        "600": {
+          "$value": "#65a30d"
+        },
+        "700": {
+          "$value": "#4d7c0f"
+        },
+        "800": {
+          "$value": "#3f6212"
+        },
+        "900": {
+          "$value": "#365314"
+        },
+        "950": {
+          "$value": "#1a2e05"
+        }
+      },
+      "yellow": {
+        "50": {
+          "$value": "#fefce8"
+        },
+        "100": {
+          "$value": "#fef9c3"
+        },
+        "200": {
+          "$value": "#fef08a"
+        },
+        "300": {
+          "$value": "#fde047"
+        },
+        "400": {
+          "$value": "#facc15"
+        },
+        "500": {
+          "$value": "#eab308"
+        },
+        "600": {
+          "$value": "#ca8a04"
+        },
+        "700": {
+          "$value": "#a16207"
+        },
+        "800": {
+          "$value": "#854d0e"
+        },
+        "900": {
+          "$value": "#713f12"
+        },
+        "950": {
+          "$value": "#422006"
+        }
+      },
+      "amber": {
+        "50": {
+          "$value": "#fffbeb"
+        },
+        "100": {
+          "$value": "#fef3c7"
+        },
+        "200": {
+          "$value": "#fde68a"
+        },
+        "300": {
+          "$value": "#fcd34d"
+        },
+        "400": {
+          "$value": "#fbbf24"
+        },
+        "500": {
+          "$value": "#f59e0b"
+        },
+        "600": {
+          "$value": "#d97706"
+        },
+        "700": {
+          "$value": "#b45309"
+        },
+        "800": {
+          "$value": "#92400e"
+        },
+        "900": {
+          "$value": "#78350f"
+        },
+        "950": {
+          "$value": "#451a03"
+        }
+      },
+      "orange": {
+        "50": {
+          "$value": "#fff7ed"
+        },
+        "100": {
+          "$value": "#ffedd5"
+        },
+        "200": {
+          "$value": "#fed7aa"
+        },
+        "300": {
+          "$value": "#fdba74"
+        },
+        "400": {
+          "$value": "#fb923c"
+        },
+        "500": {
+          "$value": "#f97316"
+        },
+        "600": {
+          "$value": "#ea580c"
+        },
+        "700": {
+          "$value": "#c2410c"
+        },
+        "800": {
+          "$value": "#9a3412"
+        },
+        "900": {
+          "$value": "#7c2d12"
+        },
+        "950": {
+          "$value": "#431407"
+        }
+      },
+      "red": {
+        "50": {
+          "$value": "#fef2f2"
+        },
+        "100": {
+          "$value": "#fee2e2"
+        },
+        "200": {
+          "$value": "#fecaca"
+        },
+        "300": {
+          "$value": "#fca5a5"
+        },
+        "400": {
+          "$value": "#f87171"
+        },
+        "500": {
+          "$value": "#ef4444"
+        },
+        "600": {
+          "$value": "#dc2626"
+        },
+        "700": {
+          "$value": "#b91c1c"
+        },
+        "800": {
+          "$value": "#991b1b"
+        },
+        "900": {
+          "$value": "#7f1d1d"
+        },
+        "950": {
+          "$value": "#450a0a"
+        }
+      },
+      "neutral": {
+        "50": {
+          "$value": "#fafafa"
+        },
+        "100": {
+          "$value": "#f5f5f5"
+        },
+        "200": {
+          "$value": "#e5e5e5"
+        },
+        "300": {
+          "$value": "#d4d4d4"
+        },
+        "400": {
+          "$value": "#a3a3a3"
+        },
+        "500": {
+          "$value": "#737373"
+        },
+        "600": {
+          "$value": "#525252"
+        },
+        "700": {
+          "$value": "#404040"
+        },
+        "800": {
+          "$value": "#262626"
+        },
+        "900": {
+          "$value": "#171717"
+        },
+        "950": {
+          "$value": "#0a0a0a"
+        }
+      },
+      "stone": {
+        "50": {
+          "$value": "#fafaf9"
+        },
+        "100": {
+          "$value": "#f5f5f4"
+        },
+        "200": {
+          "$value": "#e7e5e4"
+        },
+        "300": {
+          "$value": "#d6d3d1"
+        },
+        "400": {
+          "$value": "#a8a29e"
+        },
+        "500": {
+          "$value": "#78716c"
+        },
+        "600": {
+          "$value": "#57534e"
+        },
+        "700": {
+          "$value": "#44403c"
+        },
+        "800": {
+          "$value": "#292524"
+        },
+        "900": {
+          "$value": "#1c1917"
+        },
+        "950": {
+          "$value": "#0c0a09"
+        }
+      },
+      "zinc": {
+        "50": {
+          "$value": "#fafafa"
+        },
+        "100": {
+          "$value": "#f4f4f5"
+        },
+        "200": {
+          "$value": "#e4e4e7"
+        },
+        "300": {
+          "$value": "#d4d4d8"
+        },
+        "400": {
+          "$value": "#a1a1aa"
+        },
+        "500": {
+          "$value": "#71717a"
+        },
+        "600": {
+          "$value": "#52525b"
+        },
+        "700": {
+          "$value": "#3f3f46"
+        },
+        "800": {
+          "$value": "#27272a"
+        },
+        "900": {
+          "$value": "#18181b"
+        },
+        "950": {
+          "$value": "#09090b"
+        }
+      },
+      "gray": {
+        "50": {
+          "$value": "#f9fafb"
+        },
+        "100": {
+          "$value": "#f3f4f6"
+        },
+        "200": {
+          "$value": "#e5e7eb"
+        },
+        "300": {
+          "$value": "#d1d5db"
+        },
+        "400": {
+          "$value": "#9ca3af"
+        },
+        "500": {
+          "$value": "#6b7280"
+        },
+        "600": {
+          "$value": "#4b5563"
+        },
+        "700": {
+          "$value": "#374151"
+        },
+        "800": {
+          "$value": "#1f2937"
+        },
+        "900": {
+          "$value": "#111827"
+        },
+        "950": {
+          "$value": "#030712"
+        }
+      },
+      "slate": {
+        "50": {
+          "$value": "#f8fafc"
+        },
+        "100": {
+          "$value": "#f1f5f9"
+        },
+        "200": {
+          "$value": "#e2e8f0"
+        },
+        "300": {
+          "$value": "#cbd5e1"
+        },
+        "400": {
+          "$value": "#94a3b8"
+        },
+        "500": {
+          "$value": "#64748b"
+        },
+        "600": {
+          "$value": "#475569"
+        },
+        "700": {
+          "$value": "#334155"
+        },
+        "800": {
+          "$value": "#1e293b"
+        },
+        "900": {
+          "$value": "#0f172a"
+        },
+        "950": {
+          "$value": "#020617"
+        }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "none": {
+        "$value": "0px"
+      },
+      "2xs": {
+        "$value": "1px"
+      },
+      "xs": {
+        "$value": "2px"
+      },
+      "sm": {
+        "$value": "4px"
+      },
+      "md": {
+        "$value": "6px"
+      },
+      "lg": {
+        "$value": "8px"
+      },
+      "xl": {
+        "$value": "12px"
+      },
+      "2xl": {
+        "$value": "16px"
+      },
+      "3xl": {
+        "$value": "24px"
+      },
+      "4xl": {
+        "$value": "32px"
+      },
+      "5xl": {
+        "$value": "40px"
+      },
+      "full": {
+        "$value": "9999px"
+      }
+    },
+    "spacing": {
+      "0": {
+        "$value": "0px"
+      },
+      "1": {
+        "$value": "4px"
+      },
+      "2": {
+        "$value": "8px"
+      },
+      "3": {
+        "$value": "12px"
+      },
+      "4": {
+        "$value": "16px"
+      },
+      "5": {
+        "$value": "20px"
+      },
+      "6": {
+        "$value": "24px"
+      },
+      "7": {
+        "$value": "28px"
+      },
+      "8": {
+        "$value": "32px"
+      },
+      "9": {
+        "$value": "36px"
+      },
+      "10": {
+        "$value": "40px"
+      },
+      "11": {
+        "$value": "44px"
+      },
+      "12": {
+        "$value": "48px"
+      },
+      "14": {
+        "$value": "56px"
+      },
+      "16": {
+        "$value": "64px"
+      },
+      "20": {
+        "$value": "80px"
+      },
+      "24": {
+        "$value": "96px"
+      },
+      "28": {
+        "$value": "112px"
+      },
+      "32": {
+        "$value": "128px"
+      },
+      "36": {
+        "$value": "144px"
+      },
+      "40": {
+        "$value": "160px"
+      },
+      "44": {
+        "$value": "176px"
+      },
+      "48": {
+        "$value": "192px"
+      },
+      "52": {
+        "$value": "208px"
+      },
+      "56": {
+        "$value": "224px"
+      },
+      "60": {
+        "$value": "240px"
+      },
+      "64": {
+        "$value": "256px"
+      },
+      "72": {
+        "$value": "288px"
+      },
+      "80": {
+        "$value": "320px"
+      },
+      "96": {
+        "$value": "384px"
+      },
+      "$type": "dimension",
+      "0.5": {
+        "$value": "2px"
+      },
+      "1.5": {
+        "$value": "6px"
+      },
+      "2.5": {
+        "$value": "10px"
+      },
+      "3.5": {
+        "$value": "14px"
+      },
+      "4.5": {
+        "$value": "18px"
+      },
+      "5.5": {
+        "$value": "22px"
+      },
+      "6.5": {
+        "$value": "26px"
+      }
+    },
+    "size": {
+      "0": {
+        "$value": "0px"
+      },
+      "1": {
+        "$value": "4px"
+      },
+      "2": {
+        "$value": "8px"
+      },
+      "3": {
+        "$value": "12px"
+      },
+      "4": {
+        "$value": "16px"
+      },
+      "5": {
+        "$value": "20px"
+      },
+      "6": {
+        "$value": "24px"
+      },
+      "7": {
+        "$value": "28px"
+      },
+      "8": {
+        "$value": "32px"
+      },
+      "9": {
+        "$value": "36px"
+      },
+      "10": {
+        "$value": "40px"
+      },
+      "11": {
+        "$value": "44px"
+      },
+      "12": {
+        "$value": "48px"
+      },
+      "14": {
+        "$value": "56px"
+      },
+      "16": {
+        "$value": "64px"
+      },
+      "20": {
+        "$value": "80px"
+      },
+      "24": {
+        "$value": "96px"
+      },
+      "28": {
+        "$value": "112px"
+      },
+      "32": {
+        "$value": "128px"
+      },
+      "36": {
+        "$value": "144px"
+      },
+      "40": {
+        "$value": "160px"
+      },
+      "44": {
+        "$value": "176px"
+      },
+      "48": {
+        "$value": "192px"
+      },
+      "52": {
+        "$value": "208px"
+      },
+      "56": {
+        "$value": "224px"
+      },
+      "60": {
+        "$value": "240px"
+      },
+      "64": {
+        "$value": "256px"
+      },
+      "72": {
+        "$value": "288px"
+      },
+      "80": {
+        "$value": "320px"
+      },
+      "96": {
+        "$value": "384px"
+      },
+      "$type": "dimension",
+      "0.5": {
+        "$value": "2px"
+      },
+      "1.5": {
+        "$value": "6px"
+      },
+      "2.5": {
+        "$value": "10px"
+      },
+      "3.5": {
+        "$value": "14px"
+      },
+      "4.5": {
+        "$value": "18px"
+      },
+      "5.5": {
+        "$value": "22px"
+      },
+      "6.5": {
+        "$value": "26px"
+      },
+      "2xs": {
+        "$value": "256px"
+      },
+      "xs": {
+        "$value": "320px"
+      },
+      "sm": {
+        "$value": "384px"
+      },
+      "md": {
+        "$value": "448px"
+      },
+      "lg": {
+        "$value": "512px"
+      },
+      "xl": {
+        "$value": "576px"
+      },
+      "2xl": {
+        "$value": "672px"
+      },
+      "3xl": {
+        "$value": "768px"
+      },
+      "4xl": {
+        "$value": "896px"
+      },
+      "5xl": {
+        "$value": "1024px"
+      },
+      "6xl": {
+        "$value": "1152px"
+      },
+      "7xl": {
+        "$value": "1280px"
+      },
+      "8xl": {
+        "$value": "1440px"
+      },
+      "prose": {
+        "$value": "65ch"
+      },
+      "full": {
+        "$value": "100%"
+      },
+      "min": {
+        "$value": "min-content"
+      },
+      "max": {
+        "$value": "max-content"
+      },
+      "fit": {
+        "$value": "fit-content"
+      }
+    },
+    "fontSize": {
+      "$type": "dimension",
+      "2xs": {
+        "$value": "8px"
+      },
+      "xs": {
+        "$value": "12px"
+      },
+      "sm": {
+        "$value": "14px"
+      },
+      "md": {
+        "$value": "16px"
+      },
+      "lg": {
+        "$value": "18px"
+      },
+      "xl": {
+        "$value": "20px"
+      },
+      "2xl": {
+        "$value": "24px"
+      },
+      "3xl": {
+        "$value": "30px"
+      },
+      "4xl": {
+        "$value": "36px"
+      },
+      "5xl": {
+        "$value": "48px"
+      },
+      "6xl": {
+        "$value": "60px"
+      },
+      "7xl": {
+        "$value": "72px"
+      },
+      "8xl": {
+        "$value": "96px"
+      },
+      "9xl": {
+        "$value": "128px"
+      }
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "thin": {
+        "$value": 100
+      },
+      "extralight": {
+        "$value": 200
+      },
+      "light": {
+        "$value": 300
+      },
+      "normal": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      },
+      "extrabold": {
+        "$value": 800
+      },
+      "black": {
+        "$value": 900
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "none": {
+        "$value": 1
+      },
+      "tight": {
+        "$value": 1.25
+      },
+      "normal": {
+        "$value": 1.5
+      },
+      "relaxed": {
+        "$value": 1.75
+      },
+      "loose": {
+        "$value": 2
+      }
+    },
+    "letterSpacing": {
+      "$type": "dimension",
+      "tighter": {
+        "$value": "-0.05em"
+      },
+      "tight": {
+        "$value": "-0.025em"
+      },
+      "normal": {
+        "$value": "0em"
+      },
+      "wide": {
+        "$value": "0.025em"
+      },
+      "wider": {
+        "$value": "0.05em"
+      },
+      "widest": {
+        "$value": "0.1em"
+      }
+    },
+    "blur": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "4px"
+      },
+      "base": {
+        "$value": "8px"
+      },
+      "md": {
+        "$value": "12px"
+      },
+      "lg": {
+        "$value": "16px"
+      },
+      "xl": {
+        "$value": "24px"
+      },
+      "2xl": {
+        "$value": "40px"
+      },
+      "3xl": {
+        "$value": "64px"
+      }
+    },
+    "duration": {
+      "$type": "duration",
+      "fastest": {
+        "$value": "50ms"
+      },
+      "faster": {
+        "$value": "100ms"
+      },
+      "fast": {
+        "$value": "150ms"
+      },
+      "normal": {
+        "$value": "200ms"
+      },
+      "slow": {
+        "$value": "300ms"
+      },
+      "slower": {
+        "$value": "400ms"
+      },
+      "slowest": {
+        "$value": "500ms"
+      }
+    },
+    "zIndex": {
+      "$type": "number",
+      "hide": {
+        "$value": -1
+      },
+      "base": {
+        "$value": 0
+      },
+      "docked": {
+        "$value": 10
+      },
+      "dropdown": {
+        "$value": 1000
+      },
+      "sticky": {
+        "$value": 1100
+      },
+      "banner": {
+        "$value": 1200
+      },
+      "overlay": {
+        "$value": 1300
+      },
+      "modal": {
+        "$value": 1400
+      },
+      "popover": {
+        "$value": 1500
+      },
+      "skipLink": {
+        "$value": 1600
+      },
+      "toast": {
+        "$value": 1700
+      },
+      "tooltip": {
+        "$value": 1800
+      }
+    },
+    "breakpoint": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "640px"
+      },
+      "md": {
+        "$value": "768px"
+      },
+      "lg": {
+        "$value": "1024px"
+      },
+      "xl": {
+        "$value": "1280px"
+      },
+      "2xl": {
+        "$value": "1536px"
+      }
+    },
+    "containerSize": {
+      "$type": "dimension",
+      "xs": {
+        "$value": "320px"
+      },
+      "sm": {
+        "$value": "384px"
+      },
+      "md": {
+        "$value": "448px"
+      },
+      "lg": {
+        "$value": "512px"
+      },
+      "xl": {
+        "$value": "576px"
+      },
+      "2xl": {
+        "$value": "672px"
+      },
+      "3xl": {
+        "$value": "768px"
+      },
+      "4xl": {
+        "$value": "896px"
+      },
+      "5xl": {
+        "$value": "1024px"
+      },
+      "6xl": {
+        "$value": "1152px"
+      },
+      "7xl": {
+        "$value": "1280px"
+      },
+      "8xl": {
+        "$value": "1440px"
+      }
+    },
+    "aspectRatio": {
+      "$type": "string",
+      "square": {
+        "$value": "1 / 1"
+      },
+      "landscape": {
+        "$value": "4 / 3"
+      },
+      "portrait": {
+        "$value": "3 / 4"
+      },
+      "wide": {
+        "$value": "16 / 9"
+      },
+      "ultrawide": {
+        "$value": "18 / 5"
+      },
+      "golden": {
+        "$value": "1.618 / 1"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "light": {
+        "$type": "color",
+        "primary": {
+          "default": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Primary brand accent color."
+          },
+          "fg": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "hover": {
+            "$value": "#1a1a1a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = primary.fg (matches Button primary hover)."
+          },
+          "active": {
+            "$value": "#333333",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = primary.fg (matches Button primary active)."
+          },
+          "subtle": {
+            "$value": "#0000001f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "secondary": {
+          "default": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Secondary brand accent color."
+          },
+          "fg": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "hover": {
+            "$value": "#1a1a1a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = secondary.fg (matches Button secondary hover)."
+          },
+          "active": {
+            "$value": "#333333",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = secondary.fg (matches Button secondary active)."
+          },
+          "subtle": {
+            "$value": "#0000001f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "bg": {
+          "default": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Default page/canvas background surface."
+          },
+          "light": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Static light background color."
+          },
+          "dark": {
+            "$value": "#0d0d0e",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Static dark background color."
+          },
+          "panel": {
+            "$value": "#ffffffe6",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Floating overlay surfaces ONLY (Modal, Drawer, Popover, Select, Menu, HoverCard, ActionBar, Toast)."
+          },
+          "surface": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Cards and elevated inline containers (never use bg.panel here)."
+          },
+          "subtle": {
+            "$value": "#fafafa",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Subtle inset wells and secondary containers."
+          },
+          "muted": {
+            "$value": "#f5f5f5",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Recessed tracks, folder tabs, and card hover fills."
+          }
+        },
+        "fg": {
+          "default": {
+            "$value": "#141618",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Default body text color."
+          },
+          "max": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Highest-contrast text (headings, primary labels)."
+          },
+          "medium": {
+            "$value": "#373b3e",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Secondary / muted descriptive text."
+          },
+          "disabled": {
+            "$value": "#45484b",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Disabled text and icon color."
+          }
+        },
+        "success": {
+          "default": {
+            "$value": "#16a34a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.green.600",
+                "raw": "{colors.green.600}"
+              }
+            }
+          },
+          "fg": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#16a34a1f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#0c5a29",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "warning": {
+          "default": {
+            "$value": "#eab308",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.yellow.500",
+                "raw": "{colors.yellow.500}"
+              }
+            }
+          },
+          "fg": {
+            "$value": "#000000de",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#eab3081f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#816204",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "error": {
+          "default": {
+            "$value": "#d60b3e",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "fg": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#d60b3e1f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#760622",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "info": {
+          "default": {
+            "$value": "#3b82f6",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blue.500",
+                "raw": "{colors.blue.500}"
+              }
+            }
+          },
+          "fg": {
+            "$value": "#000000de",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#3b82f61f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#204887",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "border": {
+          "default": {
+            "$value": "#0000001f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "STROKE_COLOR"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.alpha.200",
+                "raw": "{colors.alpha.200}"
+              }
+            },
+            "$description": "Default border / divider color."
+          },
+          "muted": {
+            "$value": "#0000000a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "STROKE_COLOR"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.alpha.50",
+                "raw": "{colors.alpha.50}"
+              }
+            },
+            "$description": "Subtle hairline border color."
+          },
+          "hover": {
+            "$value": "#00000029",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "STROKE_COLOR"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.alpha.300",
+                "raw": "{colors.alpha.300}"
+              }
+            },
+            "$description": "Hovered / emphasized border color."
+          }
+        },
+        "alpha": {
+          "50": {
+            "$value": "#0000000a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.50",
+                "raw": "{colors.blackAlpha.50}"
+              }
+            }
+          },
+          "100": {
+            "$value": "#00000014",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.100",
+                "raw": "{colors.blackAlpha.100}"
+              }
+            }
+          },
+          "200": {
+            "$value": "#0000001f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.200",
+                "raw": "{colors.blackAlpha.200}"
+              }
+            }
+          },
+          "300": {
+            "$value": "#00000029",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.300",
+                "raw": "{colors.blackAlpha.300}"
+              }
+            }
+          },
+          "400": {
+            "$value": "#0000003d",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.400",
+                "raw": "{colors.blackAlpha.400}"
+              }
+            }
+          },
+          "500": {
+            "$value": "#00000052",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.500",
+                "raw": "{colors.blackAlpha.500}"
+              }
+            }
+          },
+          "600": {
+            "$value": "#00000066",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.600",
+                "raw": "{colors.blackAlpha.600}"
+              }
+            }
+          },
+          "700": {
+            "$value": "#0000007a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.700",
+                "raw": "{colors.blackAlpha.700}"
+              }
+            }
+          },
+          "800": {
+            "$value": "#0000008f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.800",
+                "raw": "{colors.blackAlpha.800}"
+              }
+            }
+          },
+          "900": {
+            "$value": "#000000a3",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.900",
+                "raw": "{colors.blackAlpha.900}"
+              }
+            }
+          },
+          "950": {
+            "$value": "#000000b8",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blackAlpha.950",
+                "raw": "{colors.blackAlpha.950}"
+              }
+            }
+          }
+        },
+        "inverted": {
+          "$value": "#0d0d0e",
+          "$extensions": {
+            "com.figma": {
+              "scopes": [
+                "ALL_SCOPES"
+              ]
+            },
+            "com.dreamy-ui": {
+              "alias": "primitives.color.bg.dark",
+              "raw": "{colors.bg.dark}"
+            }
+          },
+          "$description": "High-contrast inverted surface (bg.dark in light mode, bg.light in dark mode)."
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "primary": {
+          "default": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Primary brand accent color."
+          },
+          "fg": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "hover": {
+            "$value": "#e6e6e6",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = primary.fg (matches Button primary hover)."
+          },
+          "active": {
+            "$value": "#cccccc",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = primary.fg (matches Button primary active)."
+          },
+          "subtle": {
+            "$value": "#ffffff29",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "secondary": {
+          "default": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Secondary brand accent color."
+          },
+          "fg": {
+            "$value": "#000000",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "hover": {
+            "$value": "#e6e6e6",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = secondary.fg (matches Button secondary hover)."
+          },
+          "active": {
+            "$value": "#cccccc",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            },
+            "$description": "Computed with currentColor = secondary.fg (matches Button secondary active)."
+          },
+          "subtle": {
+            "$value": "#ffffff29",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "bg": {
+          "default": {
+            "$value": "#0d0d0e",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Default page/canvas background surface."
+          },
+          "light": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Static light background color."
+          },
+          "dark": {
+            "$value": "#0d0d0e",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Static dark background color."
+          },
+          "panel": {
+            "$value": "#1c1c1de6",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Floating overlay surfaces ONLY (Modal, Drawer, Popover, Select, Menu, HoverCard, ActionBar, Toast)."
+          },
+          "surface": {
+            "$value": "#141415",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Cards and elevated inline containers (never use bg.panel here)."
+          },
+          "subtle": {
+            "$value": "#111112",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Subtle inset wells and secondary containers."
+          },
+          "muted": {
+            "$value": "#1c1c1d",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "FRAME_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Recessed tracks, folder tabs, and card hover fills."
+          }
+        },
+        "fg": {
+          "default": {
+            "$value": "#eceff2",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Default body text color."
+          },
+          "max": {
+            "$value": "#ffffff",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Highest-contrast text (headings, primary labels)."
+          },
+          "medium": {
+            "$value": "#9b9fa3",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Secondary / muted descriptive text."
+          },
+          "disabled": {
+            "$value": "#7d8184",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            },
+            "$description": "Disabled text and icon color."
+          }
+        },
+        "success": {
+          "default": {
+            "$value": "#4ade80",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.green.400",
+                "raw": "{colors.green.400}"
+              }
+            }
+          },
+          "fg": {
+            "$value": "#000000de",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#4ade8029",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#77e6a0",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "warning": {
+          "default": {
+            "$value": "#facc15",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.yellow.400",
+                "raw": "{colors.yellow.400}"
+              }
+            }
+          },
+          "fg": {
+            "$value": "#000000de",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#facc1529",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#fbd950",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "error": {
+          "default": {
+            "$value": "#db6371",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "fg": {
+            "$value": "#000000de",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#db637129",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#e48a94",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "info": {
+          "default": {
+            "$value": "#60a5fa",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.blue.400",
+                "raw": "{colors.blue.400}"
+              }
+            }
+          },
+          "fg": {
+            "$value": "#000000de",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          },
+          "subtle": {
+            "$value": "#60a5fa29",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              }
+            }
+          },
+          "subtleFg": {
+            "$value": "#88bcfb",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "TEXT_FILL",
+                  "SHAPE_FILL"
+                ]
+              }
+            }
+          }
+        },
+        "border": {
+          "default": {
+            "$value": "#ffffff1f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "STROKE_COLOR"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.alpha.200",
+                "raw": "{colors.alpha.200}"
+              }
+            },
+            "$description": "Default border / divider color."
+          },
+          "muted": {
+            "$value": "#ffffff0a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "STROKE_COLOR"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.alpha.50",
+                "raw": "{colors.alpha.50}"
+              }
+            },
+            "$description": "Subtle hairline border color."
+          },
+          "hover": {
+            "$value": "#ffffff29",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "STROKE_COLOR"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.alpha.300",
+                "raw": "{colors.alpha.300}"
+              }
+            },
+            "$description": "Hovered / emphasized border color."
+          }
+        },
+        "alpha": {
+          "50": {
+            "$value": "#ffffff0a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.50",
+                "raw": "{colors.whiteAlpha.50}"
+              }
+            }
+          },
+          "100": {
+            "$value": "#ffffff14",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.100",
+                "raw": "{colors.whiteAlpha.100}"
+              }
+            }
+          },
+          "200": {
+            "$value": "#ffffff1f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.200",
+                "raw": "{colors.whiteAlpha.200}"
+              }
+            }
+          },
+          "300": {
+            "$value": "#ffffff29",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.300",
+                "raw": "{colors.whiteAlpha.300}"
+              }
+            }
+          },
+          "400": {
+            "$value": "#ffffff3d",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.400",
+                "raw": "{colors.whiteAlpha.400}"
+              }
+            }
+          },
+          "500": {
+            "$value": "#ffffff52",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.500",
+                "raw": "{colors.whiteAlpha.500}"
+              }
+            }
+          },
+          "600": {
+            "$value": "#ffffff66",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.600",
+                "raw": "{colors.whiteAlpha.600}"
+              }
+            }
+          },
+          "700": {
+            "$value": "#ffffff7a",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.700",
+                "raw": "{colors.whiteAlpha.700}"
+              }
+            }
+          },
+          "800": {
+            "$value": "#ffffff8f",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.800",
+                "raw": "{colors.whiteAlpha.800}"
+              }
+            }
+          },
+          "900": {
+            "$value": "#ffffffa3",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.900",
+                "raw": "{colors.whiteAlpha.900}"
+              }
+            }
+          },
+          "950": {
+            "$value": "#ffffffb8",
+            "$extensions": {
+              "com.figma": {
+                "scopes": [
+                  "ALL_SCOPES"
+                ]
+              },
+              "com.dreamy-ui": {
+                "alias": "primitives.color.whiteAlpha.950",
+                "raw": "{colors.whiteAlpha.950}"
+              }
+            }
+          }
+        },
+        "inverted": {
+          "$value": "#ffffff",
+          "$extensions": {
+            "com.figma": {
+              "scopes": [
+                "ALL_SCOPES"
+              ]
+            },
+            "com.dreamy-ui": {
+              "alias": "primitives.color.bg.light",
+              "raw": "{colors.bg.light}"
+            }
+          },
+          "$description": "High-contrast inverted surface (bg.dark in light mode, bg.light in dark mode)."
+        }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "l05": {
+        "$value": "{primitives.radius.xs}",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 2
+          }
+        }
+      },
+      "l1": {
+        "$value": "{primitives.radius.sm}",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 4
+          }
+        }
+      },
+      "l2": {
+        "$value": "{primitives.radius.md}",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 6
+          }
+        }
+      },
+      "l3": {
+        "$value": "{primitives.radius.lg}",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 8
+          }
+        }
+      },
+      "p-2": {
+        "$value": "10px",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 10
+          }
+        }
+      },
+      "p-3": {
+        "$value": "12.4px",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 12.4
+          }
+        }
+      },
+      "p-4": {
+        "$value": "14px",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 14
+          }
+        }
+      },
+      "p-5": {
+        "$value": "16.4px",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 16.4
+          }
+        }
+      },
+      "p-6": {
+        "$value": "18px",
+        "$extensions": {
+          "com.dreamy-ui": {
+            "px": 18
+          }
+        }
+      }
+    },
+    "shadow": {
+      "light": {
+        "$type": "shadow",
+        "xs": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "2px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "sm": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "2px",
+              "blur": "4px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "md": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "4px",
+              "blur": "8px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "lg": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "8px",
+              "blur": "16px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "xl": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "16px",
+              "blur": "24px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "2xl": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "24px",
+              "blur": "40px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "inset-2xs": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "0px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "inset-xs": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "inset-sm": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "2px",
+              "blur": "4px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        }
+      },
+      "dark": {
+        "$type": "shadow",
+        "xs": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "1px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "sm": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "2px",
+              "blur": "4px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "md": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "4px",
+              "blur": "8px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "lg": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "8px",
+              "blur": "16px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "xl": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "16px",
+              "blur": "24px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "2xl": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "24px",
+              "blur": "40px",
+              "spread": "0px"
+            },
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "0px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "inset-2xs": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "0px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "inset-xs": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "1px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        },
+        "inset-sm": {
+          "$value": [
+            {
+              "color": "#00000014",
+              "offsetX": "0px",
+              "offsetY": "2px",
+              "blur": "4px",
+              "spread": "0px",
+              "inset": true
+            }
+          ]
+        }
+      }
+    },
+    "border": {
+      "$type": "string",
+      "none": {
+        "$value": "none"
+      },
+      "default": {
+        "$value": "1px solid {semantic.color.light.border.default}"
+      },
+      "muted": {
+        "$value": "1px solid {semantic.color.light.border.muted}"
+      },
+      "hover": {
+        "$value": "1px solid {semantic.color.light.border.hover}"
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "$type": "fontFamily",
+      "body": {
+        "$value": [
+          "sans-serif",
+          "sans"
+        ]
+      },
+      "heading": {
+        "$value": [
+          "sans-serif",
+          "sans-serif",
+          "sans"
+        ]
+      },
+      "sans": {
+        "$value": [
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "Noto Sans",
+          "sans-serif",
+          "Apple Color Emoji",
+          "Segoe UI Emoji",
+          "Segoe UI Symbol",
+          "Noto Color Emoji"
+        ]
+      },
+      "serif": {
+        "$value": [
+          "ui-serif",
+          "Georgia",
+          "Cambria",
+          "Times New Roman",
+          "Times",
+          "serif"
+        ]
+      },
+      "mono": {
+        "$value": [
+          "monospace",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          "Liberation Mono",
+          "Courier New",
+          "monospace"
+        ]
+      }
+    },
+    "textStyle": {
+      "$type": "typography",
+      "xs": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "12px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "18px"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "20px"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "16px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "24px"
+        },
+        "$description": "Responsive: base=sm, md+=md."
+      },
+      "lg": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "18px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "28px"
+        },
+        "$description": "Responsive: base=md, md+=lg."
+      },
+      "xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "20px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "30px"
+        },
+        "$description": "Responsive: base=lg, md+=xl."
+      },
+      "2xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "24px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "32px"
+        },
+        "$description": "Responsive: base=xl, md+=2xl."
+      },
+      "3xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "30px",
+          "fontWeight": 400,
+          "letterSpacing": "0em",
+          "lineHeight": "38px"
+        },
+        "$description": "Responsive: base=2xl, md+=3xl."
+      },
+      "4xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "36px",
+          "fontWeight": 400,
+          "letterSpacing": "-0.02em",
+          "lineHeight": "44px"
+        },
+        "$description": "Responsive: base=3xl, md+=4xl."
+      },
+      "5xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "48px",
+          "fontWeight": 400,
+          "letterSpacing": "-0.02em",
+          "lineHeight": "60px"
+        },
+        "$description": "Responsive: base=4xl, md+=5xl."
+      },
+      "6xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "60px",
+          "fontWeight": 400,
+          "letterSpacing": "-0.02em",
+          "lineHeight": "72px"
+        },
+        "$description": "Responsive: base=5xl, md+=6xl."
+      },
+      "7xl": {
+        "$value": {
+          "fontFamily": "sans-serif",
+          "fontSize": "72px",
+          "fontWeight": 400,
+          "letterSpacing": "-0.02em",
+          "lineHeight": "92px"
+        },
+        "$description": "Responsive: base=6xl, md+=7xl."
+      }
+    }
+  },
+  "motion": {
+    "easing": {
+      "$type": "cubicBezier",
+      "pulse": {
+        "$value": [
+          0.4,
+          0,
+          0.6,
+          1
+        ]
+      },
+      "default": {
+        "$value": [
+          0.4,
+          0,
+          0.3,
+          1
+        ]
+      },
+      "emphasized-in": {
+        "$value": [
+          0.05,
+          0.7,
+          0.1,
+          1
+        ]
+      },
+      "emphasized-out": {
+        "$value": [
+          0.3,
+          0,
+          0.8,
+          0.15
+        ]
+      },
+      "ease-in-out": {
+        "$value": [
+          0.4,
+          0,
+          0.3,
+          1
+        ]
+      },
+      "easeInOut": {
+        "$value": [
+          0.4,
+          0,
+          0.3,
+          1
+        ]
+      },
+      "ease-in": {
+        "$value": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      },
+      "easeIn": {
+        "$value": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      },
+      "ease-out": {
+        "$value": [
+          0,
+          0,
+          0.2,
+          1
+        ]
+      },
+      "easeOut": {
+        "$value": [
+          0,
+          0,
+          0.2,
+          1
+        ]
+      }
+    }
+  }
+}

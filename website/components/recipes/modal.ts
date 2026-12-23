@@ -12,7 +12,15 @@ export const modal = defineSlotRecipe({
         "Modal.Body",
         "Modal.Header",
         "Modal.Footer",
-        "Modal.CloseButton"
+        "Modal.CloseButton",
+        "AlertDialog.Root",
+        "AlertDialog.Overlay",
+        "AlertDialog.Content",
+        "AlertDialog.Body",
+        "AlertDialog.Header",
+        "AlertDialog.Footer",
+        "AlertDialog.Cancel",
+        "AlertDialog.Action"
     ],
     base: {
         overlay: {

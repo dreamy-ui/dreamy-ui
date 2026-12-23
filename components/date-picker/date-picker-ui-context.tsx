@@ -13,7 +13,13 @@ export interface DatePickerUiContextValue {
     id: string;
     value: Date | null;
     setValue: (next: Date | null) => void;
+    setIsoValue?: (
+        nextIso: string | null,
+        details?: { reason?: string; event?: Event }
+    ) => boolean;
     placeholder?: string;
+    locale?: string;
+    form?: string;
     size?: DatePickerSize;
     variant?: DatePickerVariant;
     clearable?: boolean;
@@ -31,6 +37,7 @@ export interface DatePickerUiContextValue {
     closeOnSelect?: boolean;
     onApply?: () => void;
     onCancel?: () => void;
+    openPopover?: () => void;
     closePopover: () => void;
     controlEl: HTMLElement | null;
     setControlEl: (el: HTMLElement | null) => void;
@@ -40,6 +47,10 @@ export interface DatePickerUiContextValue {
     positioning?: PositioningProps;
     reduceMotion: boolean;
     motion: UiSdkMotionController;
+    registerClearSegments?: (fn: () => void) => () => void;
+    clearSegments?: () => void;
+    registerFocusInput?: (fn: () => void) => () => void;
+    focusInput?: () => void;
 }
 
 export const [DatePickerUiProvider, useDatePickerUi] = createContext<DatePickerUiContextValue>({

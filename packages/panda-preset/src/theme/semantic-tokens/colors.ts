@@ -217,14 +217,23 @@ export function createColorTokens() {
                     _dark: bgSurfaces.dark.panel
                 }
             },
+            surface: {
+                value: {
+                    base: bgSurfaces.light.surface,
+                    _light: bgSurfaces.light.surface,
+                    _dark: bgSurfaces.dark.surface
+                }
+            },
             subtle: {
                 value: {
+                    base: bgSurfaces.light.subtle,
                     _light: bgSurfaces.light.subtle,
                     _dark: bgSurfaces.dark.subtle
                 }
             },
             muted: {
                 value: {
+                    base: bgSurfaces.light.muted,
                     _light: bgSurfaces.light.muted,
                     _dark: bgSurfaces.dark.muted
                 }

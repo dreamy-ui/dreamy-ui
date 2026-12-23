@@ -1,0 +1,67 @@
+{
+  "name": "Dreamy UI Design Tokens",
+  "format": "W3C DTCG 2025.10 (Figma native Variables import compatible)",
+  "source": "@dreamy-ui/panda-preset",
+  "generatedAt": "2026-12-19T03:58:12.925Z",
+  "collections": [
+    {
+      "name": "Primitives",
+      "modes": [
+        {
+          "name": "Default",
+          "file": "Primitives.tokens.json"
+        }
+      ]
+    },
+    {
+      "name": "Semantic Colors",
+      "modes": [
+        {
+          "name": "Light",
+          "file": "Semantic-Colors.Light.tokens.json"
+        },
+        {
+          "name": "Dark",
+          "file": "Semantic-Colors.Dark.tokens.json"
+        }
+      ]
+    },
+    {
+      "name": "Radius",
+      "modes": [
+        {
+          "name": "md (Preset Default)",
+          "file": "Radius.md.tokens.json"
+        },
+        {
+          "name": "lg (Website Theme)",
+          "file": "Radius.lg.tokens.json"
+        }
+      ]
+    },
+    {
+      "name": "Typography",
+      "modes": [
+        {
+          "name": "Default",
+          "file": "Typography.tokens.json"
+        }
+      ]
+    },
+    {
+      "name": "Layout",
+      "modes": [
+        {
+          "name": "Default",
+          "file": "Layout.tokens.json"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All oklch() and color-mix() values are pre-resolved to sRGB (colorSpace, components, alpha, hex) for zero-error Figma import.",
+    "Direct primitive references (e.g. success -> green.600, alpha.200 -> blackAlpha.200) are preserved in $extensions['com.dreamy-ui'].alias so Figma MCP or scripts can link true VARIABLE_ALIAS bindings.",
+    "primary.hover/active and secondary.hover/active resolve currentColor to primary.fg / secondary.fg to match the computed Button hover/active state.",
+    "CSS-only `current` (`currentColor`) token is intentionally omitted."
+  ]
+}

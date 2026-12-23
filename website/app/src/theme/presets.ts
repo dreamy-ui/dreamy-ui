@@ -240,6 +240,30 @@ export const FONT_PRESETS: readonly FontPreset[] = [
         fontsourcePkg: "@fontsource-variable/figtree"
     },
     {
+        id: "fraunces",
+        label: "Fraunces",
+        presetName: "Fraunces Variable",
+        cssValue: "'Fraunces Variable', Georgia, serif",
+        previewFontFamily: "'Fraunces Variable', Georgia, serif",
+        fontsourcePkg: "@fontsource-variable/fraunces"
+    },
+    {
+        id: "newsreader",
+        label: "Newsreader",
+        presetName: "Newsreader Variable",
+        cssValue: "'Newsreader Variable', Georgia, serif",
+        previewFontFamily: "'Newsreader Variable', Georgia, serif",
+        fontsourcePkg: "@fontsource-variable/newsreader"
+    },
+    {
+        id: "playfair-display",
+        label: "Playfair Display",
+        presetName: "Playfair Display Variable",
+        cssValue: "'Playfair Display Variable', Georgia, serif",
+        previewFontFamily: "'Playfair Display Variable', Georgia, serif",
+        fontsourcePkg: "@fontsource-variable/playfair-display"
+    },
+    {
         id: "jetbrains-mono",
         label: "JetBrains Mono",
         presetName: "JetBrains Mono Variable",
@@ -351,38 +375,6 @@ export const CURATED_THEMES: readonly CuratedThemePreset[] = [
         }
     },
     {
-        id: "midnight-slate",
-        name: "Midnight Slate",
-        tagline: "Cool tinted navy",
-        patch: {
-            backgrounds: { light: "#F8FAFC", dark: "#0B0F19" },
-            fonts: { body: "inter", heading: "plus-jakarta-sans", mono: "jetbrains-mono", matchBodyForHeading: false },
-            primaryColor: { light: "#0EA5E9", dark: "#38BDF8" },
-            secondaryColor: { light: "#6366F1", dark: "#818CF8" },
-            radius: "md",
-            colorTuning: {
-                fg: { chroma: { light: 1.04, dark: 1.04 } },
-                alpha: { hue: { light: 240, dark: 240 }, chroma: { light: 0.008, dark: 0.007 } }
-            }
-        }
-    },
-    {
-        id: "warm-paper",
-        name: "Warm Paper",
-        tagline: "Editorial cream & amber",
-        patch: {
-            backgrounds: { light: "#FAF8F5", dark: "#141210" },
-            fonts: { body: "dm-sans", heading: "bricolage-grotesque", mono: "jetbrains-mono", matchBodyForHeading: false },
-            primaryColor: { light: "#D97706", dark: "#FBBF24" },
-            secondaryColor: { light: "#E11D48", dark: "#FB7185" },
-            radius: "lg",
-            colorTuning: {
-                fg: { chroma: { light: 1.05, dark: 1.04 } },
-                alpha: { hue: { light: 65, dark: 65 }, chroma: { light: 0.007, dark: 0.006 } }
-            }
-        }
-    },
-    {
         id: "forest-sage",
         name: "Forest Sage",
         tagline: "Organic emerald & teal",
@@ -399,55 +391,101 @@ export const CURATED_THEMES: readonly CuratedThemePreset[] = [
         }
     },
     {
-        id: "cyber-violet",
-        name: "Cyber Violet",
-        tagline: "High-craft indigo glow",
+        id: "editorial",
+        name: "Editorial",
+        tagline: "Off-white, black, red & beige",
         patch: {
-            backgrounds: { light: "#FAF8FF", dark: "#0E0A16" },
-            fonts: { body: "space-grotesk", heading: "space-grotesk", mono: "jetbrains-mono", matchBodyForHeading: true },
-            primaryColor: { light: "#7C3AED", dark: "#A78BFA" },
-            secondaryColor: { light: "#D946EF", dark: "#E879F9" },
-            radius: "md",
-            colorTuning: {
-                fg: { chroma: { light: 1.06, dark: 1.05 } },
-                alpha: { hue: { light: 285, dark: 285 }, chroma: { light: 0.009, dark: 0.008 } }
-            }
-        }
-    },
-    {
-        id: "rose-quartz",
-        name: "Rose Quartz",
-        tagline: "Soft editorial blush",
-        patch: {
-            backgrounds: { light: "#FFF9FA", dark: "#130B0F" },
-            fonts: { body: "plus-jakarta-sans", heading: "outfit", mono: "default", matchBodyForHeading: false },
-            primaryColor: { light: "#E11D48", dark: "#FB7185" },
-            secondaryColor: { light: "#C026D3", dark: "#E879F9" },
-            radius: "xl",
-            colorTuning: {
-                fg: { chroma: { light: 1.05, dark: 1.04 } },
-                alpha: { hue: { light: 350, dark: 350 }, chroma: { light: 0.007, dark: 0.006 } }
-            }
-        }
-    },
-    {
-        id: "sharp-swiss",
-        name: "Sharp Swiss",
-        tagline: "Zero-radius precision",
-        patch: {
-            backgrounds: { light: "#FFFFFF", dark: "#000000" },
-            fonts: { body: "sora", heading: "sora", mono: "jetbrains-mono", matchBodyForHeading: true },
-            primaryColor: { light: "#DC2626", dark: "#F87171" },
-            secondaryColor: { light: "#171717", dark: "#E5E5E5" },
+            backgrounds: { light: "#FAF7F2", dark: "#141210" },
+            fonts: {
+                body: "newsreader",
+                heading: "playfair-display",
+                mono: "jetbrains-mono",
+                matchBodyForHeading: false
+            },
+            primaryColor: { light: "#B91C1C", dark: "#EF4444" },
+            secondaryColor: { light: "#D4C3AA", dark: "#D8C8B0" },
+            buttonPrimaryTextColor: {
+                mode: "custom",
+                light: "#FFFFFF",
+                dark: "#141210"
+            },
             radius: "none",
             colorTuning: {
                 fg: {
-                    chroma: { light: 0, dark: 0 },
+                    chroma: { light: 1.04, dark: 1.04 },
                     lightness: {
-                        medium: { light: -0.04, dark: 0.04 }
+                        medium: { light: -0.02, dark: 0.02 }
                     }
                 },
-                alpha: { hue: { light: 245, dark: 245 }, chroma: { light: 0, dark: 0 } }
+                alpha: { hue: { light: 68, dark: 68 }, chroma: { light: 0.009, dark: 0.007 } }
+            }
+        }
+    },
+    {
+        id: "beauty",
+        name: "Beauty",
+        tagline: "Blush pink, rose, cream & white",
+        patch: {
+            backgrounds: { light: "#FFFBF8", dark: "#110F10" },
+            fonts: {
+                body: "dm-sans",
+                heading: "fraunces",
+                mono: "default",
+                matchBodyForHeading: false
+            },
+            primaryColor: { light: "#C23B66", dark: "#F4A7B9" },
+            secondaryColor: { light: "#F6CDD6", dark: "#E8B4C4" },
+            radius: "xl",
+            colorTuning: {
+                fg: { chroma: { light: 1.03, dark: 1 } },
+                alpha: { hue: { light: 12, dark: 355 }, chroma: { light: 0.006, dark: 0.003 } }
+            }
+        }
+    },
+    {
+        id: "fintech",
+        name: "Fintech",
+        tagline: "Deep green, emerald, mint & gold",
+        patch: {
+            backgrounds: { light: "#F8F9F8", dark: "#0B0D0C" },
+            fonts: {
+                body: "plus-jakarta-sans",
+                heading: "plus-jakarta-sans",
+                mono: "jetbrains-mono",
+                matchBodyForHeading: true
+            },
+            primaryColor: { light: "#065F46", dark: "#34D399" },
+            secondaryColor: { light: "#D4AF37", dark: "#E5C158" },
+            radius: "md",
+            colorTuning: {
+                fg: { chroma: { light: 1, dark: 1 } },
+                alpha: { hue: { light: 162, dark: 162 }, chroma: { light: 0.004, dark: 0.003 } }
+            }
+        }
+    },
+    {
+        id: "dark-developer",
+        name: "Dark Developer",
+        tagline: "Black, charcoal, violet & cyan",
+        patch: {
+            backgrounds: { light: "#F8F8FB", dark: "#0A0A0F" },
+            fonts: {
+                body: "inter",
+                heading: "space-grotesk",
+                mono: "jetbrains-mono",
+                matchBodyForHeading: false
+            },
+            primaryColor: { light: "#6D28D9", dark: "#A78BFA" },
+            secondaryColor: { light: "#0E7490", dark: "#22D3EE" },
+            buttonPrimaryTextColor: {
+                mode: "custom",
+                light: "#FFFFFF",
+                dark: "#0A0A0F"
+            },
+            radius: "sm",
+            colorTuning: {
+                fg: { chroma: { light: 1.06, dark: 1.06 } },
+                alpha: { hue: { light: 270, dark: 270 }, chroma: { light: 0.007, dark: 0.008 } }
             }
         }
     }

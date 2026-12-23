@@ -1,0 +1,138 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "l05": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "radius.xs",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "l1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "radius.sm",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "l2": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "radius.md",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "l3": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        },
+        "com.dreamy-ui": {
+          "alias": "radius.lg",
+          "collection": "Primitives"
+        }
+      }
+    },
+    "p-2": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        }
+      }
+    },
+    "p-3": {
+      "$value": {
+        "value": 12.4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        }
+      }
+    },
+    "p-4": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        }
+      }
+    },
+    "p-5": {
+      "$value": {
+        "value": 16.4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        }
+      }
+    },
+    "p-6": {
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "CORNER_RADIUS"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,14 +1,14 @@
 "use client";
 
 import { type DreamyHostProps, type UseFieldProps, useField } from "@dreamy-ui/react";
+import { createInputController } from "@ui-sdk/react/input";
 import {
     type InputController,
     type InputValueChangeReason,
     type TextareaOptions,
     type TextareaState,
     type TextareaSubmitDetails,
-    Textarea as UiSdkTextarea,
-    createInputController
+    Textarea as UiSdkTextarea
 } from "@ui-sdk/react/textarea";
 import type { ComponentProps, CSSProperties } from "react";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";

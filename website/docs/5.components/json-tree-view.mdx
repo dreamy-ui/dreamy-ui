@@ -1,0 +1,126 @@
+---
+title: JSON Tree View
+description: Interactive, accessible JSON and runtime value inspector built on UI SDK Tree with syntax-colored semantic tokens, preview counts, cycle safety, and copy actions.
+isServerComponent: false
+source: /components/json-tree-view/index.tsx
+themeSource: /components/json-tree-view/json-tree-view.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add json-tree-view
+```
+
+## Usage
+
+Pass any JSON or JavaScript value to `JsonTreeView.Root`. Built on top of `@ui-sdk/react/tree`, it provides full WAI-ARIA tree semantics, arrow-key navigation, expandable branches, preview counts, and syntax highlighting using Dreamy semantic tokens.
+
+<Wrapper>
+    <BasicJsonTreeDemo />
+</Wrapper>
+
+```tsx
+const data = {
+    name: "dreamy-ui",
+    version: "3.0.0",
+    private: false,
+    tags: ["react", "panda-css", "ui-sdk"],
+    theme: {
+        colorMode: "system",
+        accent: "primary",
+        radius: "md"
+    },
+    deprecated: null
+};
+
+<JsonTreeView.Root
+    aria-label="Configuration JSON"
+    data={data}
+    defaultExpandedDepth={2}
+/>
+```
+
+### Variants & Sizes
+
+Choose between `surface` (`bg.surface`), `subtle` (`bg.subtle`), and `plain` variants, plus `sm`, `md`, and `lg` sizes. Toggle indentation guide lines with `showLines` or customize spacing with `indent`.
+
+```tsx
+<JsonTreeView.Root data={data} variant="subtle" size="sm" showLines indent={20} />
+```
+
+### Rich Runtime Types & Circular Safety
+
+Safely inspects `null`, `undefined`, `BigInt`, `Date`, `RegExp`, `Map`, `Set`, `Symbol`, `Function`, and circular references without throwing. Pass `showTypes` for compact type badges and `maxStringLength` to truncate long strings visually while preserving the full value on copy.
+
+<Wrapper>
+    <RichTypesJsonTreeDemo />
+</Wrapper>
+
+```tsx
+<JsonTreeView.Root
+    aria-label="Rich JSON types"
+    data={data}
+    defaultExpandedDepth={2}
+    maxStringLength={36}
+    showTypes
+/>
+```
+
+### Controller & Copy Actions
+
+Hover or focus any row to reveal its copy button (`copyTarget="value"` or `copyTarget="path"`). Pass `showCopy={false}` to disable copy affordances, or `controller={JsonTreeView.createJsonTreeController()}` for imperative expand/collapse control.
+
+<Wrapper>
+    <ControlledJsonTreeDemo />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => JsonTreeView.createJsonTreeController());
+
+<Button onClick={() => controller.expandAll()}>Expand all</Button>
+<Button onClick={() => controller.collapseAll()}>Collapse all</Button>
+<JsonTreeView.Root
+    aria-label="Interactive JSON tree"
+    controller={controller}
+    copyTarget="path"
+    data={data}
+    defaultExpandedDepth={1}
+    rootName="config"
+/>
+```
+
+### Controlled Expansion
+
+Use `expanded` and `onExpandedChange` with JSONPath-style node IDs (`"$"`, `"$.theme"`, `"$.tags[0]"`).
+
+```tsx
+const [expanded, setExpanded] = useState<string[]>(["$"]);
+
+<JsonTreeView.Root
+    data={data}
+    expanded={expanded}
+    onExpandedChange={(next) => setExpanded(next)}
+/>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `unknown` | — | Any JSON or JavaScript value to render |
+| `rootName` | `string` | `"root"` | Display label for the root node |
+| `showRoot` | `boolean` | `true` | Show a collapsible wrapper node at depth 0 |
+| `defaultExpandedDepth` | `number` | `1` | Initial depth of branches expanded when uncontrolled |
+| `expanded` | `string[]` | — | Controlled list of expanded node IDs |
+| `defaultExpanded` | `string[]` | — | Initial expanded node IDs overriding `defaultExpandedDepth` |
+| `onExpandedChange` | `(expanded, details) => void` | — | Called when branches expand or collapse |
+| `quotesOnKeys` | `boolean` | `false` | Wrap object property keys in double quotes |
+| `showTypes` | `boolean` | `false` | Render type tags for `Date`, `RegExp`, `Map`, `Set`, `BigInt`, etc. |
+| `showCopy` | `boolean` | `true` | Show hover/focus copy button per row |
+| `copyTarget` | `"value" \| "path"` | `"value"` | Copy serialized value or JSONPath |
+| `maxStringLength` | `number` | — | Truncate displayed string length while copying full text |
+| `indent` | `number \| string` | `1.25rem` | Indentation per nesting level |
+| `showLines` | `boolean` | `true` | Render vertical indentation guide lines |
+| `variant` | `"surface" \| "subtle" \| "plain"` | `"surface"` | Container surface styling |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Typography and row density |

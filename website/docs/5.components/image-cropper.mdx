@@ -1,0 +1,97 @@
+---
+title: Image Cropper
+description: Select, resize, pan, zoom, rotate, and flip an image crop region with accessible keyboard controls.
+isServerComponent: false
+source: /components/image-cropper/index.tsx
+themeSource: /components/image-cropper/image-cropper.ts
+---
+
+## Installation
+
+```bash
+bunx dreamy add image-cropper
+```
+
+## Usage
+
+Image Cropper wraps [UI SDK Image Cropper](https://ui-sdk.dev/docs/components/image-cropper) with Dreamy semantic tokens, a rule-of-thirds grid overlay, high-contrast corner/edge handles, and a polished control bar for zoom, rotation, and flip.
+
+<Wrapper>
+    <BasicImageCropperDemo />
+</Wrapper>
+
+```tsx
+<ImageCropper.Root aria-label="Crop photo" src={src}>
+    <ImageCropper.Viewport>
+        <ImageCropper.Image alt="Mountains at sunset" />
+        <ImageCropper.Selection>
+            <ImageCropper.Grid />
+        </ImageCropper.Selection>
+        <ImageCropper.Handles />
+    </ImageCropper.Viewport>
+    <ImageCropper.Controls>
+        <ImageCropper.ZoomGroup>
+            <Text fontSize="xs">Zoom</Text>
+            <ImageCropper.Zoom aria-label="Zoom" />
+        </ImageCropper.ZoomGroup>
+        <ImageCropper.Actions>
+            <ImageCropper.Rotate />
+            <ImageCropper.Flip direction="horizontal" />
+            <ImageCropper.Flip direction="vertical" />
+        </ImageCropper.Actions>
+    </ImageCropper.Controls>
+</ImageCropper.Root>
+```
+
+### Aspect Ratios
+
+Set `aspectRatio` (`1`, `16 / 9`, `4 / 3`, etc.) to constrain the crop box. Omit it for freeform cropping.
+
+<Wrapper>
+    <AspectRatioImageCropperDemo />
+</Wrapper>
+
+```tsx
+<ImageCropper.Root aria-label="Crop photo" aspectRatio={16 / 9} src={src}>
+    <ImageCropper.Viewport>
+        <ImageCropper.Image alt="Preview" />
+        <ImageCropper.Selection>
+            <ImageCropper.Grid alwaysVisible />
+        </ImageCropper.Selection>
+        <ImageCropper.Handles />
+    </ImageCropper.Viewport>
+</ImageCropper.Root>
+```
+
+### Avatar Frame Mode & Circle Shape
+
+Use `mode="frame"` and `shape="circle"` to lock the selection in place while panning and zooming the image underneath.
+
+<Wrapper>
+    <AvatarFrameCropperDemo />
+</Wrapper>
+
+```tsx
+<ImageCropper.Root
+    aria-label="Profile avatar"
+    mode="frame"
+    shape="circle"
+    aspectRatio={1}
+    maxZoom={4}
+    src={src}
+>
+    <ImageCropper.Viewport>
+        <ImageCropper.Image alt="Avatar preview" />
+        <ImageCropper.Selection />
+    </ImageCropper.Viewport>
+    <ImageCropper.Controls>
+        <ImageCropper.Zoom aria-label="Zoom avatar" />
+        <ImageCropper.Rotate />
+        <ImageCropper.Flip />
+    </ImageCropper.Controls>
+</ImageCropper.Root>
+```
+
+### Disabled & Controlled
+
+Pass `crop` and `onCropChange` (or `onCropCommit` for saving) to control the crop rectangle, or `disabled` to prevent focus and edits.

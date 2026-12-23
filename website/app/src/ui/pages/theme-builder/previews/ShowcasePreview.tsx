@@ -552,7 +552,7 @@ export function ShowcasePreview() {
                     w="full"
                 >
                     <Card.Root
-                        bg="bg.subtle"
+                        bg="bg.surface"
                         border="1px solid"
                         borderColor="border"
                         p={5}
@@ -591,7 +591,7 @@ export function ShowcasePreview() {
                     </Card.Root>
 
                     <Card.Root
-                        bg="bg.subtle"
+                        bg="bg.surface"
                         border="1px solid"
                         borderColor="border"
                         p={5}
@@ -628,7 +628,7 @@ export function ShowcasePreview() {
                     </Card.Root>
 
                     <Card.Root
-                        bg="bg.subtle"
+                        bg="bg.surface"
                         border="1px solid"
                         borderColor="border"
                         p={5}
@@ -664,7 +664,7 @@ export function ShowcasePreview() {
                     </Card.Root>
 
                     <Card.Root
-                        bg="bg.subtle"
+                        bg="bg.surface"
                         border="1px solid"
                         borderColor="border"
                         p={5}
@@ -859,7 +859,7 @@ export function ShowcasePreview() {
 
                     {/* Quick Payout & Automation Panel */}
                     <Card.Root
-                        bg="bg.subtle"
+                        bg="bg.surface"
                         border="1px solid"
                         borderColor="border"
                         gridColumn={{ base: "span 1", xl: "span 4" }}

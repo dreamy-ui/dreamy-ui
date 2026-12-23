@@ -47,7 +47,7 @@ const cards: GuideCardItem[] = [
     {
         title: "Components",
         description: "Browse 60+ accessible, motion-ready components with interactive examples.",
-        href: "/docs/components/accordion",
+        href: "/docs/components",
         icon: BiSolidComponent
     }
 ];
@@ -93,7 +93,7 @@ function GuideCard({ title, description, href, icon }: GuideCardProps) {
                 }}
                 backdropBlur={"md"}
                 backdropFilter={"auto"}
-                bg={"bg.subtle"}
+                bg={"bg.surface"}
                 border={"1px solid"}
                 borderColor={"border"}
                 col

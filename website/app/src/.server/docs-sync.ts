@@ -17,7 +17,7 @@ import {
 const DOCS_DIR = path.join(process.cwd(), "docs");
 
 // Bump when stored MDX compile format changes to force a database re-sync.
-const MDX_STORAGE_VERSION = "production-jsx-v1";
+const MDX_STORAGE_VERSION = "mdx-jsx-v2";
 
 function extractSearchText(content: string) {
     const withoutFrontmatter = content.replace(/---[\s\S]*?---/, "");
@@ -32,7 +32,11 @@ function extractSearchText(content: string) {
 }
 
 function hashContent(content: string) {
-    return createHash("sha256").update(content).update(MDX_STORAGE_VERSION).digest("hex");
+    return createHash("sha256")
+        .update(content)
+        .update(MDX_STORAGE_VERSION)
+        .update(env.NODE_ENV)
+        .digest("hex");
 }
 
 function diskFolderName(section: LocalSection) {

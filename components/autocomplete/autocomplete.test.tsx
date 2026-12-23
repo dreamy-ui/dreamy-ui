@@ -1,7 +1,11 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import * as Accordion from "../accordion";
+import * as Drawer from "../drawer";
 import * as Field from "../field";
+import * as Modal from "../modal";
+import * as Popover from "../popover";
 import { render } from "../test/render";
 import { autocomplete } from "./autocomplete";
 import * as Autocomplete from "./index";
@@ -589,7 +593,8 @@ describe("Autocomplete", () => {
         );
         expect(headerInput).toBeTruthy();
 
-        const sheetStyles = autocomplete.base?.content?.["&[data-presentation='sheet']"] as Record<
+        const contentStyles = autocomplete.base?.content as Record<string, unknown> | undefined;
+        const sheetStyles = contentStyles?.["&[data-presentation='sheet']"] as Record<
             string,
             unknown
         >;
@@ -601,5 +606,124 @@ describe("Autocomplete", () => {
         const itemStyles = autocomplete.base?.item as Record<string, unknown>;
         expect(itemStyles.flex).toBeUndefined();
         expect(itemStyles.flexShrink).toBe(0);
+    });
+
+    it("scopes indicator rotation to combobox-trigger rather than any [data-open] ancestor", () => {
+        const indicatorStyles = autocomplete.base?.indicator as Record<string, unknown>;
+
+        expect(indicatorStyles["[data-open] &"]).toBeUndefined();
+        expect(indicatorStyles["[data-slot='combobox-trigger'][data-open] &"]).toEqual({
+            transform: "rotate(180deg)"
+        });
+    });
+
+    it("toggles combobox-trigger data-open cleanly inside Drawer, Modal, Popover, and Accordion", async () => {
+        const user = userEvent.setup();
+
+        function renderAutocomplete(label: string) {
+            return (
+                <Field.Root>
+                    <Field.Label>{label}</Field.Label>
+                    <Autocomplete.Root
+                        items={cities}
+                        reduceMotion
+                    >
+                        <Autocomplete.Input placeholder={`Search ${label}`} />
+                        <Autocomplete.Content />
+                    </Autocomplete.Root>
+                </Field.Root>
+            );
+        }
+
+        const containers = [
+            {
+                label: "Drawer City",
+                node: (
+                    <Drawer.Root
+                        open
+                        reduceMotion
+                    >
+                        <Drawer.Content>
+                            <Drawer.Header>Drawer</Drawer.Header>
+                            <Drawer.Body>{renderAutocomplete("Drawer City")}</Drawer.Body>
+                        </Drawer.Content>
+                    </Drawer.Root>
+                )
+            },
+            {
+                label: "Modal City",
+                node: (
+                    <Modal.Root
+                        open
+                        reduceMotion
+                    >
+                        <Modal.Content>
+                            <Modal.Header>Modal</Modal.Header>
+                            <Modal.Body>{renderAutocomplete("Modal City")}</Modal.Body>
+                        </Modal.Content>
+                    </Modal.Root>
+                )
+            },
+            {
+                label: "Popover City",
+                node: (
+                    <Popover.Root
+                        open
+                        reduceMotion
+                    >
+                        <Popover.Trigger>
+                            <button type="button">Popover trigger</button>
+                        </Popover.Trigger>
+                        <Popover.Content>
+                            <Popover.Body>{renderAutocomplete("Popover City")}</Popover.Body>
+                        </Popover.Content>
+                    </Popover.Root>
+                )
+            },
+            {
+                label: "Accordion City",
+                node: (
+                    <Accordion.Root defaultValue={["section"]}>
+                        <Accordion.Item value="section">
+                            <Accordion.Trigger>Accordion section</Accordion.Trigger>
+                            <Accordion.Content>
+                                {renderAutocomplete("Accordion City")}
+                            </Accordion.Content>
+                        </Accordion.Item>
+                    </Accordion.Root>
+                )
+            }
+        ];
+
+        for (const { label, node } of containers) {
+            const { unmount } = render(node);
+            const input = await screen.findByRole("combobox", { name: label });
+            const control = input.closest("[data-slot='control']") ?? input.parentElement!;
+            const trigger = control.querySelector(
+                "[data-slot='combobox-trigger']"
+            ) as HTMLElement | null;
+            const indicator = trigger?.querySelector(".autocomplete__indicator") as SVGElement | null;
+
+            expect(trigger).toBeTruthy();
+            expect(indicator).toBeTruthy();
+            expect(input.closest("[data-open]")).not.toBeNull();
+            expect(trigger).not.toHaveAttribute("data-open");
+            expect(indicator?.closest("[data-slot='combobox-trigger'][data-open]")).toBeNull();
+
+            await user.click(input);
+
+            await waitFor(() => {
+                expect(trigger).toHaveAttribute("data-open", "");
+            });
+            expect(indicator?.closest("[data-slot='combobox-trigger'][data-open]")).toBe(trigger);
+
+            await user.click(screen.getByRole("option", { name: "London" }));
+
+            await waitFor(() => {
+                expect(trigger).not.toHaveAttribute("data-open");
+            });
+            expect(indicator?.closest("[data-slot='combobox-trigger'][data-open]")).toBeNull();
+            unmount();
+        }
     });
 });

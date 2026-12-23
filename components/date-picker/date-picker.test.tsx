@@ -6,7 +6,7 @@ import { render } from "../test/render";
 import * as DatePicker from "./index";
 
 describe("DatePicker", () => {
-    it("renders an enterable input with a calendar trigger button on the right", async () => {
+    it("renders segmented month/day/year spinbuttons with a calendar trigger button on the right", async () => {
         const user = userEvent.setup();
 
         render(
@@ -23,9 +23,15 @@ describe("DatePicker", () => {
             </DatePicker.Root>
         );
 
-        const input = screen.getByRole("textbox", { name: "Due date" });
-        expect(input).not.toHaveAttribute("readonly");
-        expect(input).toHaveValue("01/15/2026");
+        const group = screen.getByRole("group", { name: "Due date" });
+        expect(group).toHaveAttribute("data-slot", "date-input");
+
+        const month = screen.getByRole("spinbutton", { name: /month/i });
+        const day = screen.getByRole("spinbutton", { name: /day/i });
+        const year = screen.getByRole("spinbutton", { name: /year/i });
+        expect(month).toHaveValue("01");
+        expect(day).toHaveValue("15");
+        expect(year).toHaveValue("2026");
 
         const trigger = screen.getByRole("button", { name: /Choose date/i });
         await user.click(trigger);
@@ -41,36 +47,81 @@ describe("DatePicker", () => {
         ).toBeInTheDocument();
     });
 
-    it("commits typed dates on Enter and marks invalid text with aria-invalid", async () => {
+    it("edits individual date segments without breaking formatting and marks out-of-range dates invalid", async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
 
         render(
-            <DatePicker.Root onValueChange={onValueChange}>
+            <DatePicker.Root
+                minDate={new Date(2026, 0, 1)}
+                onValueChange={onValueChange}
+            >
                 <DatePicker.Input aria-label="Due date" />
                 <DatePicker.Hint />
                 <DatePicker.Content />
             </DatePicker.Root>
         );
 
-        const input = screen.getByRole("textbox", { name: "Due date" });
-        await user.click(input);
-        await user.type(input, "not a date{Enter}");
+        const month = screen.getByRole("spinbutton", { name: /month/i });
+        const day = screen.getByRole("spinbutton", { name: /day/i });
+        const year = screen.getByRole("spinbutton", { name: /year/i });
+
+        await user.click(month);
+        await user.keyboard("11");
+        expect(day).toHaveFocus();
+        await user.keyboard("04");
+        expect(year).toHaveFocus();
+        await user.keyboard("2026");
 
         await waitFor(() => {
-            expect(input).toHaveAttribute("aria-invalid", "true");
-            expect(input).toHaveAttribute("data-invalid");
+            expect(month).toHaveValue("11");
+            expect(day).toHaveValue("04");
+            expect(year).toHaveValue("2026");
+            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 10, 4), expect.anything());
+        });
+
+        onValueChange.mockClear();
+
+        // Jump straight to month and overwrite with 05 without disturbing day/year
+        await user.click(month);
+        await user.keyboard("05");
+        await waitFor(() => {
+            expect(month).toHaveValue("05");
+            expect(day).toHaveValue("04");
+            expect(year).toHaveValue("2026");
+            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 4, 4), expect.anything());
+        });
+
+        onValueChange.mockClear();
+
+        // Backspacing day clears only day, leaving month/year intact
+        await user.click(day);
+        await user.keyboard("{Backspace}");
+        await waitFor(() => {
+            expect(day).toHaveValue("");
+            expect(month).toHaveValue("05");
+            expect(year).toHaveValue("2026");
+            expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+        });
+
+        onValueChange.mockClear();
+
+        // Completing day restores a valid 2026-05-04 date, then typing 2025 into year marks segments invalid and does not commit
+        await user.click(day);
+        await user.keyboard("04");
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 4, 4), expect.anything());
+        });
+
+        onValueChange.mockClear();
+
+        await user.click(year);
+        await user.keyboard("2025");
+        await waitFor(() => {
+            expect(year).toHaveAttribute("aria-invalid", "true");
+            expect(year).toHaveAttribute("data-invalid");
         });
         expect(onValueChange).not.toHaveBeenCalled();
-
-        await user.clear(input);
-        await user.type(input, "10/18/2026{Enter}");
-
-        await waitFor(() => {
-            expect(input).not.toHaveAttribute("aria-invalid", "true");
-            expect(input).toHaveValue("10/18/2026");
-            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 9, 18), expect.anything());
-        });
     });
 
     it("gets its accessible name from Field.Label", () => {
@@ -87,7 +138,7 @@ describe("DatePicker", () => {
             </Field.Root>
         );
 
-        expect(screen.getByRole("textbox")).toHaveAccessibleName(/Start date/i);
+        expect(screen.getByRole("group")).toHaveAccessibleName(/Start date/i);
     });
 
     it("closes on Escape and restores focus to the trigger button", async () => {
@@ -144,7 +195,9 @@ describe("DatePicker", () => {
         await user.click(screen.getByRole("gridcell", { name: /Friday, July 17, 2026/i }));
 
         await waitFor(function assertValue() {
-            expect(screen.getByRole("textbox", { name: "Due date" })).toHaveValue("07/17/2026");
+            expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveValue("07");
+            expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveValue("17");
+            expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveValue("2026");
         });
         expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 6, 17), expect.anything());
     });
@@ -206,7 +259,9 @@ describe("DatePicker", () => {
 
         await waitFor(() => {
             expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
-            expect(screen.getByRole("textbox", { name: "Due date" })).toHaveValue("");
+            expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveValue("");
+            expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveValue("");
+            expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveValue("");
             expect(clearBtn).toHaveAttribute("data-empty");
         });
     });
@@ -368,7 +423,9 @@ describe("DatePicker", () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByRole("textbox", { name: "Due date" })).toHaveValue("12/25/2026");
+            expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveValue("12");
+            expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveValue("25");
+            expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveValue("2026");
             expect(screen.getByRole("grid")).toHaveAttribute("aria-label", "December 2026");
         });
 
@@ -410,7 +467,9 @@ describe("DatePicker", () => {
 
         await waitFor(() => {
             expect(new FormData(form).get("dueDate")).toBe("2026-10-16");
-            expect(screen.getByRole("textbox", { name: "Due date" })).toHaveValue("10/16/2026");
+            expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveValue("10");
+            expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveValue("16");
+            expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveValue("2026");
         });
     });
 
@@ -434,11 +493,16 @@ describe("DatePicker", () => {
             </Field.Root>
         );
 
-        const input = screen.getByRole("textbox", { name: /Due date/i });
-        expect(input).toHaveAttribute("aria-invalid", "true");
-        expect(input).toHaveAttribute("aria-required", "true");
-        expect(input).toHaveAttribute("data-readonly");
-        expect(input).toHaveAttribute("aria-describedby");
+        const group = screen.getByRole("group", { name: /Due date/i });
+        expect(group).toHaveAttribute("aria-invalid", "true");
+        expect(group).toHaveAttribute("data-readonly");
+        expect(group).toHaveAttribute("data-required");
+        expect(group).toHaveAttribute("aria-describedby");
+
+        const month = screen.getByRole("spinbutton", { name: /month/i });
+        expect(month).toHaveAttribute("aria-invalid", "true");
+        expect(month).toHaveAttribute("required");
+        expect(month).toHaveAttribute("data-readonly");
     });
 
     it("supports TodayButton and Footer (CancelButton, ApplyButton)", async () => {
@@ -514,9 +578,12 @@ describe("DatePicker", () => {
         expect(control).toHaveAttribute("data-variant", "solid");
         expect(control).toHaveAttribute("data-size", "lg");
 
-        const input = screen.getByRole("textbox", { name: "Styled date" });
-        expect(input).toHaveAttribute("data-slot", "date-picker-input");
-        expect(input).not.toHaveClass("date-picker__control");
+        const group = screen.getByRole("group", { name: "Styled date" });
+        expect(group).toHaveAttribute("data-slot", "date-input");
+        expect(group).not.toHaveClass("date-picker__control");
+        expect(group.querySelectorAll('[data-slot="date-input-segment"]').length).toBeGreaterThanOrEqual(
+            5
+        );
 
         await user.click(screen.getByRole("button", { name: /Choose date/i }));
 

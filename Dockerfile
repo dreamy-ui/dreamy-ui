@@ -1,7 +1,7 @@
 # =============================================================================
 # Stage 1: Base image with Bun on Alpine
 # =============================================================================
-FROM oven/bun:alpine AS base
+FROM oven/bun:1.5-alpine AS base
 WORKDIR /repo
 
 # =============================================================================
@@ -37,9 +37,10 @@ RUN bun --filter @dreamy-ui/panda-preset build && \
     bun --filter @dreamy-ui/react build && \
     bun --filter dreamy-ui-website build
 
-# Drop devDependencies before the runner stage. Re-generate Prisma client after prune.
+# Drop devDependencies before the runner stage. Re-generate Prisma client after prune,
+# then recompile the AOT bundle against the pruned production node_modules.
 RUN bun install --frozen-lockfile --production && \
-    cd website && bunx prisma generate
+    cd website && bunx prisma generate && bun run build:aot
 
 # Single archive avoids Coolify/BuildKit failures copying huge node_modules trees.
 RUN tar -cf /tmp/node_modules.tar node_modules
@@ -48,7 +49,8 @@ RUN tar -cf /tmp/node_modules.tar node_modules
 # Stage 4: Minimal production runner
 # Keep the monorepo layout so workspace symlinks in node_modules stay valid.
 # =============================================================================
-FROM oven/bun:alpine AS runner
+# Share the exact same Bun base stage so --aot-program-file matches the compiler version.
+FROM base AS runner
 WORKDIR /repo
 
 RUN apk add --no-cache wget
@@ -67,4 +69,4 @@ EXPOSE 3000
 ENV NODE_ENV=production
 ENV DATABASE_URL=file:./prisma/data.db
 
-CMD ["bun", "./build/server/index.js"]
+CMD ["bun", "--aot-program-file", "./build/server/index.aot"]

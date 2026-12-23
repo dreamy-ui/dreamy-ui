@@ -22,7 +22,7 @@ Follow these steps non-interactively using Bun (or the project's package manager
 4. Before writing UI code:
    - Read the installed Dreamy UI agent skills (dreamy-ui, dreamy-ui-frontend, dreamy-ui-theming).
    - Use the Dreamy UI MCP server (list_components, get_component, get_component_examples) for exact component APIs and Panda CSS MCP for tokens.
-   - Import components from your configured UI alias (default: "@/ui") and style with JSX style props + semantic tokens (bg.subtle, bg.muted, fg, fg.medium, border, primary, l1/l2/l3). Reserve bg.panel for floating overlays only.
+   - Import components from your configured UI alias (default: "@/ui") and style with JSX style props + semantic tokens (bg.surface for cards & elevated inline containers, bg.subtle/bg.muted for inset & muted fills, fg, fg.medium, border, primary, l1/l2/l3). Reserve bg.panel for floating overlays only.
 
 Reference docs: https://dreamy-ui.com/llms.txt
 `;

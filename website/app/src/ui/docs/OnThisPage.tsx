@@ -14,9 +14,14 @@ import { useSections } from "~/src/hooks/useSections";
 import { Link } from "~/src/ui/global/Link";
 
 export default function OnThisPage() {
+    const { pathname } = useLocation();
     const doc = useRouteLoaderData<Route.ComponentProps["loaderData"]>(
         "routes/docs.$section.$page"
     );
+
+    if (pathname === "/docs/components" || pathname === "/docs/components/") {
+        return null;
+    }
 
     if (!doc || !doc.headings?.length) {
         return (

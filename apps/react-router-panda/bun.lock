@@ -13,10 +13,10 @@
         "react-router": "^8.5.3",
       },
       "devDependencies": {
-        "@pandacss/dev": "^2.6.0",
-        "@pandacss/preset-base": "^2.6.0",
-        "@pandacss/preset-panda": "^2.6.0",
-        "@pandacss/vite": "^2.6.0",
+        "@pandacss/dev": "^2.7.0",
+        "@pandacss/preset-base": "^2.7.0",
+        "@pandacss/preset-panda": "^2.7.0",
+        "@pandacss/vite": "^2.7.0",
         "@react-router/dev": "^8.5.3",
         "@types/node": "^22",
         "@types/react": "^19.3.0",
@@ -114,43 +114,43 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 
-    "@pandacss/cli": ["@pandacss/cli@2.6.0", "", { "dependencies": { "@clack/prompts": "1.7.0", "@pandacss/compiler": "2.6.0", "@pandacss/compiler-shared": "2.6.0", "@pandacss/config": "2.6.0", "@pandacss/types": "2.6.0", "@parcel/watcher": "2.5.6", "citty": "0.2.2", "fflate": "0.8.3", "picocolors": "1.1.1", "string-width": "7.2.0" }, "bin": { "panda": "bin.js", "pandacss": "bin.js" } }, "sha512-Bjc8RBLxlZHMlncdKWy58jbL6uz2nvM/mF2a//jP9qnK67t73ilR+qKAtf/wcq1M3wyTPMAkh914KxJ4tKiXDw=="],
+    "@pandacss/cli": ["@pandacss/cli@2.7.0", "", { "dependencies": { "@clack/prompts": "1.7.0", "@pandacss/compiler": "2.7.0", "@pandacss/compiler-shared": "2.7.0", "@pandacss/config": "2.7.0", "@pandacss/types": "2.7.0", "@parcel/watcher": "2.5.6", "citty": "0.2.2", "fflate": "0.8.3", "picocolors": "1.1.1", "string-width": "7.2.0" }, "bin": { "panda": "bin.js", "pandacss": "bin.js" } }, "sha512-Du0UjCXyd9kGkiVT3uCka2o38oO+qvycB7bpM1nW5CO+Bey9n2a0RipslshYdecMO7bnrWwltu1oBmIB29neHw=="],
 
-    "@pandacss/compiler": ["@pandacss/compiler@2.6.0", "", { "dependencies": { "@napi-rs/wasm-runtime": "1.2.7", "@pandacss/compiler-shared": "2.6.0", "@pandacss/config": "2.6.0", "@pandacss/types": "2.6.0" }, "optionalDependencies": { "@pandacss/compiler-darwin-arm64": "2.6.0", "@pandacss/compiler-darwin-x64": "2.6.0", "@pandacss/compiler-linux-arm64-gnu": "2.6.0", "@pandacss/compiler-linux-arm64-musl": "2.6.0", "@pandacss/compiler-linux-x64-gnu": "2.6.0", "@pandacss/compiler-linux-x64-musl": "2.6.0", "@pandacss/compiler-win32-arm64-msvc": "2.6.0", "@pandacss/compiler-win32-x64-msvc": "2.6.0" } }, "sha512-GqWTvwXuMVDOT7QyXeliczRkRxSWzvlf5bVg21ojxsB3Isz8Ewbz0M36Kpg2r/7epys24zalRac5Hz4gG0jn/w=="],
+    "@pandacss/compiler": ["@pandacss/compiler@2.7.0", "", { "dependencies": { "@napi-rs/wasm-runtime": "^1.1.6", "@pandacss/compiler-shared": "2.7.0", "@pandacss/config": "2.7.0", "@pandacss/types": "2.7.0" }, "optionalDependencies": { "@pandacss/compiler-darwin-arm64": "2.7.0", "@pandacss/compiler-darwin-x64": "2.7.0", "@pandacss/compiler-linux-arm64-gnu": "2.7.0", "@pandacss/compiler-linux-arm64-musl": "2.7.0", "@pandacss/compiler-linux-x64-gnu": "2.7.0", "@pandacss/compiler-linux-x64-musl": "2.7.0", "@pandacss/compiler-win32-arm64-msvc": "2.7.0", "@pandacss/compiler-win32-x64-msvc": "2.7.0" } }, "sha512-bB++IS9rL8ixR4qIFKXmvqRndVGvqabIpKuNSaMIUOUItvOX02n6UcXAqYNpy5j/x8dTbZ4FWbz5zh6QfDFyNw=="],
 
-    "@pandacss/compiler-darwin-arm64": ["@pandacss/compiler-darwin-arm64@2.6.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-L341IRp/4SJE7KFsySpnExWAgCFT+6YZ7lCax4EZPhWe8Uj5lPKQixhBxC5gjbwlro9JK6nE3/XxYdAcytIN2g=="],
+    "@pandacss/compiler-darwin-arm64": ["@pandacss/compiler-darwin-arm64@2.7.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-U/5IdDeXYVRj92PIabNjf4AawY1yloJsNII7YSLkLOMwIukOaR+FEAvsexRE948DcdKgjVuBkRuMEuihEHAwSg=="],
 
-    "@pandacss/compiler-darwin-x64": ["@pandacss/compiler-darwin-x64@2.6.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-1sKrkBTu31x0WzB2xwSlwyaXhb6xVA1SF+nF79ttMohPCtYiBj5/AEByEf5jFiJcZuHsNiRhWa2r9jDVcSCx4A=="],
+    "@pandacss/compiler-darwin-x64": ["@pandacss/compiler-darwin-x64@2.7.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-CkXNFty1L+zSiGLSD8Mv+R8n7ENg6RpmRPEPCgDW1NNxvCMoHUcKoTH466fr+UIXAdIUAD55WxQ6ULHbkhkg8w=="],
 
-    "@pandacss/compiler-linux-arm64-gnu": ["@pandacss/compiler-linux-arm64-gnu@2.6.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-3k5Ohwwr8l94SLyLCg7VYiLzO/bFj1Sc5Bs5PPR8bxq/Jkr+YyAISt8oxNIwx2FDzylZOhxKpguKTCQrdtu4oQ=="],
+    "@pandacss/compiler-linux-arm64-gnu": ["@pandacss/compiler-linux-arm64-gnu@2.7.0", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-Q0kOGjlvZwHKvPcXaqBiNYl4TQGS2b+Wz6/N/pqfVpNtv3kOrTXBTfgo5pVjcrqMtlngNaJbwAouVsxTkTIk1g=="],
 
-    "@pandacss/compiler-linux-arm64-musl": ["@pandacss/compiler-linux-arm64-musl@2.6.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-55/wMpPYR57a7l9F4QVz45MKNx8soAsTz7KByXnmPfVfjyTvnM3AylCRRtWgQJ7HipOv4OCcL0nixhzbG1qTFQ=="],
+    "@pandacss/compiler-linux-arm64-musl": ["@pandacss/compiler-linux-arm64-musl@2.7.0", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-pmLRMByXOiX2wsKQwvMzv36Yo3MsgRK3n2W67R1+lyHuacv7H1EtU67dC6gIEjdLHF09WGNkBGlzfW2UkKvkFQ=="],
 
-    "@pandacss/compiler-linux-x64-gnu": ["@pandacss/compiler-linux-x64-gnu@2.6.0", "", { "os": "linux", "cpu": "x64" }, "sha512-OrJoJ8xad84REa7XPOQKUUftXotnhCaCcOnfoV4L+uAK4DZDgzafFIVo9uGdxgRAzfOOxymKgiaNsUX3T5tkTw=="],
+    "@pandacss/compiler-linux-x64-gnu": ["@pandacss/compiler-linux-x64-gnu@2.7.0", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-C2rXkKGv6RsUgfKiSWRMkoeQ4iwl9c0R9pQb6dwsO6Frm66LTOoeM44r8jvlpItnXHbFUM69NG0X8DkeDsInjg=="],
 
-    "@pandacss/compiler-linux-x64-musl": ["@pandacss/compiler-linux-x64-musl@2.6.0", "", { "os": "linux", "cpu": "x64" }, "sha512-ueO4c47ytMy5JDsXvsbRCq0ytiPKE1RkeEnrmClNd/xsmE4v3GUD68WmR+4lxa0LiL4Svk6hjhZWWR8u0xl9PA=="],
+    "@pandacss/compiler-linux-x64-musl": ["@pandacss/compiler-linux-x64-musl@2.7.0", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-PJn80Jm+Ehvff49aGE/poST7rahn77whRW9Tt/ddB0CPHRzd98uW2N8a09l2AO9CvLG4nXpl/uefVFB0CnWGoA=="],
 
-    "@pandacss/compiler-shared": ["@pandacss/compiler-shared@2.6.0", "", { "dependencies": { "@pandacss/types": "2.6.0" } }, "sha512-lYYK0hqDj58/4VmiFpJkAD/PaIPPOH4mRBtBSBDM4zqV7y0H3UnyKriEROfqDF4Ayr3u3LPaGALtUYO2NN0q3A=="],
+    "@pandacss/compiler-shared": ["@pandacss/compiler-shared@2.7.0", "", { "dependencies": { "@pandacss/types": "2.7.0" } }, "sha512-xVuf9buPrE7UDcUrsqJCVUn3xZ5SNoyM7LqCdVue3UzRGt/+yhLJak+je7jLcSVgF0x40MMSVg2mElfkxFIqjw=="],
 
-    "@pandacss/compiler-win32-arm64-msvc": ["@pandacss/compiler-win32-arm64-msvc@2.6.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-8QPnR7cCBaTljhjw8C19XJIAc5rmr2oftyDfvfF24ya+jSmsvEVI1OSicQFPlYEKebhl5iQLvxEcFMUWzEquXw=="],
+    "@pandacss/compiler-win32-arm64-msvc": ["@pandacss/compiler-win32-arm64-msvc@2.7.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-cmvxuQgYOrtqnr7+cxIXH6EZya480vgUewDVvDyAJpIws5zsZ0KVOla9kF6zdO8uAWhmF9aZT+JPqh2NbyLk6g=="],
 
-    "@pandacss/compiler-win32-x64-msvc": ["@pandacss/compiler-win32-x64-msvc@2.6.0", "", { "os": "win32", "cpu": "x64" }, "sha512-fNrqNaEhtYSglRsgQsc+vps8Sjxv5uBQX4JFQTe1PHFSgAaxxNOHs45ZGWHVx/SaEUax0y6f1CcdM9x2Z7kA5g=="],
+    "@pandacss/compiler-win32-x64-msvc": ["@pandacss/compiler-win32-x64-msvc@2.7.0", "", { "os": "win32", "cpu": "x64" }, "sha512-7/WiE5yOZHvCvpF1YAbeoOZLF4fBTGQWDm4kSyHAK8/mDrZybes/saSul2LYPZQNeF1/0bjiTkjcaGvs5ky0mA=="],
 
-    "@pandacss/config": ["@pandacss/config@2.6.0", "", { "dependencies": { "@pandacss/compiler-shared": "2.6.0", "@pandacss/types": "2.6.0", "acorn": "8.19.0", "acorn-walk": "8.3.5", "get-tsconfig": "4.14.3", "javascript-stringify": "2.1.0", "magic-string": "0.30.21", "microdiff": "1.5.0", "rolldown": "1.2.7" } }, "sha512-hikLmafAV5Je7Zc8Pmh2w/r/YUiMfqyKITWUjUlcFzW+6h63QnIoJL1YOnbS9quCJybbc4M/2dIpXi1a0N4Y2Q=="],
+    "@pandacss/config": ["@pandacss/config@2.7.0", "", { "dependencies": { "@pandacss/compiler-shared": "2.7.0", "@pandacss/types": "2.7.0", "get-tsconfig": "^4.13.0", "javascript-stringify": "2.1.0", "microdiff": "1.5.0", "rolldown": "1.2.7" } }, "sha512-Jc23vMdFlSHCSA3Vz95XnuHm1HPLHg1njfPQJ/akQeBog2XZJoeMStrY6XJpXJgoXFmv9u10gJi0tvsvK32cnw=="],
 
-    "@pandacss/dev": ["@pandacss/dev@2.6.0", "", { "dependencies": { "@pandacss/cli": "2.6.0", "@pandacss/compiler": "2.6.0", "@pandacss/config": "2.6.0", "@pandacss/postcss": "2.6.0", "@pandacss/types": "2.6.0" }, "peerDependencies": { "postcss": ">=8" }, "optionalPeers": ["postcss"], "bin": { "panda": "bin.js", "pandacss": "bin.js" } }, "sha512-YPOMT+et3I1L4QwTq1D82PGjUFFn5fkZdr17hf1fYEGxlZ6xkadSpGMb4XGhrhwWS3v4R+cpnmWNgE4degKrLQ=="],
+    "@pandacss/dev": ["@pandacss/dev@2.7.0", "", { "dependencies": { "@pandacss/cli": "2.7.0", "@pandacss/compiler": "2.7.0", "@pandacss/config": "2.7.0", "@pandacss/postcss": "2.7.0", "@pandacss/types": "2.7.0" }, "peerDependencies": { "postcss": ">=8" }, "optionalPeers": ["postcss"], "bin": { "panda": "bin.js", "pandacss": "bin.js" } }, "sha512-ACzT8Qf1gAitW/NPxx1m9TqDFtNbd1Lsx6uHnubE91ERvagK9nPUZc9+MYQITdW8n0WHAKf4YDwuOmJpe8z46A=="],
 
-    "@pandacss/postcss": ["@pandacss/postcss@2.6.0", "", { "dependencies": { "@pandacss/compiler": "2.6.0", "@pandacss/compiler-shared": "2.6.0" }, "peerDependencies": { "postcss": ">=8" } }, "sha512-CeD7wvBRijCI11iaUbq3G/HQzvUKBQ/GJn77y2ewsfLYMY2DA7IisqgcEfwAZkb6Sg0G0zgJz2arCUtt4hsFWQ=="],
+    "@pandacss/postcss": ["@pandacss/postcss@2.7.0", "", { "dependencies": { "@pandacss/compiler": "2.7.0", "@pandacss/compiler-shared": "2.7.0" }, "peerDependencies": { "postcss": ">=8" } }, "sha512-6/jnJRdJ6dkh/Y3JOQ2Yll44K/kCFNulaR8RqWLgwKXJ9LDDRh9KA3maYnCazTxZ71tAzIwyvUSPQFvlq818Fg=="],
 
-    "@pandacss/preset-base": ["@pandacss/preset-base@2.6.0", "", { "dependencies": { "@pandacss/types": "2.6.0" } }, "sha512-42CRHHe/PPhjqTSsnQuGNjuLhRPjJk4NTTlqN7lQAtpvGzzAqB9EnYFEkb3faVZozSZKwfbo8Rqv1Kquv/1Muw=="],
+    "@pandacss/preset-base": ["@pandacss/preset-base@2.7.0", "", { "dependencies": { "@pandacss/types": "2.7.0" } }, "sha512-Zg3X3hWLCMQu7npxTh/6VKkdZNxotfUxkV7kDEjr/3b5q6fMHNS5u/OT2cPPg4WX5d47b/n/EE/i8hujI+G/6A=="],
 
-    "@pandacss/preset-panda": ["@pandacss/preset-panda@2.6.0", "", { "dependencies": { "@pandacss/types": "2.6.0" } }, "sha512-4c886GuibLkSqSlISkwvxiHLld7M7tYbHBQKT9s0BsZNRZ8phFrYBJJE0NcCgUi94udDMbYk+fQwUxrRN2b+eg=="],
+    "@pandacss/preset-panda": ["@pandacss/preset-panda@2.7.0", "", { "dependencies": { "@pandacss/types": "2.7.0" } }, "sha512-X4N1TweubGOf5l7+2F28kcmZafocJ+3NmWRcXZnpg7m9MLaXxhwxNpzd7tINaAuS2zgEYhKWBBZe+4FV8WNfzw=="],
 
-    "@pandacss/transformer": ["@pandacss/transformer@2.6.0", "", { "dependencies": { "@pandacss/compiler": "2.6.0", "@pandacss/compiler-shared": "2.6.0", "unplugin": "^2.3.11" }, "peerDependencies": { "rollup": ">=3.0.0", "vite": ">=6.0.0", "webpack": ">=5.0.0" }, "optionalPeers": ["rollup", "vite", "webpack"] }, "sha512-dt4UzstzWpbPBqmBktq/JiqpxqG8YSzSX9MjmT9Fijg5JL38Xb62Ho/7B8g2C5CFhfzf3M2LHyD21vTbw4Mdqw=="],
+    "@pandacss/transformer": ["@pandacss/transformer@2.7.0", "", { "dependencies": { "@pandacss/compiler": "2.7.0", "@pandacss/compiler-shared": "2.7.0", "unplugin": "^2.3.11" }, "peerDependencies": { "rollup": ">=3.0.0", "vite": ">=6.0.0", "webpack": ">=5.0.0" }, "optionalPeers": ["rollup", "vite", "webpack"] }, "sha512-AcAUAr7N8ywsrk9pF72j7r97d1IY/7NSrGJQEsoQnB7GMg8joPXBTDgwsZLcu0eP4wljA9c+CoTH+VxyfHHb/Q=="],
 
-    "@pandacss/types": ["@pandacss/types@2.6.0", "", {}, "sha512-8Z0/n/5GNPt7lQcpC/qJHkcEtMKf7GvxYlJGY5kgOuOxLEhTAEhazfp69rnx1iD2uqnKHSWKMaiOXpMwE0V2LQ=="],
+    "@pandacss/types": ["@pandacss/types@2.7.0", "", {}, "sha512-Rgzkfel+4+FXL5YBAf/ko380Hd+Nf51ViJgpRELgn5ahpaI/XZWsVZ8jbwhGhGe4ZMAE4YpLvHYXU962YQ5F8g=="],
 
-    "@pandacss/vite": ["@pandacss/vite@2.6.0", "", { "dependencies": { "@pandacss/compiler": "2.6.0", "@pandacss/compiler-shared": "2.6.0", "@pandacss/transformer": "2.6.0" }, "peerDependencies": { "vite": ">=6.0.0" } }, "sha512-A2AP/dNc6h3gffKlehYAA0nbLDbDIw0DjUoVK/V/Ti9N3Fizl0CC+JYTqrFb80DXe74PDFFqQ87A4StM4B4juA=="],
+    "@pandacss/vite": ["@pandacss/vite@2.7.0", "", { "dependencies": { "@pandacss/compiler": "2.7.0", "@pandacss/compiler-shared": "2.7.0", "@pandacss/transformer": "2.7.0" }, "peerDependencies": { "vite": ">=6.0.0" } }, "sha512-NKjq7Q5Gqt+Ha0nPo63mOJU6/btG3rac4jMEBiGvyRubXpjri6Agp4yx0nhaKOvFJR/Fl5mIwMXfE/NSkos/xA=="],
 
     "@parcel/watcher": ["@parcel/watcher@2.5.6", "", { "dependencies": { "detect-libc": "2.1.2", "is-glob": "4.0.3", "node-addon-api": "7.1.1", "picomatch": "4.0.7" }, "optionalDependencies": { "@parcel/watcher-android-arm64": "2.5.6", "@parcel/watcher-darwin-arm64": "2.5.6", "@parcel/watcher-darwin-x64": "2.5.6", "@parcel/watcher-freebsd-x64": "2.5.6", "@parcel/watcher-linux-arm-glibc": "2.5.6", "@parcel/watcher-linux-arm-musl": "2.5.6", "@parcel/watcher-linux-arm64-glibc": "2.5.6", "@parcel/watcher-linux-arm64-musl": "2.5.6", "@parcel/watcher-linux-x64-glibc": "2.5.6", "@parcel/watcher-linux-x64-musl": "2.5.6", "@parcel/watcher-win32-arm64": "2.5.6", "@parcel/watcher-win32-ia32": "2.5.6", "@parcel/watcher-win32-x64": "2.5.6" }, "hasInstallScript": true }, "sha512-tmmZ3lQxAe/k/+rNnXQRawJ4NjxO2hqiOLTHvWchtGZULp4RyFeh6aU4XdOYBFe2KE1oShQTv4AblOs2iOrNnQ=="],
 
@@ -247,8 +247,6 @@
     "accepts": ["accepts@2.0.0", "", { "dependencies": { "mime-types": "3.0.2", "negotiator": "1.1.0" } }, "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
-
-    "acorn-walk": ["acorn-walk@8.3.5", "", { "dependencies": { "acorn": "8.19.0" } }, "sha512-HEHNfbars9v4pgpW6SO1KSPkfoS0xVOM/9UzkJltjlsHZmJasxg8aXkuZa7SMf8vKGIBhpUsPluQSqhJFCqebw=="],
 
     "ansi-regex": ["ansi-regex@6.6.0", "", {}, "sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g=="],
 
@@ -469,8 +467,6 @@
     "lodash": ["lodash@4.18.1", "", {}, "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q=="],
 
     "lru-cache": ["lru-cache@5.1.1", "", { "dependencies": { "yallist": "3.1.1" } }, "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w=="],
-
-    "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "1.6.0" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
     "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
 

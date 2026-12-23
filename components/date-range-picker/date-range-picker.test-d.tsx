@@ -121,6 +121,12 @@ const _noLegacyProps: _NoLegacyProps = true;
 const _recipeProps: _HasRecipeProps = true;
 const _inputControlProps: _HasInputControlProps = true;
 
+assertType<DateRangePickerInputProps>({
+    clearable: true,
+    startInputProps: { "aria-label": "Check in" },
+    endInputProps: { "aria-label": "Check out" }
+});
+
 void (
     _valueProps &&
     _noLegacyProps &&

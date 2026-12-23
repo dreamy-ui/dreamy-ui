@@ -116,7 +116,7 @@ export const accordion = defineSlotRecipe({
                     borderWidth: "1px",
                     borderStyle: "solid",
                     borderColor: "{colors.border}",
-                    bg: "{colors.bg.subtle}",
+                    bg: "{colors.bg.surface}",
                     transitionProperty: "background-color, border-color",
                     transitionDuration: "200ms",
                     transitionTimingFunction: "{easings.default}",

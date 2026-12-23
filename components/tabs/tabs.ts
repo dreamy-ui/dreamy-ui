@@ -99,7 +99,7 @@ export const tabs = defineSlotRecipe({
                     }
                 },
                 tabIndicator: {
-                    backgroundColor: { _light: "{colors.bg}", _dark: "{colors.bg.muted}" },
+                    backgroundColor: "{colors.bg.surface}",
                     borderWidth: "1px",
                     borderStyle: "solid",
                     borderColor: { _light: "{colors.border.muted}", _dark: "{colors.alpha.100}" },
@@ -167,10 +167,7 @@ export const tabs = defineSlotRecipe({
             },
             folder: {
                 root: {
-                    "--folder-bg": {
-                        _light: "{colors.bg.subtle}",
-                        _dark: "{colors.bg.muted}"
-                    }
+                    "--folder-bg": "{colors.bg.muted}"
                 },
                 tabList: {
                     width: "100%",

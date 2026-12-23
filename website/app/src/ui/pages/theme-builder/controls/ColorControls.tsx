@@ -554,7 +554,7 @@ export function ColorControls({ editingMode }: ColorControlsProps) {
 
             {/* Backgrounds */}
             <ControlSection
-                description="Drives bg.subtle, bg.muted, bg.panel, and auto-generated fg tokens."
+                description="Drives bg.surface, bg.subtle, bg.muted, bg.panel, and auto-generated fg tokens."
                 title={`Background (${editingMode === "dark" ? "Dark" : "Light"})`}
             >
                 <Flex
@@ -634,13 +634,14 @@ export function ColorControls({ editingMode }: ColorControlsProps) {
 
                     {/* Derived surface strip */}
                     <Grid
-                        columns={4}
+                        columns={5}
                         gap={1.5}
                         w="full"
                     >
                         {(
                             [
                                 { label: "bg", color: activeTokens.bg },
+                                { label: "surface", color: activeTokens.bgSurface },
                                 { label: "subtle", color: activeTokens.bgSubtle },
                                 { label: "muted", color: activeTokens.bgMuted },
                                 { label: "panel", color: activeTokens.bgPanel }

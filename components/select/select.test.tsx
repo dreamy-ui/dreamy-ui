@@ -1,7 +1,11 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import * as Accordion from "../accordion";
+import * as Drawer from "../drawer";
 import * as Field from "../field";
+import * as Modal from "../modal";
+import * as Popover from "../popover";
 import { render } from "../test/render";
 import * as Select from "./index";
 import { select as selectRecipe } from "./select";
@@ -576,5 +580,117 @@ describe("Select", () => {
         const selectedOption = await screen.findByRole("option", { name: "Banana" });
         expect(selectedOption).toHaveAttribute("data-selected");
         expect(selectedOption).toHaveAttribute("data-selected-strategy", "both");
+    });
+
+    it("scopes indicator rotation to the select trigger rather than any [data-open] ancestor", () => {
+        const indicatorStyles = selectRecipe.base?.indicator as Record<string, unknown>;
+
+        expect(indicatorStyles["[data-open] &"]).toBeUndefined();
+        expect(indicatorStyles["[data-slot='select-trigger'][data-open] &"]).toEqual({
+            transform: "rotate(180deg)"
+        });
+    });
+
+    it("toggles trigger data-open cleanly when nested inside Drawer, Modal, Popover, and Accordion", async () => {
+        const user = userEvent.setup();
+
+        function renderSelect(label: string) {
+            return (
+                <Field.Root>
+                    <Field.Label>{label}</Field.Label>
+                    <Select.Root
+                        items={fruits}
+                        reduceMotion
+                    >
+                        <Select.Trigger placeholder={`Pick ${label}`} />
+                        <Select.Content />
+                    </Select.Root>
+                </Field.Root>
+            );
+        }
+
+        const containers = [
+            {
+                label: "Drawer Fruit",
+                node: (
+                    <Drawer.Root
+                        open
+                        reduceMotion
+                    >
+                        <Drawer.Content>
+                            <Drawer.Header>Drawer</Drawer.Header>
+                            <Drawer.Body>{renderSelect("Drawer Fruit")}</Drawer.Body>
+                        </Drawer.Content>
+                    </Drawer.Root>
+                )
+            },
+            {
+                label: "Modal Fruit",
+                node: (
+                    <Modal.Root
+                        open
+                        reduceMotion
+                    >
+                        <Modal.Content>
+                            <Modal.Header>Modal</Modal.Header>
+                            <Modal.Body>{renderSelect("Modal Fruit")}</Modal.Body>
+                        </Modal.Content>
+                    </Modal.Root>
+                )
+            },
+            {
+                label: "Popover Fruit",
+                node: (
+                    <Popover.Root
+                        open
+                        reduceMotion
+                    >
+                        <Popover.Trigger>
+                            <button type="button">Popover trigger</button>
+                        </Popover.Trigger>
+                        <Popover.Content>
+                            <Popover.Body>{renderSelect("Popover Fruit")}</Popover.Body>
+                        </Popover.Content>
+                    </Popover.Root>
+                )
+            },
+            {
+                label: "Accordion Fruit",
+                node: (
+                    <Accordion.Root defaultValue={["section"]}>
+                        <Accordion.Item value="section">
+                            <Accordion.Trigger>Accordion section</Accordion.Trigger>
+                            <Accordion.Content>{renderSelect("Accordion Fruit")}</Accordion.Content>
+                        </Accordion.Item>
+                    </Accordion.Root>
+                )
+            }
+        ];
+
+        for (const { label, node } of containers) {
+            const { unmount } = render(node);
+            const trigger = await screen.findByRole("combobox", { name: label });
+            const indicator = trigger.querySelector(".select__indicator") as SVGElement | null;
+
+            expect(indicator).toBeTruthy();
+            expect(trigger.closest("[data-open]")).not.toBeNull();
+            expect(trigger).not.toHaveAttribute("data-open");
+            expect(indicator?.closest("[data-slot='select-trigger'][data-open]")).toBeNull();
+
+            await user.click(trigger);
+
+            await waitFor(() => {
+                expect(trigger).toHaveAttribute("data-open", "");
+            });
+            expect(indicator?.closest("[data-slot='select-trigger'][data-open]")).toBe(trigger);
+
+            await user.click(screen.getByRole("option", { name: "Banana" }));
+
+            await waitFor(() => {
+                expect(trigger).not.toHaveAttribute("data-open");
+            });
+            expect(indicator?.closest("[data-slot='select-trigger'][data-open]")).toBeNull();
+            unmount();
+        }
     });
 });

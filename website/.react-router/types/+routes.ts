@@ -53,6 +53,9 @@ type Pages = {
       "page": string;
     };
   };
+  "/docs/components": {
+    params: {};
+  };
   "/docs/:section/:page": {
     params: {
       "section": string;
@@ -75,7 +78,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/theme-builder/og-image" | "/api/fake-select-data" | "/install-prompt.txt" | "/api/docs/prefetch" | "/api/docs/search" | "/theme-builder" | "/llms.txt" | "/playground" | "/og-image" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
+    page: "/" | "/theme-builder/og-image" | "/api/fake-select-data" | "/install-prompt.txt" | "/api/docs/prefetch" | "/api/docs/search" | "/theme-builder" | "/llms.txt" | "/playground" | "/og-image" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/components" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
   };
   "routes/theme-builder_.og-image.tsx": {
     id: "routes/theme-builder_.og-image";
@@ -123,11 +126,15 @@ type RouteFiles = {
   };
   "routes/docs.tsx": {
     id: "routes/docs";
-    page: "/docs" | "/docs/:section/:page.mdx" | "/docs/:section/:page" | "/docs/:section/:page/og-image";
+    page: "/docs" | "/docs/:section/:page.mdx" | "/docs/components" | "/docs/:section/:page" | "/docs/:section/:page/og-image";
   };
   "routes/docs.$section.$page[.mdx].ts": {
     id: "routes/docs.$section.$page[.mdx]";
     page: "/docs/:section/:page.mdx";
+  };
+  "routes/docs.components._index.tsx": {
+    id: "routes/docs.components._index";
+    page: "/docs/components";
   };
   "routes/docs.$section.$page.tsx": {
     id: "routes/docs.$section.$page";
@@ -162,6 +169,7 @@ type RouteModules = {
   "routes/_index": typeof import("./app/routes/_index.tsx");
   "routes/docs": typeof import("./app/routes/docs.tsx");
   "routes/docs.$section.$page[.mdx]": typeof import("./app/routes/docs.$section.$page[.mdx].ts");
+  "routes/docs.components._index": typeof import("./app/routes/docs.components._index.tsx");
   "routes/docs.$section.$page": typeof import("./app/routes/docs.$section.$page.tsx");
   "routes/docs.$section.$page.og-image": typeof import("./app/routes/docs.$section.$page.og-image.tsx");
   "routes/docs._index": typeof import("./app/routes/docs._index.ts");

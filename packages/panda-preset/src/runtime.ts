@@ -44,6 +44,7 @@ export interface RuntimeThemeOptions {
 
 export interface ResolvedModeTokens {
     bg: string;
+    bgSurface: string;
     bgSubtle: string;
     bgMuted: string;
     bgPanel: string;
@@ -310,6 +311,7 @@ export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
         lightVars.push(
             `--colors-bg: ${resolvedLightBg};`,
             `--colors-bg-panel: ${surfaces.light.panel};`,
+            `--colors-bg-surface: ${surfaces.light.surface};`,
             `--colors-bg-subtle: ${surfaces.light.subtle};`,
             `--colors-bg-muted: ${surfaces.light.muted};`,
             `--colors-inverted: ${resolvedDarkBg};`
@@ -317,6 +319,7 @@ export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
         darkVars.push(
             `--colors-bg: ${resolvedDarkBg};`,
             `--colors-bg-panel: ${surfaces.dark.panel};`,
+            `--colors-bg-surface: ${surfaces.dark.surface};`,
             `--colors-bg-subtle: ${surfaces.dark.subtle};`,
             `--colors-bg-muted: ${surfaces.dark.muted};`,
             `--colors-inverted: ${resolvedLightBg};`
@@ -453,6 +456,7 @@ export function resolveRuntimeThemeTokens(
     return {
         light: {
             bg: lightBg,
+            bgSurface: surfaces.light.surface,
             bgSubtle: surfaces.light.subtle,
             bgMuted: surfaces.light.muted,
             bgPanel: surfaces.light.panel,
@@ -482,6 +486,7 @@ export function resolveRuntimeThemeTokens(
         },
         dark: {
             bg: darkBg,
+            bgSurface: surfaces.dark.surface,
             bgSubtle: surfaces.dark.subtle,
             bgMuted: surfaces.dark.muted,
             bgPanel: surfaces.dark.panel,

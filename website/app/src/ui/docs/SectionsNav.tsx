@@ -12,24 +12,7 @@ import type { ISection } from "~/src/.server/docs";
 import { formatDocsLabel } from "~/src/functions/string";
 import { useSections } from "~/src/hooks/useSections";
 import { ReactRouterLink } from "~/src/ui/global/Link";
-
-const newComponents = [
-    "time input",
-    "radio card",
-    "action bar",
-    "empty state",
-    "range slider",
-    "date picker",
-    "autocomplete",
-    "fieldset",
-    "file upload",
-    "hover card",
-    "pagination",
-    "stepper",
-    "drawer"
-];
-
-const updatedComponents = ["menu", "tabs", "select"];
+import { getComponentStatusBadge } from "~/src/ui/pages/components/catalog";
 
 export default function SectionsNav() {
     const { sections } = useSections();
@@ -166,6 +149,15 @@ export const Section = memo(function Section({ section }: SectionProps) {
                             full
                             gap={2}
                         >
+                            {section.slugified === "components" && (
+                                <SectionButton
+                                    file={{
+                                        name: "Overview",
+                                        slug: "/docs/components",
+                                        index: -1
+                                    }}
+                                />
+                            )}
                             {section.sections.map((file) => (
                                 <SectionButton
                                     file={file}
@@ -187,8 +179,8 @@ function SectionButton({
 }) {
     const path = useLocation().pathname;
     const isCurrent = path === file.slug;
-    const isNew = newComponents.includes(file.name.toLowerCase());
-    const isUpdated = updatedComponents.includes(file.name.toLowerCase());
+    const statusBadge =
+        file.slug === "/docs/components" ? undefined : getComponentStatusBadge(file.name);
 
     return (
         <Button
@@ -210,14 +202,14 @@ function SectionButton({
             variant={isCurrent ? "primary" : "ghost"}
         >
             {formatDocsLabel(file.name)}
-            {(isNew || isUpdated) && (
+            {statusBadge && (
                 <Badge
                     css={{
                         "--badge-color": isCurrent ? "{colors.bg.light}" : undefined
                     }}
                     scheme={isCurrent ? "none" : "primary"}
                 >
-                    {isNew ? "New" : "Updated"}
+                    {statusBadge}
                 </Badge>
             )}
         </Button>

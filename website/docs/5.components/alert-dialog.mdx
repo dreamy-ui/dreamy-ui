@@ -1,0 +1,212 @@
+---
+title: Alert Dialog
+description: Alert Dialog interrupts the user with an important confirmation before continuing a sensitive action.
+isServerComponent: false
+source: /components/alert-dialog/index.tsx
+themeSource: /components/modal/modal.ts
+---
+
+## Installation
+
+```bash
+bunx dreamy add alert-dialog
+```
+
+## Usage
+
+Alert Dialog is powered by [UI SDK Alert Dialog](https://ui-sdk.dev/docs/components/alert-dialog) and reuses Dreamy UI's shared `modal` recipe for its overlay scrim, panel surface, sizes, placements, and motion transitions.
+
+Unlike `Modal`, an alert dialog uses `role="alertdialog"`, is always modal, never dismisses on outside press, and automatically focuses the first close action (`AlertDialog.Cancel`) when opened.
+
+<Wrapper>
+	<BasicAlertDialog />
+</Wrapper>
+
+```tsx
+<AlertDialog.Root>
+    <AlertDialog.Trigger render={<Button variant="outline" />}>
+        Archive Project
+    </AlertDialog.Trigger>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content>
+        <AlertDialog.Header>Archive this project?</AlertDialog.Header>
+        <AlertDialog.Body>
+            It moves to Archived and leaves the active list. You can restore it anytime.
+        </AlertDialog.Body>
+        <AlertDialog.Footer>
+            <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+            <AlertDialog.Action>Archive</AlertDialog.Action>
+        </AlertDialog.Footer>
+    </AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+### Destructive Confirmation
+
+Pass `variant="danger"` to `AlertDialog.Action` for destructive confirmations. `AlertDialog.Action` defaults `value` to `"confirm"`, reported in `details.returnValue`.
+
+<Wrapper>
+	<DestructiveAlertDialog />
+</Wrapper>
+
+```tsx
+<AlertDialog.Root
+    onOpenChange={(open, details) => {
+        if (!open) {
+            log(details.returnValue === "confirm" ? "Project deleted" : `Canceled (${details.reason})`);
+        }
+    }}
+>
+    <AlertDialog.Trigger render={<Button variant="danger" />}>
+        <LuTrash2 />
+        Delete Project
+    </AlertDialog.Trigger>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content>
+        <AlertDialog.Header>Delete this project?</AlertDialog.Header>
+        <AlertDialog.Body>
+            This permanently deletes the project, its files, and its deployment history for everyone on your team.
+        </AlertDialog.Body>
+        <AlertDialog.Footer>
+            <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+            <AlertDialog.Action variant="danger">Delete</AlertDialog.Action>
+        </AlertDialog.Footer>
+    </AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+### Controlled State
+
+Use `open` and `onOpenChange` to control visibility from React state, and compose `AlertDialog.Title` / `AlertDialog.Description` explicitly when preferred over `Header` / `Body`.
+
+<Wrapper>
+	<ControlledAlertDialog />
+</Wrapper>
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<AlertDialog.Root open={open} onOpenChange={(next) => setOpen(next)}>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content>
+        <AlertDialog.Title>Discard unsaved changes?</AlertDialog.Title>
+        <AlertDialog.Description>
+            Your edits will be lost if you leave without saving.
+        </AlertDialog.Description>
+        <AlertDialog.Footer>
+            <AlertDialog.Cancel>Keep Editing</AlertDialog.Cancel>
+            <AlertDialog.Action variant="danger">Discard</AlertDialog.Action>
+        </AlertDialog.Footer>
+    </AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+### Async Action
+
+Pass a promise-returning `action` to `AlertDialog.Action`. The dialog stays open while pending, sets `data-pending` and `aria-busy`, announces `pendingAnnouncement` to screen readers, and blocks Cancel/Escape until settled. If the promise rejects, the error is exposed on `state.error`.
+
+<Wrapper>
+	<AsyncAlertDialog />
+</Wrapper>
+
+```tsx
+<AlertDialog.Root pendingAnnouncement="Deleting project">
+    <AlertDialog.Trigger render={<Button variant="dangerSubtle" />}>
+        Delete with Async Action
+    </AlertDialog.Trigger>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content>
+        <AlertDialog.Header>Delete project?</AlertDialog.Header>
+        <AlertDialog.Body>
+            The first attempt simulates a failure so you can retry.
+        </AlertDialog.Body>
+        <AlertDialog.Footer>
+            <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+            <AlertDialog.Action action={deleteProject} variant="danger">
+                {(state) => (state.pending ? "Deleting…" : state.error ? "Try Again" : "Delete")}
+            </AlertDialog.Action>
+        </AlertDialog.Footer>
+    </AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+### Imperative `createConfirm` Controller
+
+Use `AlertDialog.createConfirm<Payload>()` to share one confirmation dialog across multiple rows and `await` the user's answer cleanly in an event handler.
+
+<Wrapper>
+	<ConfirmAlertDialog />
+</Wrapper>
+
+```tsx
+const [confirm] = useState(() => AlertDialog.createConfirm<{ name: string }>());
+
+async function remove(name: string) {
+    if (await confirm({ name })) {
+        setProjects((list) => list.filter((item) => item !== name));
+    }
+}
+
+<AlertDialog.Root controller={confirm.controller}>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content<{ name: string }>>
+        {(state) => (
+            <>
+                <AlertDialog.Header>Delete {state.payload?.name}?</AlertDialog.Header>
+                <AlertDialog.Body>
+                    The project and its files will be deleted for everyone on your team.
+                </AlertDialog.Body>
+                <AlertDialog.Footer>
+                    <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+                    <AlertDialog.Action variant="danger">Delete</AlertDialog.Action>
+                </AlertDialog.Footer>
+            </>
+        )}
+    </AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+### Keyboard Shortcut
+
+Bind a global shortcut on `AlertDialog.Trigger` with `shortcut` and display the platform-specific keys with `<AlertDialog.Shortcut />`.
+
+<Wrapper>
+	<ShortcutAlertDialog />
+</Wrapper>
+
+```tsx
+<AlertDialog.Root>
+    <AlertDialog.Trigger render={<Button variant="outline" />} shortcut="mod+shift+h">
+        Clear History
+        <AlertDialog.Shortcut />
+    </AlertDialog.Trigger>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content>...</AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+## API Reference
+
+| Prop / Part | Type | Description |
+| --- | --- | --- |
+| `AlertDialog.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `dismissible`, `onDismissAttempt`, `persistentElements`, `pendingAnnouncement`, `controller`, `container`, `size`, `placement`, `scrollBehavior`, `reduceMotion`, `debug` | Root alert dialog state and shared `modal` recipe variants |
+| `AlertDialog.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button that opens the alert dialog |
+| `AlertDialog.Overlay` | `render`, `children` | Backdrop scrim (never closes on click) |
+| `AlertDialog.Content<Payload>` | `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container`, `render`, `children` | `role="alertdialog"` surface with generic payload render prop |
+| `AlertDialog.Header`, `AlertDialog.Title` | `render`, `children` | Accessible heading (`aria-labelledby`) |
+| `AlertDialog.Body`, `AlertDialog.Description` | `render`, `children` | Accessible message (`aria-describedby`) |
+| `AlertDialog.Footer` | `children` | Footer container for actions |
+| `AlertDialog.Cancel` | `value`, `action`, `variant` (default `"outline"`), `size`, `render`, `children` | Safe dismissal button preserving `data-slot="alert-dialog-close"` (place first to receive initial focus) |
+| `AlertDialog.Action` | `value` (default `"confirm"`), `action`, `variant` (default `"primary"`), `size`, `render`, `children` | Confirmation button with optional async `action` |
+| `AlertDialog.Close` | `value`, `action`, `render`, `children` | Unstyled close button primitive |
+| `AlertDialog.Shortcut` | `shortcut`, `render`, `children` | Displays the formatted keyboard shortcut |
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Alert Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/): sets `role="alertdialog"`, `aria-modal="true"`, labels via `aria-labelledby`, describes via `aria-describedby`, makes background content inert, focuses the least destructive action first, and refuses outside-click dismissal.
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` | Opens the dialog on the trigger or activates the focused button |
+| `Tab`, `Shift+Tab` | Cycles focus between dialog controls |
+| `Escape` | Closes the dialog when `dismissible` is true and returns focus to the trigger |

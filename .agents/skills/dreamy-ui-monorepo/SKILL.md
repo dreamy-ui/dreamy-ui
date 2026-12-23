@@ -87,7 +87,7 @@ Use `withContext(dreamy.button, "option")` (or `dreamy.div`, etc.) for slot elem
 
 Dropdown-style components (**Menu**, **Select**, **Autocomplete**, **DatePicker**, **TimeInput**, etc.) must share consistent floating positioning and Motion transitions with Popover/UI SDK popup primitives.
 
-- **Surface token rule:** `bg.panel` is **only for floating overlay components** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, Toast). Never use `bg.panel` on cards or static containers — use `bg.subtle` or `bg.muted` instead.
+- **Surface token rule:** Use `bg.surface` for cards and elevated inline containers (matches canvas in light mode, 4% lift in dark mode), `bg.subtle` (`98.5%` light / `2%` dark) for subtle inset wells, and `bg.muted` (`97%` light / `8%` dark) for recessed tracks, folder tabs, and card hover fills. `bg.panel` is **only for floating overlay components** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, Toast) — never use `bg.panel` on cards or static containers.
 
 See [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md) for UI SDK composition rules.
 

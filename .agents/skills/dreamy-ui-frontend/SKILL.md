@@ -34,7 +34,7 @@ import { Button, EmptyState, Flex, Text } from "@/ui";
 Style Dreamy components with **JSX style props** (Panda props on the component):
 
 ```tsx
-<Flex bg="bg.subtle" p={4} gap={3} rounded="l2" border="1px solid" borderColor="border">
+<Flex bg="bg.surface" p={4} gap={3} rounded="l2" border="1px solid" borderColor="border">
   <Text color="fg">Title</Text>
 </Flex>
 ```
@@ -57,7 +57,7 @@ Prefer **semantic tokens** over raw design tokens or hardcoded values. Semantic 
 
 ```tsx
 <Flex
-  bg="bg.subtle"
+  bg="bg.surface"
   border="default"
   gap={4}
   p={4}
@@ -123,9 +123,11 @@ If unsure whether a token exists, call the **Panda CSS MCP** (`get_semantic_toke
 | `fg.max` | Strongest text (headings, emphasis) |
 | `fg.medium` | Secondary / muted text |
 | `fg.disabled` | Disabled text |
-| `bg` | Page / app background |
-| `bg.panel` | Floating overlay surfaces **only** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, Toast). **Never** use for cards or inline sections. |
-| `bg.subtle` / `bg.muted` | Cards, inline containers, and quieter surface fills |
+| `bg` | Page / app canvas background |
+| `bg.surface` | **Cards and elevated inline containers** (matches canvas in light mode — pair with border or shadow; lifted 4% in dark mode). Default choice for cards, panels, and bordered sections. |
+| `bg.subtle` | Subtle recessed/tinted fills (`98.5%` light, `2%` dark) — inset wells, stat boxes nested inside `bg.surface` cards, quiet sections |
+| `bg.muted` | Stronger muted/recessed fills (`97%` light, `8%` dark) — hover states on `bg.surface` cards, tracks, folder tab panels, code wells |
+| `bg.panel` | Floating overlay surfaces **only** (Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, Toast). **Never** use for cards or inline sections. |
 | `primary` / `primary.hover` / `primary.active` | Brand primary |
 | `primary.fg` | Text on primary |
 | `secondary` / `secondary.hover` / `secondary.active` | Brand secondary |
@@ -161,7 +163,7 @@ For **app-level** custom multi-variant styles, prefer **atomic recipes (`cva`)**
 import { cva } from "styled-system/css";
 
 const cardRecipe = cva({
-  base: { p: 4, rounded: "l2", bg: "bg.subtle" },
+  base: { p: 4, rounded: "l2", bg: "bg.surface" },
   variants: {
     tone: {
       quiet: { borderWidth: "1px", borderColor: "border.muted" },

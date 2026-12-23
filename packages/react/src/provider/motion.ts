@@ -172,6 +172,7 @@ export const defaultMotionVariants: DefaultVariants = {
         animate: ({ isChecked, active, animationTime }) => ({
             pathOffset: active ? 0.5 : !isChecked ? 1 : 0,
             pathLength: 1,
+            pathSpacing: 1,
             transition: {
                 duration:
                     ((!isChecked && active) || (isChecked && !active)
@@ -400,6 +401,7 @@ export const bouncyMotionVariants: DefaultVariants = {
         animate: ({ isChecked, active, animationTime }) => ({
             pathOffset: active ? 0.5 : !isChecked ? 1 : 0,
             pathLength: 1,
+            pathSpacing: 1,
             transition: {
                 type: "spring",
                 stiffness: 500,

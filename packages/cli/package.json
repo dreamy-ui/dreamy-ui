@@ -30,7 +30,7 @@
 		"dev": "tsdown --watch",
 		"start": "bun run ./src/index.ts",
 		"lint": "biome lint ./src",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "bun check",
 		"test": "bun test",
 		"build": "tsdown",
 		"build:dev": "tsdown",

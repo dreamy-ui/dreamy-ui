@@ -1,0 +1,283 @@
+---
+title: Number Input
+description: Numeric input with step buttons, locale formatting, mouse wheel support, and drag scrubbing powered by UI SDK.
+isServerComponent: false
+source: /components/number-input/index.tsx
+themeSource: /components/number-input/number-input.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add number-input
+```
+
+## Usage
+
+Render `NumberInput.Root` with no children for the default stepper layout (`Group`, `Decrement`, `Input`, and `Increment`), or compose the sub-components yourself for custom layouts and drag scrubbing.
+
+<Wrapper>
+    <NumberInput.Root defaultValue={1} min={0} />
+</Wrapper>
+
+```tsx
+<NumberInput.Root defaultValue={1} min={0} />
+```
+
+### Min, Max, and Step
+
+Use `min` and `max` to bound values and disable step buttons at either edge. `step`, `largeStep` (Shift / PageUp / PageDown), and `smallStep` (Alt + Arrow) control increments.
+
+<Wrapper>
+    <NumberInput.Root
+        defaultValue={1.5}
+        largeStep={1}
+        max={10}
+        min={0}
+        smallStep={0.05}
+        step={0.25}
+    />
+</Wrapper>
+
+```tsx
+<NumberInput.Root
+    defaultValue={1.5}
+    largeStep={1}
+    max={10}
+    min={0}
+    smallStep={0.05}
+    step={0.25}
+/>
+```
+
+### Formatting and Locale
+
+Pass `Intl.NumberFormatOptions` via `format` and a BCP 47 tag via `locale`. The displayed value is formatted while keeping a raw numeric value for state and forms.
+
+<Wrapper>
+    <VStack alignItems="flex-start" gap={3}>
+        <NumberInput.Root
+            defaultValue={19.99}
+            format={{ style: "currency", currency: "USD" }}
+            locale="en-US"
+            min={0}
+            step={0.5}
+        />
+        <NumberInput.Root
+            defaultValue={0.15}
+            format={{ style: "percent" }}
+            locale="en-US"
+            max={1}
+            min={0}
+            step={0.01}
+        />
+        <NumberInput.Root
+            defaultValue={1234.5}
+            format={{ style: "currency", currency: "EUR" }}
+            locale="de-DE"
+            min={0}
+            step={0.5}
+        />
+    </VStack>
+</Wrapper>
+
+```tsx
+<NumberInput.Root
+    defaultValue={19.99}
+    format={{ style: "currency", currency: "USD" }}
+    locale="en-US"
+    min={0}
+    step={0.5}
+/>
+<NumberInput.Root
+    defaultValue={0.15}
+    format={{ style: "percent" }}
+    locale="en-US"
+    max={1}
+    min={0}
+    step={0.01}
+/>
+<NumberInput.Root
+    defaultValue={1234.5}
+    format={{ style: "currency", currency: "EUR" }}
+    locale="de-DE"
+    min={0}
+    step={0.5}
+/>
+```
+
+### Variants
+
+Switch between `outline`, `filled`, `flushed`, and `filledOutline` variants matching `Input`.
+
+<Wrapper>
+    <VStack alignItems="flex-start" gap={3}>
+        <NumberInput.Root defaultValue={5} variant="outline" />
+        <NumberInput.Root defaultValue={5} variant="filled" />
+        <NumberInput.Root defaultValue={5} variant="flushed" />
+        <NumberInput.Root defaultValue={5} variant="filledOutline" />
+    </VStack>
+</Wrapper>
+
+```tsx
+<NumberInput.Root defaultValue={5} variant="outline" />
+<NumberInput.Root defaultValue={5} variant="filled" />
+<NumberInput.Root defaultValue={5} variant="flushed" />
+<NumberInput.Root defaultValue={5} variant="filledOutline" />
+```
+
+### Sizes
+
+Use `size` (`sm`, `md`, `lg`, `xl`, or `2xl`) to scale the control to match `Input`.
+
+<Wrapper>
+    <HStack alignItems="flex-start" wrapped>
+        <NumberInput.Root defaultValue={10} size="sm" />
+        <NumberInput.Root defaultValue={10} size="md" />
+        <NumberInput.Root defaultValue={10} size="lg" />
+        <NumberInput.Root defaultValue={10} size="xl" />
+    </HStack>
+</Wrapper>
+
+```tsx
+<NumberInput.Root defaultValue={10} size="sm" />
+<NumberInput.Root defaultValue={10} size="md" />
+<NumberInput.Root defaultValue={10} size="lg" />
+<NumberInput.Root defaultValue={10} size="xl" />
+```
+
+### Disabled, Read-Only, and Invalid
+
+Use `disabled`, `readOnly`, and `invalid` directly on `NumberInput.Root` or inherit them from `Field.Root`.
+
+<Wrapper>
+    <HStack alignItems="flex-start" wrapped>
+        <NumberInput.Root defaultValue={3} disabled />
+        <NumberInput.Root defaultValue={5} readOnly />
+        <NumberInput.Root defaultValue={0} invalid />
+    </HStack>
+</Wrapper>
+
+```tsx
+<NumberInput.Root defaultValue={3} disabled />
+<NumberInput.Root defaultValue={5} readOnly />
+<NumberInput.Root defaultValue={0} invalid />
+```
+
+### Scrub Area
+
+Drag horizontally or vertically on `NumberInput.ScrubArea` to adjust the value. `NumberInput.ScrubAreaCursor` renders a replacement cursor when pointer lock is active.
+
+<Wrapper>
+    <NumberInputScrubDemo />
+</Wrapper>
+
+```tsx
+<NumberInput.Root defaultValue={120} min={0}>
+    <NumberInput.ScrubArea pixelsPerStep={4}>
+        <Text fontSize="sm">Width (drag horizontally)</Text>
+        <NumberInput.ScrubAreaCursor />
+    </NumberInput.ScrubArea>
+    <NumberInput.Group>
+        <NumberInput.Decrement />
+        <NumberInput.Input aria-label="Width" />
+        <NumberInput.Increment />
+    </NumberInput.Group>
+</NumberInput.Root>
+```
+
+### Controlled
+
+Use `value` and `onValueChange` for live updates, and `onValueCommit` for actions triggered once an interaction ends (Enter, blur, button release, or scrub end).
+
+<Wrapper>
+    <ControlledNumberInput />
+</Wrapper>
+
+```tsx
+const [value, setValue] = useState<number | null>(4);
+
+<NumberInput.Root
+    max={12}
+    min={1}
+    onValueChange={(next) => setValue(next)}
+    onValueCommit={(next, details) => console.log("Committed", next, details.reason)}
+    value={value}
+/>
+```
+
+### Controller
+
+Drive the input imperatively with `NumberInput.createNumberInputController()`.
+
+<Wrapper>
+    <NumberInputControllerDemo />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => NumberInput.createNumberInputController());
+
+<NumberInput.Root
+    controller={controller}
+    defaultValue={100}
+    max={400}
+    min={10}
+    step={10}
+/>
+```
+
+### Forms & Field
+
+A hidden input submits the unformatted numeric string under `name`. Form resets restore `defaultValue`.
+
+<Wrapper>
+    <NumberInputFormDemo />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+    <Field.Root required>
+        <Field.Label>Tip</Field.Label>
+        <NumberInput.Root
+            defaultValue={4.5}
+            format={{ style: "currency", currency: "USD" }}
+            locale="en-US"
+            min={0}
+            name="tip"
+            step={0.5}
+        />
+    </Field.Root>
+</form>
+```
+
+## API Reference
+
+### NumberInput.Root
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` / `defaultValue` | `number \| null` | Controlled or initial numeric value (`null` when empty) |
+| `onValueChange` | `(value: number \| null, details: ChangeDetails<NumberInputValueChangeReason>) => void` | Fires on valid typed updates and every step; `details.cancel()` prevents change |
+| `onValueCommit` | `(value: number \| null, details: CommitDetails<NumberInputValueChangeReason>) => void` | Fires when an interaction commits (Enter, blur, release, scrub end) |
+| `min` / `max` | `number` | Lower and upper bounds used for clamping and button disabling |
+| `step` / `largeStep` / `smallStep` | `number` | Default, Shift/Page, and Alt arrow step increments |
+| `format` | `Intl.NumberFormatOptions` | Display and parsing format options |
+| `locale` | `string` | BCP 47 locale tag for formatting and parsing |
+| `wheel` | `boolean` | Enable mouse wheel stepping while focused |
+| `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interaction and validation states |
+| `name` / `form` | `string` | Hidden input name and external form association |
+| `controller` | `NumberInputController` | Imperative controller from `createNumberInputController()` |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Control size matching `Input` |
+| `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Visual variant matching `Input` |
+
+## Accessibility & Keyboard
+
+The input follows the WAI-ARIA spinbutton keyboard model on a native text input. Both step buttons point to the input via `aria-controls` and remain out of the Tab order.
+
+| Key | Action |
+| --- | --- |
+| `ArrowUp` / `ArrowDown` | Step by `step` |
+| `Shift` + `ArrowUp` / `ArrowDown`, `PageUp` / `PageDown` | Step by `largeStep` |
+| `Alt` + `ArrowUp` / `ArrowDown` | Step by `smallStep` |
+| `Home` / `End` | Jump to `min` / `max` when set |
+| `Enter` | Parse, clamp, snap, and commit typed text |

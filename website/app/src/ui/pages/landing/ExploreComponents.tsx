@@ -14,7 +14,7 @@ export default function ExploreComponents() {
             color={"fg.medium"}
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
-            to={"/docs/components/accordion"}
+            to={"/docs/components"}
         >
             <HStack gap={2}>
                 <m.span

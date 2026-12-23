@@ -66,12 +66,16 @@ export function Alert(props: AlertProps) {
 /**
  * Alert Status Icon — default icon for each alert status.
  */
+export interface StatusIconProps extends React.SVGProps<SVGSVGElement> {
+    status: Status;
+}
+
 /**
  * Default status icon for the alert.
  *
  * @internal
  */
-export function StatusIcon({ status }: { status: Status }) {
+export function StatusIcon({ status, ...props }: StatusIconProps) {
     switch (status) {
         case "success":
             return (
@@ -81,6 +85,7 @@ export function StatusIcon({ status }: { status: Status }) {
                     role={"img"}
                     stroke="currentColor"
                     viewBox="0 0 512 512"
+                    {...props}
                 >
                     <path
                         d="M416 128 192 384l-96-96"
@@ -100,6 +105,7 @@ export function StatusIcon({ status }: { status: Status }) {
                     role={"img"}
                     strokeWidth="0"
                     viewBox="0 0 256 256"
+                    {...props}
                 >
                     <path
                         d="M224,91.55v72.9a8,8,0,0,1-2.34,5.66l-51.55,51.55a8,8,0,0,1-5.66,2.34H91.55a8,8,0,0,1-5.66-2.34L34.34,170.11A8,8,0,0,1,32,164.45V91.55a8,8,0,0,1,2.34-5.66L85.89,34.34A8,8,0,0,1,91.55,32h72.9a8,8,0,0,1,5.66,2.34l51.55,51.55A8,8,0,0,1,224,91.55Z"
@@ -116,6 +122,7 @@ export function StatusIcon({ status }: { status: Status }) {
                     fill="currentColor"
                     role={"img"}
                     viewBox="0 0 256 256"
+                    {...props}
                 >
                     <path
                         d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z"
@@ -133,6 +140,7 @@ export function StatusIcon({ status }: { status: Status }) {
                     role={"img"}
                     strokeWidth="0"
                     viewBox="0 0 256 256"
+                    {...props}
                 >
                     <path
                         d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z"

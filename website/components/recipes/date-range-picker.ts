@@ -239,6 +239,75 @@ export const dateRangePicker = defineSlotRecipe({
                         cursor: "not-allowed"
                     }
                 },
+                "& [data-slot='date-input']": {
+                    display: "inline-flex",
+                    alignItems: "center",
+                    flex: "0 0 auto",
+                    h: "full",
+                    gap: "0",
+                    fontSize: "var(--drp-font-size, {fontSizes.md})",
+                    fontVariantNumeric: "tabular-nums",
+                    color: "fg",
+                    outline: "none",
+                    cursor: "text",
+                    userSelect: "none",
+                    "&[data-readonly]": {
+                        cursor: "default",
+                        opacity: 0.75
+                    },
+                    "&[data-disabled]": {
+                        cursor: "not-allowed"
+                    }
+                },
+                "& [data-slot='date-input-segment']": {
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "calc(2ch + {spacing.1.5})",
+                    minW: "0",
+                    height: "calc(var(--drp-height, {sizes.9}) - {spacing.2.5})",
+                    px: "0.5",
+                    py: "0",
+                    borderRadius: "l1",
+                    font: "inherit",
+                    fontVariantNumeric: "tabular-nums",
+                    lineHeight: "1",
+                    textAlign: "center",
+                    background: "transparent",
+                    borderWidth: 0,
+                    color: "fg",
+                    outline: "none",
+                    cursor: "text",
+                    caretColor: "transparent",
+                    transitionProperty: "background, color",
+                    transitionDuration: "fast",
+                    "&[data-type='year']": {
+                        width: "calc(4ch + {spacing.1.5})"
+                    },
+                    "&[data-type='literal']": {
+                        width: "fit-content",
+                        px: "1px",
+                        color: "fg.medium",
+                        userSelect: "none",
+                        flexShrink: 0,
+                        whiteSpace: "pre"
+                    },
+                    "&[data-readonly]": {
+                        cursor: "default"
+                    },
+                    "&[data-disabled]": {
+                        cursor: "not-allowed"
+                    },
+                    "&:not([data-type='literal']):focus, &:not([data-type='literal']):focus-visible, &:not([data-type='literal'])[data-focused]":
+                        {
+                            background: "primary/15",
+                            color: "fg",
+                            outline: "none"
+                        },
+                    "&[data-empty]": {
+                        color: "fg.medium"
+                    }
+                },
                 "& [data-part='separator']": {
                     color: "fg.medium",
                     userSelect: "none",

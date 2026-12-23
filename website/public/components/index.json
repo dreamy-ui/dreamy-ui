@@ -51,6 +51,26 @@
   },
   {
     "type": "component",
+    "id": "alert-dialog",
+    "file": "alert-dialog.tsx",
+    "component": "AlertDialog",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [
+      "./button",
+      "./heading",
+      "./motion",
+      "./text"
+    ],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "modal"
+    ]
+  },
+  {
+    "type": "component",
     "id": "autocomplete",
     "file": "autocomplete.tsx",
     "component": "Autocomplete",
@@ -213,6 +233,45 @@
   },
   {
     "type": "component",
+    "id": "color-picker",
+    "file": "color-picker.tsx",
+    "component": "ColorPicker",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [
+      "./motion",
+      "./color-picker-ui-context",
+      "./color-wheel"
+    ],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "color-picker"
+    ]
+  },
+  {
+    "type": "component",
+    "id": "command",
+    "file": "command.tsx",
+    "component": "Command",
+    "npmDependencies": [
+      "@ui-sdk/react",
+      "react-icons"
+    ],
+    "fileDependencies": [
+      "./kbd",
+      "./modal",
+      "./command-dialog"
+    ],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "command"
+    ]
+  },
+  {
+    "type": "component",
     "id": "date-picker",
     "file": "date-picker.tsx",
     "component": "DatePicker",
@@ -232,7 +291,8 @@
       "./map-positioning",
       "./date-adapters",
       "./date-picker-ui-context",
-      "./ui-sdk-calendar"
+      "./ui-sdk-calendar",
+      "./segmented-date-field"
     ],
     "hasRecipe": true,
     "hasPattern": false,
@@ -254,6 +314,7 @@
       "./button",
       "./date-adapters",
       "./date-picker-ui-context",
+      "./segmented-date-field",
       "./ui-sdk-calendar",
       "./flex",
       "./icon",
@@ -423,7 +484,7 @@
     "hasRecipe": false,
     "hasPattern": true,
     "patternIds": [
-      "text"
+      "heading"
     ]
   },
   {
@@ -488,6 +549,24 @@
   },
   {
     "type": "component",
+    "id": "image-cropper",
+    "file": "image-cropper.tsx",
+    "component": "ImageCropper",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [
+      "./button",
+      "./slider"
+    ],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "image-cropper"
+    ]
+  },
+  {
+    "type": "component",
     "id": "input",
     "file": "input.tsx",
     "component": "Input",
@@ -500,6 +579,23 @@
     "recipeIds": [
       "input",
       "input-group"
+    ]
+  },
+  {
+    "type": "component",
+    "id": "json-tree-view",
+    "file": "json-tree-view.tsx",
+    "component": "JsonTreeView",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [
+      "./json-data"
+    ],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "json-tree-view"
     ]
   },
   {
@@ -597,6 +693,21 @@
   },
   {
     "type": "component",
+    "id": "number-input",
+    "file": "number-input.tsx",
+    "component": "NumberInput",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "number-input"
+    ]
+  },
+  {
+    "type": "component",
     "id": "pagination",
     "file": "pagination.tsx",
     "component": "Pagination",
@@ -611,6 +722,21 @@
     "recipeIds": [
       "button",
       "pagination"
+    ]
+  },
+  {
+    "type": "component",
+    "id": "password-input",
+    "file": "password-input.tsx",
+    "component": "PasswordInput",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "password-input"
     ]
   },
   {
@@ -735,6 +861,21 @@
   },
   {
     "type": "component",
+    "id": "rating",
+    "file": "rating.tsx",
+    "component": "Rating",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "rating"
+    ]
+  },
+  {
+    "type": "component",
     "id": "ripple",
     "file": "ripple.tsx",
     "component": "Ripple",
@@ -744,6 +885,21 @@
     ],
     "hasRecipe": false,
     "hasPattern": false
+  },
+  {
+    "type": "component",
+    "id": "segmented-control",
+    "file": "segmented-control.tsx",
+    "component": "SegmentedControl",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "segmented-control"
+    ]
   },
   {
     "type": "component",
@@ -986,6 +1142,21 @@
   },
   {
     "type": "component",
+    "id": "timeline",
+    "file": "timeline.tsx",
+    "component": "Timeline",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "timeline"
+    ]
+  },
+  {
+    "type": "component",
     "id": "toast",
     "file": "toast.tsx",
     "component": "Toast",
@@ -1057,6 +1228,21 @@
   },
   {
     "type": "component",
+    "id": "tree",
+    "file": "tree.tsx",
+    "component": "Tree",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "tree"
+    ]
+  },
+  {
+    "type": "component",
     "id": "visually-hidden",
     "file": "visually-hidden.tsx",
     "component": "VisuallyHidden",
@@ -1093,6 +1279,42 @@
   },
   {
     "type": "module",
+    "id": "color-picker-ui-context",
+    "file": "color-picker-ui-context.tsx",
+    "component": "ColorPickerUiContext",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": false,
+    "hasPattern": false
+  },
+  {
+    "type": "module",
+    "id": "color-wheel",
+    "file": "color-wheel.tsx",
+    "component": "ColorWheel",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": false,
+    "hasPattern": false
+  },
+  {
+    "type": "module",
+    "id": "command-dialog",
+    "file": "command-dialog.tsx",
+    "component": "CommandDialog",
+    "npmDependencies": [],
+    "fileDependencies": [
+      "./modal"
+    ],
+    "hasRecipe": false,
+    "hasPattern": false
+  },
+  {
+    "type": "module",
     "id": "date-adapters",
     "file": "date-adapters.ts",
     "component": "DateAdapters",
@@ -1110,6 +1332,19 @@
     "file": "date-picker-ui-context.tsx",
     "component": "DatePickerUiContext",
     "npmDependencies": [
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [],
+    "hasRecipe": false,
+    "hasPattern": false
+  },
+  {
+    "type": "module",
+    "id": "segmented-date-field",
+    "file": "segmented-date-field.tsx",
+    "component": "SegmentedDateField",
+    "npmDependencies": [
+      "@ui-sdk/core",
       "@ui-sdk/react"
     ],
     "fileDependencies": [],
@@ -1140,6 +1375,18 @@
     "file": "hover-card-ui-context.tsx",
     "component": "HoverCardUiContext",
     "npmDependencies": [],
+    "fileDependencies": [],
+    "hasRecipe": false,
+    "hasPattern": false
+  },
+  {
+    "type": "module",
+    "id": "json-data",
+    "file": "json-data.ts",
+    "component": "JsonData",
+    "npmDependencies": [
+      "@ui-sdk/react"
+    ],
     "fileDependencies": [],
     "hasRecipe": false,
     "hasPattern": false

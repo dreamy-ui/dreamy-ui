@@ -21,6 +21,11 @@
   },
   {
     "type": "pattern",
+    "id": "heading",
+    "file": "heading.ts"
+  },
+  {
+    "type": "pattern",
     "id": "hstack",
     "file": "hstack.ts"
   },

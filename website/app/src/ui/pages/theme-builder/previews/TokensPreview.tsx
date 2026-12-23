@@ -72,13 +72,14 @@ function ModeComparisonCard({
 
                 {/* Surface hierarchy */}
                 <Grid
-                    columns={4}
+                    columns={5}
                     gap={2}
                     w="full"
                 >
                     {(
                         [
                             { name: "bg", val: tokens.bg },
+                            { name: "bg.surface", val: tokens.bgSurface },
                             { name: "bg.subtle", val: tokens.bgSubtle },
                             { name: "bg.muted", val: tokens.bgMuted },
                             { name: "bg.panel", val: tokens.bgPanel }
@@ -290,7 +291,7 @@ export function TokensPreview() {
                         {radiiEntries.map(([key, rawVal]) => (
                             <Flex
                                 align="center"
-                                bg="bg.subtle"
+                                bg="bg.surface"
                                 border="1px solid"
                                 borderColor="border"
                                 col

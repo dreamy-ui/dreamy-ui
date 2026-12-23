@@ -4,8 +4,15 @@ import type { HeadingProps } from "./index";
 type ExpectTrue<T extends true> = T;
 
 const _size: HeadingProps["size"] = "xl";
+const _variant: HeadingProps["variant"] = "heading";
 
-type _HasPatternProps = ExpectTrue<"size" extends keyof HeadingProps ? true : false>;
+type _HasPatternProps = ExpectTrue<
+    "size" extends keyof HeadingProps
+        ? "variant" extends keyof HeadingProps
+            ? true
+            : false
+        : false
+>;
 
 type _HasStyleProps = ExpectTrue<
     "bg" extends keyof HeadingProps
@@ -26,7 +33,7 @@ type _HasStyleProps = ExpectTrue<
 const _patternProps: _HasPatternProps = true;
 const _styleProps: _HasStyleProps = true;
 
-void (_patternProps && _styleProps && _size);
+void (_patternProps && _styleProps && _size && _variant);
 
 assertType<HeadingProps>({
     as: "h1",

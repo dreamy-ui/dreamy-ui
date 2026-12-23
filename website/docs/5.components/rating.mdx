@@ -1,0 +1,199 @@
+---
+title: Rating
+description: Pick or display a score from a row of stars, whole or fractional, with pointer hover preview and full form integration.
+isServerComponent: false
+source: /components/rating/index.tsx
+themeSource: /components/rating/rating.ts
+---
+
+## Installation
+
+```bash
+bunx dreamy add rating
+```
+
+## Usage
+
+Rating is powered by [UI SDK Rating](https://ui-sdk.dev/docs/components/rating). Render `<Rating.Root />` directly for a ready-to-use 5-star control, or compose custom items with `Rating.Item` and `Rating.Icon`.
+
+<Wrapper>
+  <Rating.Root aria-label="Rating" defaultValue={3} />
+</Wrapper>
+
+```tsx
+<Rating.Root aria-label="Rating" defaultValue={3} />
+```
+
+### Size
+
+Change the size with `size`. Available sizes are `sm`, `md`, and `lg`.
+
+<Wrapper>
+  <SizesRating />
+</Wrapper>
+
+```tsx
+<Rating.Root aria-label="Small rating" defaultValue={3.5} size="sm" step={0.5} />
+<Rating.Root aria-label="Medium rating" defaultValue={3.5} size="md" step={0.5} />
+<Rating.Root aria-label="Large rating" defaultValue={3.5} size="lg" step={0.5} />
+```
+
+### Color Scheme
+
+Use `scheme` to theme the filled stars with any Dreamy UI semantic color scheme. Defaults to `warning`.
+
+<Wrapper>
+  <SchemesRating />
+</Wrapper>
+
+```tsx
+<Rating.Root aria-label="Warning rating" defaultValue={4} scheme="warning" />
+<Rating.Root aria-label="Primary rating" defaultValue={4} scheme="primary" />
+<Rating.Root aria-label="Error rating" defaultValue={4} scheme="error" />
+```
+
+### Half Stars
+
+Set `step={0.5}` to split each star into two interactive radios. Each half is independently labelled and fills the star halfway using `--rating-fill`.
+
+<Wrapper>
+  <Rating.Root aria-label="Half star rating" defaultValue={3.5} step={0.5} />
+</Wrapper>
+
+```tsx
+<Rating.Root aria-label="Half star rating" defaultValue={3.5} step={0.5} />
+```
+
+### Deselectable
+
+Set `deselectable` so clicking or pressing `Space` on the currently checked star clears the score back to `null`.
+
+<Wrapper>
+  <Rating.Root aria-label="Deselectable rating" defaultValue={4} deselectable />
+</Wrapper>
+
+```tsx
+<Rating.Root aria-label="Deselectable rating" defaultValue={4} deselectable />
+```
+
+### Custom Icon
+
+Pass `icon` on `Rating.Root` to reuse the built-in dual-layer clipped-fill stack with any icon, or compose `Rating.Item` with a render function receiving `{ index, fill, checked, highlighted, disabled, readOnly }`.
+
+<Wrapper>
+  <CustomIconRating />
+</Wrapper>
+
+```tsx
+<Rating.Root
+  aria-label="Heart rating"
+  defaultValue={3.5}
+  icon={<LuHeart />}
+  scheme="error"
+  step={0.5}
+/>
+
+<Rating.Root aria-label="Outline star rating" defaultValue={3} scheme="primary">
+  <Rating.Item>
+    {({ fill }) => (
+      <LuStar aria-hidden="true" fill={fill === 1 ? "currentColor" : "none"} />
+    )}
+  </Rating.Item>
+</Rating.Root>
+```
+
+### Read-Only
+
+Set `readOnly` to display any fractional score (such as an average like `4.2`). Screen readers see a single `img` role named by `getValueLabel`, and nothing inside is focusable.
+
+<Wrapper>
+  <Rating.Root
+    getValueLabel={(value, max) => `Rated ${value} out of ${max}`}
+    readOnly
+    value={4.2}
+  />
+</Wrapper>
+
+```tsx
+<Rating.Root
+  getValueLabel={(value, max) => `Rated ${value} out of ${max}`}
+  readOnly
+  value={4.2}
+/>
+```
+
+### Disabled
+
+Set `disabled` to prevent focus, changes, and form submission.
+
+<Wrapper>
+  <Rating.Root aria-label="Disabled rating" defaultValue={2} disabled />
+</Wrapper>
+
+```tsx
+<Rating.Root aria-label="Disabled rating" defaultValue={2} disabled />
+```
+
+### Controlled
+
+Use `value` and `onValueChange` to control the score. Call `details.cancel()` to reject a change, or use `createRatingController()` to update the score imperatively.
+
+<Wrapper>
+  <ControlledRating />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Rating.createRatingController());
+const [value, setValue] = useState<number | null>(4);
+
+<Rating.Root
+  aria-label="Rating"
+  controller={controller}
+  deselectable
+  onValueChange={(next, details) => setValue(next)}
+  value={value}
+/>
+```
+
+### Form Integration
+
+Pass `name` and `required` to participate in native forms and reset behavior, or wrap inside `Field.Root` to inherit labeling and state.
+
+<Wrapper>
+  <FormRating />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+  <Field.Root required>
+    <Field.Label>Rate your stay</Field.Label>
+    <Rating.Root name="stay" />
+    <Field.Hint>Choose a rating before submitting.</Field.Hint>
+  </Field.Root>
+  <Button type="submit">Send Review</Button>
+  <Button type="reset" variant="outline">Reset</Button>
+</form>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | — | Controlled score (`null` means no score). |
+| `defaultValue` | `number \| null` | — | Initial uncontrolled score; restored on form reset. |
+| `onValueChange` | `(value: number \| null, details) => void` | — | Fired on change with reason and `details.cancel()`. |
+| `max` | `number` | `5` | Number of stars. |
+| `step` | `number` | `1` | Smallest selectable fraction (`0.5` for half stars). |
+| `deselectable` | `boolean` | `false` | Allows clearing the checked star by pressing it or `Space`. |
+| `disabled` | `boolean` | `false` | Disables interaction and omits form submission. |
+| `readOnly` | `boolean` | `false` | Displays any score as a non-focusable `img`. |
+| `required` | `boolean` | `false` | Blocks form submission until a score is chosen. |
+| `name` | `string` | — | Form field name. |
+| `form` | `string` | — | External form ID. |
+| `loop` | `boolean` | `false` | Wraps arrow-key navigation from end to start. |
+| `previewOnHover` | `boolean` | `true` | Shows hovered score preview on non-touch pointers. |
+| `getValueLabel` | `(value: number, max: number) => string` | — | Labels each radio and read-only image. |
+| `controller` | `RatingController` | — | Imperative controller from `createRatingController()`. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Star size and spacing. |
+| `scheme` | `ColorScheme` | `"warning"` | Semantic color scheme for filled stars. |
+| `icon` | `ReactNode` | Star SVG | Custom icon rendered in both empty and clipped-fill layers. |

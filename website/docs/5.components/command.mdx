@@ -1,0 +1,180 @@
+---
+title: Command
+description: Command provides a fast, keyboard-first search menu and Cmd+K command palette with grouping, fuzzy match highlighting, shortcuts, and nested pages.
+isServerComponent: false
+source: /components/command/index.tsx
+themeSource: /components/command/command.ts
+---
+
+## Installation
+
+```bash
+bunx dreamy add command
+```
+
+## Usage
+
+Command is powered by [UI SDK Command](https://ui-sdk.dev/docs/components/command) for accessible combobox filtering, keyboard navigation, shortcuts, async status, and sub-pages. Use it inline (`bg.surface`) or inside `Command.Dialog` (which reuses Dreamy UI's `Modal` surface with `bg.panel` and Motion transitions).
+
+<Wrapper>
+	<BasicCommand />
+</Wrapper>
+
+```tsx
+<Command.Root onAction={(value) => log(`Ran ${value}`)}>
+    <Command.Input placeholder="Type a command or search…" />
+    <Command.Empty>No results found.</Command.Empty>
+    <Command.List>
+        <Command.Group>
+            <Command.GroupLabel>Suggestions</Command.GroupLabel>
+            <Command.Item value="calendar">
+                <Command.ItemIcon><LuCalendar /></Command.ItemIcon>
+                <Command.ItemText>Calendar</Command.ItemText>
+            </Command.Item>
+            <Command.Item value="calculator" disabled>
+                <Command.ItemIcon><LuCreditCard /></Command.ItemIcon>
+                <Command.ItemText>Billing Export (Pro)</Command.ItemText>
+            </Command.Item>
+        </Command.Group>
+        <Command.Separator />
+        <Command.Group>
+            <Command.GroupLabel>Settings</Command.GroupLabel>
+            <Command.Item value="profile" shortcut="mod+p">
+                <Command.ItemIcon><LuUser /></Command.ItemIcon>
+                <Command.ItemText>Profile</Command.ItemText>
+                <Command.Shortcut />
+            </Command.Item>
+        </Command.Group>
+    </Command.List>
+    <Command.Footer />
+</Command.Root>
+```
+
+### Command Palette Dialog (`⌘K` / `Ctrl+K`)
+
+Wrap `Command.Root` inside `Command.Dialog` for a floating command palette. `Command.Root` automatically switches to `variant="plain"` inside `Command.Dialog` so there are no doubled borders or surfaces, `initialFocus` targets the search input automatically, and `Command.Footer` updates its Escape hint to **Close**.
+
+<Wrapper>
+	<DialogCommand />
+</Wrapper>
+
+```tsx
+useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            setOpen((prev) => !prev);
+        }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+}, []);
+
+<Command.Dialog open={open} onOpenChange={setOpen}>
+    <Command.Root
+        onAction={(value) => {
+            log(`Ran ${value}`);
+            setOpen(false);
+        }}
+    >
+        <Command.Input
+            placeholder="Type a command or search…"
+            endElement={<Kbd size="sm" variant="subtle">Esc</Kbd>}
+        />
+        <Command.Empty>No matching commands found.</Command.Empty>
+        <Command.List>...</Command.List>
+        <Command.Footer />
+    </Command.Root>
+</Command.Dialog>
+```
+
+### Sizes
+
+Command supports `sm`, `md` (default), and `lg` size variants on `Command.Root`.
+
+<Wrapper>
+	<SizesCommand />
+</Wrapper>
+
+```tsx
+<Command.Root size="sm">...</Command.Root>
+<Command.Root size="md">...</Command.Root>
+<Command.Root size="lg">...</Command.Root>
+```
+
+### Nested Pages
+
+Link an item's `page` prop to a `Command.Page` value to drill into nested menus. Pressing Backspace in an empty query returns to the previous page, or call `controller.pop()` programmatically.
+
+<Wrapper>
+	<PagesCommand />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Command.createCommandController());
+const [pages, setPages] = useState<string[]>([]);
+
+<Command.Root controller={controller} pages={pages} onPagesChange={setPages}>
+    <Command.Input placeholder={pages.length ? "Search… (Backspace to go back)" : "What do you need?"} />
+    <Command.List>
+        <Command.Page>
+            <Command.Item value="theme" page="theme">Change theme…</Command.Item>
+        </Command.Page>
+        <Command.Page value="theme">
+            <Command.Item value="light">Light</Command.Item>
+            <Command.Item value="dark">Dark</Command.Item>
+        </Command.Page>
+    </Command.List>
+</Command.Root>
+```
+
+### Loading & Empty States
+
+Pass `status="loading"` for async results and render `Command.Loading` (or `Command.Status` with a state function).
+
+<Wrapper>
+	<LoadingCommand />
+</Wrapper>
+
+```tsx
+<Command.Root status={loading ? "loading" : "idle"}>
+    <Command.Input placeholder="Search issues…" />
+    <Command.Loading>Searching issues…</Command.Loading>
+    <Command.Empty>No issues found.</Command.Empty>
+    <Command.List>...</Command.List>
+</Command.Root>
+```
+
+## API Reference
+
+| Prop / Part | Type | Description |
+| --- | --- | --- |
+| `Command.Root` | `value`, `defaultValue`, `onValueChange`, `query`, `defaultQuery`, `onQueryChange`, `pages`, `defaultPages`, `onPagesChange`, `onAction`, `items`, `emptyItems`, `filter`, `autoHighlight`, `loop`, `status`, `onLoadMore`, `announcement`, `controller`, `variant` (`"inline" \| "plain"`), `size` (`"sm" \| "md" \| "lg"`) | Root command state and recipe variants |
+| `Command.Input` | `icon`, `endElement`, `wrapperClassName`, `placeholder`, `aria-label` | Search input header with leading magnifier icon |
+| `Command.List` | `children` | Scrollable listbox container |
+| `Command.Empty` | `children` | Shown and announced when no command matches |
+| `Command.Status` | `children` | Live region for async status and result counts |
+| `Command.Loading` | `children` | Convenience loading bar visible while `status="loading"` |
+| `Command.Page` | `value`, `children` | Declares a nested command page |
+| `Command.Group` | `children` | Groups commands; auto-hides when filtered empty |
+| `Command.GroupLabel`, `Command.GroupHeading` | `children` | Group heading label |
+| `Command.Item` | `value`, `label`, `keywords`, `disabled`, `shortcut`, `page`, `index`, `onSelect`, `render` | Interactive command row |
+| `Command.ItemIcon` | `mirror`, `children` | Leading icon (supports RTL mirroring) |
+| `Command.ItemText` | `children` | Label with fuzzy matched segments highlighted in `<mark>` |
+| `Command.Shortcut` | `shortcut`, `render`, `children` | Formatted keyboard shortcut badge rendered via `Kbd` |
+| `Command.Separator` | — | Divider between groups; auto-hides while filtering |
+| `Command.Footer`, `Command.Hint` | `children` | Bottom keyboard navigation hint bar |
+| `Command.Dialog` | `open`, `defaultOpen`, `onOpenChange`, `title`, `size`, `placement`, `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container` | Floating command palette shell reusing Dreamy `Modal` |
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with an always-expanded listbox and `aria-activedescendant` focus management.
+
+| Key | Action |
+| --- | --- |
+| Typing | Filters commands and highlights the best match |
+| `ArrowDown`, `ArrowUp` | Moves the highlight, skipping disabled items |
+| `Enter` | Runs the highlighted command or follows its link |
+| `Escape` | Clears the search query, goes back a page, or closes `Command.Dialog` |
+| `Backspace` | In an empty search field, pops back to the previous page |
+| Item `shortcut` | Runs the command while mounted, even when hidden by filtering |

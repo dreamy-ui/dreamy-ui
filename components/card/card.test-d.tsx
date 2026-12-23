@@ -42,7 +42,7 @@ assertType<CardRootProps>({
     size: "lg",
     variant: "elevated",
     className: "custom-card",
-    bg: "bg.panel",
+    bg: "bg.surface",
     color: "fg",
     p: 4,
     m: 2,

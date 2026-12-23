@@ -1,0 +1,15 @@
+{
+  "type": "module",
+  "npmDependencies": [
+    "@ui-sdk/react"
+  ],
+  "fileDependencies": [],
+  "id": "color-picker-ui-context",
+  "file": {
+    "name": "color-picker-ui-context.tsx",
+    "content": "\"use client\";\n\nimport { type UiSdkMotionController, createContext } from \"@dreamy-ui/react\";\nimport type { Color, ColorFormat } from \"@ui-sdk/react/color\";\nimport type { ColorPickerController, ColorPickerSpace } from \"@ui-sdk/react/color-picker\";\n\nexport type ColorPickerView = \"area\" | \"wheel\";\n\nexport interface ColorPickerUiContextValue {\n    /** Current CSS color value string. */\n    value: string;\n    /** Parsed color object matching `value` in the current space. */\n    color: Color;\n    /** Formatted display value in the active `format`. */\n    formattedValue: string;\n    /** Uppercase short label for the active format (e.g. \"HEX\", \"RGB\", \"HSL\", \"OKLCH\"). */\n    formatLabel: string;\n    /** Active color editing space. */\n    space: ColorPickerSpace;\n    /** Active output format. */\n    format: ColorFormat;\n    /** Updates the active output format (when uncontrolled). */\n    setFormat: (format: ColorFormat) => void;\n    /** Current picker body view: 2D saturation/brightness area or color wheel. */\n    view: ColorPickerView;\n    /** Switches the picker body view. */\n    setView: (view: ColorPickerView) => void;\n    /** Toggles between \"area\" and \"wheel\" views. */\n    toggleView: () => void;\n    /** Whether the picker is disabled. */\n    disabled: boolean;\n    /** Whether the picker is read-only. */\n    readOnly: boolean;\n    /** Best contrasting foreground tone (\"light\" | \"dark\") over the active color. */\n    contrastTone: \"light\" | \"dark\";\n    /** Internal UI SDK controller syncing custom wheel & actions with root state. */\n    controller: ColorPickerController;\n    /** Sets color via the UI SDK controller. */\n    setColorValue: (nextValue: string) => void;\n    /** Whether popup animations should be reduced. */\n    reduceMotion: boolean;\n    /** Motion lifecycle controller for popup Content. */\n    motion: UiSdkMotionController;\n}\n\nexport const [ColorPickerUiProvider, useColorPickerUi] =\n    createContext<ColorPickerUiContextValue>({\n        strict: true,\n        name: \"ColorPickerUiContext\"\n    });\n"
+  },
+  "component": "ColorPickerUiContext",
+  "hasRecipe": false,
+  "hasPattern": false
+}

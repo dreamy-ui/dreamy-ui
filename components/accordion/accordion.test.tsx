@@ -2,7 +2,11 @@ import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import * as Drawer from "../drawer";
+import * as Modal from "../modal";
+import * as Popover from "../popover";
 import { render } from "../test/render";
+import { accordion as accordionRecipe } from "./accordion";
 import * as Accordion from "./index";
 
 describe("Accordion", () => {
@@ -349,5 +353,139 @@ describe("Accordion", () => {
         await waitFor(() => {
             expect(trigger).toHaveAttribute("aria-expanded", "false");
         });
+    });
+
+    it("scopes icon rotation strictly to &[data-open] or direct parent [data-open] > &", () => {
+        const baseIcon = accordionRecipe.base?.icon as Record<string, unknown>;
+        const cardsIcon = accordionRecipe.variants?.variant?.cards?.icon as Record<string, unknown>;
+
+        expect(baseIcon["[data-open] &"]).toBeUndefined();
+        expect(baseIcon["&[data-open], [data-open] > &"]).toEqual({
+            transform: "rotate(180deg)"
+        });
+        expect(cardsIcon["[data-open] &"]).toBeUndefined();
+        expect(cardsIcon["&[data-open], [data-open] > &"]).toMatchObject({
+            transform: "rotate(180deg)"
+        });
+    });
+
+    it("keeps chevron icon data-open false when closed inside Drawer, Modal, Popover, and nested Accordion", async () => {
+        const user = userEvent.setup();
+
+        const containers = [
+            {
+                name: "Drawer Accordion",
+                node: (
+                    <Drawer.Root
+                        open
+                        reduceMotion
+                    >
+                        <Drawer.Content>
+                            <Drawer.Header>Drawer</Drawer.Header>
+                            <Drawer.Body>
+                                <Accordion.Root collapsible>
+                                    <Accordion.Item value="drawer-item">
+                                        <Accordion.Trigger>Drawer Accordion</Accordion.Trigger>
+                                        <Accordion.Content>Drawer body</Accordion.Content>
+                                    </Accordion.Item>
+                                </Accordion.Root>
+                            </Drawer.Body>
+                        </Drawer.Content>
+                    </Drawer.Root>
+                )
+            },
+            {
+                name: "Modal Accordion",
+                node: (
+                    <Modal.Root
+                        open
+                        reduceMotion
+                    >
+                        <Modal.Content>
+                            <Modal.Header>Modal</Modal.Header>
+                            <Modal.Body>
+                                <Accordion.Root collapsible>
+                                    <Accordion.Item value="modal-item">
+                                        <Accordion.Trigger>Modal Accordion</Accordion.Trigger>
+                                        <Accordion.Content>Modal body</Accordion.Content>
+                                    </Accordion.Item>
+                                </Accordion.Root>
+                            </Modal.Body>
+                        </Modal.Content>
+                    </Modal.Root>
+                )
+            },
+            {
+                name: "Popover Accordion",
+                node: (
+                    <Popover.Root
+                        open
+                        reduceMotion
+                    >
+                        <Popover.Trigger>
+                            <button type="button">Popover trigger</button>
+                        </Popover.Trigger>
+                        <Popover.Content>
+                            <Popover.Body>
+                                <Accordion.Root collapsible>
+                                    <Accordion.Item value="popover-item">
+                                        <Accordion.Trigger>Popover Accordion</Accordion.Trigger>
+                                        <Accordion.Content>Popover body</Accordion.Content>
+                                    </Accordion.Item>
+                                </Accordion.Root>
+                            </Popover.Body>
+                        </Popover.Content>
+                    </Popover.Root>
+                )
+            },
+            {
+                name: "Inner Accordion",
+                node: (
+                    <Accordion.Root
+                        collapsible
+                        defaultValue={["outer"]}
+                    >
+                        <Accordion.Item value="outer">
+                            <Accordion.Trigger>Outer Accordion</Accordion.Trigger>
+                            <Accordion.Content>
+                                <Accordion.Root collapsible>
+                                    <Accordion.Item value="inner">
+                                        <Accordion.Trigger>Inner Accordion</Accordion.Trigger>
+                                        <Accordion.Content>Inner body</Accordion.Content>
+                                    </Accordion.Item>
+                                </Accordion.Root>
+                            </Accordion.Content>
+                        </Accordion.Item>
+                    </Accordion.Root>
+                )
+            }
+        ];
+
+        for (const { name, node } of containers) {
+            const { unmount } = render(node);
+            const trigger = await screen.findByRole("button", { name });
+            const iconSlot = trigger.querySelector(".accordion__icon");
+
+            expect(iconSlot).toBeTruthy();
+            expect(trigger.closest("[data-open]")).not.toBeNull();
+            expect(trigger).not.toHaveAttribute("data-open");
+            expect(iconSlot).not.toHaveAttribute("data-open");
+            expect(iconSlot?.parentElement).toBe(trigger);
+
+            await user.click(trigger);
+
+            await waitFor(() => {
+                expect(trigger).toHaveAttribute("data-open", "");
+                expect(iconSlot).toHaveAttribute("data-open", "");
+            });
+
+            await user.click(trigger);
+
+            await waitFor(() => {
+                expect(trigger).not.toHaveAttribute("data-open");
+                expect(iconSlot).not.toHaveAttribute("data-open");
+            });
+            unmount();
+        }
     });
 });

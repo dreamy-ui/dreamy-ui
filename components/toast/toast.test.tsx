@@ -152,6 +152,49 @@ describe("Toast", () => {
         ).toBe(true);
     });
 
+    it("forwards Icon and toast slot classes to status icons", async () => {
+        function AllStatusButtons() {
+            const { toast } = useToast();
+            return (
+                <>
+                    {(["success", "error", "warning", "info"] as const).map((status) => (
+                        <button
+                            key={status}
+                            onClick={() =>
+                                toast({
+                                    title: status,
+                                    status,
+                                    duration: Number.POSITIVE_INFINITY
+                                })
+                            }
+                            type="button"
+                        >
+                            {status}
+                        </button>
+                    ))}
+                </>
+            );
+        }
+
+        const user = userEvent.setup();
+        render(
+            <ToastProvider>
+                <AllStatusButtons />
+            </ToastProvider>
+        );
+
+        for (const status of ["success", "error", "warning", "info"] as const) {
+            await user.click(screen.getByRole("button", { name: status }));
+            await waitFor(() => {
+                const toastEl = document.body.querySelector(`li[data-status='${status}']`);
+                const svg = toastEl?.querySelector("svg[data-part='icon']");
+                expect(svg).toBeTruthy();
+                expect(svg).toHaveClass("icon");
+                expect(svg).toHaveClass("toast__icon");
+            });
+        }
+    });
+
     it("supports custom render without becoming a modal dialog", async () => {
         function CustomToastButton() {
             const { toast } = useToast();

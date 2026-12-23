@@ -1,0 +1,249 @@
+---
+title: Segmented Control
+description: Switch between a few options from a row or column of buttons with a smooth sliding indicator.
+isServerComponent: false
+source: /components/segmented-control/index.tsx
+themeSource: /components/segmented-control/segmented-control.ts
+---
+
+## Installation
+
+```bash
+bunx dreamy add segmented-control
+```
+
+## Usage
+
+Segmented Control is powered by [UI SDK Segmented Control](https://ui-sdk.dev/docs/components/segmented-control). Compose `SegmentedControl.Root`, `SegmentedControl.Indicator`, and `SegmentedControl.Item`.
+
+<Wrapper>
+  <SegmentedControl.Root aria-label="View" defaultValue="list">
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+    <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+    <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+  </SegmentedControl.Root>
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="View" defaultValue="list">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+  <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+  <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Variants
+
+Choose between `filled` (matches Dreamy `Tabs` `filled`), `surface`, and `outline`.
+
+<Wrapper>
+  <VariantsSegmentedControl />
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="View" defaultValue="list" variant="filled">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+  <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+  <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Size
+
+Change the size with `size`. Available sizes are `sm`, `md`, and `lg`.
+
+<Wrapper>
+  <SizesSegmentedControl />
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="Range" defaultValue="week" size="sm">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+  <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+  <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Fitted
+
+Set `fitted` to stretch the control to full width with equal-width items.
+
+<Wrapper>
+  <SegmentedControl.Root aria-label="Billing" defaultValue="monthly" fitted>
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="monthly">Monthly</SegmentedControl.Item>
+    <SegmentedControl.Item value="yearly">Yearly</SegmentedControl.Item>
+    <SegmentedControl.Item value="enterprise">Enterprise</SegmentedControl.Item>
+  </SegmentedControl.Root>
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="Billing" defaultValue="monthly" fitted>
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="monthly">Monthly</SegmentedControl.Item>
+  <SegmentedControl.Item value="yearly">Yearly</SegmentedControl.Item>
+  <SegmentedControl.Item value="enterprise">Enterprise</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Orientation
+
+Set `orientation="vertical"` to stack options vertically. Arrow keys on both axes move between items as in any radio group.
+
+<Wrapper>
+  <SegmentedControl.Root aria-label="Alignment" defaultValue="middle" orientation="vertical">
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="top">Top</SegmentedControl.Item>
+    <SegmentedControl.Item value="middle">Middle</SegmentedControl.Item>
+    <SegmentedControl.Item value="bottom">Bottom</SegmentedControl.Item>
+  </SegmentedControl.Root>
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="Alignment" defaultValue="middle" orientation="vertical">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="top">Top</SegmentedControl.Item>
+  <SegmentedControl.Item value="middle">Middle</SegmentedControl.Item>
+  <SegmentedControl.Item value="bottom">Bottom</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Icons
+
+Combine icons with text labels, or render icon-only segments with `aria-label` on each item.
+
+<Wrapper>
+  <IconsSegmentedControl />
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="View layout" defaultValue="list">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="list">
+    <LuList aria-hidden="true" />
+    List
+  </SegmentedControl.Item>
+  <SegmentedControl.Item value="grid">
+    <LuLayoutGrid aria-hidden="true" />
+    Grid
+  </SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Follow Hover
+
+Pass `followHover` to `SegmentedControl.Indicator` so the indicator tracks the hovered item and returns to the checked item when the pointer leaves.
+
+<Wrapper>
+  <SegmentedControl.Root aria-label="View" defaultValue="list">
+    <SegmentedControl.Indicator followHover />
+    <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+    <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+    <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+  </SegmentedControl.Root>
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="View" defaultValue="list">
+  <SegmentedControl.Indicator followHover />
+  <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+  <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+  <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Disabled & Read-Only
+
+Disable the entire control or individual items. Set `readOnly` to keep items focusable and submitted while preventing value changes.
+
+<Wrapper>
+  <SegmentedControl.Root aria-label="Billing period" defaultValue="monthly">
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="monthly">Monthly</SegmentedControl.Item>
+    <SegmentedControl.Item value="yearly">Yearly</SegmentedControl.Item>
+    <SegmentedControl.Item disabled value="lifetime">Lifetime</SegmentedControl.Item>
+  </SegmentedControl.Root>
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="Billing period" defaultValue="monthly">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="monthly">Monthly</SegmentedControl.Item>
+  <SegmentedControl.Item value="yearly">Yearly</SegmentedControl.Item>
+  <SegmentedControl.Item disabled value="lifetime">Lifetime</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Controlled
+
+Control selection with `value` and `onValueChange`, call `details.cancel()` to block changes, or drive updates with `createSegmentedControlController()`.
+
+<Wrapper>
+  <ControlledSegmentedControl />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => SegmentedControl.createSegmentedControlController<"day" | "week" | "month">());
+const [value, setValue] = useState<"day" | "week" | "month" | null>("week");
+
+<SegmentedControl.Root
+  aria-label="Range"
+  controller={controller}
+  onValueChange={(next, details) => setValue(next)}
+  value={value}
+>
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+  <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+  <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Form Integration
+
+Pass `name` and `required` to participate in forms and reset back to `defaultValue`, or place inside `Field.Root`.
+
+<Wrapper>
+  <FormSegmentedControl />
+</Wrapper>
+
+```tsx
+<form onSubmit={handleSubmit}>
+  <Field.Root required>
+    <Field.Label>Theme</Field.Label>
+    <SegmentedControl.Root defaultValue="system" name="theme">
+      <SegmentedControl.Indicator />
+      <SegmentedControl.Item value="light">Light</SegmentedControl.Item>
+      <SegmentedControl.Item value="dark">Dark</SegmentedControl.Item>
+      <SegmentedControl.Item value="system">System</SegmentedControl.Item>
+    </SegmentedControl.Root>
+    <Field.Hint>System follows your device setting.</Field.Hint>
+  </Field.Root>
+  <Button type="submit">Save</Button>
+  <Button type="reset" variant="outline">Reset</Button>
+</form>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `T \| null` | — | Controlled selected value. |
+| `defaultValue` | `T \| null` | — | Initial uncontrolled value; restored on form reset. |
+| `onValueChange` | `(value: T \| null, details) => void` | — | Fired on change with reason and `details.cancel()`. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout direction and orientation metadata. |
+| `loop` | `boolean` | `true` | Wraps arrow-key navigation from end to start. |
+| `disabled` | `boolean` | `false` | Disables all items and omits form submission. |
+| `readOnly` | `boolean` | `false` | Keeps items focusable/submitted but blocks changes. |
+| `required` | `boolean` | `false` | Blocks form submission until a value is selected. |
+| `name` | `string` | — | Form field name. |
+| `form` | `string` | — | External form ID. |
+| `controller` | `SegmentedControlController<T>` | — | Imperative controller from `createSegmentedControlController()`. |
+| `variant` | `"filled" \| "surface" \| "outline"` | `"filled"` | Visual style variant. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Item padding, font size, and icon size. |
+| `fitted` | `boolean` | `false` | Stretches items to equal width across the container. |
+| `followHover` (Indicator) | `boolean` | `false` | Moves the indicator to the hovered item temporarily. |

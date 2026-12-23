@@ -9,7 +9,7 @@ export interface BoxProps extends HTMLDreamyProps<"div"> {}
  *
  * @example
  * ```tsx
- * <Box p="4" bg="bg.subtle">
+ * <Box p="4" bg="bg.surface" border="1px solid" borderColor="border" rounded="l2">
  *   Content
  * </Box>
  * ```

@@ -153,7 +153,7 @@ function TemplateCard({
                         gap={1.5}
                         p={2}
                         style={{
-                            backgroundColor: tokens.bgSubtle,
+                            backgroundColor: tokens.bgSurface,
                             border: `1px solid ${tokens.borderMuted}`,
                             borderRadius: cardRadius
                         }}
@@ -271,9 +271,14 @@ export function TemplatesControls({ editingMode }: TemplatesControlsProps) {
                             preview.backgrounds.dark.toLowerCase() &&
                         theme.primaryColor.light.toLowerCase() ===
                             preview.primaryColor.light.toLowerCase() &&
+                        theme.primaryColor.dark.toLowerCase() ===
+                            preview.primaryColor.dark.toLowerCase() &&
                         theme.secondaryColor.light.toLowerCase() ===
                             preview.secondaryColor.light.toLowerCase() &&
+                        theme.secondaryColor.dark.toLowerCase() ===
+                            preview.secondaryColor.dark.toLowerCase() &&
                         theme.fonts.body === preview.fonts.body &&
+                        theme.fonts.heading === preview.fonts.heading &&
                         theme.radius === preview.radius;
 
                     return (

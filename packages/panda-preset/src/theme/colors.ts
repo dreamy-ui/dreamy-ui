@@ -249,6 +249,7 @@ export function mixBlack(color: string, blackPercent: number): string {
 
 interface BackgroundSurfaceTokens {
     panel: string;
+    surface: string;
     subtle: string;
     muted: string;
 }
@@ -258,18 +259,18 @@ interface GeneratedBackgroundSurfaces {
     dark: BackgroundSurfaceTokens;
 }
 
-/** Opacity for floating overlay surfaces (popover, modal, drawer, select, autocomplete, hover-card, action-bar, toast). Never use bg.panel for cards or inline surfaces. */
-const PANEL_ALPHA = 0.8;
+/** Opacity for floating overlay surfaces (popover, modal, drawer, select, autocomplete, hover-card, action-bar, toast). Never use bg.panel for cards or inline surfaces — use bg.surface instead. */
+const PANEL_ALPHA = 0.9;
 
 /** How much white to mix into the dark base before applying panel alpha. */
 const PANEL_DARK_LIFT = 8;
 
 /**
  * Minimum OKLCH lightness used as the mixing base for dark surfaces.
- * Pure black (`#000`, L=0) sits in sRGB's dark toe where a 4% OKLCH mix
- * (`L=0.04`) still rounds back to `#000`. Lifting the derivation base to
- * `0.105` ensures visible `bg.subtle`, `bg.muted`, and `bg.panel` elevation
- * on `#000000` while leaving `#050505`+ backgrounds untouched.
+ * Pure black (`#000`, L=0) sits in sRGB's dark toe where a 2–4% OKLCH mix
+ * still rounds back to `#000`. Lifting the derivation base to `0.105`
+ * ensures visible `bg.surface`, `bg.subtle`, `bg.muted`, and `bg.panel`
+ * elevation on `#000000` while leaving `#050505`+ backgrounds untouched.
  */
 const DARK_SURFACE_MIN_L = 0.105;
 
@@ -292,12 +293,14 @@ export function genBackgroundSurfaceTokens(
     return {
         light: {
             panel: alpha("#ffffff", PANEL_ALPHA),
-            subtle: mixBlack(lightBg, 3),
-            muted: mixBlack(lightBg, 6)
+            surface: lightBg,
+            subtle: mixBlack(lightBg, 1.5),
+            muted: mixBlack(lightBg, 3)
         },
         dark: {
             panel: alpha(darkPanelBase, PANEL_ALPHA),
-            subtle: mixWhite(darkBase, 4),
+            surface: mixWhite(darkBase, 4),
+            subtle: mixWhite(darkBase, 2),
             muted: mixWhite(darkBase, 8)
         }
     };

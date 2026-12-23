@@ -146,4 +146,32 @@ test.describe("UI SDK text controls", () => {
 
         await expectNoStoryErrors(page, errors);
     });
+
+    test("checkbox hides checkmark path when unchecked and reveals it when checked", async ({
+        page
+    }) => {
+        const errors = watchForStoryErrors(page);
+        await gotoStory(page, "checkbox--base");
+        await waitForStoryContent(page);
+
+        const control = page.getByRole("checkbox");
+        const path = control.locator('svg[data-part="icon"] path');
+
+        await expect(control).toHaveAttribute("aria-checked", "false");
+        await expect(path).toHaveAttribute("pathLength", "1");
+        await expect(path).toHaveAttribute("stroke-dasharray", "1 1");
+        await expect(path).toHaveAttribute("stroke-dashoffset", "-1");
+
+        await control.click();
+        await expect(control).toHaveAttribute("aria-checked", "true");
+        await expect(path).toHaveAttribute("stroke-dasharray", "1 1");
+        await expect(path).toHaveAttribute("stroke-dashoffset", "0");
+
+        await control.click();
+        await expect(control).toHaveAttribute("aria-checked", "false");
+        await expect(path).toHaveAttribute("stroke-dasharray", "1 1");
+        await expect(path).toHaveAttribute("stroke-dashoffset", "-1");
+
+        await expectNoStoryErrors(page, errors);
+    });
 });

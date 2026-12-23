@@ -1,7 +1,8 @@
 import { definePattern } from "@pandacss/dev";
 
 export const visuallyHidden = definePattern({
-    jsx: ["VisuallyHidden", "VisuallyHiddenInput"],
+    jsxElement: "span",
+    jsx: ["VisuallyHidden"],
     transform(props) {
         return {
             srOnly: true,

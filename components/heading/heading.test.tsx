@@ -34,4 +34,20 @@ describe("Heading", () => {
 
         expect(screen.getByRole("heading", { level: 2, name: "Nested section" })).toBeInTheDocument();
     });
+
+    it("applies default heading pattern styles and merges custom className", () => {
+        render(<Heading className="custom-heading">Default styled</Heading>);
+
+        const heading = screen.getByRole("heading", { level: 3, name: "Default styled" });
+
+        expect(heading).toHaveClass("textStyle_xl", "fw_bold", "ff_heading", "custom-heading");
+    });
+
+    it("applies size overrides while preserving heading font styles", () => {
+        render(<Heading size="2xl">Large heading</Heading>);
+
+        const heading = screen.getByRole("heading", { level: 3, name: "Large heading" });
+
+        expect(heading).toHaveClass("textStyle_2xl", "fw_bold", "ff_heading");
+    });
 });

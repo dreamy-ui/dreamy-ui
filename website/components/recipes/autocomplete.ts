@@ -381,7 +381,7 @@ export const autocomplete = defineSlotRecipe({
             },
             transition: "transform {durations.normal} {easings.easeInOut}",
             transform: "rotate(0deg)",
-            "[data-open] &": {
+            "[data-slot='combobox-trigger'][data-open] &": {
                 transform: "rotate(180deg)"
             }
         },

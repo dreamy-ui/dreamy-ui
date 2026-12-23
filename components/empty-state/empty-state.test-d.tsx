@@ -36,7 +36,7 @@ void (_recipeProps && _styleProps && _size);
 assertType<EmptyStateRootProps>({
     size: "lg",
     className: "custom-empty",
-    bg: "bg.panel",
+    bg: "bg.surface",
     color: "fg",
     p: 4,
     m: 2,

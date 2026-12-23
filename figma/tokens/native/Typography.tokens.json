@@ -1,0 +1,35 @@
+{
+  "fontFamily": {
+    "$type": "string",
+    "body": {
+      "$value": "Geist",
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FONT_FAMILY"
+          ]
+        }
+      }
+    },
+    "heading": {
+      "$value": "Manrope",
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FONT_FAMILY"
+          ]
+        }
+      }
+    },
+    "mono": {
+      "$value": "monospace",
+      "$extensions": {
+        "com.figma": {
+          "scopes": [
+            "FONT_FAMILY"
+          ]
+        }
+      }
+    }
+  }
+}

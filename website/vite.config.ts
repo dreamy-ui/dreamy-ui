@@ -14,6 +14,7 @@ import Inspect from "vite-plugin-inspect";
 function pandacssPlugin() {
     const plugin = pandacss({
         transform: false
+        // transform: true
     });
     const originalTransform = plugin.transform;
     if (originalTransform && typeof originalTransform === "object" && "handler" in originalTransform) {

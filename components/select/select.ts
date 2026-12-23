@@ -99,7 +99,7 @@ export const select = defineSlotRecipe({
             },
             transition: "transform {durations.normal} {easings.easeInOut}",
             transform: "rotate(0deg)",
-            "[data-open] &": {
+            "[data-slot='select-trigger'][data-open] &": {
                 transform: "rotate(180deg)"
             }
         },

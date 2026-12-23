@@ -203,7 +203,9 @@ assertType<DatePickerInputProps>({
     placeholder: "Pick a date",
     clearable: true,
     controlProps: { w: "full" },
-    triggerProps: { "aria-label": "Open calendar" }
+    triggerProps: { "aria-label": "Open calendar" },
+    segmentProps: { className: "custom-segment" },
+    separatorProps: { className: "custom-separator" }
 });
 
 assertType<DatePickerAIOProps>({

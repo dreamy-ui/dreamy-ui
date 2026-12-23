@@ -1,6 +1,6 @@
 ---
 title: Date Range Picker
-description: Date Range Picker combines enterable start/end inputs with a range calendar popover.
+description: Date Range Picker combines segmented start/end date inputs with a range calendar popover.
 isServerComponent: false
 source: /components/date-range-picker/index.tsx
 themeSource: /components/date-range-picker/date-range-picker.ts
@@ -14,9 +14,9 @@ bunx dreamy add date-range-picker
 
 ## Usage
 
-Enter start and end dates directly into the two inputs and press `Enter` or blur to commit, or click the calendar icon on the right to pick a range visually. For picking a single date, see [Date Picker](/docs/components/date-picker).
+Enter start and end dates directly into individual month, day, and year segments (click any segment to edit it directly or step with `ArrowUp`/`ArrowDown`), or click the calendar icon on the right (`Alt+ArrowDown` from any segment) to pick a range visually. For picking a single date, see [Date Picker](/docs/components/date-picker).
 
-Input parsing, range previewing, and constraints are powered by [UI SDK Date Picker](https://ui-sdk.dev/docs/components/date-picker).
+Segmented inputs, range previewing, and constraints are powered by [UI SDK Date Picker](https://ui-sdk.dev/docs/components/date-picker) and [UI SDK Date Input](https://ui-sdk.dev/docs/components/date-input).
 
 <Wrapper>
     <DateRangePicker.Root>

@@ -99,7 +99,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Meta />
                 <Links />
                 <style
-                    // biome-ignore lint/security/noDangerouslySetInnerHtml: generated strictly from validated allow-listed theme presets
                     dangerouslySetInnerHTML={{ __html: initialThemeCss ?? "" }}
                     id="dreamy-runtime-theme"
                     suppressHydrationWarning

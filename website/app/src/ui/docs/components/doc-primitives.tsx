@@ -645,7 +645,7 @@ export function DocCard({
                       }
                     : undefined
             }
-            bg={"bg.subtle"}
+            bg={"bg.surface"}
             border={"1px solid"}
             borderColor={"border"}
             col

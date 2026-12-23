@@ -6,7 +6,7 @@
 		"build": "react-router build",
 		"dev": "react-router dev",
 		"start": "react-router-serve ./build/server/index.js",
-		"typecheck": "react-router typegen && tsc",
+		"typecheck": "react-router typegen && bun check",
 		"prepare": "panda codegen"
 	},
 	"dependencies": {
@@ -15,15 +15,15 @@
 		"@react-router/node": "8.0.0",
 		"@react-router/serve": "8.0.0",
 		"isbot": "^5.1.36",
-		"motion": "^12.42.2",
+		"motion": "^15.0.3",
 		"react": "^19.2.7",
 		"react-dom": "^19.2.7",
 		"react-router": "undefined"
 	},
 	"devDependencies": {
 		"@dreamy-ui/cli": "workspace:*",
-		"@pandacss/dev": "^2.0.0",
-		"@pandacss/postcss": "^2.0.0",
+		"@pandacss/dev": "^2.7.0",
+		"@pandacss/postcss": "^2.7.0",
 		"@react-router/dev": "8.0.0",
 		"@tailwindcss/vite": "^4.2.2",
 		"@types/node": "^22",

@@ -324,3 +324,23 @@ export function States() {
         </VStack>
     );
 }
+
+export function Locales() {
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={4}
+        >
+            {(["en-US", "en-GB", "de-DE", "ja-JP"] as const).map((loc) => (
+                <DatePicker.Root
+                    defaultValue={new Date(2026, 9, 16)}
+                    key={loc}
+                    locale={loc}
+                >
+                    <DatePicker.Input clearable />
+                    <DatePicker.Content />
+                </DatePicker.Root>
+            ))}
+        </VStack>
+    );
+}

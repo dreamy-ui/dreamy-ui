@@ -9,8 +9,8 @@ import { Badge, Button, Card, Flex, Heading, HStack, Text } from "@/ui";
 
 export function DeployCard() {
     return (
-        <Card.Root bg="bg.subtle" border="1px solid" borderColor="border" rounded="l3">
-            <Card.Body gap={4} p={6}>
+        <Card.Root>
+            <Card.Body>
                 <HStack contentBetween w="full">
                     <Heading size="lg">Production API</Heading>
                     <Badge dot scheme="success" variant="pillOutline">Healthy</Badge>

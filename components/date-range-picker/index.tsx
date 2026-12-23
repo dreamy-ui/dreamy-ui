@@ -47,7 +47,6 @@ import {
     DatePickerClear as UiSdkDatePickerClear,
     DatePickerContent as UiSdkDatePickerContent,
     DatePickerHint as UiSdkDatePickerHint,
-    DatePickerInput as UiSdkDatePickerInput,
     DatePickerPreset as UiSdkDatePickerPreset,
     DatePickerTrigger as UiSdkDatePickerTrigger,
     createDatePickerController
@@ -86,6 +85,15 @@ import {
     useDatePickerUi
 } from "../date-picker/date-picker-ui-context";
 import {
+    type DateInputController,
+    type DateInputSegmentData,
+    type DateInputSegmentProps,
+    type DateInputState,
+    type DateInputValueChangeReason,
+    SegmentedDateField,
+    createDateInputController
+} from "../date-picker/segmented-date-field";
+import {
     type PickerSelectProps,
     UiSdkPickerCalendar,
     UiSdkPickerHeader,
@@ -99,13 +107,18 @@ import { IconButton, type IconButtonProps } from "../icon-button";
 import { MotionBox } from "../motion";
 import { mapUiSdkPositioning } from "../popover/map-positioning";
 
-export { createCalendarController, createDatePickerController };
+export { createCalendarController, createDateInputController, createDatePickerController };
 export type {
     CalendarController,
     CalendarDayState,
     CalendarFocusedChangeReason,
     CalendarMonthChangeReason,
     CalendarWeekdayState,
+    DateInputController,
+    DateInputSegmentData,
+    DateInputSegmentProps,
+    DateInputState,
+    DateInputValueChangeReason,
     DateMatcher,
     DateMatchers,
     DatePickerChangeOptions,
@@ -244,6 +257,10 @@ interface DateRangePickerUiExtras {
     allowUnavailable?: boolean;
     startPlaceholder: string;
     endPlaceholder: string;
+    setRangeIsoValue: (
+        nextIso: [string, string] | null,
+        details?: { reason?: string; event?: Event }
+    ) => boolean;
 }
 
 const [DateRangePickerUiProvider, useDateRangePickerUi] = createContext<DateRangePickerUiExtras>({
@@ -462,6 +479,33 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
 
     const [hasFooter, setHasFooter] = useState(showFooter);
     const [controlEl, setControlEl] = useState<HTMLElement | null>(null);
+    const clearCallbacksRef = useRef(new Set<() => void>());
+    const focusCallbacksRef = useRef(new Set<() => void>());
+
+    const registerClearSegments = useCallback((fn: () => void) => {
+        clearCallbacksRef.current.add(fn);
+        return () => {
+            clearCallbacksRef.current.delete(fn);
+        };
+    }, []);
+
+    const clearSegments = useCallback(() => {
+        for (const fn of clearCallbacksRef.current) {
+            fn();
+        }
+    }, []);
+
+    const registerFocusInput = useCallback((fn: () => void) => {
+        focusCallbacksRef.current.add(fn);
+        return () => {
+            focusCallbacksRef.current.delete(fn);
+        };
+    }, []);
+
+    const focusInput = useCallback(() => {
+        const first = focusCallbacksRef.current.values().next().value;
+        first?.();
+    }, []);
 
     useEffect(() => {
         setHasFooter(showFooter);
@@ -487,10 +531,20 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             onValueChange?.(mapped, details);
             if (!details.canceled) {
                 setInternalValue(mapped);
+                if (
+                    mapped === null &&
+                    (details.reason === "clear-press" || details.reason === "reset")
+                ) {
+                    clearSegments();
+                }
             }
         },
-        [onValueChange, setInternalValue]
+        [clearSegments, onValueChange, setInternalValue]
     );
+
+    const openPopover = useCallback(() => {
+        internalController.open({ reason: "imperative" });
+    }, [internalController]);
 
     const closePopover = useCallback(() => {
         internalController.close({ reason: "imperative" });
@@ -498,6 +552,20 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             closingActionRef.current = null;
         });
     }, [internalController]);
+
+    const setRangeIsoValue = useCallback(
+        (nextIso: [string, string] | null) => {
+            if (nextIso === null) {
+                return internalController.clear({
+                    reason: "imperative"
+                });
+            }
+            return internalController.setValue(nextIso, {
+                reason: "input-commit"
+            });
+        },
+        [internalController]
+    );
 
     const handleUserOpenChange = useCallback<NonNullable<DatePickerOptions["onOpenChange"]>>(
         (nextOpen, details) => {
@@ -551,6 +619,8 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             value: value?.start ?? null,
             setValue: () => {},
             placeholder: startPlaceholder,
+            locale,
+            form,
             size: size as DatePickerSize,
             variant,
             clearable,
@@ -568,6 +638,7 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             closeOnSelect: resolvedCloseOnSelect,
             onApply: handleApply,
             onCancel: handleCancel,
+            openPopover,
             closePopover,
             controlEl,
             setControlEl,
@@ -576,24 +647,35 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             controller: compositeController,
             positioning,
             reduceMotion,
-            motion
+            motion,
+            registerClearSegments,
+            clearSegments,
+            registerFocusInput,
+            focusInput
         }),
         [
+            clearSegments,
             clearable,
             closePopover,
             compositeController,
             container,
             controlEl,
+            focusInput,
+            form,
             handleApply,
             handleCancel,
             hasFooter,
             id,
+            locale,
             maxDate,
             minDate,
             months,
             motion,
+            openPopover,
             positioning,
             reduceMotion,
+            registerClearSegments,
+            registerFocusInput,
             resolvedCloseOnSelect,
             resolvedDisabled,
             resolvedInvalid,
@@ -618,7 +700,8 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             maxDays,
             allowUnavailable,
             startPlaceholder,
-            endPlaceholder
+            endPlaceholder,
+            setRangeIsoValue
         }),
         [
             allowUnavailable,
@@ -627,6 +710,7 @@ function DateRangePickerRoot(props: DateRangePickerRootProps) {
             maxDays,
             minDays,
             presets,
+            setRangeIsoValue,
             startPlaceholder,
             value
         ]
@@ -752,6 +836,11 @@ export const Trigger = withContext(function DateRangePickerTrigger(
     );
 }, "trigger");
 
+export type DateRangePickerSegmentInputProps = Omit<
+    ComponentProps<typeof SegmentedDateField>,
+    "value" | "onIsoChange" | "onOpenCalendar" | "onRegisterClear" | "onRegisterFocus"
+>;
+
 export interface DateRangePickerInputProps
     extends Omit<
         HTMLDreamyProps<"div">,
@@ -767,21 +856,21 @@ export interface DateRangePickerInputProps
      */
     separator?: ReactNode;
     /**
-     * Placeholder for the start date input.
+     * Optional label hint for the start date (kept for compatibility).
      */
     startPlaceholder?: string;
     /**
-     * Placeholder for the end date input.
+     * Optional label hint for the end date (kept for compatibility).
      */
     endPlaceholder?: string;
     /**
-     * Props forwarded to the start `DatePickerInput`.
+     * Props forwarded to the start segmented `DateInput`.
      */
-    startInputProps?: Omit<ComponentProps<typeof UiSdkDatePickerInput>, "end">;
+    startInputProps?: DateRangePickerSegmentInputProps;
     /**
-     * Props forwarded to the end `DatePickerInput`.
+     * Props forwarded to the end segmented `DateInput`.
      */
-    endInputProps?: Omit<ComponentProps<typeof UiSdkDatePickerInput>, "end">;
+    endInputProps?: DateRangePickerSegmentInputProps;
     /**
      * Props forwarded to the calendar trigger button.
      */
@@ -800,8 +889,8 @@ export function Input(props: DateRangePickerInputProps) {
     const {
         clearable: clearableProp,
         separator = "–",
-        startPlaceholder,
-        endPlaceholder,
+        startPlaceholder: _startPlaceholder,
+        endPlaceholder: _endPlaceholder,
         startInputProps,
         endInputProps,
         triggerProps,
@@ -816,7 +905,114 @@ export function Input(props: DateRangePickerInputProps) {
     const fieldContext = useFieldContext();
     const resolvedClearable = clearableProp ?? ui.clearable;
     const { className: triggerClassName, ...restTriggerProps } = triggerProps ?? {};
-    const { className: clearClassName, ...restClearProps } = clearProps ?? {};
+    const {
+        className: clearClassName,
+        onClick: clearOnClick,
+        ...restClearProps
+    } = clearProps ?? {};
+
+    const startIsoExternal = useMemo(
+        () => jsDateToIsoDate(rangeUi.rangeValue?.start),
+        [rangeUi.rangeValue?.start]
+    );
+    const endIsoExternal = useMemo(
+        () => jsDateToIsoDate(rangeUi.rangeValue?.end),
+        [rangeUi.rangeValue?.end]
+    );
+
+    const [draftStartIso, setDraftStartIso] = useState<string | null>(startIsoExternal);
+    const [draftEndIso, setDraftEndIso] = useState<string | null>(endIsoExternal);
+    const [rangeInvalid, setRangeInvalid] = useState(false);
+
+    const draftStartRef = useRef<string | null>(startIsoExternal);
+    const draftEndRef = useRef<string | null>(endIsoExternal);
+
+    useEffect(() => {
+        draftStartRef.current = startIsoExternal;
+        draftEndRef.current = endIsoExternal;
+        setDraftStartIso(startIsoExternal);
+        setDraftEndIso(endIsoExternal);
+        setRangeInvalid(false);
+    }, [endIsoExternal, startIsoExternal]);
+
+    useEffect(() => {
+        if (!ui.registerClearSegments) return;
+        return ui.registerClearSegments(() => {
+            draftStartRef.current = null;
+            draftEndRef.current = null;
+            setDraftStartIso(null);
+            setDraftEndIso(null);
+            setRangeInvalid(false);
+        });
+    }, [ui.registerClearSegments]);
+
+    const commitEndpoints = useCallback(
+        (
+            nextStart: string | null,
+            nextEnd: string | null,
+            details: ChangeDetails<DateInputValueChangeReason>
+        ) => {
+            if (nextStart && nextEnd) {
+                if (nextStart > nextEnd) {
+                    setRangeInvalid(true);
+                    if (rangeUi.rangeValue !== null) {
+                        rangeUi.setRangeIsoValue(null, {
+                            reason: details.reason,
+                            event: details.event
+                        });
+                    }
+                    return;
+                }
+                const accepted = rangeUi.setRangeIsoValue([nextStart, nextEnd], {
+                    reason: details.reason,
+                    event: details.event
+                });
+                setRangeInvalid(!accepted);
+                return;
+            }
+
+            setRangeInvalid(false);
+            if (rangeUi.rangeValue !== null) {
+                rangeUi.setRangeIsoValue(null, {
+                    reason: details.reason,
+                    event: details.event
+                });
+            }
+        },
+        [rangeUi.rangeValue, rangeUi.setRangeIsoValue]
+    );
+
+    const handleStartIsoChange = useCallback(
+        (nextStart: string | null, details: ChangeDetails<DateInputValueChangeReason>) => {
+            draftStartRef.current = nextStart;
+            setDraftStartIso(nextStart);
+            commitEndpoints(nextStart, draftEndRef.current, details);
+        },
+        [commitEndpoints]
+    );
+
+    const handleEndIsoChange = useCallback(
+        (nextEnd: string | null, details: ChangeDetails<DateInputValueChangeReason>) => {
+            draftEndRef.current = nextEnd;
+            setDraftEndIso(nextEnd);
+            commitEndpoints(draftStartRef.current, nextEnd, details);
+        },
+        [commitEndpoints]
+    );
+
+    const effectiveEndMin = useMemo(() => {
+        if (draftStartIso && (!ui.min || draftStartIso > ui.min)) {
+            return draftStartIso;
+        }
+        return ui.min;
+    }, [draftStartIso, ui.min]);
+
+    const effectiveStartMax = useMemo(() => {
+        if (draftEndIso && (!ui.max || draftEndIso < ui.max)) {
+            return draftEndIso;
+        }
+        return ui.max;
+    }, [draftEndIso, ui.max]);
 
     const attachControlRef = useCallback(
         (node: HTMLDivElement | null) => {
@@ -830,13 +1026,16 @@ export function Input(props: DateRangePickerInputProps) {
         [controlRefProp, ui.setControlEl]
     );
 
-    const resolvedStartPlaceholder = startPlaceholder ?? rangeUi.startPlaceholder;
-    const resolvedEndPlaceholder = endPlaceholder ?? rangeUi.endPlaceholder;
+    const isEndInverted = Boolean(draftStartIso && draftEndIso && draftEndIso < draftStartIso);
+    const isStartInvalid = Boolean(ui.invalid || rangeInvalid || startInputProps?.invalid);
+    const isEndInvalid = Boolean(
+        ui.invalid || rangeInvalid || isEndInverted || endInputProps?.invalid
+    );
 
     return (
         <Box
             data-disabled={dataAttr(ui.disabled)}
-            data-invalid={dataAttr(ui.invalid)}
+            data-invalid={dataAttr(Boolean(ui.invalid || rangeInvalid || isEndInverted))}
             data-part="control"
             data-readonly={dataAttr(ui.readOnly)}
             data-size={typeof ui.size === "string" ? ui.size : undefined}
@@ -845,16 +1044,24 @@ export function Input(props: DateRangePickerInputProps) {
             {...restControlProps}
             className={cx(className as string | undefined)}
         >
-            <UiSdkDatePickerInput
+            <SegmentedDateField
                 aria-label={fieldContext ? undefined : "Start date"}
-                placeholder={resolvedStartPlaceholder}
-                size={Math.max(10, resolvedStartPlaceholder.length)}
+                data-part="start-input"
                 {...startInputProps}
-                aria-invalid={ui.invalid ? "true" : startInputProps?.["aria-invalid"]}
-                aria-required={ariaAttr(ui.required)}
-                data-invalid={ui.invalid ? "" : undefined}
-                data-readonly={dataAttr(ui.readOnly)}
-                data-required={dataAttr(ui.required)}
+                disabled={ui.disabled || startInputProps?.disabled}
+                form={ui.form}
+                invalid={isStartInvalid}
+                locale={ui.locale}
+                max={effectiveStartMax}
+                min={ui.min}
+                onIsoChange={handleStartIsoChange}
+                onOpenCalendar={ui.openPopover}
+                onRegisterClear={ui.registerClearSegments}
+                onRegisterFocus={ui.registerFocusInput}
+                readOnly={ui.readOnly || startInputProps?.readOnly}
+                required={ui.required || startInputProps?.required}
+                unavailable={ui.unavailable}
+                value={startIsoExternal}
             />
             <span
                 aria-hidden="true"
@@ -862,17 +1069,24 @@ export function Input(props: DateRangePickerInputProps) {
             >
                 {separator}
             </span>
-            <UiSdkDatePickerInput
+            <SegmentedDateField
                 aria-label="End date"
-                end
-                placeholder={resolvedEndPlaceholder}
-                size={Math.max(10, resolvedEndPlaceholder.length)}
+                data-part="end-input"
+                id={`${ui.id}-end-input`}
                 {...endInputProps}
-                aria-invalid={ui.invalid ? "true" : endInputProps?.["aria-invalid"]}
-                aria-required={ariaAttr(ui.required)}
-                data-invalid={ui.invalid ? "" : undefined}
-                data-readonly={dataAttr(ui.readOnly)}
-                data-required={dataAttr(ui.required)}
+                disabled={ui.disabled || endInputProps?.disabled}
+                form={ui.form}
+                invalid={isEndInvalid}
+                locale={ui.locale}
+                max={ui.max}
+                min={effectiveEndMin}
+                onIsoChange={handleEndIsoChange}
+                onOpenCalendar={ui.openPopover}
+                onRegisterClear={ui.registerClearSegments}
+                readOnly={ui.readOnly || endInputProps?.readOnly}
+                required={ui.required || endInputProps?.required}
+                unavailable={ui.unavailable}
+                value={endIsoExternal}
             />
             {resolvedClearable ? (
                 <UiSdkDatePickerClear
@@ -884,6 +1098,13 @@ export function Input(props: DateRangePickerInputProps) {
                             ? clearClassName
                             : cx(clearClassName as string | undefined)
                     }
+                    onClick={(event) => {
+                        clearOnClick?.(event);
+                        if (!event.defaultPrevented) {
+                            ui.clearSegments?.();
+                            ui.focusInput?.();
+                        }
+                    }}
                 >
                     <ClearXIcon />
                 </UiSdkDatePickerClear>
@@ -1136,7 +1357,8 @@ export interface DateRangePickerClearProps extends Omit<ButtonProps, "children">
 }
 
 export function Clear(props: DateRangePickerClearProps) {
-    const { children = "Clear", size, variant = "ghost", className, style, ...rest } = props;
+    const { children = "Clear", size, variant = "ghost", className, style, onClick, ...rest } =
+        props;
     const ui = useDatePickerUi();
     const inheritedSize = size ?? getInheritedButtonSize(ui.size);
     const [cssProps, domProps] = splitCssProps(rest);
@@ -1144,6 +1366,13 @@ export function Clear(props: DateRangePickerClearProps) {
     return (
         <UiSdkDatePickerClear
             className={cx(className as string | undefined, css(cssProps))}
+            onClick={(event) => {
+                onClick?.(event as never);
+                if (!event.defaultPrevented) {
+                    ui.clearSegments?.();
+                    ui.focusInput?.();
+                }
+            }}
             render={
                 <Button
                     size={inheritedSize}

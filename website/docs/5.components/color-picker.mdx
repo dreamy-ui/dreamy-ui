@@ -1,0 +1,112 @@
+---
+title: Color Picker
+description: Pick a color in a floating popover or standalone inline panel with area/hue sliders and an interactive color wheel.
+isServerComponent: false
+source: /components/color-picker/index.tsx
+themeSource: /components/color-picker/color-picker.ts
+---
+
+## Installation
+
+```bash
+bunx dreamy add color-picker
+```
+
+## Usage
+
+Color Picker is powered by [UI SDK Color Picker](https://ui-sdk.dev/docs/components/color-picker) and supports both a floating popup (`ColorPicker.Root` + `ColorPicker.Trigger` + `ColorPicker.Content` on `bg.panel`) and a standalone inline panel (`ColorPicker.Inline` on `bg.surface`) with no trigger or popup.
+
+The default header displays a circular active-color swatch button with an auto-contrasting checkmark icon, uppercase format label (`HEX`, `RGB`, `HSL`, `OKLCH`), formatted color value, and a circular rainbow wheel toggle button that switches between the 2D gradient area + vertical hue slider and a large interactive color wheel.
+
+<Wrapper>
+    <BasicColorPickerDemo />
+</Wrapper>
+
+```tsx
+<ColorPicker.Root aria-label="Accent color" defaultValue="#6885DA">
+    <ColorPicker.Trigger />
+    <ColorPicker.Content />
+</ColorPicker.Root>
+```
+
+### Standalone (Inline)
+
+Use `ColorPicker.Inline` to render the picker directly on the page without a trigger or popup.
+
+<Wrapper>
+    <InlineColorPickerDemo />
+</Wrapper>
+
+```tsx
+<ColorPicker.Inline aria-label="Accent color" defaultValue="#6885DA" />
+```
+
+### Color Wheel Toggle
+
+Click the circular rainbow button in the top-right corner of the header to swap the 2D gradient area and vertical hue bar for an interactive pointer + keyboard color wheel. Use `defaultView="wheel"` or controlled `view` / `onViewChange`.
+
+<Wrapper>
+    <WheelToggleColorPickerDemo />
+</Wrapper>
+
+```tsx
+<ColorPicker.Inline
+    aria-label="Color picker"
+    defaultValue="#6885DA"
+    defaultView="wheel"
+/>
+```
+
+### Alpha, Formats, Input & Swatches
+
+Compose optional parts inside `ColorPicker.Inline` or `ColorPicker.Content`: `ColorPicker.AlphaSlider`, `ColorPicker.Controls`, `ColorPicker.FormatSelect`, `ColorPicker.Input`, `ColorPicker.ChannelInput`, `ColorPicker.EyeDropper`, `ColorPicker.Swatches`, and `ColorPicker.SwatchItem`.
+
+<Wrapper>
+    <FullColorPickerDemo />
+</Wrapper>
+
+```tsx
+<ColorPicker.Inline aria-label="Full color picker" defaultValue="#6885DA">
+    <ColorPicker.Header />
+    <ColorPicker.Body />
+    <ColorPicker.AlphaSlider />
+    <ColorPicker.Controls>
+        <ColorPicker.FormatSelect />
+        <ColorPicker.Input aria-label="Color value" />
+    </ColorPicker.Controls>
+    <ColorPicker.Swatches aria-label="Preset colors">
+        {presets.map((preset) => (
+            <ColorPicker.SwatchItem key={preset} value={preset} />
+        ))}
+    </ColorPicker.Swatches>
+</ColorPicker.Inline>
+```
+
+### Controlled
+
+Use `value` and `onValueChange` (plus `onValueCommit` when saving) to control the selected color.
+
+<Wrapper>
+    <ControlledColorPickerDemo />
+</Wrapper>
+
+```tsx
+const [value, setValue] = useState("#6885DA");
+
+<ColorPicker.Inline
+    aria-label="Controlled color picker"
+    value={value}
+    onValueChange={(next) => setValue(next)}
+/>
+```
+
+### Sizes & Disabled
+
+Pass `size="sm" | "md" | "lg"` to scale the picker dimensions, and `disabled` or `readOnly` to lock interaction.
+
+```tsx
+<ColorPicker.Inline size="sm" defaultValue="#6885DA" />
+<ColorPicker.Inline size="md" defaultValue="#6885DA" />
+<ColorPicker.Inline size="lg" defaultValue="#6885DA" />
+<ColorPicker.Inline disabled defaultValue="#6885DA" />
+```

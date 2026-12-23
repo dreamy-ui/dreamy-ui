@@ -110,7 +110,7 @@ Use `theme.extend` for anything beyond preset options:
 - **Breakpoints** — e.g. `"3xl": "1800px"`
 - **Keyframes** — custom animations
 
-Prefer semantic tokens for UI; add raw tokens only for new design primitives. Notice `bg.panel` is reserved exclusively for floating overlays (Modal, Drawer, Popover, Select, Autocomplete, Menu, Toast) — never use `bg.panel` for cards or static surfaces (use `bg.subtle` or `bg.muted`).
+Prefer semantic tokens for UI; add raw tokens only for new design primitives. Follow the 5-tier background surface hierarchy: `bg` (canvas), `bg.surface` (cards and elevated inline containers — matches canvas in light mode, lifted in dark mode), `bg.subtle` (`98.5%` light / `2%` dark — subtle inset wells), `bg.muted` (`97%` light / `8%` dark — recessed tracks, folder tabs, card hover states), and `bg.panel` (reserved exclusively for floating overlays: Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, Toast — never use `bg.panel` for cards or static surfaces).
 
 ---
 

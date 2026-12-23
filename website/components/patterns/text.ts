@@ -1,7 +1,8 @@
 import { definePattern } from "@pandacss/dev";
 
 export const text = definePattern({
-    jsx: ["Heading", "Text"],
+    jsxElement: "p",
+    jsx: ["Text"],
     properties: {
         variant: {
             type: "enum",

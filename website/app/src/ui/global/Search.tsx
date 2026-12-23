@@ -1,30 +1,28 @@
-import { Button } from "@/ui";
-import { Flex } from "@/ui";
-import { Icon } from "@/ui";
-import { IconButton } from "@/ui";
-import { Input } from "@/ui";
-import { Kbd } from "@/ui";
-import { Modal } from "@/ui";
-import { MotionBox } from "@/ui";
-import { Spinner } from "@/ui";
-import { Text } from "@/ui";
 import {
-    TRANSITION_EASINGS,
+    Button,
+    Command,
+    Flex,
+    Icon,
+    IconButton,
+    Kbd,
+    Spinner,
+    Text
+} from "@/ui";
+import {
     getActionKeyCode,
     useActionKey,
     useControllable,
     useEventListener,
     useUpdateEffect
 } from "@dreamy-ui/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { BiSearch } from "react-icons/bi";
 import { MdNavigateNext } from "react-icons/md";
-import { useFetcher, useNavigate } from "react-router";
+import { Link as ReactRouterLink, useFetcher } from "react-router";
 import type { DocSearchResult } from "~/src/.server/docs";
+import { formatDocsLabel } from "~/src/functions/string";
 import useDebounce from "~/src/hooks/useDebounce";
 import { useRoot } from "~/src/hooks/useRoot";
-import { formatDocsLabel } from "~/src/functions/string";
-import { Link, type LinkProps } from "~/src/ui/global/Link";
 
 interface SearchActionData {
     docs?: DocSearchResult[];
@@ -46,23 +44,26 @@ interface SearchDocItem {
     path: string;
 }
 
+const RECENT_SEARCHES_KEY = "recentSearches";
+const MAX_RECENT_SEARCHES = 5;
+
 export default function Search() {
     const { isOpen, onOpen, onClose, onToggle } = useControllable();
 
     const [query, setQuery] = useState("");
-    const inputRef = useRef<HTMLInputElement>(null);
-
     const [debouncedQuery, setDebouncedQuery] = useState("");
+    const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
 
     const fetcher = useFetcher<SearchActionData>();
 
     useDebounce(
         function submitSearch() {
-            setDebouncedQuery(query);
+            const trimmed = query.trim();
+            setDebouncedQuery(trimmed);
 
-            if (query.length > 0) {
+            if (trimmed.length > 0) {
                 fetcher.submit(
-                    { query },
+                    { query: trimmed },
                     {
                         method: "POST",
                         action: "/api/docs/search"
@@ -75,102 +76,90 @@ export default function Search() {
     );
 
     useEventListener("keydown", (e) => {
-        if (e.key === "k" && e[getActionKeyCode()]) {
+        if (e.key.toLowerCase() === "k" && e[getActionKeyCode()]) {
             e.preventDefault();
             onToggle();
         }
     });
 
-    const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
-
     useUpdateEffect(() => {
-        const stored = localStorage.getItem("recentSearches");
-        if (!stored) return;
-        setRecentSearches(JSON.parse(stored));
+        if (!isOpen) return;
+        try {
+            const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
+            if (!stored) return;
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed)) {
+                setRecentSearches(parsed);
+            }
+        } catch {
+            // Ignore malformed localStorage entries.
+        }
     }, [isOpen]);
 
-    const addRecentSearch = useCallback(
-        (search: SearchDocItem) => {
-            const newSearch = {
-                ...search,
-                at: Date.now()
-            } satisfies RecentSearch;
-            const newRecentSearches = [
-                newSearch,
-                ...(recentSearches || []).filter((item) => item.path !== search.path)
-            ].slice(0, 5);
+    const addRecentSearch = useCallback((search: SearchDocItem) => {
+        const newSearch: RecentSearch = {
+            title: search.title,
+            description: search.description,
+            sectionTitle: search.sectionTitle,
+            path: search.path,
+            at: Date.now()
+        };
 
-            setRecentSearches(newRecentSearches);
-            localStorage.setItem("recentSearches", JSON.stringify(newRecentSearches));
+        setRecentSearches((prev) => {
+            const next = [
+                newSearch,
+                ...prev.filter((item) => item.path !== search.path)
+            ].slice(0, MAX_RECENT_SEARCHES);
+            try {
+                localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+            } catch {
+                // Ignore storage quota/access errors.
+            }
+            return next;
+        });
+    }, []);
+
+    const handleSelect = useCallback(
+        (doc: SearchDocItem) => {
+            addRecentSearch(doc);
+            onClose();
+            setQuery("");
+            setDebouncedQuery("");
         },
-        [recentSearches]
+        [addRecentSearch, onClose]
     );
 
-    const [active, setActive] = useState<number>(0);
-
-    const navigate = useNavigate();
-    const onKeyDown = useCallback(
-        (e: React.KeyboardEvent) => {
-            const results =
-                (debouncedQuery.length > 0 &&
-                    fetcher?.data &&
-                    "docs" in fetcher.data &&
-                    fetcher.data.docs) ||
-                recentSearches;
-
-            switch (e.key) {
-                case "ArrowDown": {
-                    e.preventDefault();
-                    const newActive = active + 1;
-                    if (newActive < results.length) {
-                        setActive(newActive);
-                    }
-                    break;
-                }
-                case "ArrowUp": {
-                    e.preventDefault();
-                    const newActive = active - 1;
-                    if (newActive >= 0) {
-                        setActive(newActive);
-                    }
-                    break;
-                }
-                case "Control":
-                    break;
-                case "Alt":
-                    break;
-                case "Enter": {
-                    if (results.length <= 0) {
-                        break;
-                    }
-
-                    onClose();
-                    navigate(`${results[active].path}`);
-                    setQuery("");
-                    addRecentSearch({
-                        title: results[active].title,
-                        description: results[active].description,
-                        sectionTitle: results[active].sectionTitle,
-                        path: results[active].path
-                    });
-                    break;
-                }
+    const handleOpenChange = useCallback(
+        (nextOpen: boolean) => {
+            if (nextOpen) {
+                onOpen();
+            } else {
+                onClose();
             }
         },
-        [
-            active,
-            fetcher?.data,
-            navigate,
-            onClose,
-            recentSearches,
-            debouncedQuery.length,
-            addRecentSearch
-        ]
+        [onOpen, onClose]
     );
 
-    useUpdateEffect(() => {
-        setActive(0);
-    }, [fetcher?.data, recentSearches]);
+    const trimmedQuery = query.trim();
+    const isSearching =
+        trimmedQuery.length > 0 &&
+        (fetcher.state !== "idle" || trimmedQuery !== debouncedQuery);
+    const hasSearchError = Boolean(
+        debouncedQuery.length > 0 &&
+            trimmedQuery.length > 0 &&
+            fetcher.data &&
+            "error" in fetcher.data &&
+            fetcher.data.error
+    );
+    const searchResults =
+        debouncedQuery.length > 0 &&
+        trimmedQuery.length > 0 &&
+        fetcher.data &&
+        "docs" in fetcher.data &&
+        fetcher.data.docs
+            ? fetcher.data.docs
+            : [];
+    const showingSearchResults = debouncedQuery.length > 0 && trimmedQuery.length > 0;
 
     const { isMac } = useRoot();
     const actionKey = useActionKey(isMac ? "⌘" : "Ctrl");
@@ -184,23 +173,23 @@ export default function Search() {
                 _hover={{
                     bg: "alpha.200"
                 }}
-                bg={"alpha.100"}
-                boxShadow={"xs"}
+                bg="alpha.100"
+                boxShadow="xs"
                 display={{
                     base: "none",
                     md: "inline-flex"
                 }}
-                justifyContent={"space-between"}
+                justifyContent="space-between"
                 leftIcon={
                     <span style={{ display: "inline-flex", alignItems: "center" }}>
                         <Icon
                             as={BiSearch}
-                            boxSize={"5"}
-                            color={"fg.medium"}
+                            boxSize="5"
+                            color="fg.medium"
                         />
                         <Text
-                            color={"fg.medium"}
-                            fontWeight={"normal"}
+                            color="fg.medium"
+                            fontWeight="normal"
                             ml={2}
                         >
                             Search...
@@ -208,9 +197,9 @@ export default function Search() {
                     </span>
                 }
                 onClick={onToggle}
-                rightIcon={<Kbd size={"sm"}>{actionKey} K</Kbd>}
+                rightIcon={<Kbd size="sm">{actionKey} K</Kbd>}
                 variant="solid"
-                w={"250px"}
+                w="250px"
             />
             <IconButton
                 aria-label="Search docs"
@@ -221,222 +210,167 @@ export default function Search() {
                 icon={
                     <Icon
                         as={BiSearch}
-                        boxSize={"5"}
-                        color={"fg"}
+                        boxSize="5"
+                        color="fg"
                     />
                 }
                 onClick={onToggle}
                 variant="ghost"
             />
-            <Modal.Root
-                onOpenChange={(nextOpen) => {
-                    if (nextOpen) {
-                        onOpen();
-                    } else {
-                        onClose();
-                    }
-                }}
+            <Command.Dialog
+                onOpenChange={handleOpenChange}
                 open={isOpen}
-                placement={"top"}
-                size={"xl"}
+                placement="top"
+                size="xl"
+                title="Search docs"
             >
-                <Modal.Overlay />
-                <Modal.Content initialFocus={() => inputRef.current}>
-                    <Modal.Body pb={2}>
-                        <Input.Group w={"full"}>
-                            <Input.StartAddon pl={"0.75rem!"}>
-                                <Icon
-                                    as={BiSearch}
-                                    boxSize={"5"}
-                                    color={"alpha.900"}
-                                />
-                            </Input.StartAddon>
-                            <Input
-                                aria-autocomplete="list"
-                                autoComplete={"false"}
-                                maxLength={100}
-                                onChange={(e) => {
-                                    setQuery(e.target.value);
-                                }}
-                                onKeyDown={onKeyDown}
-                                placeholder="Search docs"
-                                ps={12}
-                                ref={inputRef}
-                                size="lg"
-                                spellCheck={"false"}
-                                value={query}
-                                variant={"flushed"}
-                                w="100%"
-                            />
-                        </Input.Group>
-
-                        {fetcher.data &&
-                        "docs" in fetcher.data &&
-                        fetcher.data.docs &&
-                        fetcher.data.docs.length > 0 &&
-                        debouncedQuery.length > 0 ? (
-                            <Flex
-                                col
-                                gap={2}
-                                key={"docs-" + debouncedQuery}
-                                opacity={fetcher.state !== "idle" ? 0.5 : 1}
-                                transition={"opacity 0.2s {easings.easeInOut}"}
+                <Command.Root
+                    filter={false}
+                    loop
+                    onQueryChange={(nextQuery) => {
+                        setQuery(nextQuery);
+                        if (nextQuery.trim().length === 0) {
+                            setDebouncedQuery("");
+                        }
+                    }}
+                    query={query}
+                    size="lg"
+                    status={isSearching ? "loading" : hasSearchError ? "error" : "idle"}
+                >
+                    <Command.Input
+                        aria-label="Search docs"
+                        autoComplete="off"
+                        endElement={
+                            <Kbd
+                                size="sm"
+                                variant="subtle"
                             >
-                                {fetcher.data.docs.map((doc: DocSearchResult, i: number) => {
-                                    return (
+                                Esc
+                            </Kbd>
+                        }
+                        maxLength={100}
+                        placeholder="Search docs…"
+                        spellCheck={false}
+                    />
+                    <Command.Loading>
+                        <Spinner
+                            color="primary"
+                            size="sm"
+                        />
+                        <span>Searching docs…</span>
+                    </Command.Loading>
+                    <Command.Empty>
+                        {(state) => {
+                            if (state.loading) {
+                                return null;
+                            }
+                            if (hasSearchError) {
+                                return "Something went wrong while searching.";
+                            }
+                            if (showingSearchResults) {
+                                return "No results found.";
+                            }
+                            return "No recent searches.";
+                        }}
+                    </Command.Empty>
+                    <Command.List>
+                        {showingSearchResults ? (
+                            searchResults.length > 0 && (
+                                <Command.Group>
+                                    <Command.GroupLabel>Results</Command.GroupLabel>
+                                    {searchResults.map((doc) => (
                                         <SearchDoc
                                             doc={doc}
-                                            id={"doc-" + doc.path + "-" + debouncedQuery}
-                                            isActive={active === i}
-                                            key={"doc-" + doc.path + "-" + debouncedQuery}
-                                            onClick={() => {
-                                                onClose();
-                                                setQuery("");
-                                                addRecentSearch({
-                                                    title: doc.title,
-                                                    description: doc.description,
-                                                    sectionTitle: doc.sectionTitle,
-                                                    path: doc.path
-                                                });
-                                            }}
-                                            onMouseEnter={() => {
-                                                setActive(i);
-                                            }}
+                                            key={`doc-${doc.path}-${debouncedQuery}`}
+                                            onSelect={() => handleSelect(doc)}
                                         />
-                                    );
-                                })}
-                            </Flex>
-                        ) : fetcher.state !== "idle" ? (
-                            <Spinner
-                                color={"primary"}
-                                py={3}
-                            />
-                        ) : debouncedQuery.length > 0 ? (
-                            <Text
-                                color={"error"}
-                                fontWeight={"semibold"}
-                                py={4}
-                                textAlign={"center"}
-                            >
-                                No results found
-                            </Text>
+                                    ))}
+                                </Command.Group>
+                            )
                         ) : (
-                            <Flex
-                                col
-                                gap={2}
-                            >
-                                {!recentSearches.length && (
-                                    <Text
-                                        fontWeight={"semibold"}
-                                        py={4}
-                                        textCenter
-                                    >
-                                        No recent searches
-                                    </Text>
-                                )}
-                                {!!recentSearches.length && <Text>Recent searches</Text>}
-                                {recentSearches.map((search, i) => {
-                                    return (
+                            recentSearches.length > 0 && (
+                                <Command.Group>
+                                    <Command.GroupLabel>Recent searches</Command.GroupLabel>
+                                    {recentSearches.map((search) => (
                                         <SearchDoc
                                             doc={search}
-                                            isActive={active === i}
                                             isRecent
-                                            key={"recent-search-" + search.path + "-" + i}
-                                            onClick={() => {
-                                                onClose();
-                                                setQuery("");
-                                            }}
-                                            onMouseEnter={() => setActive(i)}
+                                            key={`recent-${search.path}`}
+                                            onSelect={() => handleSelect(search)}
                                         />
-                                    );
-                                })}
-                            </Flex>
+                                    ))}
+                                </Command.Group>
+                            )
                         )}
-                    </Modal.Body>
-                </Modal.Content>
-            </Modal.Root>
+                    </Command.List>
+                    <Command.Footer />
+                </Command.Root>
+            </Command.Dialog>
         </>
     );
 }
 
-interface SearchDocProps extends Partial<LinkProps> {
+interface SearchDocProps {
     doc: SearchDocItem | RecentSearch;
-    isActive: boolean;
     isRecent?: boolean;
+    onSelect: () => void;
 }
 
-function SearchDoc({ doc, isActive, isRecent, ...rest }: SearchDocProps) {
+function SearchDoc({ doc, isRecent, onSelect }: SearchDocProps) {
     const subtitle = isRecent
         ? new Date((doc as RecentSearch).at).toLocaleString()
         : doc.description || (doc.sectionTitle ? formatDocsLabel(doc.sectionTitle) : undefined);
 
     return (
-        <Link
-            alignItems={"center"}
-            bg={"alpha.50"}
-            contentBetween
-            flexbox
-            gap={2}
-            key={doc.path}
-            pos={"relative"}
-            prefetch={isActive ? "render" : "intent"}
-            px={4}
-            py={3}
-            rounded={"md"}
-            to={doc.path}
-            transition={"none"}
-            w={"full"}
-            {...rest}
+        <Command.Item
+            label={doc.title}
+            onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                    return;
+                }
+                onSelect();
+            }}
+            render={
+                <ReactRouterLink
+                    prefetch="intent"
+                    style={{ textDecoration: "none" }}
+                    to={doc.path}
+                />
+            }
+            value={doc.path}
         >
             <Flex
                 col
+                flex={1}
                 gap={0}
                 minW={0}
             >
                 <Text
-                    color={isActive ? "{colors.white/87}" : "fg"}
-                    fontWeight={"semibold"}
-                    transition={"color 0.15s {easings.easeInOut}"}
+                    color="fg"
+                    fontSize="sm"
+                    fontWeight="semibold"
+                    truncate
                 >
                     {doc.title}
                 </Text>
-                <Text
-                    color={isActive ? "{colors.white/87}" : "fg.medium"}
-                    css={{
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap"
-                    }}
-                    fontSize={"small"}
-                    fontWeight={"normal"}
-                    transition={"color 0.15s {easings.easeInOut}"}
-                >
-                    {subtitle}
-                </Text>
+                {subtitle && (
+                    <Text
+                        color="fg.medium"
+                        fontSize="xs"
+                        fontWeight="normal"
+                        truncate
+                    >
+                        {subtitle}
+                    </Text>
+                )}
             </Flex>
 
             <Icon
                 as={MdNavigateNext}
-                boxSize={"5"}
-                color={isActive ? "{colors.white/87}" : "fg.medium"}
+                boxSize="5"
+                color="fg.medium"
                 flexShrink={0}
             />
-
-            {isActive && (
-                <MotionBox
-                    bg={"primary"}
-                    inset={0}
-                    layout
-                    layoutId="active-search-doc"
-                    pos={"absolute"}
-                    rounded={"md"}
-                    transition={{
-                        duration: 0.15,
-                        ease: TRANSITION_EASINGS.easeOut
-                    }}
-                    zIndex={-1}
-                />
-            )}
-        </Link>
+        </Command.Item>
     );
 }

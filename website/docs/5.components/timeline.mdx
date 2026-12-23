@@ -1,0 +1,180 @@
+---
+title: Timeline
+description: Displays dated events in chronological order with status indicators, connecting lines, and roving arrow-key navigation.
+isServerComponent: false
+source: /components/timeline/index.tsx
+themeSource: /components/timeline/timeline.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add timeline
+```
+
+## Usage
+
+Compose a timeline using `Timeline.Root`, `Timeline.Item`, `Timeline.Indicator`, `Timeline.Connector`, `Timeline.Content`, `Timeline.Title`, `Timeline.Time`, and `Timeline.Description`. Always provide an `aria-label` (or `aria-labelledby`) on `Timeline.Root`.
+
+<Wrapper>
+    <Timeline.Root aria-label="Activity">
+        <Timeline.Item status="complete" value="placed">
+            <Timeline.Indicator />
+            <Timeline.Connector />
+            <Timeline.Content>
+                <Timeline.Title>Order placed</Timeline.Title>
+                <Timeline.Time dateTime="2026-11-01">Nov 1</Timeline.Time>
+                <Timeline.Description>We received your order.</Timeline.Description>
+            </Timeline.Content>
+        </Timeline.Item>
+        <Timeline.Item status="current" value="shipped">
+            <Timeline.Indicator />
+            <Timeline.Connector />
+            <Timeline.Content>
+                <Timeline.Title>Shipped</Timeline.Title>
+                <Timeline.Time dateTime="2026-11-03">Nov 3</Timeline.Time>
+                <Timeline.Description>On its way with the carrier.</Timeline.Description>
+            </Timeline.Content>
+        </Timeline.Item>
+        <Timeline.Item status="upcoming" value="delivered">
+            <Timeline.Indicator />
+            <Timeline.Connector />
+            <Timeline.Content>
+                <Timeline.Title>Delivered</Timeline.Title>
+                <Timeline.Time dateTime="2026-11-05">Expected Nov 5</Timeline.Time>
+                <Timeline.Description>Estimated arrival by Thursday.</Timeline.Description>
+            </Timeline.Content>
+        </Timeline.Item>
+    </Timeline.Root>
+</Wrapper>
+
+```tsx
+<Timeline.Root aria-label="Activity">
+    <Timeline.Item status="complete" value="placed">
+        <Timeline.Indicator />
+        <Timeline.Connector />
+        <Timeline.Content>
+            <Timeline.Title>Order placed</Timeline.Title>
+            <Timeline.Time dateTime="2026-11-01">Nov 1</Timeline.Time>
+            <Timeline.Description>We received your order.</Timeline.Description>
+        </Timeline.Content>
+    </Timeline.Item>
+    <Timeline.Item status="current" value="shipped">
+        <Timeline.Indicator />
+        <Timeline.Connector />
+        <Timeline.Content>
+            <Timeline.Title>Shipped</Timeline.Title>
+            <Timeline.Time dateTime="2026-11-03">Nov 3</Timeline.Time>
+            <Timeline.Description>On its way with the carrier.</Timeline.Description>
+        </Timeline.Content>
+    </Timeline.Item>
+    <Timeline.Item status="upcoming" value="delivered">
+        <Timeline.Indicator />
+        <Timeline.Connector />
+        <Timeline.Content>
+            <Timeline.Title>Delivered</Timeline.Title>
+            <Timeline.Time dateTime="2026-11-05">Expected Nov 5</Timeline.Time>
+            <Timeline.Description>Estimated arrival by Thursday.</Timeline.Description>
+        </Timeline.Content>
+    </Timeline.Item>
+</Timeline.Root>
+```
+
+### Variants
+
+Use `variant` to choose between `solid`, `subtle`, and `outline` marker styles.
+
+```tsx
+<Timeline.Root aria-label="Timeline" variant="solid">...</Timeline.Root>
+<Timeline.Root aria-label="Timeline" variant="subtle">...</Timeline.Root>
+<Timeline.Root aria-label="Timeline" variant="outline">...</Timeline.Root>
+```
+
+### Sizes
+
+Use `size` (`sm`, `md`, `lg`) to adjust indicator dimensions, connector spacing, and typography.
+
+```tsx
+<Timeline.Root aria-label="Timeline" size="sm">...</Timeline.Root>
+<Timeline.Root aria-label="Timeline" size="md">...</Timeline.Root>
+<Timeline.Root aria-label="Timeline" size="lg">...</Timeline.Root>
+```
+
+### Horizontal
+
+Set `orientation="horizontal"` to lay events out in a row and navigate with Left/Right arrow keys. Pass `loop={false}` to stop at either end.
+
+<Wrapper>
+    <Timeline.Root aria-label="Roadmap" orientation="horizontal" loop={false}>
+        <Timeline.Item status="complete" value="kickoff">
+            <Timeline.Indicator />
+            <Timeline.Connector />
+            <Timeline.Content>
+                <Timeline.Title>Kickoff</Timeline.Title>
+                <Timeline.Time dateTime="2026-01">January</Timeline.Time>
+            </Timeline.Content>
+        </Timeline.Item>
+        <Timeline.Item status="current" value="beta">
+            <Timeline.Indicator />
+            <Timeline.Connector />
+            <Timeline.Content>
+                <Timeline.Title>Beta</Timeline.Title>
+                <Timeline.Time dateTime="2026-06">June</Timeline.Time>
+            </Timeline.Content>
+        </Timeline.Item>
+        <Timeline.Item status="upcoming" value="launch">
+            <Timeline.Indicator />
+            <Timeline.Connector />
+            <Timeline.Content>
+                <Timeline.Title>Launch</Timeline.Title>
+                <Timeline.Time dateTime="2026-09">September</Timeline.Time>
+            </Timeline.Content>
+        </Timeline.Item>
+    </Timeline.Root>
+</Wrapper>
+
+```tsx
+<Timeline.Root aria-label="Roadmap" orientation="horizontal" loop={false}>
+    ...
+</Timeline.Root>
+```
+
+### Controller
+
+Create a controller with `Timeline.createTimelineController()` to move focus programmatically to a specific item.
+
+<Wrapper>
+    <TimelineWithController />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Timeline.createTimelineController());
+
+<Button onClick={() => controller.focus("shipped")}>Focus current step</Button>
+<Timeline.Root aria-label="Order status" controller={controller}>
+    ...
+</Timeline.Root>
+```
+
+### Feed
+
+Set `feed` to render the timeline as a WAI-ARIA `feed` of `article` elements with `PageDown`/`PageUp` navigation. Use `busy` while loading additional entries.
+
+<Wrapper>
+    <TimelineFeedDemo />
+</Wrapper>
+
+```tsx
+<Timeline.Root aria-label="Team updates" feed busy={busy}>
+    ...
+</Timeline.Root>
+```
+
+## Keyboard Navigation
+
+| Key | Action |
+| --- | --- |
+| `ArrowDown` / `ArrowUp` | Move between events in a vertical timeline |
+| `ArrowRight` / `ArrowLeft` | Move between events in a horizontal timeline |
+| `Home` / `End` | Move to the first or last event |
+| `PageDown` / `PageUp` | Move between articles when `feed` is enabled |

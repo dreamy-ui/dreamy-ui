@@ -53,6 +53,21 @@ Click any swatch to copy its token value.
 
 Semantic colors automatically adapt to light and dark mode and update whenever you change `primaryColor`, `secondaryColor`, `backgrounds`, or `colorTuning` in `createDreamyPresets()`.
 
+#### Background Surface Hierarchy
+
+Dreamy UI generates a five-tier background surface scale from your `backgrounds` option so containers keep consistent visual elevation across light and dark mode without per-theme overrides:
+
+<ApiTable
+	headers={["Token", "Role", "Light / Dark Behavior"]}
+	rows={[
+		["bg", "Page and app canvas", "Exact light / dark background color"],
+		["bg.surface", "Cards and elevated inline containers", "Matches canvas in light mode (pair with border or shadow); 4% white lift in dark mode"],
+		["bg.subtle", "Subtle inset wells and secondary containers", "98.5% canvas (1.5% black mix) in light mode; 2% white lift in dark mode"],
+		["bg.muted", "Recessed tracks, folder tabs, and card hover fills", "97% canvas (3% black mix) in light mode; 8% white lift in dark mode"],
+		["bg.panel", "Translucent floating overlays only", "80% alpha surface for Modal, Drawer, Popover, Select, Autocomplete, Menu, HoverCard, ActionBar, and Toast"]
+	]}
+/>
+
 Each scheme color (`primary`, `secondary`, `success`, `warning`, `error`, `info`) also provides two soft-surface semantic tokens for tinted selections, badges, and highlights:
 
 - **`<scheme>.subtle`** — a low-opacity tinted background (`12%` in light mode, `16%` in dark mode).
@@ -166,17 +181,17 @@ Prefer `size` or `textStyle` over raw `fontSize` so line-height and responsive s
 
 ## Usage Best Practices
 
-Prefer **semantic tokens** (`fg`, `bg.subtle`, `primary`, `border`, `l2`) over raw palette tokens (`blue.500`, `gray.900`) or hardcoded CSS values (`#ffffff`, `16px`). Semantic tokens adapt to light/dark mode and preset changes automatically.
+Prefer **semantic tokens** (`fg`, `bg.surface`, `bg.subtle`, `bg.muted`, `primary`, `border`, `l2`) over raw palette tokens (`blue.500`, `gray.900`) or hardcoded CSS values (`#ffffff`, `16px`). Semantic tokens adapt to light/dark mode and preset changes automatically.
 
-<Callout status="info" title="Reserve bg.panel for floating overlays">
-	Use `bg.subtle` or `bg.muted` for cards and inline surfaces. Keep `bg.panel` strictly for floating overlay components (`Modal`, `Drawer`, `Popover`, `Select`, `Autocomplete`, `HoverCard`, `Toast`, `ActionBar`).
+<Callout status="info" title="Choose the right surface token">
+	Use `bg.surface` for cards and elevated inline containers, and `bg.subtle` or `bg.muted` for recessed wells, tracks, and hover fills. Keep `bg.panel` strictly for floating overlay components (`Modal`, `Drawer`, `Popover`, `Select`, `Autocomplete`, `HoverCard`, `Toast`, `ActionBar`).
 </Callout>
 
 <DocTabs>
 	<DocTabs.Tab label="Recommended (Semantic Tokens)">
 		```tsx
 		<Flex
-			bg="bg.subtle"
+			bg="bg.surface"
 			border="1px solid"
 			borderColor="border"
 			gap={4}

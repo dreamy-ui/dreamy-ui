@@ -118,7 +118,15 @@ export const semanticColorGroups = [
     },
     {
         key: "Background",
-        tokens: ["bg", "bg.light", "bg.dark", "bg.panel", "bg.subtle", "bg.muted"] as ColorToken[]
+        tokens: [
+            "bg",
+            "bg.light",
+            "bg.dark",
+            "bg.surface",
+            "bg.subtle",
+            "bg.muted",
+            "bg.panel"
+        ] as ColorToken[]
     },
     {
         key: "Action",

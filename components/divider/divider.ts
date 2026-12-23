@@ -1,6 +1,7 @@
 import { definePattern } from "@pandacss/dev";
 
 export const divider = definePattern({
+    jsxElement: "hr",
     jsx: ["Divider"],
     properties: {
         orientation: { type: "enum", value: ["horizontal", "vertical"] },

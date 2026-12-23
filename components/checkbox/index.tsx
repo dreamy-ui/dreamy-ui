@@ -427,14 +427,16 @@ function IndeterminateIcon(props: CheckboxIconProps) {
             {...otherProps}
         >
             <m.line
-                animate={{ pathOffset: 0, pathLength: 1 }}
+                animate={{ pathOffset: 0, pathLength: 1, pathSpacing: 1 }}
                 exit={{
                     pathOffset: 1,
-                    pathLength: 1
+                    pathLength: 1,
+                    pathSpacing: 1
                 }}
                 initial={{
                     pathOffset: 1,
-                    pathLength: 1
+                    pathLength: 1,
+                    pathSpacing: 1
                 }}
                 transition={{
                     duration: !reduceMotion ? animationTime / 1000 : 0,

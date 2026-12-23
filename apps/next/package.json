@@ -12,15 +12,15 @@
 	"dependencies": {
 		"@dreamy-ui/panda-preset": "workspace:*",
 		"@dreamy-ui/react": "workspace:*",
-		"motion": "^12.42.2",
+		"motion": "^15.0.3",
 		"next": "0.1.1",
 		"react": "19.2.4",
 		"react-dom": "19.2.4"
 	},
 	"devDependencies": {
 		"@dreamy-ui/cli": "workspace:*",
-		"@pandacss/dev": "^2.0.0",
-		"@pandacss/postcss": "^2.0.0",
+		"@pandacss/dev": "^2.7.0",
+		"@pandacss/postcss": "^2.7.0",
 		"@tailwindcss/postcss": "^4",
 		"@types/node": "^20",
 		"@types/react": "^19",

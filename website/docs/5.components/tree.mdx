@@ -1,0 +1,134 @@
+---
+title: Tree
+description: Displays hierarchical data with expandable branches, roving keyboard navigation, selection, tri-state checkboxes, and optional guide lines.
+isServerComponent: false
+source: /components/tree/index.tsx
+themeSource: /components/tree/tree.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add tree
+```
+
+## Usage
+
+Compose a tree using `Tree.Root`, `Tree.Item`, `Tree.ItemLabel`, `Tree.ItemIndicator`, `Tree.ItemCheckbox`, and `Tree.Group`. Provide `aria-label` (or `aria-labelledby`) on `Tree.Root` and a unique `value` on each `Tree.Item`.
+
+<Wrapper>
+    <BasicTreeDemo />
+</Wrapper>
+
+```tsx
+const files = [
+    {
+        value: "src",
+        label: "src",
+        children: [
+            { value: "src/index.ts", label: "index.ts" },
+            { value: "src/components", label: "components", children: [...] }
+        ]
+    },
+    { value: "package.json", label: "package.json" }
+];
+
+function RenderNodes({ items }) {
+    return items.map((item) => (
+        <Tree.Item key={item.value} value={item.value}>
+            <Tree.ItemLabel>
+                {item.children ? <Tree.ItemIndicator /> : null}
+                <span>{item.label}</span>
+            </Tree.ItemLabel>
+            {item.children ? (
+                <Tree.Group>
+                    <RenderNodes items={item.children} />
+                </Tree.Group>
+            ) : null}
+        </Tree.Item>
+    ));
+}
+
+<Tree.Root aria-label="Project files" items={files} defaultExpanded={["src"]} showLines>
+    <RenderNodes items={files} />
+</Tree.Root>
+```
+
+### Variants & Sizes
+
+Use `variant` (`subtle` or `solid`), `size` (`sm`, `md`, `lg`), `scheme`, and `showLines` to customize visual appearance.
+
+```tsx
+<Tree.Root aria-label="Files" variant="solid" size="sm" showLines>
+    ...
+</Tree.Root>
+```
+
+### Selection Modes
+
+`Tree.Root` supports `mode="single"` (default), `mode="multiple"` (Ctrl/Cmd-click, Shift-range, Ctrl/Cmd+A), and `mode="none"`.
+
+```tsx
+<Tree.Root
+    aria-label="Files"
+    mode="multiple"
+    defaultValue={["src/index.ts"]}
+    expandOnPress={false}
+    items={files}
+>
+    ...
+</Tree.Root>
+```
+
+### Checkboxes
+
+Enable `checkable` and render `Tree.ItemCheckbox` inside `Tree.ItemLabel` for tri-state checkboxes separate from selection. Configure reporting with `checkStrategy` (`"leaf"`, `"trunk"`, `"branch"`, or `"independent"`).
+
+<Wrapper>
+    <CheckableTreeDemo />
+</Wrapper>
+
+```tsx
+<Tree.Root
+    aria-label="Files checklist"
+    checkable
+    checkStrategy="trunk"
+    mode="none"
+    checked={checked}
+    onCheckedChange={setChecked}
+    items={files}
+>
+    ...
+</Tree.Root>
+```
+
+### Controller
+
+Use `Tree.createTreeController()` for imperative `expandAll()`, `collapseAll()`, `expand()`, `collapse()`, `setValue()`, and `reveal(value)` actions.
+
+<Wrapper>
+    <ControlledTreeDemo />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => Tree.createTreeController());
+
+<Button onClick={() => controller.expandAll()}>Expand all</Button>
+<Button onClick={() => controller.collapseAll()}>Collapse all</Button>
+<Button onClick={() => controller.reveal("src/components/button.tsx")}>
+    Reveal button.tsx
+</Button>
+```
+
+## Keyboard Navigation
+
+| Key | Action |
+| --- | --- |
+| `ArrowDown` / `ArrowUp` | Move between visible items |
+| `ArrowRight` | Expand a branch or move into its first child |
+| `ArrowLeft` | Collapse a branch or move to its parent |
+| `Home` / `End` | Focus the first or last visible item |
+| `Alt+ArrowRight` / `Alt+ArrowLeft` | Expand or collapse a branch and all descendants |
+| `*` | Expand all sibling branches |
+| `Space` | Toggle checkbox when `checkable`, otherwise select |
+| `Enter` | Select and run `onAction` |

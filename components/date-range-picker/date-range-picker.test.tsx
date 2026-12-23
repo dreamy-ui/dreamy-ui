@@ -6,7 +6,7 @@ import { render } from "../test/render";
 import * as DateRangePicker from "./index";
 
 describe("DateRangePicker", () => {
-    it("renders enterable start/end inputs with Field.Label accessible name", () => {
+    it("renders segmented start/end inputs with Field.Label accessible name", () => {
         render(
             <Field.Root>
                 <Field.Label>Stay dates</Field.Label>
@@ -25,16 +25,24 @@ describe("DateRangePicker", () => {
             </Field.Root>
         );
 
-        const startInput = screen.getByPlaceholderText("Start date");
-        const endInput = screen.getByPlaceholderText("End date");
-        expect(startInput).not.toHaveAttribute("readonly");
-        expect(endInput).not.toHaveAttribute("readonly");
-        expect(startInput).toHaveValue("01/01/2026");
-        expect(endInput).toHaveValue("01/07/2026");
-        expect(startInput).toHaveAccessibleName(/Stay dates/i);
+        const startGroup = screen.getByRole("group", { name: /Stay dates/i });
+        const endGroup = screen.getByRole("group", { name: "End date" });
+
+        const months = screen.getAllByRole("spinbutton", { name: /month/i });
+        const days = screen.getAllByRole("spinbutton", { name: /day/i });
+        const years = screen.getAllByRole("spinbutton", { name: /year/i });
+
+        expect(months[0]).toHaveValue("01");
+        expect(days[0]).toHaveValue("01");
+        expect(years[0]).toHaveValue("2026");
+        expect(months[1]).toHaveValue("01");
+        expect(days[1]).toHaveValue("07");
+        expect(years[1]).toHaveValue("2026");
+        expect(startGroup).toContainElement(months[0]);
+        expect(endGroup).toContainElement(months[1]);
     });
 
-    it("commits typed start and end dates on Enter and flags end before start as invalid", async () => {
+    it("edits start and end segments individually and flags end before start as invalid", async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
 
@@ -45,24 +53,26 @@ describe("DateRangePicker", () => {
             </DateRangePicker.Root>
         );
 
-        const startInput = screen.getByPlaceholderText("Start date");
-        const endInput = screen.getByPlaceholderText("End date");
+        const months = screen.getAllByRole("spinbutton", { name: /month/i });
+        const days = screen.getAllByRole("spinbutton", { name: /day/i });
 
-        await user.click(startInput);
-        await user.type(startInput, "10/16/2026{Enter}");
+        await user.click(months[0]);
+        await user.keyboard("10162026");
 
-        await user.click(endInput);
-        await user.type(endInput, "10/10/2026{Enter}");
+        await user.click(months[1]);
+        await user.keyboard("10102026");
 
         await waitFor(() => {
-            expect(endInput).toHaveAttribute("aria-invalid", "true");
+            expect(months[1]).toHaveAttribute("aria-invalid", "true");
         });
+        expect(onValueChange).not.toHaveBeenCalled();
 
-        await user.clear(endInput);
-        await user.type(endInput, "10/20/2026{Enter}");
+        // Directly edit only the end day segment to 20 without retyping month or year
+        await user.click(days[1]);
+        await user.keyboard("20");
 
         await waitFor(() => {
-            expect(endInput).not.toHaveAttribute("aria-invalid", "true");
+            expect(months[1]).not.toHaveAttribute("aria-invalid", "true");
             expect(onValueChange).toHaveBeenCalledWith(
                 {
                     start: new Date(2026, 9, 16),
@@ -324,8 +334,9 @@ describe("DateRangePicker", () => {
 
         await waitFor(() => {
             expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
-            expect(screen.getByPlaceholderText("Start date")).toHaveValue("");
-            expect(screen.getByPlaceholderText("End date")).toHaveValue("");
+            for (const segment of screen.getAllByRole("spinbutton")) {
+                expect(segment).toHaveValue("");
+            }
             expect(clearBtn).toHaveAttribute("data-empty");
         });
     });
@@ -368,8 +379,15 @@ describe("DateRangePicker", () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByPlaceholderText("Start date")).toHaveValue("12/20/2026");
-            expect(screen.getByPlaceholderText("End date")).toHaveValue("12/25/2026");
+            const months = screen.getAllByRole("spinbutton", { name: /month/i });
+            const days = screen.getAllByRole("spinbutton", { name: /day/i });
+            const years = screen.getAllByRole("spinbutton", { name: /year/i });
+            expect(months[0]).toHaveValue("12");
+            expect(days[0]).toHaveValue("20");
+            expect(years[0]).toHaveValue("2026");
+            expect(months[1]).toHaveValue("12");
+            expect(days[1]).toHaveValue("25");
+            expect(years[1]).toHaveValue("2026");
         });
 
         await user.keyboard("{Escape}");
@@ -438,14 +456,18 @@ describe("DateRangePicker", () => {
             </Field.Root>
         );
 
-        const startInput = screen.getByPlaceholderText("Start date");
-        const endInput = screen.getByPlaceholderText("End date");
-        expect(startInput).toHaveAttribute("aria-invalid", "true");
-        expect(startInput).toHaveAttribute("aria-required", "true");
-        expect(startInput).toHaveAttribute("data-readonly");
-        expect(startInput).toHaveAttribute("aria-describedby");
-        expect(endInput).toHaveAttribute("aria-invalid", "true");
-        expect(endInput).toHaveAttribute("aria-required", "true");
+        const startGroup = screen.getByRole("group", { name: /Stay/i });
+        const endGroup = screen.getByRole("group", { name: "End date" });
+        expect(startGroup).toHaveAttribute("aria-invalid", "true");
+        expect(startGroup).toHaveAttribute("data-readonly");
+        expect(startGroup).toHaveAttribute("data-required");
+        expect(startGroup).toHaveAttribute("aria-describedby");
+        expect(endGroup).toHaveAttribute("aria-invalid", "true");
+        expect(endGroup).toHaveAttribute("data-required");
+
+        const months = screen.getAllByRole("spinbutton", { name: /month/i });
+        expect(months[0]).toHaveAttribute("aria-invalid", "true");
+        expect(months[1]).toHaveAttribute("aria-invalid", "true");
     });
 
     it("uses compact input sizes, forwards variant, and sets calendar header/no-footer attributes", async () => {
@@ -471,10 +493,12 @@ describe("DateRangePicker", () => {
         const control = root.querySelector('[data-part="control"]') as HTMLElement;
         expect(control).toHaveAttribute("data-variant", "filledOutline");
 
-        const startInput = screen.getByPlaceholderText("Start date");
-        const endInput = screen.getByPlaceholderText("End date");
-        expect(startInput).toHaveAttribute("size", "10");
-        expect(endInput).toHaveAttribute("size", "10");
+        const days = screen.getAllByRole("spinbutton", { name: /day/i });
+        const years = screen.getAllByRole("spinbutton", { name: /year/i });
+        expect(days[0]).toHaveAttribute("size", "2");
+        expect(years[0]).toHaveAttribute("size", "4");
+        expect(days[1]).toHaveAttribute("size", "2");
+        expect(years[1]).toHaveAttribute("size", "4");
 
         const dialog = await screen.findByRole("dialog");
         expect(dialog).toHaveClass("date-range-picker__popover");

@@ -340,7 +340,7 @@ export const Content = withContext(
         const { modal: modalVariants } = useMotionVariants();
         const transition = useDefaultTransition();
         const [cssProps, domProps] = splitCssProps(rest);
-        const outsideContainerClass = useMemo(() => modal().container, []);
+        const outsideContainerClass = modal().container;
         const outsidePressStartedRef = useRef(false);
 
         const resolvedRender: UiSdkDialogContentComponentProps<Payload>["render"] =
