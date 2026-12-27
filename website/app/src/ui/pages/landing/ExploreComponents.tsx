@@ -25,7 +25,7 @@ export default function ExploreComponents() {
                     Explore all 60+ components
                 </m.span>
                 <Icon
-                    as={LuArrowRight}
+                    render={<LuArrowRight />}
                     transform={isHovering ? "translateX(4px)" : "translateX(0px)"}
                     transition={"transform {durations.normal} {easings.easeInOut}"}
                 />

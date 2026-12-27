@@ -3,7 +3,7 @@ import { useState } from "react";
 
 const commands = {
     npm: "npx dreamy init",
-    pnpm: "pnpm dlx dreamy init",
+    pnpm: "pnpm dlx @dreamy-ui/cli init",
     yarn: "yarn dlx dreamy init",
     bun: "bunx dreamy init"
 } as const;

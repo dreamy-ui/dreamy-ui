@@ -1,6 +1,6 @@
 "use client";
 
-import { dataAttr } from "@dreamy-ui/react";
+import { type DreamyHostProps, type StyleContextSlotProps, dataAttr } from "@dreamy-ui/react";
 import {
     type ImageCrop,
     type ImageCropperApi,
@@ -186,7 +186,8 @@ function ResetIcon() {
 export interface ImageCropperRootProps
     extends ImageCropperVariantProps,
         ImageCropperOptions,
-        Omit<HTMLDreamyProps<"div">, "children"> {
+        DreamyHostProps<HTMLDreamyProps<"div">, ImageCropperOptions, "children">,
+        StyleContextSlotProps {
     children?: ReactNode | ((state: ImageCropperState) => ReactNode);
 }
 
@@ -194,6 +195,9 @@ function ImageCropperRootImpl(props: ImageCropperRootProps) {
     const {
         children,
         controller: externalController,
+        src,
+        crop: cropProp,
+        defaultCrop,
         maxZoom = 10,
         disabled = false,
         onCropChange,
@@ -204,42 +208,79 @@ function ImageCropperRootImpl(props: ImageCropperRootProps) {
     const [fallbackController] = useState(() => createImageCropperController());
     const activeController = externalController ?? fallbackController;
     const [zoom, setZoomState] = useState(1);
-    const initialCropRef = useRef<ImageCrop | null>(null);
+    const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+    const initialCropRef = useRef<ImageCrop | null>(cropProp ?? defaultCrop ?? null);
+    const srcVersionRef = useRef(0);
+    const isMountedRef = useRef(true);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        srcVersionRef.current += 1;
+        initialCropRef.current = cropProp ?? defaultCrop ?? null;
+        setZoomState(1);
+        setStatus("loading");
+    }, [src, cropProp, defaultCrop]);
+
+    const syncZoomFromController = useCallback(
+        (version: number) => {
+            queueMicrotask(() => {
+                if (!isMountedRef.current || srcVersionRef.current !== version) {
+                    return;
+                }
+                const nextZoom = activeController.getZoom();
+                if (Number.isFinite(nextZoom)) {
+                    setZoomState(Math.round(nextZoom * 100) / 100);
+                }
+            });
+        },
+        [activeController]
+    );
 
     const handleCropChange = useCallback(
         (crop: Required<ImageCrop>, details: ImageCropperCropChangeDetails) => {
-            if (!initialCropRef.current) {
-                initialCropRef.current = { ...crop };
-            }
-            const nextZoom = activeController.getZoom();
-            if (Number.isFinite(nextZoom)) {
-                setZoomState(Math.round(nextZoom * 100) / 100);
+            if (!details.canceled) {
+                if (!initialCropRef.current) {
+                    initialCropRef.current = { ...crop };
+                }
+                // Defer getZoom() until UI SDK commits the new crop into its store.
+                syncZoomFromController(srcVersionRef.current);
             }
             onCropChange?.(crop, details);
         },
-        [activeController, onCropChange]
+        [onCropChange, syncZoomFromController]
     );
+
+    const controlsDisabled = disabled || status !== "loaded";
 
     const setZoom = useCallback(
         (nextZoom: number) => {
-            if (disabled || !Number.isFinite(nextZoom)) {
+            if (controlsDisabled || !Number.isFinite(nextZoom)) {
                 return;
             }
             const clamped = Math.min(maxZoom, Math.max(1, nextZoom));
-            setZoomState(Math.round(clamped * 100) / 100);
-            activeController.setZoom(clamped);
+            const changed = activeController.setZoom(clamped);
+            if (changed) {
+                setZoomState(Math.round(clamped * 100) / 100);
+            }
         },
-        [activeController, disabled, maxZoom]
+        [activeController, controlsDisabled, maxZoom]
     );
 
     const reset = useCallback(() => {
-        if (disabled) {
+        if (controlsDisabled) {
             return;
         }
+        const version = srcVersionRef.current;
         const current = activeController.getCrop();
         if (initialCropRef.current) {
             activeController.setCrop(initialCropRef.current);
-            setZoomState(1);
+            syncZoomFromController(version);
             return;
         }
         if (current) {
@@ -250,20 +291,20 @@ function ImageCropperRootImpl(props: ImageCropperRootProps) {
                 flipY: false
             });
             activeController.setZoom(1);
-            setZoomState(1);
+            syncZoomFromController(version);
         }
-    }, [activeController, disabled]);
+    }, [activeController, controlsDisabled, syncZoomFromController]);
 
     const uiValue = useMemo<ImageCropperUiContextValue>(
         () => ({
             controller: activeController,
             zoom,
             maxZoom,
-            disabled,
+            disabled: controlsDisabled,
             setZoom,
             reset
         }),
-        [activeController, disabled, maxZoom, reset, setZoom, zoom]
+        [activeController, controlsDisabled, maxZoom, reset, setZoom, zoom]
     );
 
     return (
@@ -271,14 +312,38 @@ function ImageCropperRootImpl(props: ImageCropperRootProps) {
             <UiSdkImageCropper
                 {...(rest as unknown as Omit<ComponentProps<typeof UiSdkImageCropper>, "children">)}
                 controller={activeController}
+                crop={cropProp}
+                defaultCrop={defaultCrop}
                 disabled={disabled}
                 maxZoom={maxZoom}
                 onCropChange={handleCropChange}
+                src={src}
             >
-                {children}
+                {(state) => (
+                    <>
+                        <ImageCropperStatusSync
+                            onStatusChange={setStatus}
+                            status={state.error ? "error" : state.loading ? "loading" : "loaded"}
+                        />
+                        {typeof children === "function" ? children(state) : children}
+                    </>
+                )}
             </UiSdkImageCropper>
         </ImageCropperUiContext.Provider>
     );
+}
+
+function ImageCropperStatusSync({
+    status,
+    onStatusChange
+}: {
+    status: "loading" | "loaded" | "error";
+    onStatusChange: (status: "loading" | "loaded" | "error") => void;
+}) {
+    useEffect(() => {
+        onStatusChange(status);
+    }, [onStatusChange, status]);
+    return null;
 }
 
 /**
@@ -287,10 +352,12 @@ function ImageCropperRootImpl(props: ImageCropperRootProps) {
  * @see Docs https://dreamy-ui.com/docs/components/image-cropper
  */
 export const Root = withProvider(ImageCropperRootImpl, "root", {
-    forwardProps: ["aspectRatio", "minWidth", "minHeight"]
+    forwardProps: ["aspectRatio", "minWidth", "minHeight", "debug"]
 } as never);
 
-export interface ImageCropperViewportProps extends HTMLDreamyProps<"div"> {}
+export interface ImageCropperViewportProps
+    extends HTMLDreamyProps<"div">,
+        StyleContextSlotProps {}
 
 /**
  * Viewport container framing the image and crop selection.
@@ -307,7 +374,9 @@ export const Viewport = withContext(function ImageCropperViewport(
     );
 }, "viewport");
 
-export interface ImageCropperImageProps extends HTMLDreamyProps<"img"> {}
+export interface ImageCropperImageProps
+    extends HTMLDreamyProps<"img">,
+        StyleContextSlotProps {}
 
 /**
  * Image element positioned, rotated, and flipped according to the crop state.
@@ -350,7 +419,8 @@ export const Image = withContext(function ImageCropperImage(props: ImageCropperI
 }, "image");
 
 export interface ImageCropperSelectionProps
-    extends Omit<HTMLDreamyProps<"div">, "children"> {
+    extends Omit<HTMLDreamyProps<"div">, "children">,
+        StyleContextSlotProps {
     children?: ReactNode;
 }
 
@@ -369,7 +439,9 @@ export const Selection = withContext(function ImageCropperSelection(
     );
 }, "selection");
 
-export interface ImageCropperGridProps extends HTMLDreamyProps<"div"> {
+export interface ImageCropperGridProps
+    extends HTMLDreamyProps<"div">,
+        StyleContextSlotProps {
     /**
      * When `true`, keeps the rule-of-thirds overlay visible even while not dragging.
      * @default false
@@ -392,8 +464,9 @@ export const Grid = withContext(function ImageCropperGrid(props: ImageCropperGri
 }, "grid");
 
 export interface ImageCropperHandleProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
-        UiSdkImageCropperHandleProps {
+    extends DreamyHostProps<HTMLDreamyProps<"div">, UiSdkImageCropperHandleProps, "children">,
+        UiSdkImageCropperHandleProps,
+        StyleContextSlotProps {
     children?: ReactNode;
 }
 
@@ -467,7 +540,8 @@ export interface ImageCropperZoomGroupProps extends HTMLDreamyProps<"div"> {}
 export const ZoomGroup = withContext(dreamy.div, "zoomGroup");
 
 export interface ImageCropperZoomProps
-    extends Omit<HTMLDreamyProps<"div">, "onChange" | "defaultValue" | "value"> {
+    extends Omit<HTMLDreamyProps<"div">, "onChange" | "defaultValue" | "value">,
+        StyleContextSlotProps {
     /**
      * Step increment for the Dreamy `Slider` zoom control.
      * @default 0.05
@@ -527,7 +601,8 @@ export const Zoom = withContext(function ImageCropperZoom(props: ImageCropperZoo
 
 export interface ImageCropperRotateProps
     extends Omit<HTMLDreamyProps<"button">, "onClick" | "type">,
-        Pick<ButtonProps, "variant" | "size" | "disableRipple"> {}
+        Pick<ButtonProps, "variant" | "size" | "disableRipple">,
+        StyleContextSlotProps {}
 
 /**
  * Dreamy `Button` that rotates the image 90 degrees clockwise.
@@ -569,7 +644,8 @@ export const Rotate = withContext(function ImageCropperRotate(props: ImageCroppe
 export interface ImageCropperFlipProps
     extends Omit<HTMLDreamyProps<"button">, "direction" | "onClick" | "type">,
         UiSdkImageCropperFlipProps,
-        Pick<ButtonProps, "variant" | "size" | "disableRipple"> {}
+        Pick<ButtonProps, "variant" | "size" | "disableRipple">,
+        StyleContextSlotProps {}
 
 /**
  * Dreamy `Button` that mirrors the image horizontally or vertically.
@@ -622,7 +698,8 @@ export const Flip = withContext(
 
 export interface ImageCropperResetProps
     extends Omit<HTMLDreamyProps<"button">, "type">,
-        Pick<ButtonProps, "variant" | "size" | "disableRipple"> {}
+        Pick<ButtonProps, "variant" | "size" | "disableRipple">,
+        StyleContextSlotProps {}
 
 /**
  * Dreamy `Button` that resets zoom, rotation, flip, and crop bounds to their initial state.

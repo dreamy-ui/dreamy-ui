@@ -9,12 +9,12 @@ themeSource: /components/button/button.ts
 ## Installation
 
 ```bash
-bunx dreamy add button
+bunx @dreamy-ui/cli add button
 ```
 
 ## Usage
 
-Button is used to trigger an action or event, such as submitting a form or opening a dialog. It provides various styling options and supports different variants.
+Button is used to trigger an action or event, such as submitting a form or opening a dialog. It provides various styling options and supports different variants. For icon-only actions, see [IconButton](./icon-button); for dismissing overlays, see [CloseButton](./close-button).
 
 <Wrapper>
 	<Button w="fit-content">Button</Button>
@@ -38,6 +38,7 @@ You can change the variant of the Button by using the `variant` prop.
 		<Button variant="outline">Outline</Button>
 		<Button variant="filledOutline">Filled Outline</Button>
 		<Button variant="ghost">Ghost</Button>
+		<Button variant="link">Link</Button>
 	</Flex>
 </Wrapper>
 
@@ -51,6 +52,7 @@ You can change the variant of the Button by using the `variant` prop.
   <Button variant="outline">Outline</Button>
   <Button variant="filledOutline">Filled Outline</Button>
   <Button variant="ghost">Ghost</Button>
+  <Button variant="link">Link</Button>
 </Flex>
 ```
 
@@ -78,6 +80,7 @@ You can set the size of the Button by using the `size` prop.
 
 <Wrapper>
 	<Flex wrapped gap={2}>
+		<Button size="xs">Extra Small</Button>
 		<Button size="sm">Small</Button>
 		<Button size="md">Medium</Button>
 		<Button size="lg">Large</Button>
@@ -88,6 +91,7 @@ You can set the size of the Button by using the `size` prop.
 
 ```tsx
 <Flex wrapped gap={2}>
+  <Button size="xs">Extra Small</Button>
   <Button size="sm">Small</Button>
   <Button size="md">Medium</Button>
   <Button size="lg">Large</Button>
@@ -106,6 +110,7 @@ For `solid` and `ghost` variants, you can just use `color` property, it will wor
 	<Flex wrapped gap={2}>
 		<Button variant="solid" scheme="success">Solid success</Button>
 		<Button variant="outline" scheme="warning">Outline warning</Button>
+		<Button variant="filledOutline" scheme="info">Filled outline info</Button>
 		<Button variant="ghost" scheme="error">Ghost error</Button>
 	</Flex>
 </Wrapper>
@@ -114,6 +119,7 @@ For `solid` and `ghost` variants, you can just use `color` property, it will wor
 <Flex wrapped gap={2}>
   <Button variant="solid" scheme="success">Solid success</Button>
   <Button variant="outline" scheme="warning">Outline warning</Button>
+  <Button variant="filledOutline" scheme="info">Filled outline info</Button>
   <Button variant="ghost" scheme="error">Ghost error</Button>
 </Flex>
 ```

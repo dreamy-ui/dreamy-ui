@@ -1,4 +1,4 @@
-import { useDisableRipple } from "@/provider";
+import { useDisableRipple, useReducedMotion } from "@/provider";
 import { getId } from "@/utils";
 import type React from "react";
 import { useCallback, useState } from "react";
@@ -14,21 +14,35 @@ export type UseRippleProps = {};
 
 export function useRipple(props: UseRippleProps = {}) {
     const isGloballyDisabled = useDisableRipple();
+    const isReducedMotion = useReducedMotion() ?? false;
+    const isDisabled = isGloballyDisabled || isReducedMotion;
     const [ripples, setRipples] = useState<IRipple[]>([]);
 
     const [currentRipple, setCurrentRipple] = useState<string | null>(null);
 
+    const clearCurrentRipple = useCallback(() => {
+        setCurrentRipple(null);
+    }, []);
+
     const onPointerDown = useCallback(
         (event: React.PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement, MouseEvent>) => {
-            const trigger = event.currentTarget;
-            /**
-             * Allow only main mouse button clicks.
-             * Allowing also secondary, since some people use left-handed mouse.
-             */
-            if (event.button !== 0 && event.button !== 2) return;
+            if (isDisabled) return;
 
+            // Only trigger on primary button; secondary/right-click opens a context menu
+            // and never fires click, which previously left `currentRipple` stuck.
+            if (event.button !== 0) {
+                setCurrentRipple(null);
+                return;
+            }
+
+            const trigger = event.currentTarget;
             const size = Math.max(trigger.clientWidth, trigger.clientHeight);
             const rect = trigger.getBoundingClientRect();
+
+            const isKeyboardClick =
+                event.detail === 0 && event.clientX === 0 && event.clientY === 0;
+            const x = isKeyboardClick ? rect.width / 2 - size / 2 : event.clientX - rect.left - size / 2;
+            const y = isKeyboardClick ? rect.height / 2 - size / 2 : event.clientY - rect.top - size / 2;
 
             const key = getId();
 
@@ -37,18 +51,49 @@ export function useRipple(props: UseRippleProps = {}) {
                 {
                     key,
                     size,
-                    x: event.clientX - rect.left - size / 2,
-                    y: event.clientY - rect.top - size / 2
+                    x,
+                    y
                 }
             ]);
             setCurrentRipple(key);
         },
-        []
+        [isDisabled]
     );
 
-    const onClick = useCallback((_event: React.MouseEvent<HTMLElement, MouseEvent>) => {
-        setCurrentRipple(null);
-    }, []);
+    const onClick = useCallback(
+        (_event: React.MouseEvent<HTMLElement, MouseEvent>) => {
+            clearCurrentRipple();
+        },
+        [clearCurrentRipple]
+    );
+
+    const onPointerUp = useCallback(
+        (_event: React.PointerEvent<HTMLElement>) => {
+            clearCurrentRipple();
+        },
+        [clearCurrentRipple]
+    );
+
+    const onPointerCancel = useCallback(
+        (_event: React.PointerEvent<HTMLElement>) => {
+            clearCurrentRipple();
+        },
+        [clearCurrentRipple]
+    );
+
+    const onPointerLeave = useCallback(
+        (_event: React.PointerEvent<HTMLElement>) => {
+            clearCurrentRipple();
+        },
+        [clearCurrentRipple]
+    );
+
+    const onBlur = useCallback(
+        (_event: React.FocusEvent<HTMLElement>) => {
+            clearCurrentRipple();
+        },
+        [clearCurrentRipple]
+    );
 
     const onClear = useCallback((key: React.Key) => {
         setRipples((prevState) => prevState.filter((ripple) => ripple.key !== key));
@@ -58,9 +103,13 @@ export function useRipple(props: UseRippleProps = {}) {
         ripples,
         onClick,
         onPointerDown,
+        onPointerUp,
+        onPointerCancel,
+        onPointerLeave,
+        onBlur,
         onClear,
         currentRipple,
-        isDisabled: isGloballyDisabled,
+        isDisabled,
         ...props
     };
 }

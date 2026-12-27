@@ -68,8 +68,16 @@ export interface SegmentedDateFieldProps
     value: string | null;
     /**
      * Fires when segments form a complete ISO date or when a filled date becomes partial/empty.
+     * Returning `false` signals a rejected edit and reverts segments back to the current `value`.
      */
-    onIsoChange: (nextIso: string | null, details: ChangeDetails<DateInputValueChangeReason>) => void;
+    onIsoChange: (
+        nextIso: string | null,
+        details: ChangeDetails<DateInputValueChangeReason>
+    ) => boolean | void;
+    /**
+     * Fires when the presence of any filled segment changes (including partial edits).
+     */
+    onHasInputChange?: (hasInput: boolean) => void;
     /**
      * Marks the field and segments as invalid (in addition to min/max/unavailable validation).
      */
@@ -113,6 +121,7 @@ export function SegmentedDateField(props: SegmentedDateFieldProps) {
     const {
         value,
         onIsoChange,
+        onHasInputChange,
         controller: externalController,
         invalid = false,
         unavailable,
@@ -138,11 +147,27 @@ export function SegmentedDateField(props: SegmentedDateFieldProps) {
     const initialValueRef = useRef<string | null>(value);
     const lastEmittedIsoRef = useRef<string | null>(value);
     const prevExternalIsoRef = useRef<string | null>(value);
+    const latestValueRef = useRef<string | null>(value);
+    const lastHasInputRef = useRef<boolean>(value !== null);
+    latestValueRef.current = value;
 
     const internalController = useMemo(() => createDateInputController(), []);
     const compositeController = useMemo(
         () => composeDateInputControllers(internalController, externalController),
         [externalController, internalController]
+    );
+
+    const syncControllerToValue = useCallback(
+        (targetValue: string | null) => {
+            lastEmittedIsoRef.current = targetValue;
+            prevExternalIsoRef.current = targetValue;
+            if (targetValue === null) {
+                internalController.clear();
+            } else {
+                internalController.setValue(targetValue);
+            }
+        },
+        [internalController]
     );
 
     useEffect(() => {
@@ -183,11 +208,25 @@ export function SegmentedDateField(props: SegmentedDateFieldProps) {
         (nextIso: string | null, details: ChangeDetails<DateInputValueChangeReason>) => {
             lastEmittedIsoRef.current = nextIso;
             if (details.reason === "reset") {
+                queueMicrotask(() => {
+                    const targetValue = latestValueRef.current;
+                    if (lastEmittedIsoRef.current !== targetValue) {
+                        syncControllerToValue(targetValue);
+                    }
+                });
                 return;
             }
-            onIsoChange(nextIso, details);
+            const accepted = onIsoChange(nextIso, details);
+            if (details.canceled || accepted === false) {
+                queueMicrotask(() => {
+                    const targetValue = latestValueRef.current;
+                    if (nextIso !== null || targetValue !== null) {
+                        syncControllerToValue(targetValue);
+                    }
+                });
+            }
         },
-        [onIsoChange]
+        [onIsoChange, syncControllerToValue]
     );
 
     const handleKeyDown = useCallback(
@@ -224,6 +263,13 @@ export function SegmentedDateField(props: SegmentedDateFieldProps) {
             unavailable={unavailable}
         >
             {(state) => {
+                if (onHasInputChange) {
+                    const hasInput = state.segments.some((s) => s.editable && !s.empty);
+                    if (hasInput !== lastHasInputRef.current) {
+                        lastHasInputRef.current = hasInput;
+                        queueMicrotask(() => onHasInputChange(hasInput));
+                    }
+                }
                 if (typeof children === "function") {
                     return children(state);
                 }

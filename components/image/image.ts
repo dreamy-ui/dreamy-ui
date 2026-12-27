@@ -5,6 +5,7 @@ const parts = defineParts({
     zoomedWrapper: { selector: '[data-part="wrapper-zoomed"]:has(&)' },
     wrapper: { selector: '[data-part="wrapper"]:has(&)' },
     image: { selector: "&" },
+    wrappedImage: { selector: '[data-part="wrapper"] &' },
     blurredImg: {
         selector: '[data-part="wrapper"]:has(&) [data-part="blurred"]'
     }
@@ -21,25 +22,44 @@ export const image = defineRecipe({
     base: parts({
         image: {
             "&[data-zoomed]": {
-                transition: "transform {durations.normal} {easings.easeInOut}",
+                transition:
+                    "transform var(--hover-zoom-duration, {durations.normal}) {easings.easeInOut}",
                 _hover: {
                     transform: "scale(var(--hover-zoom-scale, 1.1))"
                 }
             }
         },
+        wrappedImage: {
+            width: "100%",
+            height: "100%",
+            rounded: "inherit",
+            objectFit: "inherit",
+            objectPosition: "inherit"
+        },
         wrapper: {
             position: "relative",
-            rounded: "inherit"
+            width: "fit-content",
+            maxWidth: "100%",
+            rounded: "inherit",
+            isolation: "isolate"
         },
         zoomedWrapper: {
             overflow: "hidden",
-            position: "relative"
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            rounded: "inherit"
         },
         blurredImg: {
             filter: "auto",
             blur: "var(--blur-radius, {blurs.lg})",
             position: "absolute",
             inset: "0",
+            width: "100%",
+            height: "100%",
+            rounded: "inherit",
+            objectFit: "inherit",
+            objectPosition: "inherit",
             zIndex: -1,
             translate: "auto",
             scale: "var(--blurred-zoom-scale, 1.05)",

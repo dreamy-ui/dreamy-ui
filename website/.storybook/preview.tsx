@@ -50,7 +50,7 @@ function ToggleColorModeButton() {
         <IconButton
             aria-label="Toggle color mode"
             aspectRatio={1}
-            icon={<Icon as={colorMode === "light" ? BiMoon : BiSun} />}
+            icon={<Icon render={colorMode === "light" ? <BiMoon /> : <BiSun />} />}
             onClick={toggleColorMode}
             variant={"ghost"}
             w={10}

@@ -1,0 +1,5 @@
+import { createRecipe } from './runtime';
+
+const buttonConfig = {"name":"button","defaultVariants":{"size":"md","variant":"solid"},"compoundVariants":[{"scheme":["error","warning","info","success","primary","secondary"],"variant":["outline","filledOutline"],"className":"button--compound__scheme_error|warning|info|success|primary|secondary__variant_outline|filledOutline"},{"scheme":["error","warning","info","success","primary","secondary"],"variant":["ghost","solid"],"className":"button--compound__scheme_error|warning|info|success|primary|secondary__variant_ghost|solid"}],"variantMap":{"variant":["primary","secondary","danger","dangerSubtle","solid","outline","filledOutline","ghost","link"],"size":["xs","sm","md","lg","xl","2xl"],"scheme":["primary","secondary","success","warning","error","info","none"]}}
+
+export const button = /* @__PURE__ */ createRecipe(buttonConfig)

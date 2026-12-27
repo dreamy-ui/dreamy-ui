@@ -13,6 +13,9 @@ import type {
 import { createInputController } from "./index";
 
 type ExpectTrue<T extends true> = T;
+type KnownKeys<T> = keyof {
+    [K in keyof T as string extends K ? never : number extends K ? never : K]: K;
+};
 
 const _size: InputProps["size"] = "md";
 const _variant: InputProps["variant"] = "outline";
@@ -66,6 +69,29 @@ assertType<InputProps>({
     h: "auto",
     render: (props, _state: InputState) => <input {...props} />
 });
+
+assertType<InputGroupProps>({
+    size: "md",
+    variant: "outline",
+    disabled: false,
+    invalid: false,
+    readOnly: false,
+    required: false
+});
+
+type _HasNoLegacyGroupProps = ExpectTrue<
+    "isDisabled" extends KnownKeys<InputGroupProps>
+        ? false
+        : "isInvalid" extends KnownKeys<InputGroupProps>
+          ? false
+          : "isReadOnly" extends KnownKeys<InputGroupProps>
+            ? false
+            : "isRequired" extends KnownKeys<InputGroupProps>
+              ? false
+              : true
+>;
+const _noLegacyGroupProps: _HasNoLegacyGroupProps = true;
+void _noLegacyGroupProps;
 
 const _controller: InputController = createInputController();
 assertType<InputValueChangeReason>("clear-press");

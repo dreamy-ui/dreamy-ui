@@ -228,13 +228,13 @@ export default function playground() {
                                 <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
                             </Breadcrumb.Item>
                             <Breadcrumb.Separator>
-                                <Icon as={LuChevronRight} />
+                                <Icon render={<LuChevronRight />} />
                             </Breadcrumb.Separator>
                             <Breadcrumb.Item>
                                 <Breadcrumb.Link href="/docs">Docs</Breadcrumb.Link>
                             </Breadcrumb.Item>
                             <Breadcrumb.Separator>
-                                <Icon as={LuChevronRight} />
+                                <Icon render={<LuChevronRight />} />
                             </Breadcrumb.Separator>
                             <Breadcrumb.Item>
                                 <Breadcrumb.CurrentLink>Components</Breadcrumb.CurrentLink>
@@ -251,23 +251,23 @@ export default function playground() {
                 <Category name="Variant">
                     <Button variant="primary">
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                     <Button variant="secondary">
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                     <Button variant="solid">
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                     <Button variant="outline">
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                     <Button variant="ghost">
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                 </Category>
 
@@ -277,21 +277,21 @@ export default function playground() {
                         variant="solid"
                     >
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                     <Button
                         scheme="success"
                         variant="outline"
                     >
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                     <Button
                         scheme="warning"
                         variant="ghost"
                     >
                         Save
-                        <Icon as={LuSave} />
+                        <Icon render={<LuSave />} />
                     </Button>
                 </Category>
             </Component>
@@ -419,15 +419,15 @@ export default function playground() {
                                 <Group>
                                     {!editing ? (
                                         <Editable.EditButton>
-                                            <Icon as={LuPen} />
+                                            <Icon render={<LuPen />} />
                                         </Editable.EditButton>
                                     ) : (
                                         <>
                                             <Editable.SubmitButton>
-                                                <Icon as={LuCheck} />
+                                                <Icon render={<LuCheck />} />
                                             </Editable.SubmitButton>
                                             <Editable.CancelButton>
-                                                <Icon as={LuX} />
+                                                <Icon render={<LuX />} />
                                             </Editable.CancelButton>
                                         </>
                                     )}
@@ -582,16 +582,16 @@ export default function playground() {
                     <Group>
                         <IconButton
                             aria-label="Settings"
-                            icon={<Icon as={LuSettings} />}
+                            icon={<Icon render={<LuSettings />} />}
                         />
                         <IconButton
                             aria-label="Settings"
-                            icon={<Icon as={LuSettings} />}
+                            icon={<Icon render={<LuSettings />} />}
                             variant="outline"
                         />
                         <IconButton
                             aria-label="Settings"
-                            icon={<Icon as={LuSettings} />}
+                            icon={<Icon render={<LuSettings />} />}
                             variant="ghost"
                         />
                     </Group>
@@ -605,23 +605,23 @@ export default function playground() {
                 <Category name="Sizes">
                     <Group>
                         <Icon
-                            as={LuSave}
+                            render={<LuSave />}
                             size="xs"
                         />
                         <Icon
-                            as={LuSave}
+                            render={<LuSave />}
                             size="sm"
                         />
                         <Icon
-                            as={LuSave}
+                            render={<LuSave />}
                             size="md"
                         />
                         <Icon
-                            as={LuSave}
+                            render={<LuSave />}
                             size="lg"
                         />
                         <Icon
-                            as={LuSave}
+                            render={<LuSave />}
                             size="xl"
                         />
                     </Group>
@@ -658,14 +658,14 @@ export default function playground() {
                     />
                     <Input.Group w="xs">
                         <Input.StartAddon>
-                            <Icon as={LuSearch} />
+                            <Icon render={<LuSearch />} />
                         </Input.StartAddon>
                         <Input placeholder="With start addon" />
                     </Input.Group>
                     <Input.Group w="xs">
                         <Input placeholder="With end addon" />
                         <Input.EndAddon>
-                            <Icon as={LuMail} />
+                            <Icon render={<LuMail />} />
                         </Input.EndAddon>
                     </Input.Group>
                 </Category>
@@ -737,7 +737,7 @@ export default function playground() {
                         </Menu.Trigger>
                         <Menu.Content>
                             <Menu.Item
-                                as={<ReactRouterLink to="/new-file" />}
+                                render={<ReactRouterLink to="/new-file" />}
                                 command="{actionKey} n"
                                 icon={<IoAdd />}
                             >

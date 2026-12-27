@@ -38,6 +38,13 @@ export function Example() {
 
 ### Horizontal Stack (`HStack`)
 
+<Wrapper>
+	<HStack gap={3}>
+		<Button variant="outline">Cancel</Button>
+		<Button variant="primary">Save</Button>
+	</HStack>
+</Wrapper>
+
 ```tsx
 import { Button, HStack } from "@/ui";
 
@@ -51,9 +58,43 @@ export function Actions() {
 }
 ```
 
+### Stack Direction
+
+Use `Stack` with `direction` (`"vertical"` or `"horizontal"`), `align`, `justify`, and `gap` when switching axis dynamically.
+
+<Wrapper>
+	<Stack align="center" direction="horizontal" gap={4} justify="space-between" w="full">
+		<Text>Left</Text>
+		<Text>Center</Text>
+		<Text>Right</Text>
+	</Stack>
+</Wrapper>
+
+```tsx
+import { Stack, Text } from "@/ui";
+
+export function DirectionExample() {
+	return (
+		<Stack align="center" direction="horizontal" gap={4} justify="space-between" w="full">
+			<Text>Left</Text>
+			<Text>Center</Text>
+			<Text>Right</Text>
+		</Stack>
+	);
+}
+```
+
 ### Separators
 
 Pass any React element to `separator` to insert dividers between items:
+
+<Wrapper>
+	<HStack gap={3} separator={<Divider orientation="vertical" h="16px" />}>
+		<Text>Docs</Text>
+		<Text>Components</Text>
+		<Text>Stack</Text>
+	</HStack>
+</Wrapper>
 
 ```tsx
 import { Divider, HStack, Text } from "@/ui";
@@ -68,3 +109,12 @@ export function BreadcrumbLine() {
 	);
 }
 ```
+
+## Defaults
+
+| Component | `direction` | `align` | `gap` |
+| --- | --- | --- | --- |
+| `Stack` | `"vertical"` | `"center"` | `"8px"` |
+| `VStack` | `"vertical"` | `"start"` | `"8px"` |
+| `HStack` | `"horizontal"` | `"center"` | `"8px"` |
+

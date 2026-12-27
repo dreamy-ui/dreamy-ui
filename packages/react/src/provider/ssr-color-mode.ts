@@ -43,16 +43,17 @@ function getCookie(cname: string, requestOrCookie: Request | string) {
         typeof requestOrCookie === "string"
             ? requestOrCookie
             : requestOrCookie.headers.get("Cookie") || "";
-    const name = cname + "=";
-    const decodedCookie = decodeURIComponent(cookies);
-    const ca = decodedCookie.split(";");
+    const encodedName = `${encodeURIComponent(cname)}=`;
+    const ca = cookies.split(";");
     for (let i = 0; i < ca.length; i++) {
-        let c = ca[i];
-        while (c.charAt(0) === " ") {
-            c = c.substring(1);
-        }
-        if (c.indexOf(name) === 0) {
-            return c.substring(name.length, c.length);
+        const c = ca[i].trim();
+        if (c.startsWith(encodedName)) {
+            const rawValue = c.slice(encodedName.length);
+            try {
+                return decodeURIComponent(rawValue);
+            } catch {
+                return "";
+            }
         }
     }
     return "";

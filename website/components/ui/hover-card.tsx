@@ -316,7 +316,7 @@ export const Content = withContext(
         );
     },
     "content",
-    { forwardProps: ["container"] } as never
+    { forwardProps: ["container", "align"] } as never
 ) as <Payload = unknown>(props: HoverCardContentProps<Payload>) => React.JSX.Element | null;
 
 export interface HoverCardHeaderProps extends HTMLDreamyProps<"header"> {}

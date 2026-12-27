@@ -10,7 +10,6 @@ import {
 import {
     AnimatePresence,
     type AnimatePresenceProps,
-    type HTMLMotionProps,
     type Variants,
     isValidMotionProp,
     m
@@ -84,10 +83,10 @@ export function Collapse(props: CollapseProps) {
             transition,
             transitionEnd: {
                 enter: transitionEnd?.enter,
-                exit: unmountOnExit ? transitionEnd?.exit : transitionEnd?.exit
+                exit: transitionEnd?.exit
             }
         }),
-        [startingHeight, endingHeight, animateOpacity, transition, transitionEnd, unmountOnExit]
+        [startingHeight, endingHeight, animateOpacity, transition, transitionEnd]
     );
 
     const { collapse: variants } = useMotionVariants();
@@ -115,6 +114,7 @@ export function Collapse(props: CollapseProps) {
                     variants={transformReducedMotion(variants, reducedMotion)}
                     {...rest}
                     className={className}
+                    style={style}
                 />
             )}
         </AnimatePresence>
@@ -139,17 +139,23 @@ interface ScaleOptions {
 }
 
 const variants: Variants = {
-    exit: ({ reverse, initialScale, transition, transitionEnd }) => ({
+    exit: ({ reverse, initialScale, transition, transitionEnd, delay }) => ({
         opacity: 0,
         ...(reverse
             ? { scale: initialScale, transitionEnd: transitionEnd?.exit }
             : { transitionEnd: { scale: initialScale, ...transitionEnd?.exit } }),
-        transition: transition?.exit ?? TRANSITION_DEFAULTS.exit
+        transition: transition?.exit ?? {
+            ...TRANSITION_DEFAULTS.exit,
+            delay: typeof delay === "number" ? delay : delay?.exit
+        }
     }),
-    enter: ({ transitionEnd, transition }) => ({
+    enter: ({ transitionEnd, transition, delay }) => ({
         opacity: 1,
         scale: 1,
-        transition: transition?.enter ?? TRANSITION_DEFAULTS.enter,
+        transition: transition?.enter ?? {
+            ...TRANSITION_DEFAULTS.enter,
+            delay: typeof delay === "number" ? delay : delay?.enter
+        },
         transitionEnd: {
             ...transitionEnd?.enter
         }
@@ -181,7 +187,7 @@ export function Scale(props: ScaleProps) {
         ...rest
     } = props;
 
-    const show = unmountOnExit ? open && unmountOnExit : true;
+    const show = unmountOnExit ? open : true;
     const animate = open || unmountOnExit ? "enter" : "exit";
 
     const custom = { initialScale, reverse, transition, transitionEnd, delay };
@@ -197,6 +203,8 @@ export function Scale(props: ScaleProps) {
                 <MotionBox
                     animate={animate}
                     custom={custom}
+                    exit="exit"
+                    initial={unmountOnExit || !open ? "exit" : false}
                     variants={transformReducedMotion(variants, reducedMotion)}
                     {...rest}
                 />

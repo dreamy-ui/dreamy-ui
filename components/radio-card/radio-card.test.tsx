@@ -188,6 +188,19 @@ describe("RadioCard", () => {
         expect(onValueChange).toHaveBeenCalledWith("team", expect.anything());
     });
 
+    it("omits type=button on div radio card root", () => {
+        render(
+            <RadioCard.Root value="solo">
+                <RadioCard.Header>
+                    <RadioCard.Title>Solo plan</RadioCard.Title>
+                    <RadioCard.Radio />
+                </RadioCard.Header>
+            </RadioCard.Root>
+        );
+
+        expect(screen.getByRole("radio")).not.toHaveAttribute("type");
+    });
+
     it("names each option from Title content", () => {
         render(
             <RadioCard.Root value="pro">

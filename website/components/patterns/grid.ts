@@ -9,7 +9,9 @@ export const grid = definePattern({
         minChildWidth: { type: "token", value: "sizes", property: "width" }
     },
     defaultValues(props) {
-        return { gap: props.columnGap || props.rowGap ? undefined : "10px" };
+        return {
+            gap: props.columnGap != null || props.rowGap != null ? undefined : "10px"
+        };
     },
     transform(props, { map, isCssUnit }) {
         const { columnGap, rowGap, gap, columns, minChildWidth, ...rest } = props;

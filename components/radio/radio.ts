@@ -11,9 +11,6 @@ const parts = defineParts({
     control: {
         selector: '& [data-part="control"]'
     },
-    icon: {
-        selector: '& [data-part="icon"]'
-    },
     label: {
         selector: '& [data-part="label"]'
     },
@@ -57,7 +54,7 @@ export const radio = defineRecipe({
             "&[data-invalid] [data-part=wrapper]": {
                 borderColor: "error"
             },
-            "&:hover [data-part=wrapper]": {
+            "&:not([data-disabled]):not([data-readonly]):hover [data-part=wrapper]": {
                 bg: "{colors.alpha.50}"
             },
             "& [data-part=wrapper][data-checked]": {
@@ -152,20 +149,24 @@ export const radio = defineRecipe({
         variant: {
             solid: parts({
                 root: {
-                    "&:is(:active, [data-active]) [data-part=control]": {
-                        scale: 0.5,
-                        opacity: 0.5
-                    },
-                    "&:is(:active, [data-active]) [data-part=control][data-checked]": {
-                        scale: 0.5,
-                        opacity: 1
-                    },
-                    "&:is(:active, [data-active]) [data-part=wrapper]": {
-                        borderColor: "var(--radio-bg)/50"
-                    },
-                    "&:is(:active, [data-active]) [data-part=wrapper][data-checked]": {
-                        borderColor: "var(--radio-bg)"
-                    }
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=control]":
+                        {
+                            scale: 0.5,
+                            opacity: 0.5
+                        },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=control][data-checked]":
+                        {
+                            scale: 0.5,
+                            opacity: 1
+                        },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=wrapper]":
+                        {
+                            borderColor: "var(--radio-bg)/50"
+                        },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=wrapper][data-checked]":
+                        {
+                            borderColor: "var(--radio-bg)"
+                        }
                 },
                 control: {
                     background: "var(--radio-bg)"

@@ -97,6 +97,14 @@ export function States() {
             >
                 Read only
             </Switch>
+            <Switch required>Required</Switch>
+            <Switch invalid>Invalid</Switch>
+            <Switch
+                aria-busy
+                defaultChecked
+            >
+                Loading
+            </Switch>
         </VStack>
     );
 }

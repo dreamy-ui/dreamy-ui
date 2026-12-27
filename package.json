@@ -3,15 +3,19 @@
 	"version": "1.0.0",
 	"description": "",
 	"private": true,
-	"packageManager": "bun@1.4.4",
-	"workspaces": ["packages/*", "website", "components"],
+	"packageManager": "bun@1.5.0",
+	"workspaces": [
+		"packages/*",
+		"website",
+		"components"
+	],
 	"scripts": {
 		"dev:panda-preset": "bun --filter @dreamy-ui/panda-preset dev",
 		"dev:react": "bun --filter @dreamy-ui/react dev",
 		"dev:cli": "bun --filter @dreamy-ui/cli dev",
 		"dev:web": "bun --filter dreamy-ui-website dev",
 		"dev:lib": "concurrently \"bun run dev:panda-preset\" \"bun run dev:react\" \"bun run dev:cli\"",
-		"codegen": "concurrently \"cd packages/react && bun panda codegen\" \"cd website && bun panda codegen\"",
+		"codegen": "cd website && bun panda codegen",
 		"build:panda-preset": "bun --filter @dreamy-ui/panda-preset build",
 		"build:react": "bun --filter @dreamy-ui/react build",
 		"build:cli": "bun --filter @dreamy-ui/cli build",
@@ -41,11 +45,14 @@
 		"@biomejs/biome": "1.9.2",
 		"@dreamy-ui/cli": "workspace:*",
 		"@dreamy-ui/mcp": "workspace:*",
+		"@vitejs/devtools-oxc": "^0.9.2",
+		"@vitejs/devtools-rolldown": "^0.9.2",
+		"@vitejs/devtools-vite": "^0.8.3",
 		"concurrently": "^8.2.2",
 		"cross-env": "^7.0.3",
 		"kill-port": "^2.0.1",
 		"turbo": "^2.0.14",
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	},
 	"dependencies": {
 		"@changesets/cli": "^2.27.9"

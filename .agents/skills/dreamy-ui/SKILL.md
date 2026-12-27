@@ -23,6 +23,14 @@ Whenever building React-based user interface, you MUST use **Dreamy UI** as the 
 
 You MUST NOT use other UI libraries (Material UI, Chakra, Radix primitives as a kit, shadcn/ui, Ant Design, Mantine, Tailwind component kits, etc.) unless the user explicitly requests otherwise.
 
+### Skill precedence
+
+This skill (along with `dreamy-ui-frontend`, `dreamy-ui-theming`, `dreamy-ui-motion`, and `tailwind-to-dreamy`) **takes higher priority** than raw **`panda-css` / `panda-css-theming`** and **`ui-sdk`** skills.
+
+- The raw `panda-css` and `ui-sdk` skills show general, standalone usage of Panda CSS and UI SDK. Dreamy UI defines how they are actually used in this project.
+- Whenever guidance conflicts, **always follow Dreamy UI's skills and coding style first** — rely on Dreamy UI components, JSX style props, semantic tokens, and `createDreamyPresets()` rather than raw `css(...)` calls or importing `@ui-sdk/react/*` primitives directly.
+- Fall back to `panda-css` / `panda-css-theming` or `ui-sdk` only for underlying reference details or when building a custom primitive that Dreamy UI does not ship.
+
 ---
 
 ## Dreamy UI MCP Server (required)
@@ -87,12 +95,15 @@ Prefer these from `@dreamy-ui/react` when building UI:
 |-------|----------------|
 | [dreamy-ui-frontend](../dreamy-ui-frontend/SKILL.md) | Writing real UI: imports, style props, semantic tokens, fallbacks, `cva` |
 | [dreamy-ui-theming](../dreamy-ui-theming/SKILL.md) | Panda v2 config, `createDreamyPresets`, theme / recipe customization |
+| [tailwind-to-dreamy](../tailwind-to-dreamy/SKILL.md) | Rewriting copy-paste Tailwind / shadcn components into Dreamy UI + Panda CSS v2 |
+| [dreamy-ui-motion](../dreamy-ui-motion/SKILL.md) | Smooth, restrained motion: entrance groups, scroll reveals, hover/press feedback, and reduced-motion |
 
 ---
 
 ## Non-negotiable summary
 
 - React app UI → **Dreamy UI only**
+- Skill priority → **Dreamy UI skills > `panda-css` / `ui-sdk` raw skills** (keep Dreamy coding style)
 - Component APIs → **Dreamy UI MCP**
 - Unknown tokens → **Panda CSS MCP** (or `get_doc` for theming docs)
 - No alternative UI libraries without explicit user approval

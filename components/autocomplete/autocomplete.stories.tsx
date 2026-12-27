@@ -94,7 +94,7 @@ export function States() {
 export function Sizes() {
     return (
         <HStack wrapped>
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
                 <Autocomplete.Root
                     items={fruits}
                     key={size}
@@ -106,6 +106,140 @@ export function Sizes() {
                 </Autocomplete.Root>
             ))}
         </HStack>
+    );
+}
+
+export function Variants() {
+    return (
+        <HStack wrapped>
+            {(["plain", "stretched"] as const).map((variant) => (
+                <Autocomplete.Root
+                    items={fruits}
+                    key={variant}
+                    variant={variant}
+                    width="xs"
+                >
+                    <Autocomplete.Input placeholder={`Variant ${variant}`} />
+                    <Autocomplete.Content />
+                </Autocomplete.Root>
+            ))}
+        </HStack>
+    );
+}
+
+export function TriggerVariants() {
+    return (
+        <HStack wrapped>
+            {(["outline", "filled", "flushed", "filledOutline"] as const).map((triggerVariant) => (
+                <Autocomplete.Root
+                    items={fruits}
+                    key={triggerVariant}
+                    triggerVariant={triggerVariant}
+                    width="xs"
+                >
+                    <Autocomplete.Input placeholder={`${triggerVariant} trigger...`} />
+                    <Autocomplete.Content />
+                </Autocomplete.Root>
+            ))}
+        </HStack>
+    );
+}
+
+export function SelectedItemBackgroundScheme() {
+    return (
+        <HStack wrapped>
+            {(["primary", "secondary", "success", "warning", "error", "info", "none"] as const).map(
+                (scheme) => (
+                    <Autocomplete.Root
+                        defaultValue="strawberry"
+                        items={fruits}
+                        key={scheme}
+                        selectedItemBackgroundScheme={scheme}
+                        width="xs"
+                    >
+                        <Autocomplete.Input placeholder={scheme} />
+                        <Autocomplete.Content />
+                    </Autocomplete.Root>
+                )
+            )}
+        </HStack>
+    );
+}
+
+export function Groups() {
+    return (
+        <Autocomplete.Root width="xs">
+            <Autocomplete.Label>Timezone</Autocomplete.Label>
+            <Autocomplete.Input placeholder="Search cities..." />
+            <Autocomplete.Content>
+                <Autocomplete.Empty>No cities found.</Autocomplete.Empty>
+                <Autocomplete.List>
+                    <Autocomplete.Group>
+                        <Autocomplete.GroupLabel>Americas</Autocomplete.GroupLabel>
+                        <Autocomplete.Item
+                            label="New York"
+                            value="America/New_York"
+                        />
+                        <Autocomplete.Item
+                            label="Toronto"
+                            value="America/Toronto"
+                        />
+                    </Autocomplete.Group>
+                    <Autocomplete.Separator />
+                    <Autocomplete.Group>
+                        <Autocomplete.GroupLabel>Europe</Autocomplete.GroupLabel>
+                        <Autocomplete.Item
+                            label="London"
+                            value="Europe/London"
+                        />
+                        <Autocomplete.Item
+                            label="Berlin"
+                            value="Europe/Berlin"
+                        />
+                    </Autocomplete.Group>
+                </Autocomplete.List>
+            </Autocomplete.Content>
+        </Autocomplete.Root>
+    );
+}
+
+export function ClearableAndNoResults() {
+    return (
+        <VStack align="start">
+            <Autocomplete.Root
+                clearable={false}
+                defaultValue="banana"
+                items={fruits}
+                width="xs"
+            >
+                <Autocomplete.Input placeholder="Not clearable..." />
+                <Autocomplete.Content />
+            </Autocomplete.Root>
+            <Autocomplete.Root
+                items={fruits}
+                width="xs"
+            >
+                <Autocomplete.Input placeholder="Type 'zzz' for empty state..." />
+                <Autocomplete.Content noResultsText="Nothing matched your query." />
+            </Autocomplete.Root>
+        </VStack>
+    );
+}
+
+export function Virtualized() {
+    const manyItems = Array.from({ length: 500 }, (_, i) => ({
+        value: `item-${i}`,
+        label: `Item ${i + 1}`
+    }));
+
+    return (
+        <Autocomplete.Root
+            items={manyItems}
+            width="xs"
+        >
+            <Autocomplete.Input placeholder="Search 500 items..." />
+            <Autocomplete.VirtualContent estimatedItemHeight={36} />
+        </Autocomplete.Root>
     );
 }
 

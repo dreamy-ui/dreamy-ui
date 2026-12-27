@@ -151,3 +151,16 @@ Spinners are commonly used in buttons to indicate loading states. The Button com
   Loading Button
 </Button>
 ```
+
+## API Reference
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | Spinner diameter and border thickness (default `"md"`) |
+| `speed` | `` `${number}s` \| `${number}ms` `` | Animation duration (default `"0.8s"`) |
+| `label` | `string` | Visible label rendered below the spinner |
+| `labelProps` | `BoxProps` | Props forwarded to the label element |
+
+## Accessibility
+
+For standalone loading indicators, add `role="status"` and either a visible `label` or `aria-label`. When paired with adjacent loading text (or inside a button), mark the spinner `aria-hidden="true"` so screen readers do not announce it twice.

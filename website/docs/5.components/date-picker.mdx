@@ -9,12 +9,12 @@ themeSource: /components/date-picker/date-picker.ts
 ## Installation
 
 ```bash
-bunx dreamy add date-picker
+bunx @dreamy-ui/cli add date-picker
 ```
 
 ## Usage
 
-Type directly into individual month, day, and year segments (auto-advancing as each segment fills, or stepping with `ArrowUp`/`ArrowDown`) without breaking the date format, or click the calendar icon on the right to open the calendar popover (`Alt+ArrowDown` from any segment). For selecting a start and end date range, see [Date Range Picker](/docs/components/date-range-picker).
+Type directly into individual month, day, and year segments (auto-advancing as each segment fills, or stepping with `ArrowUp`/`ArrowDown`) without breaking the date format, or click the calendar icon on the right to open the calendar popover (`Alt+ArrowDown` from any segment). For selecting a start and end date range, see [Date Range Picker](/docs/components/date-range-picker). For a standalone inline calendar without an input or popover, see [Calendar](/docs/components/calendar).
 
 Calendar and segmented input semantics are powered by [UI SDK Date Picker](https://ui-sdk.dev/docs/components/date-picker) and [UI SDK Date Input](https://ui-sdk.dev/docs/components/date-input).
 
@@ -96,7 +96,11 @@ You can also use a standalone button trigger instead of `DatePicker.Input`.
 <DatePicker.Root>
     <DatePicker.Trigger>Select Date</DatePicker.Trigger>
     <DatePicker.Content>
-        <DatePicker.Header />
+        <DatePicker.Header>
+            <DatePicker.Previous aria-label="Previous month" />
+            <DatePicker.Heading />
+            <DatePicker.Next aria-label="Next month" />
+        </DatePicker.Header>
         <DatePicker.Calendar />
     </DatePicker.Content>
 </DatePicker.Root>
@@ -261,7 +265,7 @@ Pass `renderDay` to `DatePicker.Calendar` to customize day cell content using `C
 
 ### With Footer
 
-Compose `DatePicker.Footer`, `DatePicker.CancelButton`, and `DatePicker.ApplyButton` inside `DatePicker.Content` to confirm before closing.
+Compose `DatePicker.Footer`, `DatePicker.CancelButton`, and `DatePicker.ApplyButton` inside `DatePicker.Content` to confirm before closing. Composing `DatePicker.Footer` automatically sets `closeOnSelect` to `false` unless explicitly overridden.
 
 <Wrapper>
     <DatePickerWithFooter />
@@ -281,9 +285,9 @@ Compose `DatePicker.Footer`, `DatePicker.CancelButton`, and `DatePicker.ApplyBut
 </DatePicker.Root>
 ```
 
-### Disabled and Read Only
+### Disabled, Read Only, and Invalid
 
-`disabled` prevents typing, opening, and selection, while `readOnly` lets users open and navigate the calendar without changing the selected value.
+`disabled` prevents typing, opening, and selection. `readOnly` lets users open and navigate the calendar without changing the selected value. `invalid` marks the control and segments invalid for styling and accessibility.
 
 <Wrapper>
     <VStack gap={4} w="full">
@@ -295,12 +299,61 @@ Compose `DatePicker.Footer`, `DatePicker.CancelButton`, and `DatePicker.ApplyBut
             <DatePicker.Input />
             <DatePicker.Content />
         </DatePicker.Root>
+        <DatePicker.Root invalid>
+            <DatePicker.Input />
+            <DatePicker.Content />
+        </DatePicker.Root>
     </VStack>
 </Wrapper>
 
 ```tsx
 <DatePicker.Root disabled defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
 <DatePicker.Root readOnly defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
+<DatePicker.Root invalid>...</DatePicker.Root>
+```
+
+### Locales and Formatting
+
+Set `locale` to change segment order, separators, month names, and day labels. Use `weekStartsOn` (`0` = Sunday through `6` = Saturday, defaults to `1`), `weekdayFormat` (`"narrow"`, `"short"`, `"long"`, or `"two-letter"`), `monthFormat` (`"narrow"`, `"short"`, or `"long"`), `fixedWeeks`, `showOutsideDays`, `today`, and `timeZone` to control calendar display.
+
+<Wrapper>
+    <VStack alignItems="flex-start" gap={4}>
+        <DatePicker.Root locale="en-US" defaultValue={new Date(2026, 9, 16)}>
+            <DatePicker.Input clearable />
+            <DatePicker.Content />
+        </DatePicker.Root>
+        <DatePicker.Root locale="de-DE" defaultValue={new Date(2026, 9, 16)}>
+            <DatePicker.Input clearable />
+            <DatePicker.Content />
+        </DatePicker.Root>
+        <DatePicker.Root locale="ja-JP" defaultValue={new Date(2026, 9, 16)}>
+            <DatePicker.Input clearable />
+            <DatePicker.Content />
+        </DatePicker.Root>
+    </VStack>
+</Wrapper>
+
+```tsx
+<DatePicker.Root locale="en-US" defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
+<DatePicker.Root locale="de-DE" defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
+<DatePicker.Root locale="ja-JP" defaultValue={new Date(2026, 9, 16)}>...</DatePicker.Root>
+```
+
+### Staying Open and Guarded Dismissal
+
+Set `closeOnSelect={false}` to keep the calendar open after picking a date or preset. Set `dismissible={false}` to block Escape, outside presses, and swipe/back gestures while observing intentional attempts via `onDismissAttempt`.
+
+```tsx
+<DatePicker.Root
+    closeOnSelect={false}
+    dismissible={value !== null}
+    onDismissAttempt={() => setWarning(true)}
+    onValueChange={setValue}
+    value={value}
+>
+    <DatePicker.Input />
+    <DatePicker.Content />
+</DatePicker.Root>
 ```
 
 ### Controller
@@ -346,21 +399,29 @@ Set `name`, `form`, and `required` on `DatePicker.Root` to submit an ISO date st
 Date Picker supports `xs`, `sm`, `md`, `lg`, `xl`, and `2xl` sizes.
 
 <Wrapper>
-    <VStack gap={4} w="full">
+    <VStack alignItems="flex-start" gap={4} w="full">
         <DatePicker.Root size="xs">
-            <DatePicker.Input placeholder="xs" />
+            <DatePicker.Input />
             <DatePicker.Content />
         </DatePicker.Root>
         <DatePicker.Root size="sm">
-            <DatePicker.Input placeholder="sm" />
+            <DatePicker.Input />
             <DatePicker.Content />
         </DatePicker.Root>
         <DatePicker.Root size="md">
-            <DatePicker.Input placeholder="md" />
+            <DatePicker.Input />
             <DatePicker.Content />
         </DatePicker.Root>
         <DatePicker.Root size="lg">
-            <DatePicker.Input placeholder="lg" />
+            <DatePicker.Input />
+            <DatePicker.Content />
+        </DatePicker.Root>
+        <DatePicker.Root size="xl">
+            <DatePicker.Input />
+            <DatePicker.Content />
+        </DatePicker.Root>
+        <DatePicker.Root size="2xl">
+            <DatePicker.Input />
             <DatePicker.Content />
         </DatePicker.Root>
     </VStack>
@@ -371,6 +432,8 @@ Date Picker supports `xs`, `sm`, `md`, `lg`, `xl`, and `2xl` sizes.
 <DatePicker.Root size="sm">...</DatePicker.Root>
 <DatePicker.Root size="md">...</DatePicker.Root>
 <DatePicker.Root size="lg">...</DatePicker.Root>
+<DatePicker.Root size="xl">...</DatePicker.Root>
+<DatePicker.Root size="2xl">...</DatePicker.Root>
 ```
 
 ### Variants
@@ -412,6 +475,18 @@ Use `DatePicker.AIO` when you want the full date picker structure in one compone
 <DatePicker.AIO />
 ```
 
+## Data Attributes
+
+| Selector | Attribute | Description |
+| --- | --- | --- |
+| `[data-slot="date-picker"]` | `data-mode="single"`, `data-open`, `data-closed`, `data-readonly`, `data-disabled`, `data-invalid` | Root picker mode, popup, and validation states |
+| `[data-slot="date-input"]` | `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty` | Segmented date input group states |
+| `[data-slot="date-input-segment"]` | `data-type` (`year`, `month`, `day`, `literal`), `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty` | Individual spinbutton segment state |
+| `[data-slot="date-picker-content"]` | `data-open`, `data-closed`, `data-presentation` (`popover`, `sheet`), `data-side`, `data-align` | Floating calendar popup state and placement |
+| `[data-slot="date-picker-clear"]` | `data-empty` | Present when no date is selected |
+| `[data-slot="date-picker-preset"]` | `data-selected` | Present when the preset matches the selected date |
+| `[data-slot="calendar-day"]` | `data-selected`, `data-today`, `data-outside`, `data-unavailable`, `data-disabled` | Day cell selection and availability states |
+
 ## API Reference
 
 ### DatePicker.Root
@@ -421,14 +496,58 @@ Use `DatePicker.AIO` when you want the full date picker structure in one compone
 | `value` / `defaultValue` | `Date \| null` | Controlled or initial selected date |
 | `onValueChange` | `(date: Date \| null, details?: ChangeDetails<DatePickerValueChangeReason>) => void` | Fires when a date is typed, selected, or cleared |
 | `open` / `defaultOpen` / `onOpenChange` | `boolean` / `function` | Controlled or uncontrolled calendar popover state |
-| `closeOnSelect` | `boolean` | Close popup after picking a date or preset |
-| `dismissible` / `onDismissAttempt` | `boolean` / `function` | Control and observe blocked Escape/outside dismissals |
+| `onOpenChangeComplete` | `(open: boolean) => void` | Fires after the popup finishes opening or closing |
+| `closeOnSelect` | `boolean` | Close popup after picking a date or preset (defaults to `!hasFooter`) |
+| `dismissible` / `onDismissAttempt` | `boolean` / `function` | Control and observe blocked Escape/outside/swipe dismissals |
+| `presentation` / `container` | `"popover" \| "sheet" \| "auto"` / `DocumentFragment \| Element \| null` | Popup presentation mode and custom portal container |
+| `positioning` / `reduceMotion` | `PositioningProps` / `boolean` | Popover positioning options and motion override |
 | `minDate` / `maxDate` / `min` / `max` | `Date` / `string` | Earliest and latest allowed dates |
 | `unavailable` | `DateMatchers` | Dates blocked from typing and selection |
+| `month` / `defaultMonth` / `onMonthChange` | `ISOMonth` / `function` | Controlled or initial first visible month (`"YYYY-MM"`) |
 | `months` / `pageBy` | `number` / `"month" \| "page"` | Side-by-side month grids and paging step |
-| `locale` / `weekStartsOn` | `string` / `WeekStartsOn` | Locale formatting and first day of week |
+| `locale` / `weekStartsOn` | `string` / `WeekStartsOn` | Locale formatting and first day of week (`1` default) |
+| `weekdayFormat` / `monthFormat` | `"narrow" \| "short" \| "long" \| "two-letter"` / `"narrow" \| "short" \| "long"` | Weekday header and month heading formats |
+| `fixedWeeks` / `showOutsideDays` | `boolean` | Always render 6 weeks / show outside month days |
+| `today` / `timeZone` | `string` / `string` | Explicit today ISO date and IANA time zone |
+| `onApply` / `onCancel` | `() => void` | Action callbacks for `DatePicker.Footer` |
+| `placeholder` | `string` | Kept for compatibility (segments show locale placeholders) |
 | `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interactive and form validation states |
-| `clearable` | `boolean` | Show inline clear button inside `DatePicker.Input` |
+| `clearable` | `boolean` | Show inline clear button inside `DatePicker.Input` (`false` default) |
 | `name` / `form` | `string` | Hidden ISO input name and external form id |
-| `controller` | `DatePickerController` | Imperative controller from `createDatePickerController()` |
-| `size` / `variant` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` / `"outline" \| "solid" \| "filledOutline"` | Control size and visual variant |
+| `controller` / `debug` | `DatePickerController \| CalendarController` / `boolean` | Imperative controller and dev state logging |
+| `size` / `variant` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` / `"outline" \| "solid" \| "filledOutline"` | Control size (`"md"` default) and variant (`"outline"` default) |
+
+### Sub-components
+
+| Component | Description |
+| --- | --- |
+| `DatePicker.Input` | Segmented date input with optional `clearable`, `icon`, `dateInputController`, `segmentProps`, `separatorProps`, `controlProps`, `triggerProps`, `clearProps`, and `children` render function (`placeholder` is kept for compatibility only) |
+| `DatePicker.Trigger` | Standalone button trigger opening/closing the calendar dialog |
+| `DatePicker.Hint` | Locale format hint (`aria-describedby` target) |
+| `DatePicker.Clear` | Standalone button clearing the date and focusing the input |
+| `DatePicker.Content` | Floating calendar dialog supporting `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `container`, `finalFocus`, `keepMounted`, and `render` |
+| `DatePicker.Header` | Header bar with `previousButtonProps`, `nextButtonProps`, `titleProps`, `showMonthSelect`, `showYearSelect`, `monthSelectProps`, `yearSelectProps` |
+| `DatePicker.Previous` / `Next` / `Heading` / `MonthSelect` / `YearSelect` | Composable calendar navigation and jump-select controls |
+| `DatePicker.Calendar` | Month grid(s) with `offset` and `renderDay` |
+| `DatePicker.DateInput` | Native `<input type="date">` helper bound to picker state |
+| `DatePicker.TodayButton` | Button that jumps selection to today |
+| `DatePicker.Preset` | Shortcut button taking `value: Date` |
+| `DatePicker.Footer` / `CancelButton` / `ApplyButton` | Confirmation footer bar (disables default `closeOnSelect`) |
+| `DatePicker.AIO` | All-in-one picker accepting `inputProps`, `contentProps`, `headerProps`, `calendarProps`, `footerProps`, `showFooter`, `cancelButtonProps`, `applyButtonProps`, `previousButtonProps`, `nextButtonProps` |
+
+## Accessibility & Keyboard
+
+The input renders a `role="group"` containing `role="spinbutton"` segments (`month`, `day`, `year`), paired with a trigger button (`aria-haspopup="dialog"`, `aria-expanded`) and a `role="dialog"` calendar grid.
+
+| Key | Where | Action |
+| --- | --- | --- |
+| `0`–`9` | Segment | Type digits and auto-advance to the next segment |
+| `ArrowLeft` / `ArrowRight` | Segment | Move between month, day, and year segments |
+| `ArrowUp` / `ArrowDown` | Segment | Step the focused segment up / down |
+| `PageUp` / `PageDown` | Segment | Step by larger increments (month by 3, day by 7, year by 5) |
+| `Home` / `End` | Segment | Jump to segment minimum / maximum |
+| `Backspace` / `Delete` | Segment | Clear segment digits or move back |
+| `Alt+ArrowDown` | Segment | Open the calendar dialog |
+| `Enter` / `Space` | Trigger | Open or close the calendar dialog |
+| Arrow keys | Calendar | Navigate days inside the month grid |
+| `Escape` | Dialog | Close the calendar and return focus to the trigger |

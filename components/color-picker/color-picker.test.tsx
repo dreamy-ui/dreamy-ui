@@ -254,4 +254,58 @@ describe("ColorPicker", () => {
         expect(toggle).toHaveAttribute("aria-pressed", "false");
         expect(onValueChange).not.toHaveBeenCalled();
     });
+
+    it("disables popup Trigger and sets --color-picker-color on portaled Content (FRM-07, FRM-08)", async () => {
+        const user = userEvent.setup();
+        const { unmount } = render(
+            <ColorPicker.Root
+                aria-label="Disabled popup"
+                defaultValue="#6885DA"
+                disabled
+                reduceMotion
+            >
+                <ColorPicker.Trigger />
+                <ColorPicker.Content />
+            </ColorPicker.Root>
+        );
+
+        const disabledTrigger = screen.getByRole("button", { name: /#6885DA/i });
+        expect(disabledTrigger).toBeDisabled();
+        expect(disabledTrigger).toHaveAttribute("data-disabled");
+        unmount();
+
+        render(
+            <ColorPicker.Root
+                aria-label="Popup color"
+                defaultValue="#123456"
+                reduceMotion
+            >
+                <ColorPicker.Trigger />
+                <ColorPicker.Content />
+            </ColorPicker.Root>
+        );
+
+        await user.click(screen.getByRole("button", { name: /#123456/i }));
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog.style.getPropertyValue("--color-picker-color")).toBe("#123456");
+    });
+
+    it("respects readOnly on FormatSelect (FRM-29)", () => {
+        render(
+            <ColorPicker.Inline
+                aria-label="ReadOnly color"
+                defaultValue="#6885DA"
+                readOnly
+            >
+                <ColorPicker.Controls>
+                    <ColorPicker.FormatSelect />
+                </ColorPicker.Controls>
+            </ColorPicker.Inline>
+        );
+
+        const select = screen.getByRole("combobox", { name: "Color format" });
+        expect(select).toHaveAttribute("aria-readonly", "true");
+        expect(select).toHaveAttribute("data-readonly");
+        expect(select).toBeDisabled();
+    });
 });

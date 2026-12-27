@@ -30,6 +30,7 @@ const footerColumns: FooterColumn[] = [
     {
         title: "Resources",
         links: [
+            { label: "Blog", to: "/blog" },
             { label: "Theme Builder", to: "/theme-builder" },
             { label: "Theming", to: "/docs/theming/customization" },
             { label: "CLI", to: "/docs/guide/cli" },
@@ -57,7 +58,7 @@ const socialLinks = [
 export default function Footer() {
     return (
         <Box
-            as="footer"
+            render={<footer />}
             maxW="8xl"
             mb={{ base: 4, md: 6 }}
             mt={{ base: 16, md: 28 }}
@@ -133,7 +134,7 @@ export default function Footer() {
                                         unstyled
                                     >
                                         <Icon
-                                            as={social.icon}
+                                            render={<social.icon />}
                                             boxSize="4.5"
                                         />
                                     </Link>
@@ -150,7 +151,7 @@ export default function Footer() {
                             {footerColumns.map((column) => (
                                 <Flex
                                     aria-label={column.title}
-                                    as="nav"
+                                    render={<nav />}
                                     col
                                     gap={3}
                                     key={column.title}

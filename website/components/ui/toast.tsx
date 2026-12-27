@@ -166,7 +166,7 @@ export function Toast({
                 <UiSdkToastTitle
                     className={slots.title}
                     data-part="title"
-                    render={<h4 />}
+                    render={<div />}
                 >
                     {toast.status === "loading" ? (
                         <Spinner

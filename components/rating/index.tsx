@@ -1,6 +1,6 @@
 "use client";
 
-import { type DreamyHostProps, useFieldProps } from "@dreamy-ui/react";
+import { type DreamyHostProps, dataAttr, useFieldContext, useFieldProps } from "@dreamy-ui/react";
 import { type RenderProp } from "@ui-sdk/react/primitive";
 import {
     Rating as UiSdkRating,
@@ -66,6 +66,10 @@ export interface RatingRootProps
      */
     icon?: ReactNode;
     /**
+     * Marks the rating control as invalid for styling and ARIA purposes.
+     */
+    invalid?: boolean;
+    /**
      * Renders the root element as a custom element or render function.
      */
     render?: RenderProp<RatingState>;
@@ -91,6 +95,7 @@ function RatingRootImpl(props: RatingRootProps) {
         disabled,
         readOnly,
         required,
+        invalid,
         name,
         form,
         loop,
@@ -104,12 +109,18 @@ function RatingRootImpl(props: RatingRootProps) {
         style,
         children,
         id: idProp,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedbyProp,
+        onFocus,
+        onBlur,
         ...rest
     } = props;
 
+    const fieldContext = useFieldContext();
     const field = useFieldProps({
         isDisabled: disabled,
+        isInvalid: invalid,
         isReadOnly: readOnly,
         isRequired: required,
         id: idProp as string | undefined,
@@ -119,6 +130,13 @@ function RatingRootImpl(props: RatingRootProps) {
     const resolvedDisabled = disabled ?? field.isDisabled;
     const resolvedReadOnly = readOnly ?? field.isReadOnly;
     const resolvedRequired = required ?? field.isRequired;
+    const resolvedInvalid = invalid ?? field.isInvalid;
+    const safeStep = step > 0 ? step : 1;
+    const resolvedLabelledby =
+        (ariaLabelledby as string | undefined) ??
+        (ariaLabel || resolvedReadOnly || !fieldContext?.id
+            ? undefined
+            : `${fieldContext.id}-label`);
     const [cssProps, domProps] = splitCssProps(rest);
     const uiValue = useMemo<RatingUiContextValue>(() => ({ icon }), [icon]);
 
@@ -127,8 +145,12 @@ function RatingRootImpl(props: RatingRootProps) {
             <UiSdkRating
                 {...(domProps as unknown as React.ComponentProps<typeof UiSdkRating>)}
                 aria-describedby={field["aria-describedby"]}
+                aria-invalid={resolvedInvalid ? true : undefined}
+                aria-label={ariaLabel as string | undefined}
+                aria-labelledby={resolvedLabelledby}
                 className={cx(className as string | undefined, css(cssProps))}
                 controller={controller}
+                data-invalid={dataAttr(resolvedInvalid)}
                 debug={debug}
                 defaultValue={defaultValue}
                 deselectable={deselectable}
@@ -139,12 +161,24 @@ function RatingRootImpl(props: RatingRootProps) {
                 loop={loop}
                 max={max}
                 name={name}
+                onBlur={(event) => {
+                    field.onBlur?.(event as unknown as React.FocusEvent<HTMLElement>);
+                    (onBlur as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                        event as unknown as React.FocusEvent<HTMLDivElement>
+                    );
+                }}
+                onFocus={(event) => {
+                    field.onFocus?.(event as unknown as React.FocusEvent<HTMLElement>);
+                    (onFocus as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                        event as unknown as React.FocusEvent<HTMLDivElement>
+                    );
+                }}
                 onValueChange={onValueChange}
                 previewOnHover={previewOnHover}
                 readOnly={resolvedReadOnly}
                 render={render}
                 required={resolvedRequired}
-                step={step}
+                step={safeStep}
                 style={style as CSSProperties | undefined}
                 value={value}
             >

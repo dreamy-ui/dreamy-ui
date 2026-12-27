@@ -4,7 +4,7 @@ import type { AlertProps } from "./index";
 
 type ExpectTrue<T extends true> = T;
 
-assertType<"success" | "error" | "info" | "warning" | "loading" | undefined>(
+assertType<"success" | "error" | "info" | "warning" | undefined>(
     {} as AlertProps["status"]
 );
 assertType<ReactNode | undefined>({} as AlertProps["title"]);
@@ -53,6 +53,11 @@ assertType<AlertProps>({
 assertType<AlertProps>({
     // @ts-expect-error invalid status
     status: "critical"
+});
+
+assertType<AlertProps>({
+    // @ts-expect-error loading is not a valid Alert status
+    status: "loading"
 });
 
 assertType<AlertProps>({

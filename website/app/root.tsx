@@ -7,6 +7,7 @@ import "./index.css";
 import "./fonts";
 import domMax from "./features";
 import {
+    markdownNegotiationMiddleware,
     prefetchCacheControlHeaderMiddleware,
     redirectsMiddleware,
     requestMiddleware,
@@ -27,7 +28,8 @@ export const middleware = [
     redirectsMiddleware,
     requestMiddleware,
     timingsMiddleware,
-    prefetchCacheControlHeaderMiddleware
+    prefetchCacheControlHeaderMiddleware,
+    markdownNegotiationMiddleware
 ];
 
 export function links() {
@@ -63,6 +65,7 @@ export function loader({ request }: Route.LoaderArgs) {
         colorMode: getSSRColorMode(request),
         isMac: getServerCookie("isMac", request) === "true",
         pm: getServerCookie("pm", request),
+        dismissedBannerSlug: getServerCookie("dismissed_blog_banner", request) || null,
         customTheme,
         initialThemeCss: buildRuntimeThemeCss(customTheme),
         origin: resolveSiteOrigin(request)

@@ -23,17 +23,33 @@ export function ExternalLink() {
 
 export function Sizes() {
     return (
-        <HStack gap={4}>
-            {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-                <Link
-                    href={`#${size}`}
-                    key={size}
-                    size={size}
-                >
-                    Size {size}
-                </Link>
-            ))}
+        <HStack
+            gap={4}
+            wrap="wrap"
+        >
+            {(["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"] as const).map(
+                (size) => (
+                    <Link
+                        href={`#${size}`}
+                        key={size}
+                        size={size}
+                    >
+                        {size}
+                    </Link>
+                )
+            )}
         </HStack>
+    );
+}
+
+export function Unstyled() {
+    return (
+        <Link
+            href="/docs"
+            unstyled
+        >
+            Unstyled link
+        </Link>
     );
 }
 

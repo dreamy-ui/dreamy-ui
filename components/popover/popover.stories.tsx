@@ -316,3 +316,82 @@ export function FormPopover() {
         </Popover.Root>
     );
 }
+
+export function PlacementsAndArrow() {
+    return (
+        <HStack gap={3} wrapped>
+            {(["top", "bottom", "left", "right"] as const).map((side) => (
+                <Popover.Root
+                    arrowSize={14}
+                    hasArrow
+                    key={side}
+                >
+                    <Popover.Trigger render={<Button variant="outline" />}>{side}</Popover.Trigger>
+                    <Popover.Content side={side}>
+                        <Popover.Body>Placed on the {side}.</Popover.Body>
+                    </Popover.Content>
+                </Popover.Root>
+            ))}
+        </HStack>
+    );
+}
+
+export function DismissibleAndShortcut() {
+    const [attempt, setAttempt] = useState<string | null>(null);
+
+    return (
+        <Popover.Root
+            dismissible={false}
+            onDismissAttempt={(details) => setAttempt(details.reason)}
+            onOpenChange={(next) => {
+                if (!next) setAttempt(null);
+            }}
+        >
+            <Popover.Trigger
+                render={<Button variant="outline" />}
+                shortcut="mod+u"
+            >
+                Pinned Draft <Popover.Shortcut />
+            </Popover.Trigger>
+            <Popover.Content>
+                <Popover.Title>Unsaved Draft</Popover.Title>
+                <Popover.Description>
+                    Escape and outside clicks are ignored until dismissed.
+                </Popover.Description>
+                {attempt ? <Text fontSize="sm">Refused: {attempt}</Text> : null}
+                <Popover.Footer>
+                    <Popover.Close render={<Button size="sm" />}>Discard</Popover.Close>
+                </Popover.Footer>
+            </Popover.Content>
+        </Popover.Root>
+    );
+}
+
+export function ModalModes() {
+    return (
+        <HStack gap={2}>
+            {(
+                [
+                    { label: "Trap Focus", modal: "trap-focus" },
+                    { label: "Modal", modal: true }
+                ] as const
+            ).map((mode) => (
+                <Popover.Root
+                    key={mode.label}
+                    modal={mode.modal}
+                >
+                    <Popover.Trigger render={<Button variant="outline" />}>
+                        {mode.label}
+                    </Popover.Trigger>
+                    <Popover.Content>
+                        <Popover.Title>{mode.label}</Popover.Title>
+                        <Popover.Description>Modal mode: {String(mode.modal)}</Popover.Description>
+                        <Popover.Footer>
+                            <Popover.Close render={<Button size="sm" />}>Done</Popover.Close>
+                        </Popover.Footer>
+                    </Popover.Content>
+                </Popover.Root>
+            ))}
+        </HStack>
+    );
+}

@@ -9,7 +9,7 @@ themeSource: /components/progress-circular/progress-circular.ts
 ## Installation
 
 ```bash
-bunx dreamy add progress-circular
+bunx @dreamy-ui/cli add progress-circular
 ```
 
 ## Usage
@@ -29,11 +29,11 @@ Progress Circular is powered by [UI SDK Progress](https://ui-sdk.dev/docs/react/
 Pass `value={null}` (or omit `value`, or pass `isIndeterminate`) to show an indeterminate spinning indicator. Customize the spin speed with `speed` (default `"1.5s"`).
 
 <Wrapper>
-	<ProgressCircular value={null} label="Connecting" />
+	<ProgressCircular value={null} speed="0.8s" label="Connecting" />
 </Wrapper>
 
 ```tsx
-<ProgressCircular value={null} label="Connecting" />
+<ProgressCircular value={null} speed="0.8s" label="Connecting" />
 ```
 
 ### Changing the Value
@@ -169,6 +169,7 @@ Change the ring color with `scheme`.
 		<ProgressCircular scheme="warning" value={10} />
 		<ProgressCircular scheme="error" value={100} />
 		<ProgressCircular scheme="info" value={50} />
+		<ProgressCircular scheme="none" value={65} />
 	</Flex>
 </Wrapper>
 
@@ -210,6 +211,8 @@ Pass `disabled` to render the progress indicator in a disabled state.
 | `disabled` | `boolean` | Marks the indicator disabled |
 | `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | Ring diameter and stroke thickness |
 | `scheme` | `"primary" \| "secondary" \| "info" \| "success" \| "warning" \| "error" \| "none"` | Color scheme |
+| `aria-label` | `string` | Accessible name when `label` is not rendered |
+| `aria-valuetext` | `string` | Static accessible value text fallback when `getValueLabel` is not set |
 | `debug` | `boolean` | Logs state transitions in development |
 
 ## Accessibility

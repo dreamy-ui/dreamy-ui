@@ -25,8 +25,8 @@ bunx @dreamy-ui/cli init
 ```
 
 ```bash
-# Non-interactive AI setup (configures framework, Panda v2, components, MCP, and skills)
-bunx @dreamy-ui/cli init --yes --mcp --skills --json
+# Non-interactive AI setup (configures framework, Panda v2, components, MCP, and all skill packs)
+bunx @dreamy-ui/cli init --yes --mcp --skills --optional-skills --json
 ```
 
 **Features:**
@@ -47,7 +47,8 @@ bunx @dreamy-ui/cli init --yes --mcp --skills --json
 - `--components-dir`, `--recipes-dir`, `--patterns-dir`, `--provider-path`, `--css-path` — Override generated paths
 - `--ui-alias`, `--styled-system-alias`, `--no-barrel`, `--tsx` / `--no-tsx`
 - `--mcp` / `--no-mcp`, `--client <clients>`, `--panda` / `--no-panda`
-- `--skills` / `--no-skills`, `--agent <agents>`
+- `--skills` / `--no-skills`, `--optional-skills` / `--no-optional-skills`, `--agent <agents>`
+- `--dreamy-version <version>` — Version, dist-tag, or specifier to install for `@dreamy-ui/*` packages (e.g. `latest`, `dev`, `2.1.5`, `workspace:*`)
 - `--skip-install`, `--skip-components`, `--skip-codegen`
 - `--json` — Output structured JSON summary (implies `--yes`)
 
@@ -86,10 +87,17 @@ bunx @dreamy-ui/cli add-mcp --client cursor,claude --yes
 
 ### `add-skill`
 
-Install the official Dreamy UI agent skills (`dreamy-ui`, `dreamy-ui-frontend`, `dreamy-ui-theming`):
+Install agent skills in two packs:
+
+- **Default pack** (Dreamy UI, Panda CSS, UI SDK): `dreamy-ui`, `dreamy-ui-frontend`, `dreamy-ui-theming`, `tailwind-to-dreamy`, `dreamy-ui-motion`, `panda-css`, `panda-css-theming`, `ui-sdk`
+- **Optional UI/UX pack** (`--optional`): `frontend-design`, `emil-design-eng`, `break-ui`, `better-ui`
 
 ```bash
+# Default pack only (non-interactive)
 bunx @dreamy-ui/cli add-skill --yes
+
+# Default + optional UI/UX pack (non-interactive)
+bunx @dreamy-ui/cli add-skill --optional --yes
 ```
 
 ### `list` & `diff`

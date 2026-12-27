@@ -26,7 +26,7 @@ import { useDatePickerUi } from "./date-picker-ui-context";
 type UiSdkSelectBaseProps = ComponentProps<typeof UiSdkCalendarMonthSelect>;
 
 export interface PickerSelectProps
-    extends Omit<HTMLDreamyProps<"select">, "value" | "defaultValue" | "children">,
+    extends Omit<HTMLDreamyProps<"select">, "value" | "defaultValue" | "children" | "render">,
         Pick<UiSdkSelectBaseProps, "children" | "render"> {}
 
 export function UiSdkPickerMonthSelect(props: PickerSelectProps) {
@@ -103,7 +103,7 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
                             />
                         }
                     >
-                        <Icon as={ChevronLeftIcon} />
+                        <Icon render={<ChevronLeftIcon />} />
                     </UiSdkCalendarPrevious>
                     {showMonthSelect || showYearSelect ? (
                         <Flex
@@ -114,6 +114,7 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
                             <UiSdkCalendarHeading
                                 render={
                                     <Box
+                                        render={<h2 />}
                                         srOnly
                                         {...titleProps}
                                     />
@@ -127,7 +128,14 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
                             ) : null}
                         </Flex>
                     ) : (
-                        <UiSdkCalendarHeading render={<Box {...titleProps} />} />
+                        <UiSdkCalendarHeading
+                            render={
+                                <Box
+                                    render={<h2 />}
+                                    {...titleProps}
+                                />
+                            }
+                        />
                     )}
                     <UiSdkCalendarNext
                         aria-label="Next month"
@@ -141,7 +149,7 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
                             />
                         }
                     >
-                        <Icon as={ChevronRightIcon} />
+                        <Icon render={<ChevronRightIcon />} />
                     </UiSdkCalendarNext>
                 </>
             )}
@@ -149,12 +157,16 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
     );
 }
 
-export interface UiSdkPickerCalendarProps extends BoxProps {
+export interface UiSdkCalendarMonthsProps extends BoxProps {
     gridId?: string;
     offset?: number;
+    months?: number;
+    hasFooter?: boolean;
     renderDay?: (state: CalendarDayState) => ReactNode;
     showSelectionIndicator?: boolean;
 }
+
+export interface UiSdkPickerCalendarProps extends Omit<UiSdkCalendarMonthsProps, "months" | "hasFooter"> {}
 
 function CalendarMonthGrid({
     gridId,
@@ -205,9 +217,16 @@ function CalendarMonthGrid({
     );
 }
 
-export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
-    const { hasFooter, months } = useDatePickerUi();
-    const { gridId, offset, renderDay, showSelectionIndicator = true, ...boxProps } = props;
+export function UiSdkCalendarMonths(props: UiSdkCalendarMonthsProps) {
+    const {
+        gridId,
+        offset,
+        months,
+        hasFooter = false,
+        renderDay,
+        showSelectionIndicator = true,
+        ...boxProps
+    } = props;
 
     const monthCount = Math.max(1, Math.floor(months ?? 1) || 1);
 
@@ -250,5 +269,17 @@ export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
                 />
             )}
         </Box>
+    );
+}
+
+export function UiSdkPickerCalendar(props: UiSdkPickerCalendarProps) {
+    const { hasFooter, months } = useDatePickerUi();
+
+    return (
+        <UiSdkCalendarMonths
+            hasFooter={hasFooter}
+            months={months}
+            {...props}
+        />
     );
 }

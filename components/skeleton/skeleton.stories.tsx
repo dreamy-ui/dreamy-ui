@@ -1,5 +1,6 @@
-import { Flex, HStack, Skeleton, SkeletonText, Text, VStack } from "@/ui";
+import { Button, Flex, HStack, Skeleton, SkeletonText, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
+import { useState } from "react";
 
 export default {
     title: "Skeleton"
@@ -120,5 +121,55 @@ export function Variants() {
                 </Flex>
             </Flex>
         </Flex>
+    );
+}
+
+export function IsLoaded() {
+    const [isLoaded, setIsLoaded] = useState(false);
+
+    return (
+        <VStack
+            align="start"
+            gap={4}
+            maxW="300px"
+            w="full"
+        >
+            <Button
+                onClick={() => setIsLoaded((prev) => !prev)}
+                size="sm"
+            >
+                {isLoaded ? "Show Skeleton" : "Show Content"}
+            </Button>
+            <Skeleton
+                full
+                isLoaded={isLoaded}
+                rounded="md"
+            >
+                <Text>Content finished loading.</Text>
+            </Skeleton>
+        </VStack>
+    );
+}
+
+export function CustomDuration() {
+    return (
+        <VStack
+            gap={4}
+            maxW="300px"
+            w="full"
+        >
+            <Skeleton
+                full
+                h="8"
+                style={{ "--duration": "0.8s" } as React.CSSProperties}
+                variant="pulse"
+            />
+            <Skeleton
+                full
+                h="8"
+                style={{ "--duration": "2s" } as React.CSSProperties}
+                variant="shine"
+            />
+        </VStack>
     );
 }

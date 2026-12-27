@@ -291,4 +291,39 @@ describe("Input", () => {
             expect(input).toHaveValue("initial");
         });
     });
+
+    it("propagates disabled, invalid, readOnly, and required from Input.Group", () => {
+        render(
+            <Input.Group
+                disabled
+                invalid
+                readOnly
+                required
+            >
+                <Input aria-label="Grouped field" />
+            </Input.Group>
+        );
+
+        const input = screen.getByRole("textbox", { name: "Grouped field" });
+
+        expect(input).toBeDisabled();
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(input).toHaveAttribute("readonly");
+        expect(input).toBeRequired();
+    });
+
+    it("provides a default aria-label and icon on Input.Clear", async () => {
+        render(
+            <Input.Group>
+                <Input
+                    aria-label="Search"
+                    defaultValue="hello"
+                />
+                <Input.Clear />
+            </Input.Group>
+        );
+
+        const clearBtn = await screen.findByRole("button", { name: "Clear" });
+        expect(clearBtn.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    });
 });

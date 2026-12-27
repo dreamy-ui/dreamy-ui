@@ -388,4 +388,33 @@ describe("TimeInput", () => {
         expect(hour).toHaveClass("time-input__segment");
         expect(dayPeriod).toHaveAttribute("data-type", "dayPeriod");
     });
+
+    it("wires Field explicit id, aria-labelledby, and aria-describedby and keeps Clear visible on partial input", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Field.Root id="meeting-time">
+                <Field.Label>Meeting time</Field.Label>
+                <TimeInput.Root
+                    clearable
+                    hourCycle={24}
+                />
+                <Field.Hint>Enter 24h time</Field.Hint>
+            </Field.Root>
+        );
+
+        const group = screen.getByRole("group", { name: /Meeting time/i });
+        expect(group).toHaveAttribute("id", "meeting-time");
+        expect(group).toHaveAttribute("aria-describedby");
+
+        const clearBtn = screen.getByRole("button", { name: "Clear time" });
+        expect(clearBtn).toHaveAttribute("data-empty");
+
+        await user.click(screen.getByRole("spinbutton", { name: /hour/i }));
+        await user.keyboard("09");
+
+        await waitFor(() => {
+            expect(clearBtn).not.toHaveAttribute("data-empty");
+        });
+    });
 });

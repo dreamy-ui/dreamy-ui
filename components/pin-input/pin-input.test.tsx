@@ -315,4 +315,26 @@ describe("PinInput", () => {
         });
         expect(input).toHaveValue("");
     });
+
+    it("preserves render-prop children inside PinInput.Group and treats aria-invalid as invalid", () => {
+        render(
+            <PinInput.Root
+                aria-invalid="true"
+                aria-label="Render prop PIN"
+                defaultValue="1"
+                maxLength={2}
+            >
+                <PinInput.Group>
+                    {() => <span data-testid="group-render-prop">custom-group</span>}
+                </PinInput.Group>
+            </PinInput.Root>
+        );
+
+        expect(screen.getByTestId("group-render-prop")).toHaveTextContent("custom-group");
+        expect(document.querySelector('[data-slot="otp-input"]')).toHaveAttribute("data-invalid");
+        expect(screen.getByRole("textbox", { name: "Render prop PIN" })).toHaveAttribute(
+            "aria-invalid",
+            "true"
+        );
+    });
 });

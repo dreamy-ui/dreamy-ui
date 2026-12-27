@@ -11,7 +11,7 @@ type Info = GetInfo<{
 
 type Matches = [{
   id: "root";
-  module: typeof import("../root.js");
+  loaderData: Info["loaderData"];
 }];
 
 type Annotations = GetAnnotations<Info & { module: Module, matches: Matches }>;

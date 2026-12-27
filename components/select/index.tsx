@@ -6,6 +6,7 @@ import {
     type UiSdkMotionController,
     UiSdkMotionSync,
     ariaAttr,
+    dataAttr,
     mergeMotionRefs,
     transformReducedMotion,
     useFieldProps,
@@ -59,8 +60,7 @@ import {
     useCallback,
     useEffect,
     useMemo,
-    useRef,
-    useState
+    useRef
 } from "react";
 import { css, cx } from "styled-system/css";
 import {
@@ -340,7 +340,9 @@ function SelectRoot<T extends boolean = false, Item extends SelectItemData = Sel
  */
 export const Root: <T extends boolean = false, Item extends SelectItemData = SelectItemData>(
     props: SelectProps<T, Item>
-) => React.JSX.Element = withProvider(SelectRoot, "root") as <
+) => React.JSX.Element = withProvider(SelectRoot, "root", {
+    forwardProps: ["filter", "container", "debug"]
+} as never) as <
     T extends boolean = false,
     Item extends SelectItemData = SelectItemData
 >(
@@ -384,11 +386,17 @@ export const Trigger = withContext(function SelectTrigger({
         return map;
     }, [items]);
 
+    const mergedAriaDescribedBy =
+        [domProps["aria-describedby"], triggerFieldProps["aria-describedby"]]
+            .filter(Boolean)
+            .join(" ") || undefined;
+
     return (
-        <SelectAnchor>
+        <SelectAnchor data-clearable={dataAttr(clearable)}>
             <UiSdkSelectTrigger
                 {...(triggerFieldProps as Record<string, unknown>)}
                 {...(domProps as unknown as React.ComponentProps<typeof UiSdkSelectTrigger>)}
+                aria-describedby={mergedAriaDescribedBy}
                 className={mergedClassName}
                 controller={controller}
                 data-selected-strategy={selectedStrategy}
@@ -413,6 +421,10 @@ export const Trigger = withContext(function SelectTrigger({
                                   ? [String(state.value)]
                                   : [];
 
+                            if (values.length > 1 && multipleSelectedText) {
+                                return multipleSelectedText(state.labels);
+                            }
+
                             if (renderItem && values.length > 0) {
                                 const selected = values
                                     .map((v) => itemByValue.get(v))
@@ -428,10 +440,6 @@ export const Trigger = withContext(function SelectTrigger({
                                         </span>
                                     ));
                                 }
-                            }
-
-                            if (state.labels.length > 1 && multipleSelectedText) {
-                                return multipleSelectedText(state.labels);
                             }
 
                             return state.label;
@@ -481,7 +489,20 @@ function renderSelectPopoverMotion(
             children: partChildren,
             ...restPartProps
         } = partProps as React.ComponentPropsWithRef<"div">;
-        const isOpen = (state as { open?: boolean })?.open ?? motion.isOpen;
+        const contentState = state as { open?: boolean; presentation?: string } | undefined;
+        const isOpen = contentState?.open ?? motion.isOpen;
+
+        if (contentState?.presentation === "sheet") {
+            return (
+                <div
+                    {...(restPartProps as React.ComponentProps<"div">)}
+                    ref={partRef}
+                    style={partStyle as CSSProperties | undefined}
+                >
+                    {partChildren}
+                </div>
+            );
+        }
 
         return (
             <MotionBox
@@ -623,12 +644,39 @@ export const Content = withContext(function SelectContent(props: SelectContentPr
             }}
         </UiSdkSelectContent>
     );
-}, "content");
+}, "content", { forwardProps: ["align", "container"] } as never);
 
 export interface SelectVirtualContentProps extends SelectContentProps {
     estimatedItemHeight?: number;
     overscan?: number;
     maxHeight?: number;
+}
+
+function flattenSelectListData(
+    data: ListData<unknown>,
+    itemByValue: Map<string, SelectItemData>
+): SelectItemData[] {
+    const result: SelectItemData[] = [];
+    for (const entry of data) {
+        if (typeof entry === "string") {
+            result.push(itemByValue.get(entry) ?? { value: entry, label: entry });
+            continue;
+        }
+        if (entry && typeof entry === "object" && "type" in entry) {
+            if (entry.type === "separator") {
+                continue;
+            }
+            if (entry.type === "group") {
+                result.push(...flattenSelectListData(entry.items, itemByValue));
+                continue;
+            }
+        }
+        if (entry && typeof entry === "object" && "value" in entry) {
+            const itemEntry = entry as SelectItemData;
+            result.push(itemByValue.get(itemEntry.value) ?? itemEntry);
+        }
+    }
+    return result;
 }
 
 export const VirtualContent = withContext(function SelectVirtualContent(
@@ -701,12 +749,8 @@ export const VirtualContent = withContext(function SelectVirtualContent(
                 if (!shouldRenderItems) {
                     return typeof children === "function" ? children(state) : children;
                 }
-                const sourceItems = ((state.items?.length ? state.items : items) as SelectItemData[]).map(
-                    (entry) =>
-                        typeof entry === "string"
-                            ? (itemByValue.get(entry) ?? { value: entry, label: entry })
-                            : (itemByValue.get(entry.value) ?? entry)
-                );
+                const activeData = (state.items?.length ? state.items : items) as ListData<unknown>;
+                const sourceItems = flattenSelectListData(activeData, itemByValue);
                 return (
                     <VirtualizedList
                         estimatedItemHeight={estimatedItemHeight}
@@ -722,7 +766,7 @@ export const VirtualContent = withContext(function SelectVirtualContent(
             }}
         </UiSdkSelectContent>
     );
-}, "content");
+}, "content", { forwardProps: ["maxHeight", "align", "container"] } as never);
 
 interface SelectListItemProps {
     item: SelectItemData;
@@ -737,9 +781,17 @@ const SelectItemSlot = withContext(function SelectItemSlotBase(
     return <UiSdkSelectItem {...props} />;
 }, "item");
 
-function SelectListItem({ item, renderItem, selectedStrategy, index }: SelectListItemProps) {
+function SelectListItem({
+    item,
+    renderItem,
+    selectedStrategy,
+    index,
+    totalCount
+}: SelectListItemProps & { totalCount?: number }) {
     return (
         <SelectItemSlot
+            aria-posinset={index !== undefined && totalCount !== undefined ? index + 1 : undefined}
+            aria-setsize={totalCount}
             data-selected-strategy={selectedStrategy}
             disabled={item.disabled}
             index={index}
@@ -773,7 +825,7 @@ function hasCustomIndicator(children: ReactNode): boolean {
 export interface SelectItemProps
     extends Omit<
             HTMLDreamyProps<"div">,
-            "value" | "defaultValue" | "onChange" | "onSelect" | "children"
+            "value" | "defaultValue" | "onChange" | "onSelect" | "children" | "render"
         >,
         Pick<
             React.ComponentProps<typeof UiSdkSelectItem>,
@@ -848,7 +900,6 @@ function VirtualizedList({
     registerVirtualHighlight
 }: VirtualizedListProps) {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const [hasMeasured, setHasMeasured] = useState(false);
 
     const virtualizer = useVirtualizer({
         count: items.length,
@@ -859,10 +910,10 @@ function VirtualizedList({
 
     useSafeLayoutEffect(() => {
         if (isOpen && scrollContainerRef.current) {
-            requestAnimationFrame(() => {
+            const rafId = requestAnimationFrame(() => {
                 virtualizer.measure();
-                setHasMeasured(true);
             });
+            return () => cancelAnimationFrame(rafId);
         }
     }, [isOpen, virtualizer]);
 
@@ -917,6 +968,7 @@ function VirtualizedList({
                                   item={item}
                                   renderItem={renderItem}
                                   selectedStrategy={selectedStrategy}
+                                  totalCount={items.length}
                               />
                           </div>
                       ))
@@ -938,6 +990,7 @@ function VirtualizedList({
                                   item={items[virtualItem.index]}
                                   renderItem={renderItem}
                                   selectedStrategy={selectedStrategy}
+                                  totalCount={items.length}
                               />
                           </div>
                       ))}
@@ -1013,7 +1066,7 @@ const SelectClearButton = withContext(function SelectClearButton(props: SelectCl
 }, "clearButton");
 
 export interface SelectLabelProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectLabel>, "render" | "children"> {}
 
 export function Label({ className, style, ...props }: SelectLabelProps) {
@@ -1028,7 +1081,7 @@ export function Label({ className, style, ...props }: SelectLabelProps) {
 }
 
 export interface SelectValuePartProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkSelectValue>,
             "placeholder" | "maxLabels" | "getMoreLabel" | "render" | "children"
@@ -1046,7 +1099,7 @@ export function Value({ className, style, ...props }: SelectValuePartProps) {
 }
 
 export interface SelectClearPartProps
-    extends Omit<HTMLDreamyProps<"button">, "children">,
+    extends Omit<HTMLDreamyProps<"button">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectClear>, "keepMounted" | "render" | "children"> {}
 
 export function Clear({ className, style, children, ...props }: SelectClearPartProps) {
@@ -1079,7 +1132,7 @@ export function Clear({ className, style, children, ...props }: SelectClearPartP
 }
 
 export interface SelectArrowProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectArrow>, "render" | "children"> {}
 
 export function Arrow({ className, style, ...props }: SelectArrowProps) {
@@ -1094,7 +1147,7 @@ export function Arrow({ className, style, ...props }: SelectArrowProps) {
 }
 
 export interface SelectGroupProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectGroup>, "render" | "children"> {}
 
 export function Group({ className, style, ...props }: SelectGroupProps) {
@@ -1109,7 +1162,7 @@ export function Group({ className, style, ...props }: SelectGroupProps) {
 }
 
 export interface SelectGroupLabelProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectGroupLabel>, "render" | "children"> {}
 
 export function GroupLabel({ className, style, ...props }: SelectGroupLabelProps) {
@@ -1124,7 +1177,7 @@ export function GroupLabel({ className, style, ...props }: SelectGroupLabelProps
 }
 
 export interface SelectSeparatorProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectSeparator>, "render" | "children"> {}
 
 export function Separator({ className, style, ...props }: SelectSeparatorProps) {
@@ -1139,7 +1192,7 @@ export function Separator({ className, style, ...props }: SelectSeparatorProps) 
 }
 
 export interface SelectInputProps
-    extends Omit<HTMLDreamyProps<"input">, "children">,
+    extends Omit<HTMLDreamyProps<"input">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectInput>, "render"> {}
 
 export function Input({ className, style, ...props }: SelectInputProps) {
@@ -1154,7 +1207,7 @@ export function Input({ className, style, ...props }: SelectInputProps) {
 }
 
 export interface SelectEmptyProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectEmpty>, "render" | "children"> {}
 
 export function Empty({ className, style, ...props }: SelectEmptyProps) {
@@ -1169,7 +1222,7 @@ export function Empty({ className, style, ...props }: SelectEmptyProps) {
 }
 
 export interface SelectListProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectList>, "render" | "children"> {}
 
 export function List({ className, style, children, ...props }: SelectListProps) {
@@ -1202,7 +1255,7 @@ export function List({ className, style, children, ...props }: SelectListProps) 
 }
 
 export interface SelectSelectAllProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectSelectAll>, "render" | "children"> {}
 
 export function SelectAll({ className, style, ...props }: SelectSelectAllProps) {
@@ -1217,7 +1270,7 @@ export function SelectAll({ className, style, ...props }: SelectSelectAllProps) 
 }
 
 export interface SelectStatusProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectStatus>, "render" | "children"> {}
 
 export function Status({ className, style, ...props }: SelectStatusProps) {
@@ -1232,7 +1285,7 @@ export function Status({ className, style, ...props }: SelectStatusProps) {
 }
 
 export interface SelectItemTextProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectItemText>, "render" | "children"> {}
 
 export function ItemText({ className, style, ...props }: SelectItemTextProps) {
@@ -1247,7 +1300,7 @@ export function ItemText({ className, style, ...props }: SelectItemTextProps) {
 }
 
 export interface SelectItemIconProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSelectItemIcon>, "mirror" | "render" | "children"> {}
 
 export function ItemIcon({ className, style, ...props }: SelectItemIconProps) {
@@ -1275,7 +1328,7 @@ export function ValueIcon({ className, style, ...props }: SelectValueIconProps) 
 }
 
 export interface SelectItemIndicatorProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkSelectItemIndicator>,
             "keepMounted" | "render" | "children"

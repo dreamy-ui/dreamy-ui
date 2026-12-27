@@ -5,7 +5,14 @@ export const slider = defineSlotRecipe({
     className: "slider",
     description:
         "A single-thumb slider for selecting a numeric value along a track. Filled range and thumb use the scheme color; thumb has a contrasting inner circle (scheme fg) that shrinks when dragging - no variants beyond scheme.",
-    jsx: ["Slider.Root", "Slider.Track", "Slider.TrackFilled", "Slider.Thumb", "Slider.Mark"],
+    jsx: [
+        "Slider.Root",
+        "Slider.Track",
+        "Slider.FilledTrack",
+        "Slider.Thumb",
+        "Slider.Value",
+        "Slider.Mark"
+    ],
     slots: ["root", "control", "track", "trackFilled", "thumb", "marker"],
     staticCss: ["*"],
     base: {
@@ -119,11 +126,25 @@ export const slider = defineSlotRecipe({
                 cursor: "not-allowed"
             },
             "[data-hide-thumb] &": {
-                display: "none",
+                position: "absolute",
+                width: "1px",
+                height: "1px",
+                padding: 0,
+                margin: "-1px",
+                overflow: "hidden",
+                clipPath: "inset(50%)",
+                whiteSpace: "nowrap",
+                borderWidth: 0,
+                opacity: 0,
                 pointerEvents: "none"
             }
         },
-        marker: {}
+        marker: {
+            "--slider-mark-x": "-50%",
+            "[dir='rtl'] &, &:dir(rtl)": {
+                "--slider-mark-x": "50%"
+            }
+        }
     },
     defaultVariants: {
         scheme: "primary"

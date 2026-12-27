@@ -1,5 +1,17 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
+
+const SAFE_LOCAL_ID_RE = /^[a-z0-9][a-z0-9-]*$/i;
+
+export function isValidLocalId(id: string): boolean {
+	return SAFE_LOCAL_ID_RE.test(id);
+}
+
+function isPathInside(baseDir: string, targetPath: string): boolean {
+	const resolvedBase = resolve(baseDir);
+	const resolvedTarget = resolve(targetPath);
+	return resolvedTarget.startsWith(resolvedBase + sep);
+}
 
 export interface LocalProjectPaths {
 	rootDir: string;
@@ -222,21 +234,30 @@ export function readLocalComponent(
 	componentId: string,
 	projectDir?: string
 ): LocalComponentSource | null {
+	if (!isValidLocalId(componentId)) {
+		return null;
+	}
+
 	const paths = resolveLocalProjectPaths(projectDir);
 	if (!paths) {
 		return null;
 	}
 
-	const candidates = [
-		join(paths.componentsDir, `${componentId}.tsx`),
-		join(paths.componentsDir, `${componentId}.jsx`),
+	const candidates: Array<{ filePath: string; baseDir: string }> = [
+		{ filePath: join(paths.componentsDir, `${componentId}.tsx`), baseDir: paths.componentsDir },
+		{ filePath: join(paths.componentsDir, `${componentId}.jsx`), baseDir: paths.componentsDir },
 		...(paths.monorepoComponentsDir
-			? [join(paths.monorepoComponentsDir, componentId, "index.tsx")]
+			? [
+					{
+						filePath: join(paths.monorepoComponentsDir, componentId, "index.tsx"),
+						baseDir: paths.monorepoComponentsDir
+					}
+				]
 			: [])
 	];
 
-	for (const filePath of candidates) {
-		if (!existsSync(filePath)) {
+	for (const { filePath, baseDir } of candidates) {
+		if (!isPathInside(baseDir, filePath) || !existsSync(filePath)) {
 			continue;
 		}
 		const content = readFileSync(filePath, "utf-8");
@@ -265,29 +286,42 @@ export function readLocalRecipe(
 	componentId?: string,
 	projectDir?: string
 ): LocalStyleSource | null {
+	if (!isValidLocalId(recipeId)) {
+		return null;
+	}
+	if (componentId !== undefined && !isValidLocalId(componentId)) {
+		return null;
+	}
+
 	const paths = resolveLocalProjectPaths(projectDir);
 	if (!paths) {
 		return null;
 	}
 
-	const candidates = [
-		join(paths.recipesDir, `${recipeId}.ts`),
-		join(paths.recipesDir, `${recipeId}.js`)
+	const candidates: Array<{ filePath: string; baseDir: string }> = [
+		{ filePath: join(paths.recipesDir, `${recipeId}.ts`), baseDir: paths.recipesDir },
+		{ filePath: join(paths.recipesDir, `${recipeId}.js`), baseDir: paths.recipesDir }
 	];
 
 	if (paths.monorepoComponentsDir) {
 		if (componentId) {
-			candidates.push(join(paths.monorepoComponentsDir, componentId, `${recipeId}.ts`));
+			candidates.push({
+				filePath: join(paths.monorepoComponentsDir, componentId, `${recipeId}.ts`),
+				baseDir: paths.monorepoComponentsDir
+			});
 		}
 		const dirEntries = readdirSync(paths.monorepoComponentsDir, { withFileTypes: true });
 		for (const ent of dirEntries) {
 			if (!ent.isDirectory()) continue;
-			candidates.push(join(paths.monorepoComponentsDir, ent.name, `${recipeId}.ts`));
+			candidates.push({
+				filePath: join(paths.monorepoComponentsDir, ent.name, `${recipeId}.ts`),
+				baseDir: paths.monorepoComponentsDir
+			});
 		}
 	}
 
-	for (const filePath of candidates) {
-		if (!existsSync(filePath)) continue;
+	for (const { filePath, baseDir } of candidates) {
+		if (!isPathInside(baseDir, filePath) || !existsSync(filePath)) continue;
 		const content = readFileSync(filePath, "utf-8");
 		if (!/defineRecipe|defineSlotRecipe/.test(content)) continue;
 		return {
@@ -306,29 +340,42 @@ export function readLocalPattern(
 	componentId?: string,
 	projectDir?: string
 ): LocalStyleSource | null {
+	if (!isValidLocalId(patternId)) {
+		return null;
+	}
+	if (componentId !== undefined && !isValidLocalId(componentId)) {
+		return null;
+	}
+
 	const paths = resolveLocalProjectPaths(projectDir);
 	if (!paths) {
 		return null;
 	}
 
-	const candidates = [
-		join(paths.patternsDir, `${patternId}.ts`),
-		join(paths.patternsDir, `${patternId}.js`)
+	const candidates: Array<{ filePath: string; baseDir: string }> = [
+		{ filePath: join(paths.patternsDir, `${patternId}.ts`), baseDir: paths.patternsDir },
+		{ filePath: join(paths.patternsDir, `${patternId}.js`), baseDir: paths.patternsDir }
 	];
 
 	if (paths.monorepoComponentsDir) {
 		if (componentId) {
-			candidates.push(join(paths.monorepoComponentsDir, componentId, `${patternId}.ts`));
+			candidates.push({
+				filePath: join(paths.monorepoComponentsDir, componentId, `${patternId}.ts`),
+				baseDir: paths.monorepoComponentsDir
+			});
 		}
 		const dirEntries = readdirSync(paths.monorepoComponentsDir, { withFileTypes: true });
 		for (const ent of dirEntries) {
 			if (!ent.isDirectory()) continue;
-			candidates.push(join(paths.monorepoComponentsDir, ent.name, `${patternId}.ts`));
+			candidates.push({
+				filePath: join(paths.monorepoComponentsDir, ent.name, `${patternId}.ts`),
+				baseDir: paths.monorepoComponentsDir
+			});
 		}
 	}
 
-	for (const filePath of candidates) {
-		if (!existsSync(filePath)) continue;
+	for (const { filePath, baseDir } of candidates) {
+		if (!isPathInside(baseDir, filePath) || !existsSync(filePath)) continue;
 		const content = readFileSync(filePath, "utf-8");
 		if (!/definePattern/.test(content)) continue;
 		return {
@@ -371,13 +418,18 @@ export function listLocalComponentIds(projectDir?: string): string[] {
 }
 
 export function readLocalComponentDocs(componentId: string, projectDir?: string): string | null {
+	if (!isValidLocalId(componentId)) {
+		return null;
+	}
+
 	const paths = resolveLocalProjectPaths(projectDir);
 	if (!paths?.isMonorepo) {
 		return null;
 	}
 
-	const mdxPath = join(paths.rootDir, "website", "docs", "5.components", `${componentId}.mdx`);
-	if (existsSync(mdxPath)) {
+	const docsDir = join(paths.rootDir, "website", "docs", "5.components");
+	const mdxPath = join(docsDir, `${componentId}.mdx`);
+	if (isPathInside(docsDir, mdxPath) && existsSync(mdxPath)) {
 		return readFileSync(mdxPath, "utf-8");
 	}
 	return null;

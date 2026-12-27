@@ -16,7 +16,8 @@ function toCamelCase(str: string): string {
 function toPascalCase(str: string): string {
     return str
         .split(/[-_]/)
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .filter(Boolean)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join("");
 }
 
@@ -24,8 +25,12 @@ function isIndexFile(file: string): boolean {
     return INDEX_FILENAMES.has(file);
 }
 
+function isDeclarationFile(file: string): boolean {
+    return file.endsWith(".d.ts") || file.endsWith(".d.mts") || file.endsWith(".d.cts");
+}
+
 function isRecipeOrPatternSourceFile(file: string, jsx: boolean): boolean {
-    if (isIndexFile(file)) {
+    if (isIndexFile(file) || isDeclarationFile(file)) {
         return false;
     }
 
@@ -33,7 +38,7 @@ function isRecipeOrPatternSourceFile(file: string, jsx: boolean): boolean {
 }
 
 function isComponentSourceFile(file: string, jsx: boolean): boolean {
-    if (isIndexFile(file)) {
+    if (isIndexFile(file) || isDeclarationFile(file)) {
         return false;
     }
 
@@ -53,13 +58,29 @@ async function fileExists(filePath: string): Promise<boolean> {
 }
 
 function extractExportNames(fileContent: string, expectedExportName: string): string | undefined {
-    const exportMatches = [
-        ...fileContent.matchAll(/export\s+const\s+(\w+)\s*=/g),
-        ...fileContent.matchAll(/export\s+\{\s*(\w+)\s*\}/g),
-        ...fileContent.matchAll(/export\s+\{\s*(\w+)\s+as\s+\w+\s*\}/g)
-    ];
+    const exportedNames = new Set<string>();
 
-    return exportMatches.map((match) => match[1]).find((name) => name === expectedExportName);
+    for (const match of fileContent.matchAll(/export\s+(?:const|let|var|function|class)\s+(\w+)\b/g)) {
+        exportedNames.add(match[1]);
+    }
+
+    for (const match of fileContent.matchAll(/export\s+\{([^}]+)\}/g)) {
+        for (const rawPart of match[1].split(",")) {
+            const part = rawPart.trim();
+            if (!part || part.startsWith("type ")) continue;
+            const aliasMatch = part.match(/^(\w+)\s+as\s+(\w+)$/);
+            if (aliasMatch) {
+                exportedNames.add(aliasMatch[2]);
+            } else {
+                const nameMatch = part.match(/^(\w+)$/);
+                if (nameMatch) {
+                    exportedNames.add(nameMatch[1]);
+                }
+            }
+        }
+    }
+
+    return exportedNames.has(expectedExportName) ? expectedExportName : undefined;
 }
 
 function parseRecipePatternCustomEntries(
@@ -74,7 +95,7 @@ function parseRecipePatternCustomEntries(
         importMap.set(match[1], match[2]);
     }
 
-    const objectRegex = new RegExp(`export\\s+const\\s+${objectName}\\s*=\\s*\\{([\\s\\S]*?)\\};`);
+    const objectRegex = new RegExp(`export\\s+const\\s+${objectName}\\s*=\\s*\\{([\\s\\S]*?)\\};?`);
     const objectMatch = content.match(objectRegex);
     if (!objectMatch) {
         return [];
@@ -236,19 +257,33 @@ async function parseCustomComponentExportLines(
     componentsDir: string
 ): Promise<string[]> {
     const customExportLines: string[] = [];
+    const lines = content.split("\n");
 
-    for (const line of content.split("\n")) {
-        const trimmedLine = line.trim();
+    for (let i = 0; i < lines.length; i++) {
+        const trimmedLine = lines[i].trim();
         if (!trimmedLine.startsWith("export ") || trimmedLine === "export {};") {
             continue;
         }
 
-        if (generatedExportLines.has(trimmedLine)) {
+        // Accumulate multi-line export blocks (e.g. `export {\n  Foo,\n  Bar\n} from "./custom";`)
+        let statement = trimmedLine;
+        let braceDepth =
+            (trimmedLine.match(/\{/g)?.length ?? 0) - (trimmedLine.match(/\}/g)?.length ?? 0);
+        while (braceDepth > 0 && i + 1 < lines.length) {
+            i++;
+            const nextLine = lines[i];
+            statement += `\n${nextLine}`;
+            braceDepth +=
+                (nextLine.match(/\{/g)?.length ?? 0) - (nextLine.match(/\}/g)?.length ?? 0);
+        }
+
+        const normalizedStatement = statement.trim();
+        if (generatedExportLines.has(normalizedStatement)) {
             continue;
         }
 
         // If this re-exports a relative module (`./foo`), only preserve it if the file still exists
-        const relativeTargetMatch = trimmedLine.match(/from\s+["']\.\/([^"']+)["']/);
+        const relativeTargetMatch = normalizedStatement.match(/from\s+["']\.\/([^"']+)["']/);
         if (relativeTargetMatch) {
             const targetStem = relativeTargetMatch[1].replace(/\.(tsx|ts|jsx|js)$/, "");
             const candidates = [
@@ -273,7 +308,7 @@ async function parseCustomComponentExportLines(
             }
         }
 
-        customExportLines.push(trimmedLine);
+        customExportLines.push(normalizedStatement);
     }
 
     return customExportLines;
@@ -319,7 +354,9 @@ export async function writeComponentsIndexFile(
             const filePath = join(componentsDir, file);
             const fileContent = await readFile(filePath, "utf-8");
             const componentName = toPascalCase(fileName);
-            const hasRootExport = /\bexport\s+(?:const|function)\s+Root\b/.test(fileContent);
+            const hasRootExport =
+                /\bexport\s+(?:const|function)\s+Root\b/.test(fileContent) ||
+                /\bexport\s+\{[^}]*\b(?:as\s+)?Root\b/.test(fileContent);
 
             if (hasRootExport) {
                 generatedExports.push(`export * as ${componentName} from "./${fileName}";`);

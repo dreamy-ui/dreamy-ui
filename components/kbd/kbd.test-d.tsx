@@ -29,7 +29,6 @@ const _styleProps: _HasStyleProps = true;
 void (_recipeProps && _styleProps && _size);
 
 assertType<KbdProps>({
-    as: "kbd",
     size: "lg",
     children: "Ctrl",
     className: "custom-kbd",
@@ -42,6 +41,7 @@ assertType<KbdProps>({
 });
 
 assertType<KbdProps>({
+    render: <span />,
     variant: "plain"
 });
 

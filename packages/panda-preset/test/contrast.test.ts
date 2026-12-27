@@ -43,13 +43,31 @@ describe("getContrastColor", () => {
         }
     });
 
-    test("supports rgb(...) and hsl(...) inputs including 0-100% percentages", () => {
+    test("supports rgb(...), hsl(...), and oklch(...) inputs including 0-100% percentages", () => {
         expect(getContrastColor("rgb(59, 130, 246)")).toBe("#ffffff");
         expect(getContrastColor("rgb(250, 204, 21)")).toBe("#000000");
         expect(getContrastColor("hsl(217, 91%, 60%)")).toBe("#ffffff");
         expect(getContrastColor("hsl(180, 100%, 50%)")).toBe("#000000");
         expect(getContrastColor("hsl(0, 0%, 100%)")).toBe("#000000");
         expect(getContrastColor("hsl(0, 0%, 0%)")).toBe("#ffffff");
+        expect(getContrastColor("oklch(62.31% 0.188 259.8)")).toBe("#ffffff");
+        expect(getContrastColor("oklch(86.06% 0.1731 91.94)")).toBe("#000000");
+        expect(getContrastColor("oklch(100% 0 none)")).toBe("#000000");
+        expect(getContrastColor("oklch(0% 0 none)")).toBe("#ffffff");
+    });
+
+    test("supports 4/8-digit hex, named CSS colors, and angle units via colorjs.io", () => {
+        expect(getContrastColor("#ffff")).toBe("#000000");
+        expect(getContrastColor("#000f")).toBe("#ffffff");
+        expect(getContrastColor("#ff000080")).toBe("#ffffff");
+        expect(getContrastColor("white")).toBe("#000000");
+        expect(getContrastColor("yellow")).toBe("#000000");
+        expect(getContrastColor("rebeccapurple")).toBe("#ffffff");
+        // 0.5turn = 180deg = cyan (#00ffff), bright -> black text
+        expect(getContrastColor("hsl(0.5turn, 100%, 50%)")).toBe("#000000");
+        expect(getContrastColor("hsl(180deg, 100%, 50%)")).toBe("#000000");
+        expect(() => getContrastColor("")).toThrow();
+        expect(() => getContrastColor("not-a-color")).toThrow();
     });
 
     test("exposes relative luminance and RGB helpers consistently", () => {

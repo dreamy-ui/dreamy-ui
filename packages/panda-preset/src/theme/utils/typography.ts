@@ -6,7 +6,7 @@ export const typographyUtilities: UtilityConfig = {
         transform: (value, { token }) => {
             if (!value) return {};
             return {
-                lineHeight: token("lineHeights." + value)
+                lineHeight: token("lineHeights." + value) || value
             };
         }
     },
@@ -15,7 +15,7 @@ export const typographyUtilities: UtilityConfig = {
         transform: (value, { token }) => {
             if (!value) return {};
             return {
-                letterSpacing: token("letterSpacings." + value)
+                letterSpacing: token("letterSpacings." + value) || value
             };
         }
     },
@@ -214,11 +214,10 @@ export const typographyUtilities: UtilityConfig = {
     },
     medium: {
         values: { type: "boolean" },
-        shorthand: "normal",
         transform: (value, { token }) => {
             if (!value) return {};
             return {
-                fontWeight: token("fontWeights.normal")
+                fontWeight: token("fontWeights.medium")
             };
         }
     },

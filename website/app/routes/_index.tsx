@@ -106,14 +106,21 @@ export default function Index() {
             }}
             mb={20}
         >
-            {/* Hero: two-column layout so interactive sandbox stays in viewport */}
+            {/* Hero: two-column layout centered in the viewport below the header and optional banner */}
             <Grid
+                _motionReduce={{ transition: "none" }}
                 alignItems={"center"}
                 columns={{ base: 1, lg: 2 }}
                 full
                 gap={{ base: 12, lg: 14 }}
-                minH={{ base: "auto", lg: "calc(100vh - 160px)" }}
+                minH={{
+                    base: "auto",
+                    lg: "calc(100dvh - 4rem - var(--banner-height, 0px))"
+                }}
                 py={{ base: 6, lg: 4 }}
+                transition={{
+                    lg: "min-height 0.28s cubic-bezier(0.4, 0, 0.2, 1)"
+                }}
             >
                 <Main />
                 <FloatingComponents />

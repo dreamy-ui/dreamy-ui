@@ -293,3 +293,45 @@ export function Feed() {
         </VStack>
     );
 }
+
+export function Controller() {
+    const [controller] = useState(() => Timeline.createTimelineController());
+
+    return (
+        <VStack
+            align="start"
+            gap={4}
+            maxW="md"
+        >
+            <Button
+                onClick={() => controller.focus("shipped")}
+                size="sm"
+                variant="outline"
+            >
+                Focus current step
+            </Button>
+            <Timeline.Root
+                aria-label="Order status"
+                controller={controller}
+            >
+                {orderSteps.map((step) => (
+                    <Timeline.Item
+                        key={step.value}
+                        status={step.status}
+                        value={step.value}
+                    >
+                        <Timeline.Indicator>
+                            {step.status === "complete" ? <CheckIcon /> : null}
+                        </Timeline.Indicator>
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>{step.title}</Timeline.Title>
+                            <Timeline.Time dateTime={step.dateTime}>{step.time}</Timeline.Time>
+                            <Timeline.Description>{step.description}</Timeline.Description>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                ))}
+            </Timeline.Root>
+        </VStack>
+    );
+}

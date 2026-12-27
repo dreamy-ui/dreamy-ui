@@ -18,17 +18,17 @@ export async function removeJsxElements(jsxFolder: string) {
     const indexJs = await fs.readFile(path.join(jsxFolder, "index.js"), "utf-8").catch(() => null);
     const indexMjs = await fs.readFile(path.join(jsxFolder, "index.mjs"), "utf-8").catch(() => null);
 
-    if (indexJs && indexMjs) {
+    if (indexJs !== null && indexMjs !== null) {
         js = "both";
-    } else if (indexJs) {
+    } else if (indexJs !== null) {
         js = "js";
-    } else if (indexMjs) {
+    } else if (indexMjs !== null) {
         js = "mjs";
     }
 
-    const indexContent = `export * from './factory.js';
-export * from './is-valid-prop.js';
-export * from './create-style-context.js';
+    const createIndexContent = (ext: "js" | "mjs") => `export * from './factory.${ext}';
+export * from './is-valid-prop.${ext}';
+export * from './create-style-context.${ext}';
 `;
 
     const indexDts = `export * from './factory';
@@ -38,8 +38,10 @@ export type { HTMLDreamyProps, DreamyComponent } from '../types/jsx';
 `;
 
     await Promise.all([
-        (js === "js" || js === "both") && fs.writeFile(path.join(jsxFolder, "index.js"), indexContent),
-        (js === "mjs" || js === "both") && fs.writeFile(path.join(jsxFolder, "index.mjs"), indexContent),
+        (js === "js" || js === "both") &&
+            fs.writeFile(path.join(jsxFolder, "index.js"), createIndexContent("js")),
+        (js === "mjs" || js === "both") &&
+            fs.writeFile(path.join(jsxFolder, "index.mjs"), createIndexContent("mjs")),
         fs.writeFile(path.join(jsxFolder, "index.d.ts"), indexDts)
     ]);
 
@@ -53,8 +55,10 @@ export type { HTMLDreamyProps, DreamyComponent } from '../types/jsx';
 export async function removeGeneratedRecipeContextFiles(jsxFolder: string) {
     await Promise.all([
         fs.unlink(path.join(jsxFolder, "create-slot-recipe-context.js")).catch(() => {}),
+        fs.unlink(path.join(jsxFolder, "create-slot-recipe-context.mjs")).catch(() => {}),
         fs.unlink(path.join(jsxFolder, "create-slot-recipe-context.d.ts")).catch(() => {}),
         fs.unlink(path.join(jsxFolder, "create-recipe-context.js")).catch(() => {}),
+        fs.unlink(path.join(jsxFolder, "create-recipe-context.mjs")).catch(() => {}),
         fs.unlink(path.join(jsxFolder, "create-recipe-context.d.ts")).catch(() => {})
     ]);
 }

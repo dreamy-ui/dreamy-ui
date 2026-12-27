@@ -52,7 +52,22 @@ export const inputGroup = defineSlotRecipe({
                     opacity: 0.4,
                     cursor: "not-allowed"
                 }
-            }
+            },
+            "&:has([data-part='end-addon']) [data-part='clear'], &:has([data-part='end-addon']) [data-slot='input-clear']":
+                {
+                    insetInlineEnd: "2.5rem"
+                },
+            "&:has([data-part='suffix']) > [data-part='clear'], &:has([data-part='suffix']) > [data-slot='input-clear']":
+                {
+                    position: "relative",
+                    top: "auto",
+                    insetInlineEnd: "auto",
+                    transform: "none",
+                    alignSelf: "center",
+                    flexShrink: 0,
+                    marginInlineStart: "-2rem",
+                    marginInlineEnd: "0.5rem"
+                }
         },
         prefix: {
             display: "flex",

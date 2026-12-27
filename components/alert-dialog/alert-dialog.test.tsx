@@ -38,7 +38,7 @@ describe("AlertDialog", () => {
 
     it("opens via Trigger with focus on Cancel (the least destructive action)", async () => {
         const user = userEvent.setup();
-        const proto = HTMLElement.prototype as HTMLElement & {
+        const proto = HTMLElement.prototype as unknown as {
             checkVisibility?: (options?: unknown) => boolean;
         };
         const originalCheckVisibility = proto.checkVisibility;

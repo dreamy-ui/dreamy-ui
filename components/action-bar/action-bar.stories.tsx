@@ -226,3 +226,54 @@ export function Sizes() {
         </>
     );
 }
+
+export function Uncontrolled() {
+    return (
+        <ActionBar.Root defaultOpen>
+            <ActionBar.Content aria-label="Bulk actions">
+                <ActionBar.SelectionTrigger>2 items selected</ActionBar.SelectionTrigger>
+                <ActionBar.Separator />
+                <Button
+                    size="sm"
+                    variant="outline"
+                >
+                    Archive
+                </Button>
+                <ActionBar.CloseTrigger />
+            </ActionBar.Content>
+        </ActionBar.Root>
+    );
+}
+
+export function WithController() {
+    const [controller] = useState(() => ActionBar.createActionBarController());
+
+    return (
+        <>
+            <Button
+                onClick={() => controller.open()}
+                size="sm"
+                variant="outline"
+            >
+                Open Action Bar
+            </Button>
+            <ActionBar.Root
+                closeOnEscape={false}
+                controller={controller}
+                loop={false}
+            >
+                <ActionBar.Content>
+                    <ActionBar.SelectionTrigger>3 items selected</ActionBar.SelectionTrigger>
+                    <ActionBar.Separator />
+                    <Button
+                        size="sm"
+                        variant="outline"
+                    >
+                        Export
+                    </Button>
+                    <ActionBar.CloseTrigger onClick={() => controller.close()} />
+                </ActionBar.Content>
+            </ActionBar.Root>
+        </>
+    );
+}

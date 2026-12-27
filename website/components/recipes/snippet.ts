@@ -14,7 +14,10 @@ export const snippet = defineSlotRecipe({
             borderRadius: "l3",
             backgroundColor: "#1a1a1a",
             color: "fg.medium",
-            overflow: "hidden"
+            overflow: "hidden",
+            "& > [data-theme='dark']": {
+                width: "100%"
+            }
         },
         header: {
             display: "flex",

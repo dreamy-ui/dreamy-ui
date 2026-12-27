@@ -12,7 +12,27 @@ export const autocomplete = defineSlotRecipe({
         "Autocomplete.Input",
         "Autocomplete.Content",
         "Autocomplete.VirtualContent",
-        "Autocomplete.Item"
+        "Autocomplete.Item",
+        "Autocomplete.Group",
+        "Autocomplete.GroupLabel",
+        "Autocomplete.Separator",
+        "Autocomplete.ItemText",
+        "Autocomplete.ItemIcon",
+        "Autocomplete.ValueIcon",
+        "Autocomplete.Status",
+        "Autocomplete.Create",
+        "Autocomplete.Empty",
+        "Autocomplete.List",
+        "Autocomplete.Arrow",
+        "Autocomplete.Trigger",
+        "Autocomplete.Clear",
+        "Autocomplete.Label",
+        "Autocomplete.Value",
+        "Autocomplete.SelectAll",
+        "Autocomplete.Chips",
+        "Autocomplete.Chip",
+        "Autocomplete.ChipRemove",
+        "Autocomplete.ChipsOverflow"
     ],
     slots: [
         "root",
@@ -891,7 +911,7 @@ export const autocomplete = defineSlotRecipe({
                               : scheme === "success" || scheme === "warning" || scheme === "info"
                                 ? "color-mix(in srgb, black 87%, transparent)"
                                 : scheme === "none"
-                                  ? "colors.bg"
+                                  ? "{colors.bg}"
                                   : "color-mix(in srgb, white 87%, transparent)"
                 } as ColorSchemeStyle;
             },

@@ -1,12 +1,14 @@
 import type { FocusableElement } from "./types";
 
 export function isHTMLElement(el: any): el is HTMLElement {
-    return (
-        el != null &&
-        typeof el === "object" &&
-        "nodeType" in el &&
-        el.nodeType === Node.ELEMENT_NODE
-    );
+    if (el == null || typeof el !== "object" || !("nodeType" in el) || el.nodeType !== 1) {
+        return false;
+    }
+    const win = el.ownerDocument?.defaultView;
+    if (win?.HTMLElement) {
+        return el instanceof win.HTMLElement;
+    }
+    return el.namespaceURI !== "http://www.w3.org/2000/svg";
 }
 
 export function isBrowser() {
@@ -33,8 +35,18 @@ export function isContentEditableElement(element: HTMLElement) {
 }
 
 export function isDisabledElement(element: HTMLElement) {
-    return (
-        Boolean(element.getAttribute("disabled")) === true ||
-        Boolean(element.getAttribute("aria-disabled")) === true
-    );
+    if (element.hasAttribute("disabled") || element.getAttribute("aria-disabled") === "true") {
+        return true;
+    }
+    if ("disabled" in element && Boolean((element as HTMLButtonElement).disabled)) {
+        return true;
+    }
+    try {
+        if (typeof element.matches === "function" && element.matches(":disabled")) {
+            return true;
+        }
+    } catch {
+        // ignore unsupported selector engines
+    }
+    return false;
 }

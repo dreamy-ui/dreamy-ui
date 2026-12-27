@@ -25,8 +25,6 @@ export const timeInput = defineSlotRecipe({
             "&[data-size='xs']": {
                 "--time-input-height": "{sizes.7}",
                 "--time-input-padding-x": "{spacing.2}",
-                "--time-input-segment-min-w": "{sizes.4}",
-                "--time-input-period-min-w": "{sizes.6}",
                 "--time-input-icon-size": "{sizes.3.5}",
                 "& [data-slot='time-input']": {
                     textStyle: "xs"
@@ -35,8 +33,6 @@ export const timeInput = defineSlotRecipe({
             "&[data-size='xl']": {
                 "--time-input-height": "{sizes.11}",
                 "--time-input-padding-x": "{spacing.4}",
-                "--time-input-segment-min-w": "{sizes.7}",
-                "--time-input-period-min-w": "{sizes.9}",
                 "--time-input-icon-size": "{sizes.5}",
                 "& [data-slot='time-input']": {
                     textStyle: "lg"
@@ -45,8 +41,6 @@ export const timeInput = defineSlotRecipe({
             "&[data-size='2xl']": {
                 "--time-input-height": "{sizes.12}",
                 "--time-input-padding-x": "{spacing.5}",
-                "--time-input-segment-min-w": "{sizes.8}",
-                "--time-input-period-min-w": "{sizes.10}",
                 "--time-input-icon-size": "{sizes.5.5}",
                 "& [data-slot='time-input']": {
                     textStyle: "xl"
@@ -271,8 +265,6 @@ export const timeInput = defineSlotRecipe({
                 root: {
                     "--time-input-height": "{sizes.7}",
                     "--time-input-padding-x": "{spacing.2}",
-                    "--time-input-segment-min-w": "{sizes.4}",
-                    "--time-input-period-min-w": "{sizes.6}",
                     "--time-input-icon-size": "{sizes.3.5}"
                 },
                 trigger: {
@@ -283,8 +275,6 @@ export const timeInput = defineSlotRecipe({
                 root: {
                     "--time-input-height": "{sizes.8}",
                     "--time-input-padding-x": "{spacing.2.5}",
-                    "--time-input-segment-min-w": "{sizes.5}",
-                    "--time-input-period-min-w": "{sizes.7}",
                     "--time-input-icon-size": "{sizes.3.5}"
                 },
                 trigger: {
@@ -295,8 +285,6 @@ export const timeInput = defineSlotRecipe({
                 root: {
                     "--time-input-height": "{sizes.9}",
                     "--time-input-padding-x": "{spacing.3}",
-                    "--time-input-segment-min-w": "{sizes.6}",
-                    "--time-input-period-min-w": "{sizes.8}",
                     "--time-input-icon-size": "{sizes.4}"
                 },
                 trigger: {
@@ -307,8 +295,6 @@ export const timeInput = defineSlotRecipe({
                 root: {
                     "--time-input-height": "{sizes.10}",
                     "--time-input-padding-x": "{spacing.4}",
-                    "--time-input-segment-min-w": "{sizes.7}",
-                    "--time-input-period-min-w": "{sizes.9}",
                     "--time-input-icon-size": "{sizes.4.5}"
                 },
                 trigger: {
@@ -319,8 +305,6 @@ export const timeInput = defineSlotRecipe({
                 root: {
                     "--time-input-height": "{sizes.11}",
                     "--time-input-padding-x": "{spacing.4}",
-                    "--time-input-segment-min-w": "{sizes.7}",
-                    "--time-input-period-min-w": "{sizes.9}",
                     "--time-input-icon-size": "{sizes.5}"
                 },
                 trigger: {
@@ -331,8 +315,6 @@ export const timeInput = defineSlotRecipe({
                 root: {
                     "--time-input-height": "{sizes.12}",
                     "--time-input-padding-x": "{spacing.5}",
-                    "--time-input-segment-min-w": "{sizes.8}",
-                    "--time-input-period-min-w": "{sizes.10}",
                     "--time-input-icon-size": "{sizes.5.5}"
                 },
                 trigger: {

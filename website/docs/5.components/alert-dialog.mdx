@@ -9,7 +9,7 @@ themeSource: /components/modal/modal.ts
 ## Installation
 
 ```bash
-bunx dreamy add alert-dialog
+bunx @dreamy-ui/cli add alert-dialog
 ```
 
 ## Usage
@@ -185,19 +185,53 @@ Bind a global shortcut on `AlertDialog.Trigger` with `shortcut` and display the 
 </AlertDialog.Root>
 ```
 
+### Sizes, Placement & Scroll Behavior
+
+Alert Dialog inherits all `size` (`sm`–`8xl`, `full`; default `md`) and `placement` (`center` \| `top`; default `center`) variants from the shared `modal` recipe, plus `scrollBehavior` (`"inside"` \| `"outside"`; default `"inside"`).
+
+```tsx
+<AlertDialog.Root size="lg" placement="top" scrollBehavior="outside">
+    <AlertDialog.Trigger render={<Button variant="outline" />}>
+        Review Terms
+    </AlertDialog.Trigger>
+    <AlertDialog.Overlay />
+    <AlertDialog.Content>
+        <AlertDialog.Header>Updated Terms</AlertDialog.Header>
+        <AlertDialog.Body>Long confirmation content...</AlertDialog.Body>
+        <AlertDialog.Footer>
+            <AlertDialog.Cancel>Decline</AlertDialog.Cancel>
+            <AlertDialog.Action>Accept</AlertDialog.Action>
+        </AlertDialog.Footer>
+    </AlertDialog.Content>
+</AlertDialog.Root>
+```
+
+### Non-dismissible
+
+Set `dismissible={false}` to prevent `Escape` from closing the dialog while still handling `onDismissAttempt`.
+
+```tsx
+<AlertDialog.Root
+    dismissible={false}
+    onDismissAttempt={() => console.log("Choose Cancel or Action to continue")}
+>
+    ...
+</AlertDialog.Root>
+```
+
 ## API Reference
 
 | Prop / Part | Type | Description |
 | --- | --- | --- |
-| `AlertDialog.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `dismissible`, `onDismissAttempt`, `persistentElements`, `pendingAnnouncement`, `controller`, `container`, `size`, `placement`, `scrollBehavior`, `reduceMotion`, `debug` | Root alert dialog state and shared `modal` recipe variants |
+| `AlertDialog.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `dismissible`, `onDismissAttempt`, `persistentElements`, `pendingAnnouncement`, `controller`, `container`, `size` (`sm`–`8xl` \| `full`), `placement` (`center` \| `top`), `scrollBehavior` (`inside` \| `outside`), `reduceMotion`, `debug` | Root alert dialog state and shared `modal` recipe variants |
 | `AlertDialog.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button that opens the alert dialog |
 | `AlertDialog.Overlay` | `render`, `children` | Backdrop scrim (never closes on click) |
 | `AlertDialog.Content<Payload>` | `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container`, `render`, `children` | `role="alertdialog"` surface with generic payload render prop |
 | `AlertDialog.Header`, `AlertDialog.Title` | `render`, `children` | Accessible heading (`aria-labelledby`) |
 | `AlertDialog.Body`, `AlertDialog.Description` | `render`, `children` | Accessible message (`aria-describedby`) |
 | `AlertDialog.Footer` | `children` | Footer container for actions |
-| `AlertDialog.Cancel` | `value`, `action`, `variant` (default `"outline"`), `size`, `render`, `children` | Safe dismissal button preserving `data-slot="alert-dialog-close"` (place first to receive initial focus) |
-| `AlertDialog.Action` | `value` (default `"confirm"`), `action`, `variant` (default `"primary"`), `size`, `render`, `children` | Confirmation button with optional async `action` |
+| `AlertDialog.Cancel` | `value`, `action`, `variant` (default `"outline"`), `size` (default `"md"`), `disableRipple`, `isLoading`, `loadingText`, `leftIcon`, `rightIcon`, `spinner`, `spinnerPlacement`, `render`, `children` | Safe dismissal button preserving `data-slot="alert-dialog-close"` (place first to receive initial focus) |
+| `AlertDialog.Action` | `value` (default `"confirm"`), `action`, `variant` (default `"primary"`), `size` (default `"md"`), `disableRipple`, `isLoading`, `loadingText`, `leftIcon`, `rightIcon`, `spinner`, `spinnerPlacement`, `render`, `children` | Confirmation button with optional async `action` |
 | `AlertDialog.Close` | `value`, `action`, `render`, `children` | Unstyled close button primitive |
 | `AlertDialog.Shortcut` | `shortcut`, `render`, `children` | Displays the formatted keyboard shortcut |
 

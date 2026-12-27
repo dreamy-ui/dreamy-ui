@@ -13,7 +13,7 @@ export default function GithubButton() {
     return (
         <IconButton
             aria-label={"Github"}
-            as={
+            render={
                 <Link
                     isExternal
                     to={`https://github.com/${import.meta.env.VITE_SOURCE_REPO}`}
@@ -52,7 +52,7 @@ export default function GithubButton() {
                                     ease: TRANSITION_EASINGS.easeInOut
                                 }}
                             >
-                                <Icon as={FaGithub} />
+                                <Icon render={<FaGithub />} />
                             </MotionBox>
                         )}
                     </AnimatePresence>
@@ -83,7 +83,7 @@ export default function GithubButton() {
                                 }}
                             >
                                 <Icon
-                                    as={FaStar}
+                                    render={<FaStar />}
                                     color={"yellow.500"}
                                     filter={"drop-shadow(0 0 5px rgba(193, 167, 22, 0.5))"}
                                 />

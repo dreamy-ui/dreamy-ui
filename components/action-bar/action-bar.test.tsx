@@ -209,4 +209,21 @@ describe("ActionBar", () => {
 
         expect(shareButton).toHaveFocus();
     });
+
+    it("forwards custom children to CloseTrigger", () => {
+        render(
+            <ActionBar.Root
+                onOpenChange={() => {}}
+                open
+            >
+                <ActionBar.Content>
+                    <ActionBar.CloseTrigger>
+                        <span data-testid="custom-close-icon">X</span>
+                    </ActionBar.CloseTrigger>
+                </ActionBar.Content>
+            </ActionBar.Root>
+        );
+
+        expect(screen.getByTestId("custom-close-icon")).toBeInTheDocument();
+    });
 });

@@ -29,7 +29,7 @@ export function ToggleThemeButton() {
             <IconButton
                 aria-label="Toggle color mode"
                 data-umami-event="Toggle Theme"
-                icon={<Icon as={colorMode === "light" ? BiMoon : BiSun} />}
+                icon={<Icon render={colorMode === "light" ? <BiMoon /> : <BiSun />} />}
                 onClick={toggleColorMode}
                 variant={"ghost"}
             />

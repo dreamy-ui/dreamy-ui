@@ -35,16 +35,19 @@ export interface PositioningProps {
     /**
      * Fine-grained offset control.
      * When provided, takes precedence over `gutter`.
+     * `alignmentAxis` maps to `alignOffset` as a fallback when `crossAxis` is not set.
      */
     offset?: number | { mainAxis?: number; crossAxis?: number; alignmentAxis?: number };
     /**
      * Flip to the opposite placement when the floating element would overflow the boundary.
      * @default true
+     * @deprecated Not supported by UI SDK popovers (popups always flip automatically).
      */
     flip?: boolean;
     /**
      * Shift along the cross-axis to keep the floating element in view when it would overflow.
      * @default true
+     * @deprecated Not supported by UI SDK popovers (popups always shift within `collisionPadding`).
      */
     shift?: boolean;
     /**
@@ -62,6 +65,7 @@ export interface PositioningProps {
      * The CSS `position` strategy for the floating element.
      * Use `"fixed"` when the reference is inside a container with `overflow: hidden`.
      * @default "absolute"
+     * @deprecated Not supported by UI SDK popovers.
      */
     strategy?: "absolute" | "fixed";
     /**
@@ -72,11 +76,13 @@ export interface PositioningProps {
     /**
      * The clipping boundary element used for overflow detection.
      * Defaults to the viewport.
+     * @deprecated Not supported by UI SDK popovers.
      */
     boundary?: Element | "clippingAncestors";
     /**
      * Text direction. When `"rtl"`, `left` and `right` placements are mirrored.
      * @default "ltr"
+     * @deprecated Not supported by UI SDK popover positioning mapping.
      */
     dir?: "ltr" | "rtl";
 }

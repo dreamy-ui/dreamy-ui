@@ -162,8 +162,8 @@ describe("manifest peer checks & dependency resolution", () => {
             motion: "^12.23.22"
         },
         dependencies: {
-            "@ui-sdk/core": "0.1.0-beta.17",
-            "@ui-sdk/react": "0.1.0-beta.17",
+            "@ui-sdk/core": "0.1.0-beta.26",
+            "@ui-sdk/react": "0.1.0-beta.26",
             "@tanstack/react-virtual": "^3.13.18"
         }
     };
@@ -223,7 +223,7 @@ describe("manifest peer checks & dependency resolution", () => {
             join(root, "package.json"),
             JSON.stringify({
                 dependencies: {
-                    "@ui-sdk/core": "0.1.0-beta.17"
+                    "@ui-sdk/core": "0.1.0-beta.26"
                 }
             }),
             "utf-8"
@@ -236,7 +236,7 @@ describe("manifest peer checks & dependency resolution", () => {
         );
 
         expect(missing).toEqual([
-            "@ui-sdk/react@0.1.0-beta.17",
+            "@ui-sdk/react@0.1.0-beta.26",
             "@tanstack/react-virtual@^3.13.18",
             "unlisted-pkg"
         ]);

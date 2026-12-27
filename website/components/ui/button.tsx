@@ -225,14 +225,6 @@ export function Button({
 
     const isDisabled = disabled || isLoading;
 
-    const motionVariants = useMotionVariants();
-    const reduceMotion = useReducedMotion();
-    const baseContentVariants = motionVariants.buttonContent ?? defaultMotionVariants.buttonContent;
-    const contentVariants = useMemo(
-        () => createButtonContentVariants(baseContentVariants),
-        [baseContentVariants]
-    );
-
     const showSuccess = !!isSuccess && !isLoading;
     const showError = !!isError && !isLoading && !showSuccess;
     const status: ButtonStatus = isLoading
@@ -243,21 +235,17 @@ export function Button({
             ? "error"
             : "idle";
     const isStatusActive = status !== "idle";
-    const statusText = isLoading
-        ? loadingText
-        : showSuccess
-          ? successText
-          : showError
-            ? errorText
-            : undefined;
-    const hasStatusText = statusText != null && statusText !== false && statusText !== "";
-
-    const hasBeenStatusRef = useRef(isStatusActive);
-    useEffect(() => {
-        if (isStatusActive) {
-            hasBeenStatusRef.current = true;
-        }
-    }, [isStatusActive]);
+    const hasStatusCapability =
+        isStatusActive ||
+        isLoading !== undefined ||
+        isSuccess !== undefined ||
+        isError !== undefined ||
+        loadingText !== undefined ||
+        successText !== undefined ||
+        errorText !== undefined ||
+        successIcon !== undefined ||
+        errorIcon !== undefined ||
+        spinner !== undefined;
 
     const handleClick = useCallback(
         (event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => {
@@ -307,14 +295,11 @@ export function Button({
         ]
     );
 
-    const LeftIcon = useMemo(
-        () => (leftIcon ? <ButtonIcon data-part="icon-left">{leftIcon}</ButtonIcon> : null),
-        [leftIcon]
-    );
-    const RightIcon = useMemo(
-        () => (rightIcon ? <ButtonIcon data-part="icon-right">{rightIcon}</ButtonIcon> : null),
-        [rightIcon]
-    );
+    const LeftIcon = leftIcon ? <ButtonIcon data-part="icon-left">{leftIcon}</ButtonIcon> : null;
+    const RightIcon = rightIcon ? (
+        <ButtonIcon data-part="icon-right">{rightIcon}</ButtonIcon>
+    ) : null;
+    const hasActiveRipples = !disableRipple && (ripples.length > 0 || currentRipple !== null);
 
     const renderContent = (state?: ButtonState) => {
         const content =
@@ -328,118 +313,60 @@ export function Button({
                   )
                 : resolvedChildren;
 
-        const statusNode = isStatusActive ? (
-            <>
-                {isLoading && spinnerPlacement !== "end" && (
-                    <ButtonSpinner
-                        loadingText={loadingText}
-                        spinnerPlacement={spinnerPlacement}
-                    >
-                        {spinner}
-                    </ButtonSpinner>
-                )}
-
-                {showSuccess && (
-                    <ButtonIcon
-                        data-has-success-text={dataAttr(hasStatusText)}
-                        data-success-icon=""
-                    >
-                        {successIcon ?? <ButtonSuccessCheckIcon />}
-                    </ButtonIcon>
-                )}
-
-                {showError && (
-                    <ButtonIcon
-                        data-error-icon=""
-                        data-has-error-text={dataAttr(hasStatusText)}
-                    >
-                        {errorIcon ?? <ButtonErrorIcon />}
-                    </ButtonIcon>
-                )}
-
-                {hasStatusText ? statusText : null}
-
-                {isLoading && spinnerPlacement === "end" && (
-                    <ButtonSpinner
-                        loadingText={loadingText}
-                        spinnerPlacement={"end"}
-                    >
-                        {spinner}
-                    </ButtonSpinner>
-                )}
-            </>
+        const rippleNode = hasActiveRipples ? (
+            <div data-part="ripple-container">
+                <div
+                    style={{
+                        width: "100%",
+                        height: "100%",
+                        position: "relative"
+                    }}
+                >
+                    <Ripple
+                        currentRipple={currentRipple}
+                        onClear={onClearRipple}
+                        ripples={ripples}
+                    />
+                </div>
+            </div>
         ) : null;
 
-        const contentTarget = isStatusActive
-            ? "exit"
-            : hasBeenStatusRef.current
-              ? "reenter"
-              : "animate";
+        // Fast path: skip Motion hooks, AnimatePresence, and status-stack DOM
+        // for static buttons that never opt into loading/success/error states.
+        if (!hasStatusCapability) {
+            if (!LeftIcon && !RightIcon && !rippleNode) {
+                return content;
+            }
+            return (
+                <>
+                    {LeftIcon}
+                    {content}
+                    {RightIcon}
+                    {rippleNode}
+                </>
+            );
+        }
 
         return (
             <>
-                <span data-part="status-stack">
-                    {reduceMotion ? (
-                        <span
-                            aria-hidden={isStatusActive && hasStatusText ? true : undefined}
-                            data-hidden={dataAttr(isStatusActive)}
-                            data-part="content"
-                            data-reduced-motion=""
-                        >
-                            {LeftIcon}
-                            {content}
-                            {RightIcon}
-                        </span>
-                    ) : (
-                        <m.span
-                            animate={contentTarget}
-                            aria-hidden={isStatusActive && hasStatusText ? true : undefined}
-                            data-hidden={dataAttr(isStatusActive)}
-                            data-part="content"
-                            initial={false}
-                            variants={contentVariants}
-                        >
-                            {LeftIcon}
-                            {content}
-                            {RightIcon}
-                        </m.span>
-                    )}
-
-                    {reduceMotion ? (
-                        isStatusActive ? (
-                            <span data-part="status">{statusNode}</span>
-                        ) : null
-                    ) : (
-                        <AnimatePresence initial={false}>
-                            {isStatusActive && (
-                                <ButtonStatusLayer
-                                    key={status}
-                                    variants={contentVariants}
-                                >
-                                    {statusNode}
-                                </ButtonStatusLayer>
-                            )}
-                        </AnimatePresence>
-                    )}
-                </span>
-
-                {!disableRipple && (
-                    <div data-part="ripple-container">
-                        <div
-                            style={{
-                                width: "100%",
-                                height: "100%",
-                                position: "relative"
-                            }}
-                        >
-                            <Ripple
-                                currentRipple={currentRipple}
-                                onClear={onClearRipple}
-                                ripples={ripples}
-                            />
-                        </div>
-                    </div>
-                )}
+                <ButtonStatusStack
+                    content={content}
+                    errorIcon={errorIcon}
+                    errorText={errorText}
+                    isError={showError}
+                    isLoading={Boolean(isLoading)}
+                    isStatusActive={isStatusActive}
+                    isSuccess={showSuccess}
+                    leftIcon={LeftIcon}
+                    loadingText={loadingText}
+                    rightIcon={RightIcon}
+                    spinner={spinner}
+                    spinnerPlacement={spinnerPlacement}
+                    status={status}
+                    successIcon={successIcon}
+                    successText={successText}
+                />
+                {rippleNode}
             </>
         );
     };
@@ -459,6 +386,7 @@ export function Button({
             pendingAnnouncement={pendingAnnouncement}
             render={resolvedRender}
             {...rest}
+            aria-busy={isLoading ? true : rest["aria-busy"]}
             // Scheme compound styles would override the status colors
             scheme={showSuccess || showError ? undefined : scheme}
             onClick={handleClick}
@@ -470,22 +398,187 @@ export function Button({
     );
 }
 
+interface ButtonStatusStackProps {
+    status: ButtonStatus;
+    isStatusActive: boolean;
+    isLoading: boolean;
+    isSuccess: boolean;
+    isError: boolean;
+    loadingText?: React.ReactNode;
+    successText?: React.ReactNode;
+    errorText?: React.ReactNode;
+    successIcon?: React.ReactNode;
+    errorIcon?: React.ReactNode;
+    spinner?: React.ReactNode;
+    spinnerPlacement?: "start" | "end";
+    leftIcon: React.ReactNode;
+    rightIcon: React.ReactNode;
+    content: React.ReactNode;
+}
+
+function ButtonStatusStack({
+    status,
+    isStatusActive,
+    isLoading,
+    isSuccess: showSuccess,
+    isError: showError,
+    loadingText,
+    successText,
+    errorText,
+    successIcon,
+    errorIcon,
+    spinner,
+    spinnerPlacement,
+    leftIcon: LeftIcon,
+    rightIcon: RightIcon,
+    content
+}: ButtonStatusStackProps) {
+    const motionVariants = useMotionVariants();
+    const reduceMotion = useReducedMotion();
+    const baseContentVariants = motionVariants.buttonContent ?? defaultMotionVariants.buttonContent;
+    const contentVariants = useMemo(
+        () => createButtonContentVariants(baseContentVariants),
+        [baseContentVariants]
+    );
+
+    const statusText = isLoading
+        ? loadingText
+        : showSuccess
+          ? successText
+          : showError
+            ? errorText
+            : undefined;
+    const hasStatusText = statusText != null && statusText !== false && statusText !== "";
+
+    const hasBeenStatusRef = useRef(isStatusActive);
+    useEffect(() => {
+        if (isStatusActive) {
+            hasBeenStatusRef.current = true;
+        }
+    }, [isStatusActive]);
+
+    const statusNode = isStatusActive ? (
+        <>
+            {isLoading && spinnerPlacement !== "end" && (
+                <ButtonSpinner
+                    loadingText={loadingText}
+                    spinnerPlacement={spinnerPlacement}
+                >
+                    {spinner}
+                </ButtonSpinner>
+            )}
+
+            {showSuccess && (
+                <ButtonIcon
+                    data-has-success-text={dataAttr(hasStatusText)}
+                    data-success-icon=""
+                >
+                    {successIcon ?? <ButtonSuccessCheckIcon />}
+                </ButtonIcon>
+            )}
+
+            {showError && (
+                <ButtonIcon
+                    data-error-icon=""
+                    data-has-error-text={dataAttr(hasStatusText)}
+                >
+                    {errorIcon ?? <ButtonErrorIcon />}
+                </ButtonIcon>
+            )}
+
+            {hasStatusText ? statusText : null}
+
+            {isLoading && spinnerPlacement === "end" && (
+                <ButtonSpinner
+                    loadingText={loadingText}
+                    spinnerPlacement={"end"}
+                >
+                    {spinner}
+                </ButtonSpinner>
+            )}
+        </>
+    ) : null;
+
+    const contentTarget = isStatusActive
+        ? "exit"
+        : hasBeenStatusRef.current
+          ? "reenter"
+          : "animate";
+
+    return (
+        <span data-part="status-stack">
+            {reduceMotion ? (
+                <span
+                    aria-hidden={isStatusActive && hasStatusText ? true : undefined}
+                    data-hidden={dataAttr(isStatusActive)}
+                    data-part="content"
+                    data-reduced-motion=""
+                >
+                    {LeftIcon}
+                    {content}
+                    {RightIcon}
+                </span>
+            ) : (
+                <m.span
+                    animate={contentTarget}
+                    aria-hidden={isStatusActive && hasStatusText ? true : undefined}
+                    data-hidden={dataAttr(isStatusActive)}
+                    data-part="content"
+                    initial={false}
+                    variants={contentVariants}
+                >
+                    {LeftIcon}
+                    {content}
+                    {RightIcon}
+                </m.span>
+            )}
+
+            {reduceMotion ? (
+                isStatusActive ? (
+                    <span
+                        aria-live={hasStatusText ? "polite" : undefined}
+                        data-part="status"
+                        role={hasStatusText ? "status" : undefined}
+                    >
+                        {statusNode}
+                    </span>
+                ) : null
+            ) : (
+                <AnimatePresence initial={false}>
+                    {isStatusActive && (
+                        <ButtonStatusLayer
+                            hasStatusText={hasStatusText}
+                            key={status}
+                            variants={contentVariants}
+                        >
+                            {statusNode}
+                        </ButtonStatusLayer>
+                    )}
+                </AnimatePresence>
+            )}
+        </span>
+    );
+}
+
 interface ButtonStatusLayerProps {
     children: React.ReactNode;
+    hasStatusText: boolean;
     variants: Variants;
 }
 
-function ButtonStatusLayer({ children, variants }: ButtonStatusLayerProps) {
+function ButtonStatusLayer({ children, hasStatusText, variants }: ButtonStatusLayerProps) {
     const isPresent = useIsPresent();
 
     return (
         <m.span
             animate="animate"
             aria-hidden={isPresent ? undefined : true}
+            aria-live={isPresent && hasStatusText ? "polite" : undefined}
             data-exiting={dataAttr(!isPresent)}
             data-part="status"
             exit="exit"
             initial="initial"
+            role={isPresent && hasStatusText ? "status" : undefined}
             variants={variants}
         >
             {children}
@@ -495,6 +588,10 @@ function ButtonStatusLayer({ children, variants }: ButtonStatusLayerProps) {
 
 interface ButtonSpinnerOptions {
     loadingText?: React.ReactNode;
+    /**
+     * Placement of the loading spinner relative to `loadingText`.
+     * @default "start"
+     */
     spinnerPlacement?: "start" | "end";
 }
 
@@ -506,6 +603,7 @@ function ButtonSpinner(props: ButtonSpinnerProps) {
         spinnerPlacement,
         children = (
             <Spinner
+                aria-hidden="true"
                 color="currentColor"
                 size={"sm"}
             />
@@ -515,6 +613,7 @@ function ButtonSpinner(props: ButtonSpinnerProps) {
 
     return (
         <Span
+            aria-hidden={loadingText ? true : undefined}
             {...rest}
             data-has-loading-text={dataAttr(!!loadingText)}
             data-part={
@@ -534,7 +633,7 @@ function ButtonSpinner(props: ButtonSpinnerProps) {
 interface ButtonIconProps extends HTMLDreamyProps<"span"> {}
 
 function ButtonIcon(props: ButtonIconProps) {
-    const { children, className, ...rest } = props;
+    const { children, ...rest } = props;
 
     const _children =
         isValidElement(children) && children.type !== Fragment

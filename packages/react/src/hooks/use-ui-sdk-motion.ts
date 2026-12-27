@@ -1,7 +1,8 @@
 "use client";
 
 import type * as React from "react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSafeLayoutEffect } from "./use-safe-layout-effect";
 
 export interface UiSdkMotionController {
     isOpen: boolean;
@@ -211,7 +212,7 @@ export function UiSdkMotionSync({
 }) {
     const prevOpenRef = useRef(open);
 
-    useLayoutEffect(() => {
+    useSafeLayoutEffect(() => {
         const prev = prevOpenRef.current;
         prevOpenRef.current = open;
         if (prev === true && open === false) {

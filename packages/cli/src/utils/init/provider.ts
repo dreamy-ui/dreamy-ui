@@ -22,6 +22,75 @@ function prependImport(content: string, importStatement: string, importedName: s
     return `${importStatement}\n${content}`;
 }
 
+function replaceOpeningHtmlTag(content: string, insertion: string, useCapture = false): string {
+    // Match `<html` outside single-line and multi-line comments
+    const tokenRegex = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(<html\b[^>]*>)/g;
+    let replaced = false;
+    return content.replace(tokenRegex, (match, htmlTag: string | undefined) => {
+        if (replaced || !htmlTag) {
+            return match;
+        }
+        replaced = true;
+        if (useCapture) {
+            return htmlTag.replace(/^<html\b([^>]*)>/, `<html$1 ${insertion}>`);
+        }
+        return htmlTag.replace(/^<html\b/, `<html ${insertion}`);
+    });
+}
+
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function addNamedImport(content: string, source: string, name: string): string {
+    const escapedSource = escapeRegExp(source);
+    const importRegex = new RegExp(
+        `import\\s*\\{([^}]*)\\}\\s*from\\s*["']${escapedSource}["']\\s*;?`,
+        "m"
+    );
+    const match = content.match(importRegex);
+
+    if (match && match.index != null) {
+        const fullMatch = match[0];
+        const isTypeOnly = new RegExp(
+            `import\\s+type\\s*\\{[^}]*\\}\\s*from\\s*["']${escapedSource}["']`,
+            "m"
+        ).test(content.slice(Math.max(0, match.index - 12), match.index + fullMatch.length));
+        if (!isTypeOnly) {
+            const specifiers = match[1];
+            const nameRegex = new RegExp(`\\b${escapeRegExp(name)}\\b`);
+            if (nameRegex.test(specifiers)) {
+                return content;
+            }
+
+            const isMultiline = specifiers.includes("\n");
+            let nextSpecifiers: string;
+            if (isMultiline) {
+                const indentMatch = specifiers.match(/\n([ \t]+)\S/);
+                const indent = indentMatch ? indentMatch[1] : "  ";
+                const trimmedEnd = specifiers.replace(/[ \t]*$/, "");
+                const needsComma =
+                    trimmedEnd.trim().length > 0 && !trimmedEnd.trimEnd().endsWith(",");
+                nextSpecifiers = `${trimmedEnd.replace(/\s*$/, "")}${needsComma ? "," : ""}\n${indent}${name},\n`;
+            } else {
+                const trimmed = specifiers.trim();
+                nextSpecifiers = trimmed
+                    ? ` ${trimmed.replace(/,\s*$/, "")}, ${name} `
+                    : ` ${name} `;
+            }
+
+            const replacement = fullMatch.replace(`{${specifiers}}`, `{${nextSpecifiers}}`);
+            return (
+                content.slice(0, match.index) +
+                replacement +
+                content.slice(match.index + fullMatch.length)
+            );
+        }
+    }
+
+    return prependImport(content, `import { ${name} } from "${source}";`, name);
+}
+
 function findFunctionBodyStart(content: string, functionName: string): number {
     const functionIndex = content.indexOf(`function ${functionName}`);
     if (functionIndex === -1) {
@@ -232,11 +301,7 @@ function addColorModeToReactRouterRoot(
         `import { DreamyProvider, getColorModeHTMLProps, getSSRColorMode } from "${providerImportPath}";`,
         "DreamyProvider"
     );
-    updatedContent = prependImport(
-        updatedContent,
-        'import { useRouteLoaderData } from "react-router";',
-        "useRouteLoaderData"
-    );
+    updatedContent = addNamedImport(updatedContent, "react-router", "useRouteLoaderData");
 
     if (isTypeScript) {
         updatedContent = prependImport(
@@ -250,6 +315,9 @@ function addColorModeToReactRouterRoot(
         const loaderBodyStart = findFunctionBodyStart(updatedContent, "loader");
 
         if (loaderBodyStart === -1) {
+            if (/\bexport\s+const\s+loader\s*=/.test(updatedContent)) {
+                return null;
+            }
             const layoutIndex = updatedContent.indexOf("export function Layout");
             if (layoutIndex === -1) {
                 return null;
@@ -301,9 +369,9 @@ function addColorModeToReactRouterRoot(
     }
 
     if (!updatedContent.includes("{...getColorModeHTMLProps(colorMode)}")) {
-        updatedContent = updatedContent.replace(
-            "<html",
-            "<html {...getColorModeHTMLProps(colorMode)}"
+        updatedContent = replaceOpeningHtmlTag(
+            updatedContent,
+            "{...getColorModeHTMLProps(colorMode)}"
         );
     }
 
@@ -321,7 +389,24 @@ function addColorModeToReactRouterRoot(
     return updatedContent;
 }
 
-function addColorModeToNextRoot(content: string, providerImportPath: string) {
+function hasNextCacheComponents(rootDir: string): boolean {
+    const candidates = ["next.config.ts", "next.config.mjs", "next.config.js", "next.config.mts"];
+    for (const file of candidates) {
+        const fullPath = join(rootDir, file);
+        if (!existsSync(fullPath)) continue;
+        const content = readFileSync(fullPath, "utf-8");
+        if (/cacheComponents\s*:\s*true/.test(content)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function addColorModeToNextRoot(
+    content: string,
+    providerImportPath: string,
+    options: { cacheComponents?: boolean } = {}
+) {
     const rootLayoutBodyStart = findFunctionBodyStart(content, "RootLayout");
     if (
         rootLayoutBodyStart === -1 ||
@@ -355,6 +440,16 @@ function addColorModeToNextRoot(content: string, providerImportPath: string) {
         );
     }
 
+    if (
+        options.cacheComponents &&
+        !/export\s+const\s+instant\s*=/.test(updatedContent)
+    ) {
+        updatedContent = updatedContent.replace(
+            /export\s+default\s+async\s+function\s+RootLayout/,
+            "export const instant = false;\n\nexport default async function RootLayout"
+        );
+    }
+
     const updatedRootLayoutBodyStart = findFunctionBodyStart(updatedContent, "RootLayout");
     if (!updatedContent.includes("getSSRColorMode((await cookies()).toString())")) {
         updatedContent =
@@ -364,9 +459,9 @@ function addColorModeToNextRoot(content: string, providerImportPath: string) {
     }
 
     if (!updatedContent.includes("{...getColorModeHTMLProps(colorMode)}")) {
-        updatedContent = updatedContent.replace(
-            "<html",
-            "<html {...getColorModeHTMLProps(colorMode)}"
+        updatedContent = replaceOpeningHtmlTag(
+            updatedContent,
+            "{...getColorModeHTMLProps(colorMode)}"
         );
     }
 
@@ -382,6 +477,39 @@ function addColorModeToNextRoot(content: string, providerImportPath: string) {
     }
 
     return updatedContent;
+}
+
+function removeNamedImport(content: string, source: string, name: string): string {
+    const escapedSource = escapeRegExp(source);
+    const importRegex = new RegExp(
+        `import\\s*\\{([^}]*)\\}\\s*from\\s*["']${escapedSource}["']\\s*;?`,
+        "m"
+    );
+    const match = content.match(importRegex);
+    if (!match || match.index == null) {
+        return content;
+    }
+
+    const specifiers = match[1];
+    const items = specifiers
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0 && s !== name);
+
+    if (items.length === specifiers.split(",").map((s) => s.trim()).filter(Boolean).length) {
+        return content;
+    }
+
+    const isMultiline = specifiers.includes("\n");
+    const nextSpecifiers = isMultiline
+        ? `\n${items.map((item) => `  ${item},`).join("\n")}\n`
+        : ` ${items.join(", ")} `;
+    const replacement = match[0].replace(`{${specifiers}}`, `{${nextSpecifiers}}`);
+    return (
+        content.slice(0, match.index) +
+        replacement +
+        content.slice(match.index + match[0].length)
+    );
 }
 
 function addColorModeToTanStackRoot(content: string, providerImportPath: string) {
@@ -425,15 +553,21 @@ function addColorModeToTanStackRoot(content: string, providerImportPath: string)
     }
 
     if (!updatedContent.includes("beforeLoad:")) {
-        updatedContent = updatedContent.replace(
-            /createRootRoute\(\{\s*\n/,
-            `createRootRoute({
-  beforeLoad: async () => {
+        const createRootRouteMatch = updatedContent.match(
+            /createRootRoute(?:WithContext\s*<[^>]*>\s*\(\s*\))?\(\{\s*\n/
+        );
+        if (!createRootRouteMatch || createRootRouteMatch.index === undefined) {
+            return null;
+        }
+        const insertAt = createRootRouteMatch.index + createRootRouteMatch[0].length;
+        updatedContent =
+            updatedContent.slice(0, insertAt) +
+            `  beforeLoad: async () => {
     const colorMode = await getColorMode();
     return { colorMode };
   },
-`
-        );
+` +
+            updatedContent.slice(insertAt);
     } else if (!updatedContent.includes("await getColorMode()")) {
         const beforeLoadMatch = updatedContent.match(/beforeLoad:\s*async\s*\([^)]*\)\s*=>\s*\{/);
         if (!beforeLoadMatch) {
@@ -474,17 +608,32 @@ function addColorModeToTanStackRoot(content: string, providerImportPath: string)
     }
 
     if (!updatedContent.includes("{...getColorModeHTMLProps(colorMode)}")) {
-        updatedContent = updatedContent.replace(
-            /<html([^>]*)>/,
-            "<html$1 {...getColorModeHTMLProps(colorMode)}>"
+        updatedContent = replaceOpeningHtmlTag(
+            updatedContent,
+            "{...getColorModeHTMLProps(colorMode)}",
+            true
         );
     }
 
+    const hadScriptOnceTheme = /<ScriptOnce>\s*\{\s*THEME_INIT_SCRIPT\s*\}\s*<\/ScriptOnce>/.test(
+        updatedContent
+    );
     updatedContent = updatedContent.replace(
         /\s*<script\s+dangerouslySetInnerHTML=\{\{\s*__html:\s*THEME_INIT_SCRIPT\s*\}\}\s*\/>\s*/g,
         "\n        "
     );
+    updatedContent = updatedContent.replace(
+        /\s*<ScriptOnce>\s*\{\s*THEME_INIT_SCRIPT\s*\}\s*<\/ScriptOnce>\s*/g,
+        "\n        "
+    );
     updatedContent = updatedContent.replace(/const THEME_INIT_SCRIPT = `[\s\S]*?`;\n?/g, "");
+    updatedContent = updatedContent.replace(
+        /const THEME_INIT_SCRIPT\s*=\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*;?\r?\n?/g,
+        ""
+    );
+    if (hadScriptOnceTheme && !updatedContent.includes("<ScriptOnce")) {
+        updatedContent = removeNamedImport(updatedContent, "@tanstack/react-router", "ScriptOnce");
+    }
 
     if (!updatedContent.includes("<DreamyProvider colorMode={colorMode}>")) {
         if (
@@ -496,10 +645,17 @@ function addColorModeToTanStackRoot(content: string, providerImportPath: string)
                 /<body([^>]*)>/,
                 "<body$1>\n        <DreamyProvider colorMode={colorMode}>"
             );
-            updatedContent = updatedContent.replace(
-                /<\/body>/,
-                "        </DreamyProvider>\n      </body>"
-            );
+            if (updatedContent.includes("<Scripts />")) {
+                updatedContent = updatedContent.replace(
+                    /([ \t]*)<Scripts \/>/,
+                    "$1</DreamyProvider>\n$1<Scripts />"
+                );
+            } else {
+                updatedContent = updatedContent.replace(
+                    /<\/body>/,
+                    "        </DreamyProvider>\n      </body>"
+                );
+            }
         } else {
             const childrenIndex = updatedContent.indexOf("{children}", rootDocumentBodyStart);
             if (childrenIndex === -1) {
@@ -591,7 +747,9 @@ export async function configureAppRoot(
                 config.tsx
             );
         } else if (framework.type === "nextjs") {
-            updatedContent = addColorModeToNextRoot(currentContent, providerImportPath);
+            updatedContent = addColorModeToNextRoot(currentContent, providerImportPath, {
+                cacheComponents: hasNextCacheComponents(config.rootDir)
+            });
         } else if (framework.type === "tanstack") {
             updatedContent = addColorModeToTanStackRoot(currentContent, providerImportPath);
         } else {

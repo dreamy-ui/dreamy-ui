@@ -123,6 +123,13 @@ export function Scheme() {
                 <RangeSlider.Thumb index={0} />
                 <RangeSlider.Thumb index={1} />
             </RangeSlider.Root>
+            <RangeSlider.Root scheme="none">
+                <RangeSlider.Track maxW="xs">
+                    <RangeSlider.FilledTrack />
+                </RangeSlider.Track>
+                <RangeSlider.Thumb index={0} />
+                <RangeSlider.Thumb index={1} />
+            </RangeSlider.Root>
         </VStack>
     );
 }
@@ -418,5 +425,180 @@ export function CustomRendering() {
                 </RangeSlider.Track>
             </RangeSlider.Root>
         </Field.Root>
+    );
+}
+
+export function States() {
+    return (
+        <VStack
+            align="start"
+            gap={6}
+            maxW="xs"
+            w="full"
+        >
+            <Field.Root>
+                <RangeSlider.Root
+                    defaultValue={[20, 80]}
+                    disabled
+                >
+                    <HStack justify="space-between">
+                        <Field.Label>Disabled</Field.Label>
+                        <RangeSlider.Value />
+                    </HStack>
+                    <RangeSlider.Track>
+                        <RangeSlider.FilledTrack />
+                        <RangeSlider.Thumb
+                            aria-label="Min disabled"
+                            index={0}
+                        />
+                        <RangeSlider.Thumb
+                            aria-label="Max disabled"
+                            index={1}
+                        />
+                    </RangeSlider.Track>
+                </RangeSlider.Root>
+            </Field.Root>
+            <Field.Root>
+                <RangeSlider.Root
+                    defaultValue={[30, 70]}
+                    readOnly
+                >
+                    <HStack justify="space-between">
+                        <Field.Label>Read-only</Field.Label>
+                        <RangeSlider.Value />
+                    </HStack>
+                    <RangeSlider.Track>
+                        <RangeSlider.FilledTrack />
+                        <RangeSlider.Thumb
+                            aria-label="Min read-only"
+                            index={0}
+                        />
+                        <RangeSlider.Thumb
+                            aria-label="Max read-only"
+                            index={1}
+                        />
+                    </RangeSlider.Track>
+                </RangeSlider.Root>
+            </Field.Root>
+            <Field.Root invalid>
+                <RangeSlider.Root
+                    defaultValue={[10, 90]}
+                    invalid
+                >
+                    <HStack justify="space-between">
+                        <Field.Label>Invalid</Field.Label>
+                        <RangeSlider.Value />
+                    </HStack>
+                    <RangeSlider.Track>
+                        <RangeSlider.FilledTrack />
+                        <RangeSlider.Thumb
+                            aria-label="Min invalid"
+                            index={0}
+                        />
+                        <RangeSlider.Thumb
+                            aria-label="Max invalid"
+                            index={1}
+                        />
+                    </RangeSlider.Track>
+                </RangeSlider.Root>
+            </Field.Root>
+        </VStack>
+    );
+}
+
+export function CommitAndController() {
+    const [controller] = useState(() => RangeSlider.createSliderController<[number, number]>());
+    const [committed, setCommitted] = useState<[number, number]>([20, 80]);
+
+    return (
+        <VStack
+            align="start"
+            gap={4}
+            maxW="xs"
+            w="full"
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.setValue([0, 100])}
+                    size="xs"
+                >
+                    Expand
+                </Button>
+                <Button
+                    onClick={() => controller.setValue([40, 60])}
+                    size="xs"
+                    variant="outline"
+                >
+                    Narrow
+                </Button>
+                <Button
+                    onClick={() => controller.focus(1)}
+                    size="xs"
+                    variant="outline"
+                >
+                    Focus Max
+                </Button>
+            </HStack>
+            <Field.Root>
+                <RangeSlider.Root
+                    controller={controller}
+                    defaultValue={[20, 80]}
+                    onValueCommit={(val) => setCommitted(val as [number, number])}
+                >
+                    <HStack justify="space-between">
+                        <Field.Label>Price range</Field.Label>
+                        <RangeSlider.Value />
+                    </HStack>
+                    <RangeSlider.Track>
+                        <RangeSlider.FilledTrack />
+                        <RangeSlider.Thumb
+                            aria-label="Minimum price"
+                            index={0}
+                        />
+                        <RangeSlider.Thumb
+                            aria-label="Maximum price"
+                            index={1}
+                        />
+                    </RangeSlider.Track>
+                </RangeSlider.Root>
+            </Field.Root>
+            <Text fontSize="sm">
+                Last committed: {committed[0]} – {committed[1]}
+            </Text>
+        </VStack>
+    );
+}
+
+export function Marks() {
+    return (
+        <RangeSlider.Root
+            aria-label={["Minimum", "Maximum"]}
+            defaultValue={[25, 75]}
+        >
+            <RangeSlider.Track maxW="xs">
+                <RangeSlider.FilledTrack />
+                <RangeSlider.Thumb index={0} />
+                <RangeSlider.Thumb index={1} />
+                <RangeSlider.Mark value={25}>25%</RangeSlider.Mark>
+                <RangeSlider.Mark value={50}>50%</RangeSlider.Mark>
+                <RangeSlider.Mark value={75}>75%</RangeSlider.Mark>
+            </RangeSlider.Track>
+        </RangeSlider.Root>
+    );
+}
+
+export function ThumbAlignment() {
+    return (
+        <RangeSlider.Root
+            aria-label={["Minimum", "Maximum"]}
+            defaultValue={[0, 100]}
+            thumbAlignment="edge"
+        >
+            <RangeSlider.Track maxW="xs">
+                <RangeSlider.FilledTrack />
+                <RangeSlider.Thumb index={0} />
+                <RangeSlider.Thumb index={1} />
+            </RangeSlider.Track>
+        </RangeSlider.Root>
     );
 }

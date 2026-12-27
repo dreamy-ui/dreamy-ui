@@ -11,7 +11,7 @@ vi.mock("styled-system/recipes", async (importOriginal) => {
             toggle: "password-input__toggle"
         }),
         {
-            __recipe__: true,
+            __recipe__: false,
             __name__: "passwordInput",
             raw: (props?: Record<string, unknown>) => passwordInput(props),
             variantKeys: ["size", "variant"],
@@ -45,8 +45,11 @@ describe("PasswordInput", () => {
 
     afterEach(() => {
         try {
-            const uiSdkWarnings = warnSpy.mock.calls.filter((call) =>
-                call.some((arg) => String(arg).includes("@ui-sdk") || String(arg).includes("ui-sdk"))
+            const uiSdkWarnings = warnSpy.mock.calls.filter((call: unknown[]) =>
+                call.some(
+                    (arg: unknown) =>
+                        String(arg).includes("@ui-sdk") || String(arg).includes("ui-sdk")
+                )
             );
             expect(uiSdkWarnings).toEqual([]);
         } finally {
@@ -351,5 +354,29 @@ describe("PasswordInput", () => {
 
         await user.click(toggle);
         expect(toggle).toHaveTextContent("Hide");
+    });
+
+    it("keeps explicit id and toggle aria-controls in sync and forwards aria-invalid/aria-describedby to input", () => {
+        render(
+            <>
+                <span id="pw-help">Use 12+ chars</span>
+                <PasswordInput.Root
+                    aria-describedby="pw-help"
+                    aria-invalid="true"
+                    id="pw"
+                />
+            </>
+        );
+
+        const root = document.querySelector('[data-slot="password-input"]');
+        const input = document.querySelector('[data-slot="password-input-control"]');
+        const toggle = screen.getByRole("button", { name: "Show password" });
+
+        expect(input).toHaveAttribute("id", "pw");
+        expect(toggle).toHaveAttribute("aria-controls", "pw");
+        expect(input).toHaveAttribute("aria-describedby", "pw-help");
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(root).not.toHaveAttribute("aria-describedby");
+        expect(root).not.toHaveAttribute("aria-invalid");
     });
 });

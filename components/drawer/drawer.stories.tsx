@@ -135,7 +135,21 @@ export function Placements() {
 }
 
 export function Sizes() {
-    const sizes = ["xs", "sm", "md", "lg", "xl", "2xl", "full"] as const;
+    const sizes = [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl",
+        "3xl",
+        "4xl",
+        "5xl",
+        "6xl",
+        "7xl",
+        "8xl",
+        "full"
+    ] as const;
 
     function DrawerSize({ size }: { size: (typeof sizes)[number] }) {
         const [open, setOpen] = useState(false);
@@ -332,6 +346,157 @@ export function OutletProgress() {
                 </Drawer.Body>
                 <Drawer.Footer>
                     <Drawer.Close render={<Button variant="primary" />}>Send</Drawer.Close>
+                </Drawer.Footer>
+            </Drawer.Content>
+        </Drawer.Root>
+    );
+}
+
+export function ControlledSnapPoint() {
+    const [open, setOpen] = useState(false);
+    const [snapPoint, setSnapPoint] = useState<Drawer.SnapPoint>(0.5);
+
+    return (
+        <VStack align="start">
+            <HStack>
+                <Button
+                    onClick={() => setOpen(true)}
+                    variant="primary"
+                >
+                    Open Controlled Sheet
+                </Button>
+                <Text fontSize="sm">Current snap point: {String(snapPoint)}</Text>
+            </HStack>
+            <Drawer.Root
+                onOpenChange={(next) => setOpen(next)}
+                onSnapPointChange={(next) => setSnapPoint(next)}
+                open={open}
+                placement="bottom"
+                size="full"
+                snapPoint={snapPoint}
+                snapPoints={[0.25, 0.5, 1]}
+            >
+                <Drawer.Overlay />
+                <Drawer.Content>
+                    <Drawer.Grabber>
+                        <Drawer.GrabberIndicator />
+                    </Drawer.Grabber>
+                    <Drawer.Header>Controlled Snap Point</Drawer.Header>
+                    <Drawer.CloseButton />
+                    <Drawer.Body>
+                        <HStack gap={2}>
+                            {([0.25, 0.5, 1] as const).map((point) => (
+                                <Button
+                                    key={point}
+                                    onClick={() => setSnapPoint(point)}
+                                    size="sm"
+                                    variant={snapPoint === point ? "primary" : "outline"}
+                                >
+                                    {point * 100}%
+                                </Button>
+                            ))}
+                        </HStack>
+                    </Drawer.Body>
+                </Drawer.Content>
+            </Drawer.Root>
+        </VStack>
+    );
+}
+
+export function NonDismissible() {
+    const [open, setOpen] = useState(false);
+    const [attempt, setAttempt] = useState<string | null>(null);
+
+    return (
+        <Drawer.Root
+            dismissible={false}
+            onDismissAttempt={(details) => setAttempt(details.reason)}
+            onOpenChange={(next) => {
+                setOpen(next);
+                if (!next) setAttempt(null);
+            }}
+            open={open}
+        >
+            <Drawer.Trigger render={<Button variant="outline" />}>Write Draft</Drawer.Trigger>
+            <Drawer.Overlay />
+            <Drawer.Content>
+                <Drawer.Header>Unsaved Draft</Drawer.Header>
+                <Drawer.Body>
+                    <Text>Escape, outside presses, and swipes are blocked.</Text>
+                    {attempt ? <Text fontSize="sm">Blocked attempt: {attempt}</Text> : null}
+                </Drawer.Body>
+                <Drawer.Footer>
+                    <Drawer.Close render={<Button variant="outline" />}>Discard</Drawer.Close>
+                </Drawer.Footer>
+            </Drawer.Content>
+        </Drawer.Root>
+    );
+}
+
+export function ModalAbove() {
+    return (
+        <Drawer.Root
+            modalAbove={0.25}
+            placement="bottom"
+            size="full"
+            snapPoints={[0.25, 0.7]}
+        >
+            <Drawer.Trigger render={<Button variant="outline" />}>Open Map Sheet</Drawer.Trigger>
+            <Drawer.Overlay />
+            <Drawer.Content>
+                {(state) => (
+                    <>
+                        <Drawer.Grabber>
+                            <Drawer.GrabberIndicator />
+                        </Drawer.Grabber>
+                        <Drawer.Header>
+                            {state.interactive ? "Interactive sheet" : "Modal sheet"}
+                        </Drawer.Header>
+                        <Drawer.CloseButton />
+                        <Drawer.Body>
+                            <Text>
+                                {state.interactive
+                                    ? "The page behind stays clickable at or below 25%."
+                                    : "Above 25% the drawer becomes modal."}
+                            </Text>
+                        </Drawer.Body>
+                    </>
+                )}
+            </Drawer.Content>
+        </Drawer.Root>
+    );
+}
+
+export function NestedDrawers() {
+    return (
+        <Drawer.Root>
+            <Drawer.Trigger render={<Button variant="primary" />}>Account</Drawer.Trigger>
+            <Drawer.Overlay />
+            <Drawer.Content>
+                <Drawer.Header>Account</Drawer.Header>
+                <Drawer.CloseButton />
+                <Drawer.Body>
+                    <Drawer.Root>
+                        <Drawer.Trigger render={<Button variant="outline" />}>
+                            Change Password
+                        </Drawer.Trigger>
+                        <Drawer.Overlay />
+                        <Drawer.Content>
+                            <Drawer.Header>Change Password</Drawer.Header>
+                            <Drawer.CloseButton />
+                            <Drawer.Body>
+                                <Text>Escape closes only the topmost drawer.</Text>
+                            </Drawer.Body>
+                            <Drawer.Footer>
+                                <Drawer.Close render={<Button variant="primary" />}>
+                                    Update
+                                </Drawer.Close>
+                            </Drawer.Footer>
+                        </Drawer.Content>
+                    </Drawer.Root>
+                </Drawer.Body>
+                <Drawer.Footer>
+                    <Drawer.Close render={<Button variant="ghost" />}>Done</Drawer.Close>
                 </Drawer.Footer>
             </Drawer.Content>
         </Drawer.Root>

@@ -1,9 +1,29 @@
 import { useRipple } from "@dreamy-ui/react";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import { Ripple } from "./index";
+
+const animationCompleteCallbacks: Array<() => void> = [];
+
+vi.mock("../motion", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../motion")>();
+    const RealMotionBox = actual.MotionBox;
+
+    return {
+        ...actual,
+        MotionBox: (props: ComponentProps<typeof RealMotionBox>) => {
+            if (typeof props.onAnimationComplete === "function") {
+                animationCompleteCallbacks.push(() => {
+                    (props.onAnimationComplete as () => void)();
+                });
+            }
+            return <RealMotionBox {...props} />;
+        }
+    };
+});
 
 function RippleHost() {
     const { ripples, onPointerDown, onClick, onClear, currentRipple, isDisabled } = useRipple();
@@ -28,6 +48,13 @@ function RippleHost() {
 }
 
 describe("Ripple", () => {
+    beforeEach(() => {
+        animationCompleteCallbacks.length = 0;
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
     it("marks ripple nodes as decorative and non-focusable", () => {
         const onClear = vi.fn();
 
@@ -112,5 +139,23 @@ describe("Ripple", () => {
         expect(document.querySelectorAll('[data-part="ripple"]')).toHaveLength(2);
         expect(screen.queryByRole("img")).not.toBeInTheDocument();
         expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
+    });
+
+    it("calls onClear directly when the ripple animation completes", () => {
+        const onClear = vi.fn();
+
+        render(
+            <Ripple
+                ripples={[{ key: "ripple-complete", x: 10, y: 10, size: 40 }]}
+                currentRipple={null}
+                onClear={onClear}
+            />
+        );
+
+        expect(animationCompleteCallbacks).toHaveLength(1);
+        animationCompleteCallbacks[0]();
+
+        expect(onClear).toHaveBeenCalledTimes(1);
+        expect(onClear).toHaveBeenCalledWith("ripple-complete");
     });
 });

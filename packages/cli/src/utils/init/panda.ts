@@ -180,6 +180,15 @@ export async function setupPostCSS(
                 return true;
             }
 
+            if (!content.includes("tailwindcss")) {
+                if (!options.silent) {
+                    p.log.warn(
+                        `⚠ postcss.config.mjs already exists with custom plugins. Please add "@pandacss/postcss": {} manually to avoid losing existing plugins.`
+                    );
+                }
+                return false;
+            }
+
             if (!options.skipConfirm) {
                 const shouldUpdate = await p.confirm({
                     message: "postcss.config.mjs exists but doesn't include Panda CSS. Update it?",
@@ -284,7 +293,7 @@ export async function updateViteConfig(
                 p.log.info(
                     "💡 Manually add @pandacss/vite to your vite.config:\n" +
                         '   import pandacss from "@pandacss/vite";\n' +
-                        "   plugins: [pandacss(), ...]"
+                        "   plugins: [pandacss({ transform: true }), ...]"
                 );
                 return false;
             }
@@ -309,12 +318,12 @@ export async function updateViteConfig(
                 const insertAt = pluginsMatch.index + pluginsMatch[0].length;
                 const afterBracket = content.slice(insertAt).trimStart();
                 const separator = afterBracket.startsWith("]") ? "" : ", ";
-                content = `${content.slice(0, insertAt)}pandacss()${separator}${content.slice(insertAt)}`;
+                content = `${content.slice(0, insertAt)}pandacss({ transform: true })${separator}${content.slice(insertAt)}`;
             } else {
                 const defineConfigObjectMatch = content.match(/defineConfig\s*\(\s*\{/);
                 if (defineConfigObjectMatch && defineConfigObjectMatch.index != null) {
                     const insertAt = defineConfigObjectMatch.index + defineConfigObjectMatch[0].length;
-                    content = `${content.slice(0, insertAt)}\n    plugins: [pandacss()],${content.slice(insertAt)}`;
+                    content = `${content.slice(0, insertAt)}\n    plugins: [pandacss({ transform: true })],${content.slice(insertAt)}`;
                 } else {
                     const defineConfigCallbackMatch = content.match(
                         /defineConfig\s*\(\s*(?:async\s+)?(?:\([^)]*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>\s*(?:\(\s*\{|(\{))/
@@ -328,7 +337,7 @@ export async function updateViteConfig(
                             const insertAt = returnMatch && returnMatch.index != null
                                 ? bracePos + returnMatch.index + returnMatch[0].length
                                 : bracePos + 1;
-                            content = `${content.slice(0, insertAt)}\n        plugins: [pandacss()],${content.slice(insertAt)}`;
+                            content = `${content.slice(0, insertAt)}\n        plugins: [pandacss({ transform: true })],${content.slice(insertAt)}`;
                         } else {
                             if (!options.silent) {
                                 p.log.warn("⚠ Could not detect plugins array in vite.config");
@@ -341,7 +350,7 @@ export async function updateViteConfig(
                             p.log.info(
                                 "💡 Manually add @pandacss/vite to your vite.config:\n" +
                                     '   import pandacss from "@pandacss/vite";\n' +
-                                    "   plugins: [pandacss(), ...]"
+                                    "   plugins: [pandacss({ transform: true }), ...]"
                             );
                         }
                         return false;
@@ -363,7 +372,7 @@ export async function updateViteConfig(
             p.log.warn(
                 "💡 Manually add @pandacss/vite to your vite.config:\n" +
                     '   import pandacss from "@pandacss/vite";\n' +
-                    "   plugins: [pandacss(), ...]"
+                    "   plugins: [pandacss({ transform: true }), ...]"
             );
         }
         return false;
@@ -393,7 +402,7 @@ export async function createCSSFile(
 
             if (!options.skipConfirm) {
                 const shouldUpdate = await p.confirm({
-                    message: `${cssRelPath} exists. Replace with Panda CSS layers?`,
+                    message: `${cssRelPath} exists. Prepend Panda CSS layers?`,
                     initialValue: true
                 });
 
@@ -403,16 +412,9 @@ export async function createCSSFile(
                 }
             }
 
-            if (framework.type === "nextjs" || framework.type === "tanstack") {
-                await writeFile(cssPath, cssLayerDirective, "utf-8");
-                if (!options.silent) {
-                    p.log.success(`✓ Replaced ${cssRelPath} with Panda CSS layers`);
-                }
-            } else {
-                await writeFile(cssPath, `${cssLayerDirective}\n${content}`, "utf-8");
-                if (!options.silent) {
-                    p.log.success(`✓ Updated ${cssRelPath} with Panda CSS layers`);
-                }
+            await writeFile(cssPath, `${cssLayerDirective}\n${content}`, "utf-8");
+            if (!options.silent) {
+                p.log.success(`✓ Updated ${cssRelPath} with Panda CSS layers`);
             }
         } else {
             await writeFile(cssPath, cssLayerDirective, "utf-8");
@@ -509,6 +511,46 @@ export async function ensureCSSImport(
     }
 }
 
+const TAILWIND_PACKAGES = ["tailwindcss", "@tailwindcss/vite", "@tailwindcss/postcss"];
+
+async function stripTailwindPackagesFromPackageJson(cwd: string): Promise<string[]> {
+    const packageJsonPath = join(cwd, "package.json");
+    if (!existsSync(packageJsonPath)) {
+        return [];
+    }
+
+    try {
+        const raw = readFileSync(packageJsonPath, "utf-8");
+        const packageJson = JSON.parse(raw) as {
+            dependencies?: Record<string, string>;
+            devDependencies?: Record<string, string>;
+        };
+        const removed: string[] = [];
+
+        for (const section of ["dependencies", "devDependencies"] as const) {
+            const deps = packageJson[section];
+            if (!deps) continue;
+            for (const pkg of TAILWIND_PACKAGES) {
+                if (pkg in deps) {
+                    delete deps[pkg];
+                    if (!removed.includes(pkg)) {
+                        removed.push(pkg);
+                    }
+                }
+            }
+        }
+
+        if (removed.length === 0) {
+            return [];
+        }
+
+        await writeFile(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`, "utf-8");
+        return removed;
+    } catch {
+        return [];
+    }
+}
+
 export async function replaceTailwindWithDreamy(
     cwd: string,
     cssRelPath: string,
@@ -543,6 +585,13 @@ export async function replaceTailwindWithDreamy(
         await setupPostCSS(cwd, framework, { skipConfirm: true, silent });
     } else {
         await updateViteConfig(cwd, framework, { skipConfirm: true, silent });
+    }
+
+    const removedTailwindPkgs = await stripTailwindPackagesFromPackageJson(cwd);
+    if (removedTailwindPkgs.length > 0 && !silent) {
+        p.log.success(
+            `✓ Removed Tailwind packages from package.json (${removedTailwindPkgs.join(", ")})`
+        );
     }
 
     return true;

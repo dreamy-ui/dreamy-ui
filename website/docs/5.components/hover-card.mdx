@@ -9,7 +9,7 @@ themeSource: /components/hover-card/hover-card.ts
 ## Installation
 
 ```bash
-bunx dreamy add hover-card
+bunx @dreamy-ui/cli add hover-card
 ```
 
 ## Usage
@@ -155,7 +155,7 @@ Use the `size` prop to control the width of the card. Available sizes are `sm`, 
                 </HoverCard.Trigger>
                 <HoverCard.Content>
                     <HoverCard.Body>
-                        <Text color="fg.medium" fontSize="sm">This is a <Text as="span" fontWeight="semibold">{size}</Text> hover card.</Text>
+                        <Text color="fg.medium" fontSize="sm">This is a <Text render={<span />} fontWeight="semibold">{size}</Text> hover card.</Text>
                     </HoverCard.Body>
                 </HoverCard.Content>
             </HoverCard.Root>
@@ -173,7 +173,7 @@ Use the `size` prop to control the width of the card. Available sizes are `sm`, 
             <HoverCard.Content>
                 <HoverCard.Body>
                     <Text color="fg.medium" fontSize="sm">
-                        This is a <Text as="span" fontWeight="semibold">{size}</Text> hover card.
+                        This is a <Text render={<span />} fontWeight="semibold">{size}</Text> hover card.
                     </Text>
                 </HoverCard.Body>
             </HoverCard.Content>
@@ -195,7 +195,7 @@ Use `side` and `align` on `HoverCard.Content` (or `positioning` on `HoverCard.Ro
                 </HoverCard.Trigger>
                 <HoverCard.Content side={side}>
                     <HoverCard.Body>
-                        <Text color="fg.medium" fontSize="sm">Placed on the <Text as="span" fontWeight="semibold">{side}</Text>.</Text>
+                        <Text color="fg.medium" fontSize="sm">Placed on the <Text render={<span />} fontWeight="semibold">{side}</Text>.</Text>
                     </HoverCard.Body>
                 </HoverCard.Content>
             </HoverCard.Root>
@@ -213,7 +213,7 @@ Use `side` and `align` on `HoverCard.Content` (or `positioning` on `HoverCard.Ro
             <HoverCard.Content side={side}>
                 <HoverCard.Body>
                     <Text color="fg.medium" fontSize="sm">
-                        Placed on the <Text as="span" fontWeight="semibold">{side}</Text>.
+                        Placed on the <Text render={<span />} fontWeight="semibold">{side}</Text>.
                     </Text>
                 </HoverCard.Body>
             </HoverCard.Content>
@@ -309,9 +309,7 @@ export function ControlledHoverCard() {
         @dreamy-ui/react
     </HoverCard.Trigger>
     <HoverCard.Content>
-        <HoverCard.Header>
-            <HoverCard.Title>@dreamy-ui/react</HoverCard.Title>
-        </HoverCard.Header>
+        <HoverCard.Header>@dreamy-ui/react</HoverCard.Header>
         <HoverCard.Body>
             <Text color="fg.medium" fontSize="sm">
                 Core hooks, motion utilities, and accessible primitives powering Dreamy UI.
@@ -373,9 +371,7 @@ const [controller] = useState(() =>
     <HoverCard.Content<ContributorPayload>>
         {(state) => (
             <>
-                <HoverCard.Header>
-                    <HoverCard.Title>{state.payload?.name}</HoverCard.Title>
-                </HoverCard.Header>
+                <HoverCard.Header>{state.payload?.name}</HoverCard.Header>
                 <HoverCard.Body>
                     <Text fontSize="sm">{state.payload?.bio}</Text>
                 </HoverCard.Body>
@@ -419,9 +415,12 @@ Pass `render={(props, state) => ...}` on `HoverCard.Trigger` or `HoverCard.Conte
 | :--- | :--- | :--- |
 | `data-open` | `Trigger`, `Content`, `Arrow` | Present while the hover card is open. |
 | `data-closed` | `Trigger`, `Content`, `Arrow` | Present while the hover card is closed. |
+| `data-starting-style` | `Content` | Present for the opening animation frame. |
+| `data-ending-style` | `Content` | Present while the hover card animates out. |
 | `data-side` | `Content`, `Arrow` | Resolved placement side (`"top"`, `"right"`, `"bottom"`, `"left"`). |
 | `data-align` | `Content`, `Arrow` | Resolved alignment (`"start"`, `"center"`, `"end"`). |
-| `data-slot` | `Content`, `Arrow` | UI SDK slot name (`"hover-card-content"`, `"hover-card-arrow"`). |
+| `data-arrow-clamped` | `Arrow` | Present when the arrow is clamped by `arrowPadding`. |
+| `data-slot` | `Trigger`, `Content`, `Arrow` | UI SDK slot name (`"hover-card-trigger"`, `"hover-card-content"`, `"hover-card-arrow"`). |
 
 ## API Reference
 
@@ -440,18 +439,23 @@ Pass `render={(props, state) => ...}` on `HoverCard.Trigger` or `HoverCard.Conte
 | `arrowSize` | `number` | `8` | Arrow size in pixels (`--arrow-size`). |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Panel width and padding variant. |
 | `positioning` | `PositioningProps` | — | Dreamy positioning config mapped to `side`/`align`/offsets. |
+| `disabled` | `boolean` | `false` | Prevents the hover card from opening; trigger keeps working as a link. |
 | `controller` | `HoverCardController<Payload>` | — | Controller created via `HoverCard.createHoverCardController()`. |
 | `reduceMotion` | `boolean` | — | Disables open/close transitions. |
+| `debug` | `boolean` | `false` | Logs state changes with reasons in development builds. |
 
 ### `HoverCard.Trigger`, `HoverCard.Content`, `HoverCard.Arrow`
 
 - **`HoverCard.Trigger`**: `controller`, `payload`, `href`, `render`, single React element, or inline text/anchor props.
-- **`HoverCard.Content<Payload>`**: `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `container`, `render`, and `(state: HoverCardContentState<Payload>) => ReactNode` children.
+- **`HoverCard.Content<Payload>`**: `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `container`, `keepMounted`, `render`, and `(state: HoverCardContentState<Payload>) => ReactNode` children.
 - **`HoverCard.Arrow`**: `render` and custom CSS props.
 
-### `HoverCard.Header`, `HoverCard.Title`, `HoverCard.Body`, `HoverCard.Footer`
+Controller (`HoverCard.createHoverCardController<Payload>()`): `open(options?)`, `close(options?)`, `setOpen(open, options?)`, `toggle(options?)`, `isOpen()`, `getPayload()`, `focus()`.
+Change `details.reason` values: `trigger-hover`, `trigger-focus`, `trigger-press`, `focus-out`, `escape-key`, `close-press`, `outside-press`, `window-blur`, `back`, `anchor-hidden`, `imperative`.
 
-Layout slots styled by the `hoverCard` recipe for card headers, titles, body content, and footer actions.
+### `HoverCard.Header`, `HoverCard.Body`, `HoverCard.Footer`
+
+Layout slots styled by the `hoverCard` recipe for card headers, body content, and footer actions.
 
 ## Accessibility & Keyboard
 

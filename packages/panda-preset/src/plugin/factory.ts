@@ -1,63 +1,144 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { detectJsxExtensions } from "./system";
 
 export async function updateFactory(jsxFolder: string, typesFolder: string) {
     await Promise.all([updateFactoryFile(jsxFolder), updateFactoryTypes(typesFolder)]);
 }
 
 async function updateFactoryFile(jsxFolder: string) {
-    const factoryFile = path.join(jsxFolder, "factory.js");
-    await fs.writeFile(factoryFile, factoryFileNewContent);
+    const exts = await detectJsxExtensions(jsxFolder);
+    await Promise.all(
+        exts.map((ext) =>
+            fs.writeFile(path.join(jsxFolder, `factory.${ext}`), createFactoryFileContent(ext))
+        )
+    );
 }
 
 async function updateFactoryTypes(typesFolder: string) {
     const factoryFile = path.join(typesFolder, "jsx.d.ts");
     let factoryFileContent = await fs.readFile(factoryFile, "utf8");
 
-    if (!factoryFileContent.includes("asChild")) {
-        factoryFileContent = factoryFileContent.replace(
-            /import type \{([^}]+)\} from 'react'/,
-            (match, imports: string) => {
-                if (imports.includes("ReactNode")) return match;
-                return `import type {${imports}, ReactNode} from 'react'`;
-            }
-        );
+    factoryFileContent = factoryFileContent.replace(
+        /import type \{([^}]+)\} from 'react'/,
+        (match, imports: string) => {
+            if (/\bReactElement\b/.test(imports)) return match;
+            return `import type { ${imports.trim()}, ReactElement } from 'react'`;
+        }
+    );
 
-        factoryFileContent = factoryFileContent.replace(
-            /export interface AsProps \{\s*as\?: ElementType \| undefined\s*\}/,
-            `export interface AsProps {
-  as?: ElementType | ReactNode | undefined
+    factoryFileContent = factoryFileContent.replace(
+        /export interface AsProps \{[^}]*\}/,
+        `export interface AsProps {
+  render?: ReactElement<any> | ((props: any, state?: any) => ReactElement<any>) | undefined
   asChild?: boolean | undefined
 }`
-        );
+    );
+
+    if (!factoryFileContent.includes("export type ComponentAsProps")) {
+        if (factoryFileContent.includes("type ComponentAsProps")) {
+            factoryFileContent = factoryFileContent.replace(
+                "type ComponentAsProps<T extends ElementType>",
+                "export type ComponentAsProps<T extends ElementType>"
+            );
+        } else {
+            factoryFileContent = factoryFileContent.replace(
+                /type BaseComponentProps<T extends ElementType> = ComponentProps<T> & UnstyledProps & AsProps/,
+                `export type ComponentAsProps<T extends ElementType> = 'render' extends keyof ComponentProps<T>
+  ? Omit<AsProps, 'render'>
+  : AsProps
+
+type BaseComponentProps<T extends ElementType> = ComponentProps<T> & UnstyledProps & ComponentAsProps<T>`
+            );
+        }
     }
 
     await fs.writeFile(factoryFile, factoryFileContent);
 }
 
-const factoryFileNewContent = `import { Children, cloneElement, createElement, forwardRef, isValidElement, useMemo } from "react";
-import { cx, cva } from "../css/index.js";
+const createFactoryFileContent = (ext: "js" | "mjs") => `import { Children, cloneElement, createElement, forwardRef, isValidElement } from "react";
+import { cx, cva } from "../css/index.${ext}";
 import {
     composeCvaFn,
     composeShouldForwardProps,
     getDisplayName,
+    mergeDefaultProps,
     serializeSplitStyles,
     splitJsxProps
-} from "./helper.js";
-import { isCssProperty } from "./is-valid-prop.js";
+} from "./helper.${ext}";
+import { isCssProperty } from "./is-valid-prop.${ext}";
 
 function setRef(ref, value) {
     if (typeof ref === "function") {
-        ref(value);
+        return ref(value);
     } else if (ref !== null && ref !== undefined) {
         ref.current = value;
     }
 }
 
 function composeRefs(...refs) {
+    const active = refs.filter(Boolean);
+    if (active.length <= 1) return active[0];
     return (node) => {
-        for (const ref of refs) setRef(ref, node);
+        const cleanups = active.map((ref) => setRef(ref, node));
+        return () => {
+            for (let i = 0; i < cleanups.length; i++) {
+                const cleanup = cleanups[i];
+                if (typeof cleanup === "function") cleanup();
+                else setRef(active[i], null);
+            }
+        };
     };
+}
+
+function isEventPrevented(event) {
+    return !!(event?.isDefaultPrevented?.() ?? event?.defaultPrevented);
+}
+
+function getElementRef(element) {
+    if (!element) return undefined;
+    if (element.props && element.props.ref !== undefined) {
+        return element.props.ref;
+    }
+    if (Object.prototype.propertyIsEnumerable.call(element, "ref")) {
+        return element.ref;
+    }
+    return undefined;
+}
+
+function mergeRenderProps(earlier, later) {
+    const result = { ...earlier };
+    for (const key in later) {
+        const value = later[key];
+        if (value === undefined) continue;
+        const prev = result[key];
+        if (prev === undefined) {
+            result[key] = value;
+        } else if (key === "className") {
+            result.className = cx(prev, value);
+        } else if (
+            key === "style" &&
+            typeof prev === "object" &&
+            prev !== null &&
+            typeof value === "object" &&
+            value !== null
+        ) {
+            result.style = { ...prev, ...value };
+        } else if (key === "ref") {
+            result.ref = composeRefs(prev, value);
+        } else if (/^on[A-Z]/.test(key) && typeof prev === "function" && typeof value === "function") {
+            result[key] = (...args) => {
+                const returned = value(...args);
+                if (!isEventPrevented(args[0])) {
+                    prev(...args);
+                }
+                return returned;
+            };
+        } else {
+            result[key] = value;
+        }
+    }
+    return result;
 }
 
 const dreamyProprietaryProps = new Set([
@@ -95,9 +176,9 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
     const forwardProps = options.forwardProps;
     const forwardPropSet = forwardProps?.length ? new Set(forwardProps) : undefined;
     const shouldForwardProp = (prop) => {
-        if (dreamyProprietaryProps.has(prop)) return false;
         if (forwardPropSet?.has(prop)) return true;
-        return forwardPropSet ? forwardPropSet.has(prop) || forwardFn(prop, variantKeys) : forwardFn(prop, variantKeys);
+        if (dreamyProprietaryProps.has(prop)) return false;
+        return forwardFn(prop, variantKeys);
     };
 
     const dataProps =
@@ -107,21 +188,38 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
 
     const shouldForward = composeShouldForwardProps(BaseComponent, shouldForwardProp);
     const DefaultElement = BaseComponent?.__base__ || BaseComponent;
+    const isIntrinsic = typeof DefaultElement === "string";
 
     const DreamyComponent = /* @__PURE__ */ forwardRef(function DreamyComponent(props, ref) {
-        const Element = props.as === undefined ? DefaultElement : props.as;
         const unstyled = props.unstyled;
         const children = props.children;
         const asChild = props.asChild;
+        const render = isIntrinsic ? props.render : undefined;
 
         let combinedProps = props;
         if (hasDefaultProps) {
-            const { as, unstyled: _u, children: _c, asChild: _a, ...restProps } = props;
-            combinedProps = Object.assign({}, defaultProps, restProps);
-        } else if (asChild !== undefined) {
-            // asChild must not be forwarded, or the cloned child would treat itself as asChild too
-            const { asChild: _a, ...restProps } = props;
-            combinedProps = restProps;
+            if (isIntrinsic) {
+                const { unstyled: _u, children: _c, asChild: _a, render: _r, ...restProps } = props;
+                combinedProps = mergeDefaultProps(defaultProps, restProps);
+                if (defaultProps.className && restProps.className) {
+                    combinedProps.className = cx(defaultProps.className, restProps.className);
+                }
+            } else {
+                const { unstyled: _u, children: _c, asChild: _a, ...restProps } = props;
+                combinedProps = mergeDefaultProps(defaultProps, restProps);
+                if (defaultProps.className && restProps.className) {
+                    combinedProps.className = cx(defaultProps.className, restProps.className);
+                }
+            }
+        } else if (asChild !== undefined || render !== undefined) {
+            // asChild and intrinsic render must not be forwarded to the DOM or child
+            if (isIntrinsic) {
+                const { asChild: _a, render: _r, ...restProps } = props;
+                combinedProps = restProps;
+            } else {
+                const { asChild: _a, ...restProps } = props;
+                combinedProps = restProps;
+            }
         }
 
         const [htmlProps, forwardedProps, variantProps, propStyles, cssStyles, elementProps] = splitJsxProps(
@@ -136,9 +234,13 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
         if (unstyled) {
             className = cx(hasStyles && serializeSplitStyles(propStyles, cssStyles), combinedProps.className);
         } else if (recipeOrConfig.__recipe__) {
-            const compoundVariantClasses = composedRecipeFn.__getCompoundVariantClasses__?.(variantProps);
+            const getCompounds = composedRecipeFn.__getCompoundVariantClasses__;
+            const hasGetCompounds = typeof getCompounds === "function";
+            const compoundVariantClasses = hasGetCompounds ? getCompounds(variantProps) : undefined;
             className = cx(
-                composedRecipeFn(variantProps, false),
+                hasGetCompounds
+                    ? composedRecipeFn(variantProps, false)
+                    : composedRecipeFn(variantProps),
                 compoundVariantClasses,
                 hasStyles && serializeSplitStyles(propStyles, cssStyles),
                 combinedProps.className
@@ -155,48 +257,49 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
         if (asChild) {
             const onlyChild = Children.only(children);
             if (!isValidElement(onlyChild)) return null;
-            return cloneElement(onlyChild, {
-                ref: onlyChild?.ref ? composeRefs(ref, onlyChild?.ref) : ref,
+            const onlyChildRef = getElementRef(onlyChild);
+            const baseProps = {
+                ref,
                 ...forwardedProps,
                 ...elementProps,
                 ...htmlProps,
-                ...(onlyChild?.props || {}),
-                className: cx(className, onlyChild?.props?.className)
-            });
+                className
+            };
+            const laterProps =
+                onlyChildRef !== undefined && onlyChild.props?.ref === undefined
+                    ? { ...onlyChild.props, ref: onlyChildRef }
+                    : onlyChild.props;
+            return cloneElement(onlyChild, mergeRenderProps(baseProps, laterProps));
         }
 
-        if (isValidElement(Element)) {
-            const elementRef = Element.props?.ref ?? Element.ref;
-            return cloneElement(
-                Element,
-                {
-                    ref: elementRef ? composeRefs(ref, elementRef) : ref,
-                    ...forwardedProps,
-                    ...elementProps,
-                    ...htmlProps,
-                    className: cx(className, Element.props?.className)
-                },
-                children ?? Element.props.children
-            );
-        }
+        const resolvedChildren = children ?? combinedProps.children;
 
-        if (typeof Element === "object" && Element !== null && !("render" in Element)) {
-            return createElement(
-                Element?.type || DefaultElement,
-                {
-                    ref: Element?.ref ? composeRefs(ref, Element?.ref) : ref,
-                    ...forwardedProps,
-                    ...elementProps,
-                    ...htmlProps,
-                    ...(Element?.props || {}),
-                    className: cx(className, Element?.props?.className)
-                },
-                children ?? combinedProps.children
-            );
+        if (isIntrinsic && render != null) {
+            const baseProps = {
+                ref,
+                ...forwardedProps,
+                ...elementProps,
+                ...htmlProps,
+                className
+            };
+            if (resolvedChildren !== undefined) {
+                baseProps.children = resolvedChildren;
+            }
+            if (typeof render === "function") {
+                return render(baseProps, {});
+            }
+            if (isValidElement(render)) {
+                const elementRef = getElementRef(render);
+                const laterProps =
+                    elementRef !== undefined && render.props?.ref === undefined
+                        ? { ...render.props, ref: elementRef }
+                        : render.props;
+                return cloneElement(render, mergeRenderProps(baseProps, laterProps));
+            }
         }
 
         return createElement(
-            Element,
+            DefaultElement,
             {
                 ref,
                 ...forwardedProps,
@@ -204,7 +307,7 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
                 ...htmlProps,
                 className
             },
-            children ?? combinedProps.children
+            resolvedChildren
         );
     });
 

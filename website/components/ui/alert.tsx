@@ -1,8 +1,6 @@
 import type { Status } from "@dreamy-ui/react";
-import { useMemo } from "react";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type AlertVariantProps, alert } from "styled-system/recipes";
-import { Icon } from "./icon";
 import { Text } from "./text";
 
 export interface AlertProps extends Omit<HTMLDreamyProps<"div">, "title">, AlertVariantProps {
@@ -44,20 +42,25 @@ const StyledAlert = dreamy("div", alert);
 export function Alert(props: AlertProps) {
     const { status = "info", title, description, icon, ...rest } = props;
     const role = status === "error" ? "alert" : "status";
+    const hasIcon = icon !== null && icon !== false;
+    const hasTitle = title !== undefined && title !== null && title !== false && title !== "";
 
     return (
         <StyledAlert
+            data-has-icon={hasIcon ? "" : undefined}
             data-status={status}
             role={role}
             {...rest}
         >
-            <Text
-                as={"h4"}
-                data-part={"title"}
-            >
-                {icon !== undefined ? icon : <StatusIcon status={status} />}
-                {title}
-            </Text>
+            {(hasTitle || hasIcon) && (
+                <Text
+                    render={<div />}
+                    data-part={"title"}
+                >
+                    {icon !== undefined ? icon : <StatusIcon status={status} />}
+                    {title}
+                </Text>
+            )}
             {description && <Text data-part={"description"}>{description}</Text>}
         </StyledAlert>
     );
@@ -82,7 +85,6 @@ export function StatusIcon({ status, ...props }: StatusIconProps) {
                 <svg
                     aria-hidden
                     data-part={"icon"}
-                    role={"img"}
                     stroke="currentColor"
                     viewBox="0 0 512 512"
                     {...props}
@@ -102,7 +104,6 @@ export function StatusIcon({ status, ...props }: StatusIconProps) {
                     aria-hidden
                     data-part={"icon"}
                     fill="currentColor"
-                    role={"img"}
                     strokeWidth="0"
                     viewBox="0 0 256 256"
                     {...props}
@@ -120,7 +121,6 @@ export function StatusIcon({ status, ...props }: StatusIconProps) {
                     aria-hidden
                     data-part={"icon"}
                     fill="currentColor"
-                    role={"img"}
                     viewBox="0 0 256 256"
                     {...props}
                 >
@@ -137,7 +137,6 @@ export function StatusIcon({ status, ...props }: StatusIconProps) {
                     aria-hidden
                     data-part={"icon"}
                     fill="currentColor"
-                    role={"img"}
                     strokeWidth="0"
                     viewBox="0 0 256 256"
                     {...props}

@@ -31,3 +31,24 @@ export function Base() {
         </Flex>
     );
 }
+
+export function NestedThemes() {
+    return (
+        <DarkTheme
+            p={6}
+            rounded="l2"
+        >
+            <Text mb={4}>Outer dark theme</Text>
+            <LightTheme
+                p={4}
+                rounded="l2"
+            >
+                <Card.Root w="240px">
+                    <Card.Body>
+                        <Text>Nested light theme</Text>
+                    </Card.Body>
+                </Card.Root>
+            </LightTheme>
+        </DarkTheme>
+    );
+}

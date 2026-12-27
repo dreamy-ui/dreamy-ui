@@ -201,3 +201,59 @@ export function InteractiveCopyAndController() {
         </VStack>
     );
 }
+
+export function ControlledAndEmpty() {
+    const [expanded, setExpanded] = useState<string[]>(["$"]);
+
+    return (
+        <VStack
+            align="stretch"
+            gap={4}
+            maxW="xl"
+        >
+            <Text
+                color="fg.medium"
+                fontFamily="mono"
+                fontSize="xs"
+            >
+                Expanded: {expanded.join(", ") || "(none)"}
+            </Text>
+            <JsonTreeView.Root
+                aria-label="Controlled expansion JSON"
+                data={samplePayload}
+                expanded={expanded}
+                onExpandedChange={(next) => setExpanded(next)}
+            />
+            <JsonTreeView.Root
+                aria-label="Empty JSON"
+                data={{}}
+                emptyText="No properties to display"
+                showRoot={false}
+            />
+        </VStack>
+    );
+}
+
+export function HeaderWithoutLinesOrCopy() {
+    return (
+        <Box maxW="xl">
+            <JsonTreeView.Root
+                aria-label="Minimal JSON viewer"
+                data={samplePayload}
+                defaultExpandedDepth={2}
+                header={
+                    <Text
+                        color="fg.medium"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        mb={2}
+                    >
+                        package.json
+                    </Text>
+                }
+                showCopy={false}
+                showLines={false}
+            />
+        </Box>
+    );
+}

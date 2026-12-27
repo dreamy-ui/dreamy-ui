@@ -144,3 +144,53 @@ export function CustomKeyboardList() {
         </FileUpload.Root>
     );
 }
+
+export function States() {
+    return (
+        <VStack
+            align="start"
+            gap={4}
+            maxW="sm"
+        >
+            <FileUpload.Root disabled>
+                <FileUpload.Trigger render={<Button variant="outline" />}>
+                    Disabled
+                </FileUpload.Trigger>
+            </FileUpload.Root>
+            <FileUpload.Root required>
+                <FileUpload.Label>Required document</FileUpload.Label>
+                <FileUpload.Trigger render={<Button variant="outline" />}>
+                    Choose file
+                </FileUpload.Trigger>
+            </FileUpload.Root>
+            <FileUpload.Root invalid>
+                <FileUpload.Dropzone>
+                    <FileUpload.DropzoneContent>
+                        <Text>Invalid file upload</Text>
+                    </FileUpload.DropzoneContent>
+                    <FileUpload.Trigger render={<Button variant="outline" />}>
+                        Replace file
+                    </FileUpload.Trigger>
+                </FileUpload.Dropzone>
+            </FileUpload.Root>
+        </VStack>
+    );
+}
+
+export function DirectoryAndFileText() {
+    return (
+        <FileUpload.Root
+            directory
+            maxW="sm"
+        >
+            <HStack gap={2}>
+                <FileUpload.Trigger render={<Button variant="outline" />}>
+                    Select folder
+                </FileUpload.Trigger>
+                <FileUpload.FileText fallback="No folder selected" />
+                <FileUpload.ClearTrigger>Clear</FileUpload.ClearTrigger>
+            </HStack>
+            <FileUpload.List showSize />
+        </FileUpload.Root>
+    );
+}

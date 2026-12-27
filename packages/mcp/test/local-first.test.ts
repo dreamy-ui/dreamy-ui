@@ -3,7 +3,15 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getComponentSourceBundle } from "../src/lib/component-data";
-import { listLocalComponentIds, readLocalComponent, readLocalRecipe } from "../src/lib/local";
+import {
+	isValidLocalId,
+	listLocalComponentIds,
+	readLocalComponent,
+	readLocalComponentDocs,
+	readLocalPattern,
+	readLocalRecipe
+} from "../src/lib/local";
+import { componentIdSchema } from "../src/lib/schema";
 
 const tempDirs: string[] = [];
 
@@ -78,5 +86,33 @@ export const customCard = defineRecipe({
 			expect(bundle.data.sourceOrigin).toBe("local");
 			expect(bundle.data.recipes[0]?.origin).toBe("local");
 		}
+	});
+
+	test("rejects path traversal IDs in local readers and fallback schema", () => {
+		const root = createTempProject();
+		mkdirSync(join(root, "src/ui"), { recursive: true });
+		mkdirSync(join(root, "src/recipes"), { recursive: true });
+		mkdirSync(join(root, "src/patterns"), { recursive: true });
+		mkdirSync(join(root, "website/docs/1.guide"), { recursive: true });
+		writeFileSync(join(root, "dreamy.json"), JSON.stringify({ tsx: true, paths: { components: "src/ui", recipes: "src/recipes", patterns: "src/patterns" } }));
+		writeFileSync(join(root, "src/secret.tsx"), "export function Secret() { return null; }");
+		writeFileSync(join(root, "src/secret.ts"), "export const secret = defineRecipe({});");
+		writeFileSync(join(root, "website/docs/1.guide/1.introduction.mdx"), "# Intro");
+
+		expect(isValidLocalId("date-picker")).toBe(true);
+		expect(isValidLocalId("DatePicker")).toBe(true);
+		expect(isValidLocalId("../secret")).toBe(false);
+		expect(isValidLocalId("foo/bar")).toBe(false);
+
+		expect(readLocalComponent("../secret", root)).toBeNull();
+		expect(readLocalRecipe("../secret", "button", root)).toBeNull();
+		expect(readLocalRecipe("secret", "../button", root)).toBeNull();
+		expect(readLocalPattern("../secret", "button", root)).toBeNull();
+		expect(readLocalComponentDocs("../1.guide/1.introduction", root)).toBeNull();
+
+		const fallbackSchema = componentIdSchema([]);
+		expect(fallbackSchema.safeParse("date-picker").success).toBe(true);
+		expect(fallbackSchema.safeParse("../secret").success).toBe(false);
+		expect(fallbackSchema.safeParse("a/b").success).toBe(false);
 	});
 });

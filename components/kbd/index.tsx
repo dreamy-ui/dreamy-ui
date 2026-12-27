@@ -1,9 +1,9 @@
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type KbdVariantProps, kbd } from "styled-system/recipes";
 
-export interface KbdProps extends HTMLDreamyProps<"div">, KbdVariantProps {}
+export interface KbdProps extends HTMLDreamyProps<"kbd">, KbdVariantProps {}
 
-const StyledKbd = dreamy("div", kbd);
+const StyledKbd = dreamy("kbd", kbd);
 
 /**
  * Kbd component — keyboard key indicator.

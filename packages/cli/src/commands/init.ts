@@ -19,6 +19,11 @@ import {
     detectTailwind
 } from "../utils/init/framework";
 import {
+    type DetectedLinterType,
+    detectLinter,
+    setupPandaLint
+} from "../utils/init/lint";
+import {
     createCSSFile,
     createPandaConfig,
     ensureCSSImport,
@@ -45,10 +50,17 @@ import {
 } from "../utils/schema";
 import { runAddComponents } from "./add";
 import { installDreamyMcp, parseMcpClients } from "./add-mcp";
-import { installDreamySkills } from "./add-skill";
+import { OPTIONAL_SKILLS, installDreamySkills } from "./add-skill";
 
-function pinSpec(pkg: string, manifest: RegistryManifest | null): string {
-    const range = manifest?.peerRequirements[pkg];
+export function pinSpec(
+    pkg: string,
+    manifest: RegistryManifest | null,
+    overrideVersion?: string
+): string {
+    if (overrideVersion) {
+        return `${pkg}@${overrideVersion}`;
+    }
+    const range = manifest?.peerRequirements[pkg] ?? manifest?.dependencies[pkg];
     return range ? `${pkg}@${range}` : pkg;
 }
 
@@ -57,6 +69,29 @@ function getPandaIntegrationPkg(framework: FrameworkConfig): string {
         return "@pandacss/postcss";
     }
     return "@pandacss/vite";
+}
+
+export function getInitDependencySpecs(
+    framework: FrameworkConfig,
+    manifest: RegistryManifest | null,
+    dreamyVersion?: string
+): { pandaIntegrationPkg: string; devPkgs: string[]; runtimePkgs: string[] } {
+    const version = dreamyVersion?.trim() || undefined;
+    const pandaIntegrationPkg = getPandaIntegrationPkg(framework);
+    const devPkgs = [
+        pinSpec("@pandacss/dev", manifest),
+        pinSpec(pandaIntegrationPkg, manifest),
+        pinSpec("@dreamy-ui/cli", null, version)
+    ];
+    const runtimePkgs = [
+        pinSpec("@dreamy-ui/react", manifest, version),
+        pinSpec("@dreamy-ui/panda-preset", manifest, version),
+        pinSpec("@ui-sdk/react", manifest),
+        pinSpec("@ui-sdk/core", manifest),
+        pinSpec("motion", manifest)
+    ];
+
+    return { pandaIntegrationPkg, devPkgs, runtimePkgs };
 }
 
 async function getPackageManagerInstallHint(cwd: string): Promise<string> {
@@ -75,19 +110,15 @@ async function installDependencies(
     cwd: string,
     framework: FrameworkConfig,
     manifest: RegistryManifest | null,
-    silent = false
+    silent = false,
+    dreamyVersion?: string
 ): Promise<boolean> {
-    const pandaIntegrationPkg = getPandaIntegrationPkg(framework);
-    const devPkgs = [
-        pinSpec("@pandacss/dev", manifest),
-        pinSpec(pandaIntegrationPkg, manifest),
-        "@dreamy-ui/cli"
-    ];
-    const runtimePkgs = [
-        pinSpec("@dreamy-ui/react", manifest),
-        pinSpec("@dreamy-ui/panda-preset", manifest),
-        pinSpec("motion", manifest)
-    ];
+    const version = dreamyVersion?.trim() || undefined;
+    const { pandaIntegrationPkg, devPkgs, runtimePkgs } = getInitDependencySpecs(
+        framework,
+        manifest,
+        version
+    );
 
     if (silent) {
         try {
@@ -101,9 +132,17 @@ async function installDependencies(
 
     const s = p.spinner();
     try {
-        s.start("Installing Panda CSS dev dependencies...");
+        s.start(
+            version
+                ? `Installing Panda CSS and @dreamy-ui/cli@${version}...`
+                : "Installing Panda CSS dev dependencies..."
+        );
         await installCommand(devPkgs, { cwd, isDev: true });
-        s.message("Installing Dreamy UI packages...");
+        s.message(
+            version
+                ? `Installing Dreamy UI packages (${version})...`
+                : "Installing Dreamy UI packages..."
+        );
         await installCommand(runtimePkgs, { cwd });
         s.stop("✓ Dependencies installed successfully");
         return true;
@@ -111,10 +150,15 @@ async function installDependencies(
         s.stop("✗ Failed to install dependencies");
         p.log.error(`${error instanceof Error ? error.message : String(error)}`);
         const pmCmd = await getPackageManagerInstallHint(cwd);
+        const cliSpec = pinSpec("@dreamy-ui/cli", null, version);
+        const reactSpec = version ? `@dreamy-ui/react@${version}` : "@dreamy-ui/react";
+        const presetSpec = version
+            ? `@dreamy-ui/panda-preset@${version}`
+            : "@dreamy-ui/panda-preset";
         p.log.warn(
             "💡 You can manually install dependencies by running:\n" +
-                `   ${pmCmd} -D @pandacss/dev ${pandaIntegrationPkg} @dreamy-ui/cli\n` +
-                `   ${pmCmd} @dreamy-ui/react @dreamy-ui/panda-preset motion`
+                `   ${pmCmd} -D @pandacss/dev ${pandaIntegrationPkg} ${cliSpec}\n` +
+                `   ${pmCmd} ${reactSpec} ${presetSpec} @ui-sdk/react @ui-sdk/core motion`
         );
         return false;
     }
@@ -302,10 +346,13 @@ interface InitCommandFlags {
     barrel?: boolean;
     tsx?: boolean;
     skills?: boolean;
+    optionalSkills?: boolean;
     mcp?: boolean;
+    lint?: boolean;
     client?: string;
     agent?: string;
     panda?: boolean;
+    dreamyVersion?: string;
     skipInstall?: boolean;
     skipComponents?: boolean;
     skipCodegen?: boolean;
@@ -335,10 +382,17 @@ export const InitCommand = new Command("init")
     .option("--no-barrel", "Disable barrel index file generation")
     .option("--tsx", "Force TypeScript mode")
     .option("--no-tsx", "Force JavaScript mode")
-    .option("--skills", "Install Dreamy UI agent skills non-interactively")
-    .option("--no-skills", "Skip installing Dreamy UI agent skills")
+    .option("--skills", "Install default agent skills (Dreamy UI, Panda CSS, UI SDK) non-interactively")
+    .option("--no-skills", "Skip installing agent skills")
+    .option(
+        "--optional-skills",
+        "Include optional recommended UI/UX design skills (implies --skills)"
+    )
+    .option("--no-optional-skills", "Skip optional recommended UI/UX design skills")
     .option("--mcp", "Configure Dreamy UI MCP server for AI clients")
     .option("--no-mcp", "Skip configuring Dreamy UI MCP server")
+    .option("--lint", "Set up Panda CSS linting (@pandacss/eslint-plugin for ESLint or Oxlint)")
+    .option("--no-lint", "Skip Panda CSS linting setup")
     .option(
         "--client <clients>",
         "AI clients for MCP setup (claude,cursor,vscode,windsurf,codex,all)"
@@ -346,6 +400,10 @@ export const InitCommand = new Command("init")
     .option("--agent <agents>", "Target AI agents for skills setup (e.g. claude-code,cursor,codex)")
     .option("--panda", "Include Panda CSS MCP server when configuring MCP")
     .option("--no-panda", "Exclude Panda CSS MCP server when configuring MCP")
+    .option(
+        "--dreamy-version <version>",
+        "Version, dist-tag, or specifier to install for @dreamy-ui/* packages (e.g. latest, dev, 2.1.5, workspace:*)"
+    )
     .option("--skip-install", "Skip dependency installation")
     .option("--skip-components", "Skip adding default components")
     .option("--skip-codegen", "Skip running panda codegen")
@@ -358,6 +416,18 @@ export const InitCommand = new Command("init")
 
         if (!silent) {
             p.intro("🌙 Dreamy UI Initialization");
+        }
+
+        const dreamyVersion = flags.dreamyVersion?.trim();
+        if (flags.dreamyVersion !== undefined && !dreamyVersion) {
+            const msg =
+                "Invalid --dreamy-version: expected a non-empty version, dist-tag, or specifier (e.g. latest, dev, 2.1.5, workspace:*).";
+            if (silent) {
+                console.log(JSON.stringify({ ok: false, error: msg }, null, 2));
+            } else {
+                p.log.error(msg);
+            }
+            process.exit(1);
         }
 
         const isTypeScript =
@@ -480,12 +550,16 @@ export const InitCommand = new Command("init")
 
         let dependenciesInstalled = false;
         if (!flags.skipInstall) {
-            dependenciesInstalled = await installDependencies(cwd, framework, manifest, silent);
+            dependenciesInstalled = await installDependencies(
+                cwd,
+                framework,
+                manifest,
+                silent,
+                dreamyVersion
+            );
         } else if (!silent) {
             p.log.info("⊘ Skipped dependency installation");
         }
-
-        await updatePackageJson(cwd, { useDefaults, silent });
 
         const cssRelPath = config.paths.css ?? framework.cssPath;
         const hasTailwind = detectTailwind(cwd, cssRelPath);
@@ -527,6 +601,7 @@ export const InitCommand = new Command("init")
         }
 
         let componentsAdded: string[] = [];
+        let componentsOk = true;
         if (!flags.skipComponents) {
             try {
                 await runAddComponents({
@@ -541,6 +616,7 @@ export const InitCommand = new Command("init")
                 });
                 componentsAdded = [...RECOMMENDED_COMPONENTS];
             } catch (error) {
+                componentsOk = false;
                 if (!silent) {
                     p.log.warn(
                         `⚠ Failed to add recommended components: ${
@@ -564,6 +640,8 @@ export const InitCommand = new Command("init")
             silent
         });
 
+        await updatePackageJson(cwd, { useDefaults, silent });
+
         let codegenRan = false;
         if (!flags.skipCodegen && !flags.skipInstall) {
             codegenRan = await runPandaCodegen(cwd, { silent });
@@ -571,21 +649,74 @@ export const InitCommand = new Command("init")
             p.log.info("⊘ Skipped Panda CSS codegen");
         }
 
+        const detectedLinter = detectLinter(cwd);
+        let shouldSetupLint: boolean;
+        if (flags.lint !== undefined) {
+            shouldSetupLint = flags.lint;
+        } else if (!detectedLinter) {
+            shouldSetupLint = false;
+        } else if (useDefaults) {
+            shouldSetupLint = true;
+        } else {
+            const ans = await p.confirm({
+                message: `Set up Panda CSS linting (@pandacss/eslint-plugin for ${detectedLinter.type === "oxlint" ? "Oxlint" : "ESLint"})?`,
+                initialValue: true
+            });
+            shouldSetupLint = !p.isCancel(ans) && ans;
+        }
+
+        let linterConfigured: DetectedLinterType | null = null;
+        let lintConfigured = false;
+        if (shouldSetupLint) {
+            const lintResult = await setupPandaLint(cwd, config, {
+                manifest,
+                skipInstall: Boolean(flags.skipInstall),
+                useDefaults,
+                silent
+            });
+            linterConfigured = lintResult.linter;
+            lintConfigured = lintResult.configUpdated;
+        } else if (!silent && flags.lint === false) {
+            p.log.info(
+                "⊘ Skipped Panda CSS linting. You can add it later with @pandacss/eslint-plugin."
+            );
+        } else if (!silent && !detectedLinter) {
+            p.log.info(
+                "⊘ No ESLint or Oxlint config detected; skipped @pandacss/eslint-plugin (pass --lint to set it up)."
+            );
+        }
+
         let shouldAddSkills: boolean;
         if (flags.skills !== undefined) {
             shouldAddSkills = flags.skills;
+        } else if (flags.optionalSkills === true) {
+            shouldAddSkills = true;
         } else if (useDefaults) {
             shouldAddSkills = false;
         } else {
             const ans = await p.confirm({
-                message: "Add Dreamy UI agent skills to your project?",
+                message: "Add default agent skills (Dreamy UI, Panda CSS, UI SDK) to your project?",
                 initialValue: true
             });
             shouldAddSkills = !p.isCancel(ans) && ans;
         }
 
+        let includeOptionalSkills = false;
         let skillsAdded = false;
+        let optionalSkillsAdded = false;
         if (shouldAddSkills) {
+            if (flags.optionalSkills !== undefined) {
+                includeOptionalSkills = flags.optionalSkills;
+            } else if (useDefaults) {
+                includeOptionalSkills = false;
+            } else {
+                const ans = await p.confirm({
+                    message: `Also install optional recommended UI/UX skills (${OPTIONAL_SKILLS.join(", ")})?`,
+                    initialValue: true
+                });
+                includeOptionalSkills = !p.isCancel(ans) && ans;
+            }
+
             const agents = flags.agent
                 ? flags.agent
                       .split(",")
@@ -595,11 +726,13 @@ export const InitCommand = new Command("init")
             skillsAdded = await installDreamySkills(cwd, {
                 yes: useDefaults,
                 agents,
+                includeOptional: includeOptionalSkills,
                 silent
             });
+            optionalSkillsAdded = skillsAdded && includeOptionalSkills;
         } else if (!silent) {
             p.log.info(
-                "⊘ Skipped skills. You can add them later with: bunx @dreamy-ui/cli add-skill --yes"
+                "⊘ Skipped skills. You can add them later with: bunx @dreamy-ui/cli add-skill --optional --yes"
             );
         }
 
@@ -633,11 +766,24 @@ export const InitCommand = new Command("init")
             );
         }
 
+        const failedSteps: string[] = [];
+        if (!flags.skipInstall && !dependenciesInstalled) {
+            failedSteps.push("dependency installation");
+        }
+        if (!flags.skipComponents && !componentsOk) {
+            failedSteps.push("adding recommended components");
+        }
+        if (!flags.skipCodegen && !flags.skipInstall && !codegenRan) {
+            failedSteps.push("Panda CSS codegen");
+        }
+        const ok = failedSteps.length === 0;
+
         if (flags.json) {
             console.log(
                 JSON.stringify(
                     {
-                        ok: true,
+                        ok,
+                        ...(ok ? {} : { failedSteps }),
                         framework: framework.type,
                         tsx: config.tsx,
                         configPath: join(cwd, DREAMY_CONFIG_FILENAME),
@@ -649,13 +795,26 @@ export const InitCommand = new Command("init")
                         rootConfigured,
                         componentsAdded,
                         codegenRan,
+                        linter: linterConfigured,
+                        lintConfigured,
                         skillsAdded,
+                        optionalSkillsAdded,
                         mcpConfigured
                     },
                     null,
                     2
                 )
             );
+            if (!ok) {
+                process.exitCode = 1;
+            }
+            return;
+        }
+
+        if (!ok) {
+            p.log.error(`Dreamy UI initialization completed with errors: ${failedSteps.join(", ")}.`);
+            p.outro("⚠ Dreamy UI initialization finished with errors");
+            process.exitCode = 1;
             return;
         }
 

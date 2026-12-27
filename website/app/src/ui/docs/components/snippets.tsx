@@ -13,7 +13,7 @@ function CustomCopyButton() {
             color={"fg.medium"}
             icon={
                 <Icon
-                    as={copied ? LuCheck : LuCopy}
+                    render={copied ? <LuCheck /> : <LuCopy />}
                     boxSize={"4"}
                 />
             }
@@ -33,7 +33,7 @@ export function CustomCopySnippet() {
             >
                 <CustomCopyButton />
             </Snippet.Header>
-            <Snippet.Body>pnpm dlx dreamy add --all</Snippet.Body>
+            <Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
         </Snippet.Root>
     );
 }

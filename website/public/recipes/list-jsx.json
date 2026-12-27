@@ -1,0 +1,8 @@
+{
+  "type": "recipe",
+  "id": "list-jsx",
+  "file": {
+    "name": "list-jsx.ts",
+    "content": "import { defineSlotRecipe } from \"@pandacss/dev\";\n\n/**\n * Empty metadata slot recipe so Panda's build-time source transform (`transform: true`)\n * rewrites style props on `List.*` compound tags into static `className` strings.\n * `list` stays a normal `defineRecipe` at runtime so `list()` keeps returning a class string.\n */\nexport const listJsx = defineSlotRecipe({\n    className: \"listJsx\",\n    description:\n        \"Metadata-only slot recipe enabling Panda CSS build-time JSX style prop transforms for List subcomponents without emitting extra CSS.\",\n    slots: [\"root\"],\n    jsx: [\"List\", \"List.Root\", \"List.Item\"],\n    base: {}\n});\n"
+  }
+}

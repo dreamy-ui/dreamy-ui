@@ -48,7 +48,8 @@ export function Sizes() {
         "5xl",
         "6xl",
         "7xl",
-        "8xl"
+        "8xl",
+        "full"
     ] as const;
 
     function ModalSize({ size }: { size: (typeof sizes)[number] }) {
@@ -339,6 +340,92 @@ export function NestedDialogs() {
                 </Modal.Body>
                 <Modal.Footer>
                     <Modal.Close render={<Button variant="primary" />}>Done</Modal.Close>
+                </Modal.Footer>
+            </Modal.Content>
+        </Modal.Root>
+    );
+}
+
+export function ShortcutAndAsyncClose() {
+    return (
+        <Modal.Root>
+            <Modal.Trigger
+                render={<Button variant="outline" />}
+                shortcut="mod+j"
+            >
+                New Contact <Modal.Shortcut />
+            </Modal.Trigger>
+            <Modal.Overlay />
+            <Modal.Content>
+                <Modal.Title>New Contact</Modal.Title>
+                <Modal.Description>Press Save to trigger an async close action.</Modal.Description>
+                <Modal.Footer>
+                    <Modal.Close render={<Button variant="ghost" />}>Cancel</Modal.Close>
+                    <Modal.Close
+                        action={() => new Promise((resolve) => setTimeout(resolve, 1000))}
+                        render={<Button variant="primary" />}
+                    >
+                        {(state) => (state.pending ? "Saving..." : "Save")}
+                    </Modal.Close>
+                </Modal.Footer>
+            </Modal.Content>
+        </Modal.Root>
+    );
+}
+
+export function ModalModes() {
+    return (
+        <HStack gap={2}>
+            {(
+                [
+                    { label: "Trap Focus", modal: "trap-focus" },
+                    { label: "Non-modal", modal: false }
+                ] as const
+            ).map((mode) => (
+                <Modal.Root
+                    key={mode.label}
+                    modal={mode.modal}
+                >
+                    <Modal.Trigger render={<Button variant="outline" />}>
+                        {mode.label}
+                    </Modal.Trigger>
+                    <Modal.Content>
+                        <Modal.Header>{mode.label}</Modal.Header>
+                        <Modal.CloseButton />
+                        <Modal.Body>
+                            <Text>Page stays clickable in this modal mode.</Text>
+                        </Modal.Body>
+                        <Modal.Footer>
+                            <Modal.Close render={<Button variant="primary" />}>Done</Modal.Close>
+                        </Modal.Footer>
+                    </Modal.Content>
+                </Modal.Root>
+            ))}
+        </HStack>
+    );
+}
+
+export function Dismissible() {
+    const [attempt, setAttempt] = useState<string | null>(null);
+
+    return (
+        <Modal.Root
+            dismissible={false}
+            onDismissAttempt={(details) => setAttempt(details.reason)}
+            onOpenChange={(next) => {
+                if (!next) setAttempt(null);
+            }}
+        >
+            <Modal.Trigger render={<Button variant="outline" />}>Edit Dirty Form</Modal.Trigger>
+            <Modal.Overlay />
+            <Modal.Content>
+                <Modal.Header>Unsaved changes</Modal.Header>
+                <Modal.Body>
+                    <Text>Escape and outside clicks are blocked.</Text>
+                    {attempt ? <Text fontSize="sm">Refused: {attempt}</Text> : null}
+                </Modal.Body>
+                <Modal.Footer>
+                    <Modal.Close render={<Button variant="primary" />}>Discard</Modal.Close>
                 </Modal.Footer>
             </Modal.Content>
         </Modal.Root>

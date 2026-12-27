@@ -502,7 +502,8 @@ export const AddCommand = new Command("add")
     .option("--all", "Add all components")
     .option("-f, --force", "Overwrite existing files without prompting")
     .option("-y, --yes", "Non-interactive mode (skip modified existing files unless --force)")
-    .option("--tsx", "Convert to TSX")
+    .option("--tsx", "Output TypeScript/TSX files")
+    .option("--no-tsx", "Convert output files to JavaScript/JSX")
     .action(async (selectedComponents: string[], flags: unknown) => {
         const parsedFlags = addCommandFlagsSchema.parse(flags);
 

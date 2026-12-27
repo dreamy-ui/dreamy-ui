@@ -1,9 +1,11 @@
 import Color from "colorjs.io";
 import {
     type AlphaStep,
+    type ResolvedBorderOffsets,
     type ResolvedFgOffsets,
     genAlphaTokens,
     genBackgroundSurfaceTokens,
+    genBorderTokens,
     genForegroundTokens,
     resolveModeNumber
 } from "./theme/colors";
@@ -26,7 +28,7 @@ export interface RuntimeThemeOptions {
     backgrounds?: RuntimeBackgrounds;
     /**
      * Fallback backgrounds used when `colorTuning.fg` is provided without explicit `backgrounds`.
-     * Defaults to `{ light: "#fff", dark: "#0D0D0E" }`.
+     * Defaults to `{ light: "oklch(100% 0 none)", dark: "oklch(15.95% 0.0021 286.16)" }`.
      */
     defaultBackgrounds?: RuntimeLightDarkColor;
     fonts?: {
@@ -82,10 +84,16 @@ export {
     type RadiiScaleKey
 };
 
-const DEFAULT_LIGHT_BG = "#ffffff";
-const DEFAULT_DARK_BG = "#0D0D0E";
-const DEFAULT_PRIMARY: RuntimeLightDarkColor = { light: "#000000", dark: "#ffffff" };
-const DEFAULT_SECONDARY: RuntimeLightDarkColor = { light: "#000000", dark: "#ffffff" };
+const DEFAULT_LIGHT_BG = "oklch(100% 0 none)";
+const DEFAULT_DARK_BG = "oklch(15.95% 0.0021 286.16)";
+const DEFAULT_PRIMARY: RuntimeLightDarkColor = {
+    light: "oklch(0% 0 none)",
+    dark: "oklch(100% 0 none)"
+};
+const DEFAULT_SECONDARY: RuntimeLightDarkColor = {
+    light: "oklch(0% 0 none)",
+    dark: "oklch(100% 0 none)"
+};
 
 const ALPHA_STEPS: readonly AlphaStep[] = [
     50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950
@@ -100,6 +108,37 @@ function normalizeLightDark(
 function toCssRadiusValue(raw: string): string {
     const match = /^\{radii\.([^}]+)\}$/.exec(raw);
     return match ? `var(--radii-${match[1]})` : raw;
+}
+
+/**
+ * Validates a CSS font-family stack to prevent CSS breakout/injection while allowing
+ * normal stacks including quotes, spaces, commas, hyphens, and `var(--...)`.
+ */
+const UNSAFE_CSS_FONT_RE = /[;{}<>\\\r\n]|\/\*|\*\/|@import|url\s*\(/i;
+const SAFE_CSS_FONT_RE = /^[a-zA-Z0-9\s,'"().\-_]+$/;
+
+export function sanitizeCssFontFamily(value: string): string | null {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    if (UNSAFE_CSS_FONT_RE.test(trimmed)) return null;
+    if (!SAFE_CSS_FONT_RE.test(trimmed)) return null;
+
+    let singleOpen = false;
+    let doubleOpen = false;
+    let parenDepth = 0;
+    for (const ch of trimmed) {
+        if (ch === "'" && !doubleOpen) singleOpen = !singleOpen;
+        else if (ch === '"' && !singleOpen) doubleOpen = !doubleOpen;
+        else if (!singleOpen && !doubleOpen) {
+            if (ch === "(") parenDepth++;
+            else if (ch === ")") {
+                parenDepth--;
+                if (parenDepth < 0) return null;
+            }
+        }
+    }
+    if (singleOpen || doubleOpen || parenDepth !== 0) return null;
+    return trimmed;
 }
 
 /**
@@ -163,13 +202,13 @@ export function getColorHue(color: string, fallback = 245): number {
 }
 
 function buildSubtleColor(color: string, mode: "light" | "dark"): string {
-    return `color-mix(in srgb, ${color} ${mode === "light" ? "12%" : "16%"}, transparent)`;
+    return `color-mix(in oklch, ${color} ${mode === "light" ? "12%" : "16%"}, transparent)`;
 }
 
 function buildSubtleFgColor(color: string, mode: "light" | "dark"): string {
     return mode === "light"
-        ? `color-mix(in srgb, ${color}, black 45%)`
-        : `color-mix(in srgb, ${color}, white 25%)`;
+        ? `color-mix(in oklch, ${color}, oklch(0% 0 none) 45%)`
+        : `color-mix(in oklch, ${color}, oklch(100% 0 none) 25%)`;
 }
 
 function buildBrandVars(
@@ -182,8 +221,8 @@ function buildBrandVars(
     return [
         `--colors-${prefix}: ${color};`,
         `--colors-${prefix}-fg: ${fg};`,
-        `--colors-${prefix}-hover: color-mix(in srgb, ${color}, currentColor 10%);`,
-        `--colors-${prefix}-active: color-mix(in srgb, ${color}, currentColor 20%);`,
+        `--colors-${prefix}-hover: color-mix(in oklch, ${color}, currentColor 10%);`,
+        `--colors-${prefix}-active: color-mix(in oklch, ${color}, currentColor 20%);`,
         `--colors-${prefix}-subtle: ${buildSubtleColor(color, mode)};`,
         `--colors-${prefix}-subtle-fg: ${buildSubtleFgColor(color, mode)};`
     ];
@@ -201,6 +240,24 @@ function resolveFgOffsets(
     };
 }
 
+function resolveBorderOffsets(
+    colorTuning: ColorTuning | undefined,
+    mode: "light" | "dark"
+): ResolvedBorderOffsets {
+    const fg = resolveFgOffsets(colorTuning, mode);
+    const borderLightness = colorTuning?.border?.lightness;
+    const isBorderDefined = borderLightness !== undefined;
+    return {
+        default: resolveModeNumber(
+            borderLightness?.default,
+            mode,
+            isBorderDefined ? 0 : fg.normal
+        ),
+        muted: resolveModeNumber(borderLightness?.muted, mode, isBorderDefined ? 0 : fg.disabled),
+        hover: resolveModeNumber(borderLightness?.hover, mode, isBorderDefined ? 0 : fg.normal)
+    };
+}
+
 function hasFgTuning(colorTuning: ColorTuning | undefined): boolean {
     if (!colorTuning?.fg) return false;
     const { chroma, lightness } = colorTuning.fg;
@@ -213,6 +270,17 @@ function hasFgTuning(colorTuning: ColorTuning | undefined): boolean {
     );
 }
 
+function hasBorderTuning(colorTuning: ColorTuning | undefined): boolean {
+    if (!colorTuning?.border) return false;
+    const { chroma, lightness } = colorTuning.border;
+    return (
+        chroma !== undefined ||
+        lightness?.default !== undefined ||
+        lightness?.muted !== undefined ||
+        lightness?.hover !== undefined
+    );
+}
+
 function hasAlphaTuning(colorTuning: ColorTuning | undefined): boolean {
     if (!colorTuning?.alpha) return false;
     return colorTuning.alpha.hue !== undefined || colorTuning.alpha.chroma !== undefined;
@@ -221,25 +289,31 @@ function hasAlphaTuning(colorTuning: ColorTuning | undefined): boolean {
 /**
  * Generates unlayered CSS overriding Panda CSS token variables (`--fonts-*`, `--radii-*`,
  * `--colors-primary*`, `--colors-secondary*`, `--colors-bg*`, `--colors-fg*`,
- * `--colors-black-alpha-*`, `--colors-white-alpha-*`) at runtime without needing `node:*`
- * or `@pandacss/dev`.
+ * `--colors-border*`, `--colors-black-alpha-*`, `--colors-white-alpha-*`) at runtime without
+ * needing `node:*` or `@pandacss/dev`.
  */
 export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
     const rootVars: string[] = [];
     const lightVars: string[] = [];
     const darkVars: string[] = [];
 
-    if (options.fonts?.body) {
-        rootVars.push(`--fonts-body: ${options.fonts.body};`);
-        if (!options.fonts.heading) {
-            rootVars.push(`--fonts-heading: ${options.fonts.body};`);
+    const safeBodyFont = options.fonts?.body ? sanitizeCssFontFamily(options.fonts.body) : null;
+    const safeHeadingFont = options.fonts?.heading
+        ? sanitizeCssFontFamily(options.fonts.heading)
+        : null;
+    const safeMonoFont = options.fonts?.mono ? sanitizeCssFontFamily(options.fonts.mono) : null;
+
+    if (safeBodyFont) {
+        rootVars.push(`--fonts-body: ${safeBodyFont};`);
+        if (!options.fonts?.heading) {
+            rootVars.push(`--fonts-heading: ${safeBodyFont};`);
         }
     }
-    if (options.fonts?.heading) {
-        rootVars.push(`--fonts-heading: ${options.fonts.heading};`);
+    if (safeHeadingFont) {
+        rootVars.push(`--fonts-heading: ${safeHeadingFont};`);
     }
-    if (options.fonts?.mono) {
-        rootVars.push(`--fonts-mono: ${options.fonts.mono};`);
+    if (safeMonoFont) {
+        rootVars.push(`--fonts-mono: ${safeMonoFont};`);
     }
 
     if (options.rounded) {
@@ -293,15 +367,15 @@ export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
 
     const fallbackLightBg = options.defaultBackgrounds?.light ?? DEFAULT_LIGHT_BG;
     const fallbackDarkBg = options.defaultBackgrounds?.dark ?? DEFAULT_DARK_BG;
-    const hasBgOverride = Boolean(options.backgrounds?.light || options.backgrounds?.dark);
-    const resolvedLightBg =
+    const hasValidLightBg = Boolean(
         options.backgrounds?.light && isValidCssColor(options.backgrounds.light)
-            ? options.backgrounds.light
-            : fallbackLightBg;
-    const resolvedDarkBg =
+    );
+    const hasValidDarkBg = Boolean(
         options.backgrounds?.dark && isValidCssColor(options.backgrounds.dark)
-            ? options.backgrounds.dark
-            : fallbackDarkBg;
+    );
+    const hasBgOverride = hasValidLightBg || hasValidDarkBg;
+    const resolvedLightBg = hasValidLightBg ? options.backgrounds!.light! : fallbackLightBg;
+    const resolvedDarkBg = hasValidDarkBg ? options.backgrounds!.dark! : fallbackDarkBg;
 
     if (hasBgOverride) {
         const surfaces = genBackgroundSurfaceTokens(resolvedLightBg, resolvedDarkBg);
@@ -351,6 +425,42 @@ export function createRuntimeThemeCss(options: RuntimeThemeOptions): string {
             `--colors-fg-max: ${fgDark.max};`,
             `--colors-fg-medium: ${fgDark.medium};`,
             `--colors-fg-disabled: ${fgDark.disabled};`
+        );
+    }
+
+    if (hasBgOverride || hasFgTuning(options.colorTuning) || hasBorderTuning(options.colorTuning)) {
+        const fgChromaLight = resolveModeNumber(options.colorTuning?.fg?.chroma, "light", 1);
+        const fgChromaDark = resolveModeNumber(options.colorTuning?.fg?.chroma, "dark", 1);
+        const borderChromaLight = resolveModeNumber(
+            options.colorTuning?.border?.chroma,
+            "light",
+            fgChromaLight
+        );
+        const borderChromaDark = resolveModeNumber(
+            options.colorTuning?.border?.chroma,
+            "dark",
+            fgChromaDark
+        );
+        const borderLight = genBorderTokens(
+            resolvedLightBg,
+            borderChromaLight,
+            resolveBorderOffsets(options.colorTuning, "light")
+        );
+        const borderDark = genBorderTokens(
+            resolvedDarkBg,
+            borderChromaDark,
+            resolveBorderOffsets(options.colorTuning, "dark")
+        );
+
+        lightVars.push(
+            `--colors-border: ${borderLight.default};`,
+            `--colors-border-muted: ${borderLight.muted};`,
+            `--colors-border-hover: ${borderLight.hover};`
+        );
+        darkVars.push(
+            `--colors-border: ${borderDark.default};`,
+            `--colors-border-muted: ${borderDark.muted};`,
+            `--colors-border-hover: ${borderDark.hover};`
         );
     }
 
@@ -415,6 +525,27 @@ export function resolveRuntimeThemeTokens(
         resolveFgOffsets(options.colorTuning, "dark")
     );
 
+    const borderChromaLight = resolveModeNumber(
+        options.colorTuning?.border?.chroma,
+        "light",
+        fgChromaLight
+    );
+    const borderChromaDark = resolveModeNumber(
+        options.colorTuning?.border?.chroma,
+        "dark",
+        fgChromaDark
+    );
+    const borderLight = genBorderTokens(
+        lightBg,
+        borderChromaLight,
+        resolveBorderOffsets(options.colorTuning, "light")
+    );
+    const borderDark = genBorderTokens(
+        darkBg,
+        borderChromaDark,
+        resolveBorderOffsets(options.colorTuning, "dark")
+    );
+
     const alphaTuning = options.colorTuning?.alpha;
     const blackAlpha = genAlphaTokens(
         "black",
@@ -427,12 +558,20 @@ export function resolveRuntimeThemeTokens(
         resolveModeNumber(alphaTuning?.hue, "dark", 245)
     );
 
-    const primary = options.primaryColor
+    const rawPrimary = options.primaryColor
         ? normalizeLightDark(options.primaryColor)
         : DEFAULT_PRIMARY;
-    const secondary = options.secondaryColor
+    const primary: RuntimeLightDarkColor = {
+        light: isValidCssColor(rawPrimary.light) ? rawPrimary.light : DEFAULT_PRIMARY.light,
+        dark: isValidCssColor(rawPrimary.dark) ? rawPrimary.dark : DEFAULT_PRIMARY.dark
+    };
+    const rawSecondary = options.secondaryColor
         ? normalizeLightDark(options.secondaryColor)
         : DEFAULT_SECONDARY;
+    const secondary: RuntimeLightDarkColor = {
+        light: isValidCssColor(rawSecondary.light) ? rawSecondary.light : DEFAULT_SECONDARY.light,
+        dark: isValidCssColor(rawSecondary.dark) ? rawSecondary.dark : DEFAULT_SECONDARY.dark
+    };
     const primaryFgOverride = options.buttonPrimaryTextColor
         ? normalizeLightDark(options.buttonPrimaryTextColor)
         : undefined;
@@ -480,9 +619,9 @@ export function resolveRuntimeThemeTokens(
             secondarySubtle: buildSubtleColor(secondary.light, "light"),
             secondarySubtleFg: buildSubtleFgColor(secondary.light, "light"),
             alpha: lightAlpha,
-            borderMuted: lightAlpha[50],
-            border: lightAlpha[200],
-            borderHover: lightAlpha[300]
+            borderMuted: borderLight.muted,
+            border: borderLight.default,
+            borderHover: borderLight.hover
         },
         dark: {
             bg: darkBg,
@@ -510,9 +649,9 @@ export function resolveRuntimeThemeTokens(
             secondarySubtle: buildSubtleColor(secondary.dark, "dark"),
             secondarySubtleFg: buildSubtleFgColor(secondary.dark, "dark"),
             alpha: darkAlpha,
-            borderMuted: darkAlpha[50],
-            border: darkAlpha[200],
-            borderHover: darkAlpha[300]
+            borderMuted: borderDark.muted,
+            border: borderDark.default,
+            borderHover: borderDark.hover
         },
         radii: getRadiiScale(options.rounded ?? "md")
     };

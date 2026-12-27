@@ -2,14 +2,25 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 
-export async function ensureStyledSystemExists(cwd: string) {
-    const styledSystemFolder = path.join(cwd, "styled-system");
+export async function ensureStyledSystemExists(cwd: string, outdir = "styled-system") {
+    const styledSystemFolder = path.isAbsolute(outdir) ? outdir : path.join(cwd, outdir);
     if (!(await fs.stat(styledSystemFolder)).isDirectory()) {
-        console.error(chalk.blue(`❌ ${chalk.red("styled-system")} folder does not exist.`));
-        throw new Error("styled-system folder does not exist");
+        console.error(chalk.blue(`❌ ${chalk.red(outdir)} folder does not exist.`));
+        throw new Error(`${outdir} folder does not exist`);
     }
 
     return styledSystemFolder;
+}
+
+export async function detectJsxExtensions(jsxFolder: string): Promise<Array<"js" | "mjs">> {
+    const [hasJs, hasMjs] = await Promise.all([
+        fs.access(path.join(jsxFolder, "index.js")).then(() => true, () => false),
+        fs.access(path.join(jsxFolder, "index.mjs")).then(() => true, () => false)
+    ]);
+
+    if (hasJs && hasMjs) return ["js", "mjs"];
+    if (hasMjs) return ["mjs"];
+    return ["js"];
 }
 
 export async function ensureTypesFolderExists(styledFolder: string) {

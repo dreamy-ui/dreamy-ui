@@ -8,7 +8,7 @@ export const staticCss: ReturnType<typeof defineConfig>["staticCss"] = {
 					// @ts-expect-error - it works
 					srOnly: [true],
 					position: ["absolute", "relative"],
-					color: ["colors.white/87", "colors.black/87", "colors.border"],
+					color: ["colors.white/87", "colors.black/87", "border"],
 					aspectRatio: [1],
 					top: [0, "50%"],
 					left: [0],

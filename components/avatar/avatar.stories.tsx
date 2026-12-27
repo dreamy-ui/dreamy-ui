@@ -104,3 +104,59 @@ export function CompoundAndDelay() {
         </HStack>
     );
 }
+
+export function Variants() {
+    return (
+        <HStack gap={3}>
+            <Avatar
+                name="Alexandra"
+                variant="filled"
+            />
+            <Avatar
+                name="Alexandra"
+                variant="subtle"
+            />
+            <Avatar
+                name="Alexandra"
+                variant="outline"
+            />
+        </HStack>
+    );
+}
+
+export function Schemes() {
+    return (
+        <HStack
+            gap={3}
+            wrap="wrap"
+        >
+            {(["primary", "secondary", "success", "warning", "error", "info", "none"] as const).map(
+                (scheme) => (
+                    <Avatar
+                        key={scheme}
+                        name={scheme}
+                        scheme={scheme}
+                    />
+                )
+            )}
+        </HStack>
+    );
+}
+
+export function ShowBorder() {
+    return (
+        <HStack gap={3}>
+            <Avatar
+                name="Alexandra"
+                showBorder
+                src="/olcia.webp"
+            />
+            <Avatar
+                borderColor="primary"
+                name="Alexandra"
+                showBorder
+                src="/olcia.webp"
+            />
+        </HStack>
+    );
+}

@@ -17,6 +17,42 @@ export interface ParsedDocs {
 	importHint?: string;
 }
 
+function unquoteYamlValue(raw: string): string {
+	const trimmed = raw.trim();
+	if (
+		(trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+		(trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+	) {
+		return trimmed.slice(1, -1);
+	}
+	return trimmed;
+}
+
+function stripMdxTags(text: string): string {
+	const inlineCode: string[] = [];
+	const masked = text.replace(/`[^`\n]+`/g, function (snippet) {
+		const index = inlineCode.length;
+		inlineCode.push(snippet);
+		return `@@CODE_${index}@@`;
+	});
+
+	// Preserve TS generics like `Array<string>` by only stripping JSX/HTML-like tags
+	// (closing tags, self-closing tags, or opening tags preceded by line start/whitespace/punctuation
+	// rather than an identifier char), and handle quoted attribute values containing `>`.
+	const cleaned = masked
+		.replace(/<Wrapper>[\s\S]*?<\/Wrapper>/g, "")
+		.replace(/<(Token[A-Za-z]+)(?:\s+(?:"[^"]*"|'[^']*'|[^>"'])*)?\/>/g, "")
+		.replace(/<(Token[A-Za-z]+)[\s\S]*?<\/\1>/g, "")
+		.replace(/\{\s*\d+\s*-?\s*\d*\s*\}/g, "")
+		.replace(/(?<![A-Za-z0-9_$])<\/?[A-Za-z][A-Za-z0-9._-]*(?:\s+(?:"[^"]*"|'[^']*'|[^>"'])*)?\/?>/g, "")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+
+	return cleaned.replace(/@@CODE_(\d+)@@/g, function (_match, index) {
+		return inlineCode[Number(index)] ?? "";
+	});
+}
+
 function parseFrontmatter(mdx: string): { frontmatter: DocsFrontmatter; body: string } {
 	const match = mdx.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
 
@@ -35,7 +71,7 @@ function parseFrontmatter(mdx: string): { frontmatter: DocsFrontmatter; body: st
 		}
 
 		const key = line.slice(0, separator).trim();
-		const value = line.slice(separator + 1).trim();
+		const value = unquoteYamlValue(line.slice(separator + 1));
 
 		if (key === "title") {
 			frontmatter.title = value;
@@ -53,11 +89,7 @@ function parseFrontmatter(mdx: string): { frontmatter: DocsFrontmatter; body: st
 }
 
 function stripMdxNoise(text: string): string {
-	return text
-		.replace(/<Wrapper>[\s\S]*?<\/Wrapper>/g, "")
-		.replace(/<\/?[A-Za-z][^>]*>/g, "")
-		.replace(/\n{3,}/g, "\n\n")
-		.trim();
+	return stripMdxTags(text);
 }
 
 
@@ -76,14 +108,7 @@ export function stripMdxForLlm(mdxBody: string): string {
 		return `@@FENCE_${index}@@`;
 	});
 
-	const cleaned = withoutFences
-		.replace(/<Wrapper>[\s\S]*?<\/Wrapper>/g, "")
-		.replace(/<(Token[A-Za-z]+)[^>]*\/>/g, "")
-		.replace(/<(Token[A-Za-z]+)[\s\S]*?<\/\1>/g, "")
-		.replace(/\{\s*\d+\s*-?\s*\d*\s*\}/g, "")
-		.replace(/<\/?[A-Za-z][^>]*>/g, "")
-		.replace(/\n{3,}/g, "\n\n")
-		.trim();
+	const cleaned = stripMdxTags(withoutFences);
 
 	return cleaned.replace(/@@FENCE_(\d+)@@/g, function (_match, index) {
 		return fences[Number(index)] ?? "";
@@ -97,26 +122,42 @@ export function parseDocs(mdx: string): ParsedDocs {
 	const { frontmatter, body } = parseFrontmatter(mdx);
 	const examples: DocsExample[] = [];
 
+	// Mask fenced code blocks before scanning markdown headings so `## ` inside code fences
+	// never splits sections erroneously.
+	const fences: string[] = [];
+	const maskedBody = body.replace(/```[\s\S]*?```/g, function (block) {
+		const index = fences.length;
+		fences.push(block);
+		return `@@FENCE_${index}@@`;
+	});
+
+	function restoreFences(text: string): string {
+		return text.replace(/@@FENCE_(\d+)@@/g, function (_match, index) {
+			return fences[Number(index)] ?? "";
+		});
+	}
+
 	const sectionRegex = /^(#{2,3})\s+(.+)$/gm;
 	const sections: Array<{ title: string; start: number; end: number }> = [];
 	let sectionMatch: RegExpExecArray | null;
 
-	while ((sectionMatch = sectionRegex.exec(body)) !== null) {
+	while ((sectionMatch = sectionRegex.exec(maskedBody)) !== null) {
 		sections.push({
 			title: sectionMatch[2].trim(),
 			start: sectionMatch.index + sectionMatch[0].length,
-			end: body.length
+			end: maskedBody.length
 		});
 	}
 
 	for (let i = 0; i < sections.length; i++) {
 		if (i + 1 < sections.length) {
-			sections[i].end = sections[i + 1].start - 1;
+			const nextHeadingLineStart = maskedBody.lastIndexOf("\n", sections[i + 1].start - 1);
+			sections[i].end = nextHeadingLineStart === -1 ? sections[i + 1].start - 1 : nextHeadingLineStart;
 		}
 	}
 
-	const firstHeading = body.search(/^#{2,3}\s+/m);
-	const preamble = firstHeading === -1 ? body : body.slice(0, firstHeading);
+	const firstHeading = maskedBody.search(/^#{2,3}\s+/m);
+	const preamble = restoreFences(firstHeading === -1 ? maskedBody : maskedBody.slice(0, firstHeading));
 
 	function collectExamples(title: string, content: string) {
 		const codeBlockRegex = /```(\w+)?\r?\n([\s\S]*?)```/g;
@@ -158,7 +199,7 @@ export function parseDocs(mdx: string): ParsedDocs {
 			continue;
 		}
 
-		const content = body.slice(section.start, section.end);
+		const content = restoreFences(maskedBody.slice(section.start, section.end));
 		collectExamples(section.title, content);
 	}
 

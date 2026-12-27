@@ -29,7 +29,11 @@ export interface BreadcrumbRootProps extends HTMLDreamyProps<"nav">, BreadcrumbV
  * </Breadcrumb.Root>
  * ```
  */
-export const Root = withProvider(dreamy.nav, "root");
+export const Root = withProvider(dreamy.nav, "root", {
+    defaultProps: {
+        "aria-label": "Breadcrumb"
+    }
+});
 
 export interface BreadcrumbListProps extends HTMLDreamyProps<"ol"> {}
 
@@ -88,9 +92,9 @@ export interface BreadcrumbEllipsisProps extends HTMLDreamyProps<"li"> {}
 export const Ellipsis = withContext(function Component(props: BreadcrumbEllipsisProps) {
     return (
         <dreamy.li
-            {...props}
             role="presentation"
             aria-hidden={ariaAttr(true)}
+            {...props}
         >
             {props.children ?? "..."}
         </dreamy.li>

@@ -13,22 +13,22 @@
 		"@dreamy-ui/panda-preset": "workspace:*",
 		"@dreamy-ui/react": "workspace:*",
 		"motion": "^15.0.3",
-		"next": "0.1.1",
-		"react": "19.2.4",
-		"react-dom": "19.2.4"
+		"next": "^16.5.3",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
 		"@dreamy-ui/cli": "workspace:*",
-		"@pandacss/dev": "^2.7.0",
-		"@pandacss/postcss": "^2.7.0",
+		"@pandacss/dev": "^2.8.0",
+		"@pandacss/postcss": "^2.8.0",
 		"@tailwindcss/postcss": "^4",
 		"@types/node": "^20",
-		"@types/react": "^19",
-		"@types/react-dom": "^19",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
 		"eslint": "^9",
-		"eslint-config-next": "16.2.10",
+		"eslint-config-next": "16.5.3",
 		"tailwindcss": "^4",
-		"typescript": "^5"
+		"typescript": "^7.1.2"
 	},
 	"ignoreScripts": [
 		"sharp",

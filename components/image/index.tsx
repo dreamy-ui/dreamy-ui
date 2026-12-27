@@ -1,8 +1,14 @@
 "use client";
 
-import { ariaAttr, callAllHandlers, objectToDeps, omit } from "@dreamy-ui/react";
-import { cloneElement, useMemo, useRef, type SyntheticEvent } from "react";
-import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
+import { ariaAttr, callAllHandlers, dataAttr } from "@dreamy-ui/react";
+import {
+    type CSSProperties,
+    type SyntheticEvent,
+    cloneElement,
+    useEffect,
+    useRef
+} from "react";
+import { type HTMLDreamyProps, dreamy, splitCssProps } from "styled-system/jsx";
 import { image } from "styled-system/recipes";
 import { Box, type BoxProps } from "../box";
 
@@ -46,6 +52,17 @@ export interface ImageProps extends HTMLDreamyProps<"img"> {
 
 const StyledImage = dreamy("img", image);
 
+function stripRecipeClass(className: unknown): string | undefined {
+    if (typeof className !== "string") {
+        return undefined;
+    }
+    const filtered = className
+        .split(/\s+/)
+        .filter((token) => token && token !== "dreamy-image")
+        .join(" ");
+    return filtered || undefined;
+}
+
 /**
  * Image component — native image with useful helpers.
  *
@@ -69,73 +86,94 @@ export function Image(props: ImageProps) {
         wrapperProps,
         zoomOptions,
         blurOptions,
+        onError,
+        onLoad,
+        className,
         ...rest
     } = props;
 
-    const hasErrored = useRef(false);
+    const mainErroredSrcRef = useRef<string | null>(null);
+    const blurErroredSrcRef = useRef<string | null>(null);
+    const srcKey = src ?? "";
 
-    const shared = useMemo(() => {
-        return {
-            "data-zoomed": zoomOnHover,
-            ...omit(rest, ["onError", "onLoad"])
-        };
-    }, [zoomOnHover, ...objectToDeps(rest)]);
+    useEffect(() => {
+        mainErroredSrcRef.current = null;
+        blurErroredSrcRef.current = null;
+    }, [src, fallbackSrc]);
 
-    const img = useMemo(
-        () => (
-            <StyledImage
-                src={src}
-                srcSet={srcSet}
-                crossOrigin={crossOrigin}
-                loading={loading}
-                referrerPolicy={referrerPolicy}
-                {...shared}
-                onError={callAllHandlers((e: SyntheticEvent<HTMLImageElement>) => {
-                    if (fallbackSrc && !hasErrored.current) {
-                        hasErrored.current = true;
-                        e.currentTarget.src = fallbackSrc;
-                    }
-                }, rest.onError)}
-            />
-        ),
-        [shared, src, srcSet, crossOrigin, loading, referrerPolicy, rest.onError, fallbackSrc]
+    const applyFallback = (
+        erroredRef: { current: string | null },
+        e: SyntheticEvent<HTMLImageElement>
+    ) => {
+        if (fallbackSrc && erroredRef.current !== srcKey) {
+            erroredRef.current = srcKey;
+            e.currentTarget.src = fallbackSrc;
+        }
+    };
+
+    const handleMainError = callAllHandlers(
+        (e: SyntheticEvent<HTMLImageElement>) => applyFallback(mainErroredSrcRef, e),
+        onError
     );
 
-    const zoomed = useMemo(() => {
-        if (!zoomOnHover) return null;
+    const handleBlurError = (e: SyntheticEvent<HTMLImageElement>) =>
+        applyFallback(blurErroredSrcRef, e);
 
+    const hasWrapper = Boolean(blurShadow || zoomOnHover);
+    const [cssProps, domProps] = hasWrapper ? splitCssProps(rest) : [{}, rest];
+
+    const img = (
+        <StyledImage
+            src={src}
+            srcSet={srcSet}
+            crossOrigin={crossOrigin}
+            loading={loading}
+            referrerPolicy={referrerPolicy}
+            className={className}
+            data-zoomed={dataAttr(zoomOnHover)}
+            {...(domProps as HTMLDreamyProps<"img">)}
+            onError={handleMainError}
+            onLoad={onLoad}
+        />
+    );
+
+    if (hasWrapper) {
         return (
             <Box
-                as={"div"}
-                data-part={"wrapper-zoomed"}
-                {...shared}
-            >
-                {img}
-            </Box>
-        );
-    }, [img, zoomOnHover, shared]);
-
-    if (blurShadow || zoomOnHover) {
-        return (
-            <Box
-                as={"div"}
-                data-part={"wrapper"}
+                render={<div />}
+                data-part="wrapper"
+                {...(cssProps as BoxProps)}
                 {...wrapperProps}
-                style={{
-                    // @ts-expect-error
-                    "--hover-zoom-scale": zoomOptions?.scale,
-                    "--blurred-zoom-scale": blurOptions?.scale,
-                    "--blur-radius": blurOptions?.radius,
-                    "--blurred-opacity": blurOptions?.opacity,
-                    ...wrapperProps?.style
-                }}
+                style={
+                    {
+                        "--hover-zoom-scale": zoomOptions?.scale,
+                        "--hover-zoom-duration": zoomOptions?.duration,
+                        "--blurred-zoom-scale": blurOptions?.scale,
+                        "--blur-radius": blurOptions?.radius,
+                        "--blurred-opacity": blurOptions?.opacity,
+                        ...wrapperProps?.style
+                    } as CSSProperties
+                }
             >
-                {zoomOnHover ? zoomed : img}
+                {zoomOnHover ? (
+                    <Box
+                        render={<div />}
+                        data-part="wrapper-zoomed"
+                    >
+                        {img}
+                    </Box>
+                ) : (
+                    img
+                )}
                 {blurShadow &&
                     cloneElement(img, {
+                        id: undefined,
+                        "data-testid": undefined,
                         "data-part": "blurred",
-                        className: shared.className?.replace("dreamy-image", ""),
-                        "aria-hidden": ariaAttr(true)
+                        className: stripRecipeClass(className),
+                        "aria-hidden": ariaAttr(true),
+                        onError: handleBlurError,
+                        onLoad: undefined
                     })}
             </Box>
         );

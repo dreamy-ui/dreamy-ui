@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { useSafeLayoutEffect } from "./use-safe-layout-effect";
 
 /**
  * React effect hook that invokes only on update.
@@ -37,7 +38,7 @@ export const useUpdateLayoutEffect: typeof useEffect = (effect, deps) => {
     const effectCycleRef = useRef(false);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-    useLayoutEffect(() => {
+    useSafeLayoutEffect(() => {
         const isMounted = renderCycleRef.current;
         const shouldRun = isMounted && effectCycleRef.current;
         if (shouldRun) {

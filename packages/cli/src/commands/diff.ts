@@ -92,84 +92,123 @@ export const DiffCommand = new Command("diff")
 
             const results: DiffResult[] = [];
 
-            for (const componentId of localComponents) {
-                try {
-                    const registryComponent = await registry.fetchComposition(componentId);
-                    const localPath = join(
-                        outdir,
-                        jsx
-                            ? `${componentId}.jsx`
-                            : registryComponent.file.name || `${componentId}.tsx`
-                    );
-
-                    const hasChanges = compareContent(
-                        localPath,
-                        registryComponent.file.content,
-                        componentTransform
-                    );
-
-                    results.push({
-                        id: componentId,
-                        type: "component",
-                        hasChanges,
-                        localPath
-                    });
-                } catch (error) {
-                    debug(
-                        `Failed to fetch component ${componentId}:`,
-                        error instanceof Error ? error.message : error
-                    );
+            async function mapWithConcurrency<T, R>(
+                items: T[],
+                concurrency: number,
+                fn: (item: T) => Promise<R>
+            ): Promise<R[]> {
+                const output: R[] = [];
+                for (let i = 0; i < items.length; i += concurrency) {
+                    const chunk = items.slice(i, i + concurrency);
+                    output.push(...(await Promise.all(chunk.map(fn))));
                 }
+                return output;
             }
 
-            for (const { id: recipeId, path: localPath } of localRecipes) {
-                try {
-                    const registryRecipe = await registry.fetchRecipe(recipeId);
-                    if (!registryRecipe) continue;
+            const componentResults = await mapWithConcurrency(
+                localComponents,
+                8,
+                async (componentId): Promise<DiffResult | null> => {
+                    try {
+                        const registryComponent = await registry.fetchComposition(componentId);
+                        const localPath = join(
+                            outdir,
+                            jsx
+                                ? registryComponent.file.name
+                                      .replace(/\.tsx$/, ".jsx")
+                                      .replace(/\.ts$/, ".js")
+                                : registryComponent.file.name || `${componentId}.tsx`
+                        );
 
-                    const hasChanges = compareContent(
-                        localPath,
-                        registryRecipe.file.content,
-                        recipeTransform
-                    );
+                        const hasChanges = compareContent(
+                            localPath,
+                            registryComponent.file.content,
+                            componentTransform
+                        );
 
-                    results.push({
-                        id: recipeId,
-                        type: "recipe",
-                        hasChanges,
-                        localPath
-                    });
-                } catch (error) {
-                    debug(
-                        `Failed to fetch recipe ${recipeId}:`,
-                        error instanceof Error ? error.message : error
-                    );
+                        return {
+                            id: componentId,
+                            type: "component",
+                            hasChanges,
+                            localPath
+                        };
+                    } catch (error) {
+                        debug(
+                            `Failed to fetch component ${componentId}:`,
+                            error instanceof Error ? error.message : error
+                        );
+                        return null;
+                    }
                 }
+            );
+            for (const res of componentResults) {
+                if (res) results.push(res);
             }
 
-            for (const { id: patternId, path: localPath } of localPatterns) {
-                try {
-                    const registryPattern = await registry.fetchPattern(patternId);
-                    if (!registryPattern) continue;
+            const recipeResults = await mapWithConcurrency(
+                localRecipes,
+                8,
+                async ({ id: recipeId, path: localPath }): Promise<DiffResult | null> => {
+                    try {
+                        const registryRecipe = await registry.fetchRecipe(recipeId);
+                        if (!registryRecipe) return null;
 
-                    const hasChanges = compareContent(
-                        localPath,
-                        registryPattern.file.content,
-                        patternTransform
-                    );
+                        const hasChanges = compareContent(
+                            localPath,
+                            registryRecipe.file.content,
+                            recipeTransform
+                        );
 
-                    results.push({
-                        id: patternId,
-                        type: "pattern",
-                        hasChanges,
-                        localPath
-                    });
-                } catch (error) {
-                    debug(
-                        `Failed to fetch pattern ${patternId}:`,
-                        error instanceof Error ? error.message : error
-                    );
+                        return {
+                            id: recipeId,
+                            type: "recipe",
+                            hasChanges,
+                            localPath
+                        };
+                    } catch (error) {
+                        debug(
+                            `Failed to fetch recipe ${recipeId}:`,
+                            error instanceof Error ? error.message : error
+                        );
+                        return null;
+                    }
                 }
+            );
+            for (const res of recipeResults) {
+                if (res) results.push(res);
+            }
+
+            const patternResults = await mapWithConcurrency(
+                localPatterns,
+                8,
+                async ({ id: patternId, path: localPath }): Promise<DiffResult | null> => {
+                    try {
+                        const registryPattern = await registry.fetchPattern(patternId);
+                        if (!registryPattern) return null;
+
+                        const hasChanges = compareContent(
+                            localPath,
+                            registryPattern.file.content,
+                            patternTransform
+                        );
+
+                        return {
+                            id: patternId,
+                            type: "pattern",
+                            hasChanges,
+                            localPath
+                        };
+                    } catch (error) {
+                        debug(
+                            `Failed to fetch pattern ${patternId}:`,
+                            error instanceof Error ? error.message : error
+                        );
+                        return null;
+                    }
+                }
+            );
+            for (const res of patternResults) {
+                if (res) results.push(res);
             }
 
             spinner.stop("Comparison complete");

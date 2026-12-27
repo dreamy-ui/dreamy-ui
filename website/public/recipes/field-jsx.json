@@ -1,0 +1,8 @@
+{
+  "type": "recipe",
+  "id": "field-jsx",
+  "file": {
+    "name": "field-jsx.ts",
+    "content": "import { defineSlotRecipe } from \"@pandacss/dev\";\n\n/**\n * Empty metadata slot recipe so Panda's build-time source transform (`transform: true`)\n * rewrites style props on `Field.*` compound tags into static `className` strings.\n * `field` stays a normal `defineRecipe` at runtime so single-tag `<Field label=\"...\" />`\n * and `field()` keep returning a class string.\n */\nexport const fieldJsx = defineSlotRecipe({\n    className: \"fieldJsx\",\n    description:\n        \"Metadata-only slot recipe enabling Panda CSS build-time JSX style prop transforms for Field subcomponents without emitting extra CSS.\",\n    slots: [\"root\"],\n    jsx: [\n        \"Field\",\n        \"Field.Root\",\n        \"Field.Set\",\n        \"Field.Legend\",\n        \"Field.Group\",\n        \"Field.Control\",\n        \"Field.Label\",\n        \"Field.RequiredIndicator\",\n        \"Field.Error\",\n        \"Field.ErrorIcon\",\n        \"Field.Hint\"\n    ],\n    base: {}\n});\n"
+  }
+}

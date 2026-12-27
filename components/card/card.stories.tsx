@@ -204,53 +204,54 @@ export function WithForm() {
 
 export function AsLink() {
     return (
-        <a
-            href="https://github.com/dreamy-ui/dreamy-ui"
-            rel="noopener noreferrer"
-            target="_blank"
+        <Card.Root
+            asChild
+            maxW="sm"
         >
-            <Card.Root maxW="sm">
-            <Card.Header
-                alignItems="center"
-                gap={4}
-                row
+            <a
+                href="https://github.com/dreamy-ui/dreamy-ui"
+                rel="noopener noreferrer"
+                target="_blank"
             >
-                <Image
-                    alt="Dreamy UI logo"
-                    boxSize="10"
-                    src="https://dreamy-ui.com/dream.svg"
-                />
-                <Flex
-                    align="start"
-                    column
-                >
-                    <Card.Title>Dreamy UI</Card.Title>
-                    <Text
-                        color="fg.medium"
-                        size="sm"
-                    >
-                        dreamy-ui.com
-                    </Text>
-                </Flex>
-            </Card.Header>
-            <Card.Body>
-                <Card.Description>
-                    Create dream websites with next-gen DX and crispy UI. Powered by Panda CSS.
-                </Card.Description>
-            </Card.Body>
-            <Card.Footer>
-                <Link
+                <Card.Header
                     alignItems="center"
-                    display="flex"
-                    fontWeight={500}
-                    gap={1}
-                    href="https://github.com/dreamy-ui/dreamy-ui"
-                    isExternal
+                    gap={4}
+                    row
                 >
-                    Star on GitHub <HiExternalLink />
-                </Link>
-            </Card.Footer>
+                    <Image
+                        alt="Dreamy UI logo"
+                        boxSize="10"
+                        src="https://dreamy-ui.com/dream.svg"
+                    />
+                    <Flex
+                        align="start"
+                        column
+                    >
+                        <Card.Title>Dreamy UI</Card.Title>
+                        <Text
+                            color="fg.medium"
+                            size="sm"
+                        >
+                            dreamy-ui.com
+                        </Text>
+                    </Flex>
+                </Card.Header>
+                <Card.Body>
+                    <Card.Description>
+                        Create dream websites with next-gen DX and crispy UI. Powered by Panda CSS.
+                    </Card.Description>
+                </Card.Body>
+                <Card.Footer>
+                    <Text
+                        alignItems="center"
+                        display="flex"
+                        fontWeight={500}
+                        gap={1}
+                    >
+                        Star on GitHub <HiExternalLink aria-hidden="true" />
+                    </Text>
+                </Card.Footer>
+            </a>
         </Card.Root>
-        </a>
     );
 }

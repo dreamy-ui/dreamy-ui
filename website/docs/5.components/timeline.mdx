@@ -84,6 +84,33 @@ Compose a timeline using `Timeline.Root`, `Timeline.Item`, `Timeline.Indicator`,
 
 Use `variant` to choose between `solid`, `subtle`, and `outline` marker styles.
 
+<Wrapper>
+    <Flex wrapped gap={8}>
+        {["solid", "subtle", "outline"].map((variant) => (
+            <Box key={variant} w="220px">
+                <Timeline.Root aria-label={`${variant} timeline`} variant={variant}>
+                    <Timeline.Item status="complete" value="placed">
+                        <Timeline.Indicator />
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>Order placed</Timeline.Title>
+                            <Timeline.Time dateTime="2026-11-01">Nov 1</Timeline.Time>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                    <Timeline.Item status="current" value="shipped">
+                        <Timeline.Indicator />
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>Shipped</Timeline.Title>
+                            <Timeline.Time dateTime="2026-11-03">Nov 3</Timeline.Time>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                </Timeline.Root>
+            </Box>
+        ))}
+    </Flex>
+</Wrapper>
+
 ```tsx
 <Timeline.Root aria-label="Timeline" variant="solid">...</Timeline.Root>
 <Timeline.Root aria-label="Timeline" variant="subtle">...</Timeline.Root>
@@ -94,10 +121,71 @@ Use `variant` to choose between `solid`, `subtle`, and `outline` marker styles.
 
 Use `size` (`sm`, `md`, `lg`) to adjust indicator dimensions, connector spacing, and typography.
 
+<Wrapper>
+    <Flex wrapped gap={8}>
+        {["sm", "md", "lg"].map((size) => (
+            <Box key={size} w="220px">
+                <Timeline.Root aria-label={`${size} timeline`} size={size}>
+                    <Timeline.Item status="complete" value="placed">
+                        <Timeline.Indicator />
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>Order placed</Timeline.Title>
+                            <Timeline.Time dateTime="2026-11-01">Nov 1</Timeline.Time>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                    <Timeline.Item status="current" value="shipped">
+                        <Timeline.Indicator />
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>Shipped</Timeline.Title>
+                            <Timeline.Time dateTime="2026-11-03">Nov 3</Timeline.Time>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                </Timeline.Root>
+            </Box>
+        ))}
+    </Flex>
+</Wrapper>
+
 ```tsx
 <Timeline.Root aria-label="Timeline" size="sm">...</Timeline.Root>
 <Timeline.Root aria-label="Timeline" size="md">...</Timeline.Root>
 <Timeline.Root aria-label="Timeline" size="lg">...</Timeline.Root>
+```
+
+### Color Schemes
+
+Use `scheme` to theme completed connectors, active markers, and focus rings (`primary`, `secondary`, `success`, `warning`, `error`, `info`, etc.).
+
+<Wrapper>
+    <Flex wrapped gap={8}>
+        {["primary", "success", "warning", "error"].map((scheme) => (
+            <Box key={scheme} w="200px">
+                <Timeline.Root aria-label={`${scheme} timeline`} scheme={scheme}>
+                    <Timeline.Item status="complete" value="done">
+                        <Timeline.Indicator />
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>{scheme}</Timeline.Title>
+                            <Timeline.Time dateTime="2026-11-01">Nov 1</Timeline.Time>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                    <Timeline.Item status="current" value="active">
+                        <Timeline.Indicator />
+                        <Timeline.Connector />
+                        <Timeline.Content>
+                            <Timeline.Title>In progress</Timeline.Title>
+                        </Timeline.Content>
+                    </Timeline.Item>
+                </Timeline.Root>
+            </Box>
+        ))}
+    </Flex>
+</Wrapper>
+
+```tsx
+<Timeline.Root aria-label="Timeline" scheme="success">...</Timeline.Root>
 ```
 
 ### Horizontal
@@ -169,6 +257,40 @@ Set `feed` to render the timeline as a WAI-ARIA `feed` of `article` elements wit
     ...
 </Timeline.Root>
 ```
+
+## Styling & Data Attributes
+
+| Attribute | Element | Description |
+| :--- | :--- | :--- |
+| `data-orientation` | All parts | `"horizontal"` or `"vertical"`. |
+| `data-busy` | `Root` | Present while a feed is loading (`busy`). |
+| `data-complete`, `data-current`, `data-upcoming` | `Item`, `Indicator`, `Connector`, `Title`, `Time`, `Description` | Event status state. |
+| `data-first`, `data-last` | `Item` | Present on the first and last rendered items. |
+| `data-slot` | All parts | `"timeline"`, `"timeline-item"`, `"timeline-marker"`, `"timeline-connector"`, `"timeline-title"`, `"timeline-time"`, `"timeline-description"`. |
+
+## API Reference
+
+### `Timeline.Root`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Layout and arrow-key axis. |
+| `loop` | `boolean` | `true` | Whether arrow keys wrap at the ends. |
+| `feed` | `boolean` | `false` | Renders as a WAI-ARIA `feed` of `article` items with `PageDown`/`PageUp` navigation. |
+| `busy` | `boolean` | `false` | Sets `aria-busy` on a feed while loading more entries. |
+| `variant` | `"solid" \| "subtle" \| "outline"` | `"solid"` | Marker visual style. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Indicator dimensions, spacing, and typography. |
+| `scheme` | `ColorScheme` | `"primary"` | Accent color scheme. |
+| `controller` | `TimelineController` | — | Controller created with `Timeline.createTimelineController()` (`focus(value?)`). |
+| `debug` | `boolean` | `false` | Logs state changes in development builds. |
+
+### `Timeline.Item` & Sub-parts
+
+- **`Timeline.Item`**: `value?` (identifier for `controller.focus()`), `status?` (`"complete" | "current" | "upcoming"`), `render`, and state-function `children`.
+- **`Timeline.Indicator` / `Timeline.Connector`**: Decorative dot/icon marker and connecting line (`aria-hidden`).
+- **`Timeline.Content`**: Optional grid container grouping title, time, and description.
+- **`Timeline.Title` / `Timeline.Description`**: Event heading (supplies accessible name) and details.
+- **`Timeline.Time`**: Semantic `<time>` element accepting `dateTime`.
 
 ## Keyboard Navigation
 

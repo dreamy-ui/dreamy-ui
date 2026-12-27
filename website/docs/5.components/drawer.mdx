@@ -9,7 +9,7 @@ themeSource: /components/drawer/drawer.ts
 ## Installation
 
 ```bash
-bunx dreamy add drawer
+bunx @dreamy-ui/cli add drawer
 ```
 
 ## Usage
@@ -155,19 +155,33 @@ Control the drawer width (or height for top/bottom placement) with the `size` pr
 </Wrapper>
 
 ```tsx
-export function SizeDrawers() {
-    const sizes = ["xs", "sm", "md", "lg", "xl", "2xl", "full"] as const;
+const drawerSizes = [
+    "xs",
+    "sm",
+    "md",
+    "lg",
+    "xl",
+    "2xl",
+    "3xl",
+    "4xl",
+    "5xl",
+    "6xl",
+    "7xl",
+    "8xl",
+    "full"
+] as const;
 
+export function SizeDrawers() {
     return (
         <Flex gap={2} wrapped>
-            {sizes.map((size) => (
+            {drawerSizes.map((size) => (
                 <DrawerSize key={size} size={size} />
             ))}
         </Flex>
     );
 }
 
-function DrawerSize({ size }: { size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "full" }) {
+function DrawerSize({ size }: { size: (typeof drawerSizes)[number] }) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -344,7 +358,7 @@ Connect external `Drawer.Trigger` buttons (which can live outside `Drawer.Root`)
 
 | Prop / Part | Type | Description |
 | --- | --- | --- |
-| `Drawer.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `side`, `placement`, `snapPoints`, `snapPoint`, `defaultSnapPoint`, `onSnapPointChange`, `modal`, `modalAbove`, `closeOnOutsidePress`, `dismissible`, `onDismissAttempt`, `persistentElements`, `pendingAnnouncement`, `driver`, `expandOnScroll`, `physics`, `themeColor`, `preventEdgeSwipe`, `controller`, `container`, `variant`, `size`, `scrollBehavior`, `reduceMotion`, `debug` | Root drawer controller and Dreamy variants |
+| `Drawer.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `side`, `placement` (`"right"`), `snapPoints`, `snapPoint`, `defaultSnapPoint`, `onSnapPointChange`, `modal`, `modalAbove`, `closeOnOutsidePress`, `dismissible`, `onDismissAttempt`, `persistentElements`, `pendingAnnouncement`, `driver`, `expandOnScroll`, `physics`, `themeColor`, `preventEdgeSwipe`, `controller`, `container`, `variant` (`"inset"`), `size` (`"md"`), `scrollBehavior` (`"inside"`), `reduceMotion`, `debug` | Root drawer controller and Dreamy variants |
 | `Drawer.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button (works outside `Drawer.Root` with `controller`) |
 | `Drawer.Content<Payload>` | `initialFocus`, `finalFocus`, `keepMounted`, `container`, `render`, `children` | Sheet surface with generic payload state function |
 | `Drawer.Grabber` / `Drawer.Handle` | `render`, `children` | Keyboard & pointer snap-point resize handle |

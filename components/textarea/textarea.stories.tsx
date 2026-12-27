@@ -1,4 +1,12 @@
-import { Button, Field, HStack, Textarea, VStack, createInputController } from "@/ui";
+import {
+    Button,
+    Field,
+    HStack,
+    Textarea,
+    TextareaNoAutoSize,
+    VStack,
+    createInputController
+} from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -182,5 +190,41 @@ export function ControllerAndSubmitShortcut() {
                 w="full"
             />
         </VStack>
+    );
+}
+
+export function DisabledAndReadOnly() {
+    return (
+        <VStack
+            maxW="sm"
+            w="full"
+        >
+            <Field.Root disabled>
+                <Field.Label>Disabled</Field.Label>
+                <Textarea
+                    defaultValue="Replies are closed for this thread."
+                    w="full"
+                />
+            </Field.Root>
+            <Field.Root>
+                <Field.Label>Read only</Field.Label>
+                <Textarea
+                    defaultValue="Read-only content."
+                    readOnly
+                    w="full"
+                />
+            </Field.Root>
+        </VStack>
+    );
+}
+
+export function NoAutoSize() {
+    return (
+        <TextareaNoAutoSize
+            maxW="sm"
+            placeholder="Fixed-height textarea"
+            rows={4}
+            w="full"
+        />
     );
 }

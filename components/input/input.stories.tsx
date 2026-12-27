@@ -5,6 +5,7 @@ import {
     Icon,
     IconButton,
     Input,
+    Text,
     VStack,
     createInputController
 } from "@/ui";
@@ -112,9 +113,9 @@ export function InputGroup_() {
             <Input.Group>
                 <Input.StartAddon>
                     <Icon
-                        as={<BiSearch />}
                         boxSize="5"
                         color="fg.medium"
+                        render={<BiSearch />}
                     />
                 </Input.StartAddon>
                 <Input
@@ -159,6 +160,57 @@ export function ClearableGroup() {
                 <LuX aria-hidden="true" />
             </Input.Clear>
         </Input.Group>
+    );
+}
+
+export function DisabledAndReadOnly() {
+    return (
+        <VStack
+            align="start"
+            gap={3}
+            w="sm"
+        >
+            <Input
+                defaultValue="disabled@example.com"
+                disabled
+                type="email"
+            />
+            <Input
+                readOnly
+                value="example.com/profile"
+            />
+        </VStack>
+    );
+}
+
+export function Controlled() {
+    const [value, setValue] = useState("Hollis Grant");
+
+    return (
+        <VStack
+            align="start"
+            gap={2}
+            w="sm"
+        >
+            <Text fontSize="sm">Value: {value}</Text>
+            <Input
+                onValueChange={(next) => setValue(next)}
+                value={value}
+            />
+        </VStack>
+    );
+}
+
+export function Filtered() {
+    return (
+        <Input
+            inputMode="numeric"
+            maxLength={6}
+            onValueChange={(value, details) => {
+                if (!/^\d*$/.test(value)) details.cancel();
+            }}
+            placeholder="Digits only (max 6)"
+        />
     );
 }
 

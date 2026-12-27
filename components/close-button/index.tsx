@@ -6,7 +6,7 @@ export interface CloseButtonProps extends Omit<IconButtonProps, "aria-label" | "
      * aria-label optional for accessibility
      */
     "aria-label"?: string;
-    /*
+    /**
      * The override icon to display
      */
     icon?: React.ReactNode;

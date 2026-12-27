@@ -234,7 +234,7 @@ Combine stats with progress bars to show completion status.
 		<Stat.Label>This week</Stat.Label>
 		<Stat.ValueText>$1,340</Stat.ValueText>
 		<Stat.Hint mb={2}>+12% from last week</Stat.Hint>
-		<Progress value={75} scheme="success" />
+		<Progress aria-label="Progress" value={75} scheme="success" />
 	</Stat.Root>
 </Wrapper>
 
@@ -243,7 +243,7 @@ Combine stats with progress bars to show completion status.
 	<Stat.Label>This week</Stat.Label>
 	<Stat.ValueText>$1,340</Stat.ValueText>
 	<Stat.Hint mb={2}>+12% from last week</Stat.Hint>
-	<Progress value={75} scheme="success" />
+	<Progress aria-label="Progress" value={75} scheme="success" />
 </Stat.Root>
 ```
 
@@ -290,3 +290,15 @@ Display multiple stats in a grid layout.
 	</Stat.Root>
 </Grid>
 ```
+
+## API Reference
+
+| Component | Element | Description |
+| --- | --- | --- |
+| `Stat.Root` | `<dl>` | Container grouping label, value, hint, and indicators. Accepts `size`: `"sm" \| "md" \| "lg"` (default `"md"`). |
+| `Stat.Label` | `<dt>` | Name of the metric |
+| `Stat.ValueText` | `<dd>` | Primary numeric or text value |
+| `Stat.ValueUnit` | `<span>` | Unit suffix displayed beside the value (e.g. `%`, `hr`) |
+| `Stat.Hint` | `<span>` | Supporting helper text |
+| `Stat.UpIndicator` | `<span>` | Positive trend arrow (`aria-label="increased"` by default) |
+| `Stat.DownIndicator` | `<span>` | Negative trend arrow (`aria-label="decreased"` by default) |

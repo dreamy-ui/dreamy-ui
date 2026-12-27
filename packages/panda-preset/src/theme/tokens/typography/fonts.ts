@@ -8,10 +8,10 @@ export function createFonts(): Tokens["fonts"] {
 
     return {
         body: {
-            value: [body, "sans"]
+            value: [body, "sans-serif"]
         },
         heading: {
-            value: [heading, body, "sans"]
+            value: [heading, body, "sans-serif"]
         },
         sans: {
             value: [

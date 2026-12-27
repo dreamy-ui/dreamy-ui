@@ -1,0 +1,232 @@
+---
+title: Context Menu
+description: ContextMenu opens an accessible menu of actions at the pointer on right-click, long press, or Shift+F10.
+isServerComponent: false
+source: /components/context-menu/index.tsx
+themeSource: /components/menu/menu.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add context-menu
+```
+
+## Usage
+
+`ContextMenu` reuses [`Menu`](./menu) and its recipe, pairing `Menu.ContextTrigger` as `ContextMenu.Trigger` with `Menu.Content`, `Menu.Item`, checkboxes, radio groups, and submenus. It defaults `positioning.gutter` to `0` so the menu opens right at the pointer.
+
+Add `tabIndex={0}` to `ContextMenu.Trigger` when keyboard users should be able to focus the region and press `Shift+F10` (or the context-menu key).
+
+<Wrapper>
+    <BaseContextMenuDemo />
+</Wrapper>
+
+```tsx
+<ContextMenu.Root onAction={(value) => console.log(value)}>
+    <ContextMenu.Trigger
+        border="1px dashed"
+        borderColor="border"
+        p={8}
+        rounded="l2"
+        tabIndex={0}
+    >
+        <Text fontSize="sm">Right-click or press Shift+F10 here</Text>
+    </ContextMenu.Trigger>
+    <ContextMenu.Content>
+        <ContextMenu.Item icon={<LuPencil />} value="rename">
+            Rename
+        </ContextMenu.Item>
+        <ContextMenu.Item icon={<LuCopy />} shortcut="mod+d" value="duplicate">
+            Duplicate
+        </ContextMenu.Item>
+        <ContextMenu.Separator />
+        <ContextMenu.Item
+            destructive
+            icon={<LuTrash />}
+            shortcut="backspace"
+            value="delete"
+        >
+            Delete
+        </ContextMenu.Item>
+    </ContextMenu.Content>
+</ContextMenu.Root>
+```
+
+### Variants
+
+All [`Menu`](./menu) variants (`plain`, `stretched`) are supported on `ContextMenu.Root`.
+
+<Wrapper>
+    <VariantsContextMenuDemo />
+</Wrapper>
+
+```tsx
+{(["plain", "stretched"] as const).map((variant) => (
+    <ContextMenu.Root key={variant} variant={variant}>
+        <ContextMenu.Trigger border="1px dashed" borderColor="border" p={6} rounded="l2" tabIndex={0}>
+            <Text fontSize="sm">Right-click ({variant})</Text>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content>
+            <ContextMenu.Item value="open">Open</ContextMenu.Item>
+            <ContextMenu.Item value="rename">Rename</ContextMenu.Item>
+            <ContextMenu.Separator />
+            <ContextMenu.Item destructive value="delete">
+                Delete
+            </ContextMenu.Item>
+        </ContextMenu.Content>
+    </ContextMenu.Root>
+))}
+```
+
+### Sizes
+
+All 6 [`Menu`](./menu) sizes (`xs`–`2xl`) are supported on `ContextMenu.Root`.
+
+<Wrapper>
+    <SizesContextMenuDemo />
+</Wrapper>
+
+```tsx
+{(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
+    <ContextMenu.Root key={size} size={size}>
+        <ContextMenu.Trigger border="1px dashed" borderColor="border" px={5} py={4} rounded="l2" tabIndex={0}>
+            <Text fontSize="sm">{size}</Text>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content>
+            <ContextMenu.Item value="copy">Copy</ContextMenu.Item>
+            <ContextMenu.Item value="paste">Paste</ContextMenu.Item>
+        </ContextMenu.Content>
+    </ContextMenu.Root>
+))}
+```
+
+### Checkboxes, Radio Groups & Submenus
+
+Use `ContextMenu.CheckboxItem`, `ContextMenu.RadioGroup`, `ContextMenu.RadioItem`, `ContextMenu.ItemIndicator`, `ContextMenu.Sub`, `ContextMenu.SubTrigger`, `ContextMenu.SubContent`, or `ContextMenu.TriggerItem` just like in [`Menu`](./menu).
+
+<Wrapper>
+    <RichContextMenuDemo />
+</Wrapper>
+
+```tsx
+<ContextMenu.Root>
+    <ContextMenu.Trigger tabIndex={0}>Right-click here</ContextMenu.Trigger>
+    <ContextMenu.Content>
+        <ContextMenu.CheckboxItem checked={showGrid} onCheckedChange={setShowGrid} value="grid">
+            <ContextMenu.ItemIndicator keepMounted>
+                <LuCheck />
+            </ContextMenu.ItemIndicator>
+            Show grid
+        </ContextMenu.CheckboxItem>
+        <ContextMenu.Separator />
+        <ContextMenu.RadioGroup onValueChange={setSortBy} value={sortBy}>
+            <ContextMenu.GroupLabel>Sort by</ContextMenu.GroupLabel>
+            <ContextMenu.RadioItem value="name">
+                <ContextMenu.ItemIndicator />
+                Name
+            </ContextMenu.RadioItem>
+            <ContextMenu.RadioItem value="date">
+                <ContextMenu.ItemIndicator />
+                Date modified
+            </ContextMenu.RadioItem>
+        </ContextMenu.RadioGroup>
+        <ContextMenu.Separator />
+        <ContextMenu.TriggerItem icon={<LuShare2 />} label="Share">
+            <ContextMenu.Content>
+                <ContextMenu.Item value="copy-link">Copy link</ContextMenu.Item>
+                <ContextMenu.Item value="export-pdf">Export PDF</ContextMenu.Item>
+            </ContextMenu.Content>
+        </ContextMenu.TriggerItem>
+    </ContextMenu.Content>
+</ContextMenu.Root>
+```
+
+### Disabled Trigger
+
+Pass `disabled` to `ContextMenu.Trigger` to prevent the custom menu from opening and leave the native browser context menu active.
+
+<Wrapper>
+    <DisabledContextMenuDemo />
+</Wrapper>
+
+```tsx
+<ContextMenu.Root>
+    <ContextMenu.Trigger disabled tabIndex={0}>
+        Native browser menu stays enabled here
+    </ContextMenu.Trigger>
+    <ContextMenu.Content>
+        <ContextMenu.Item value="copy">Copy</ContextMenu.Item>
+    </ContextMenu.Content>
+</ContextMenu.Root>
+```
+
+### Shared Controller & Payload
+
+Use `ContextMenu.createContextMenuController<Payload>()` to share one menu across many rows or cards.
+
+<Wrapper>
+    <SharedControllerContextMenuDemo />
+</Wrapper>
+
+```tsx
+const [controller] = useState(() => ContextMenu.createContextMenuController<FileRow>());
+
+{files.map((file) => (
+    <ContextMenu.Trigger
+        controller={controller}
+        key={file.id}
+        payload={file}
+        tabIndex={0}
+    >
+        {file.name}
+    </ContextMenu.Trigger>
+))}
+
+<ContextMenu.Root controller={controller}>
+    <ContextMenu.Content<FileRow>>
+        {(state) => (
+            <ContextMenu.Group>
+                <ContextMenu.GroupLabel>{state.payload?.name}</ContextMenu.GroupLabel>
+                <ContextMenu.Item value="open">Open</ContextMenu.Item>
+                <ContextMenu.Item value="rename">Rename</ContextMenu.Item>
+                <ContextMenu.Separator />
+                <ContextMenu.Item destructive value="delete">Delete</ContextMenu.Item>
+            </ContextMenu.Group>
+        )}
+    </ContextMenu.Content>
+</ContextMenu.Root>
+```
+
+### Data-driven items
+
+Pass `items` (`ContextMenu.ContextMenuData`) to `ContextMenu.Root` and leave `<ContextMenu.Content />` empty (or render `<ContextMenu.Items items={...} />`).
+
+<Wrapper>
+    <DataContextMenuDemo />
+</Wrapper>
+
+```tsx
+const items: ContextMenu.ContextMenuData = [
+    { value: "back", label: "Back", shortcut: "mod+[" },
+    { value: "forward", label: "Forward", shortcut: "mod+]", disabled: true },
+    { value: "reload", label: "Reload", shortcut: "mod+r" },
+    { type: "separator" },
+    { type: "submenu", label: "Export", items: ["Markdown", "PDF"] }
+];
+
+<ContextMenu.Root items={items} onAction={(value) => console.log(value)}>
+    <ContextMenu.Trigger tabIndex={0}>Right-click here</ContextMenu.Trigger>
+    <ContextMenu.Content />
+</ContextMenu.Root>
+```
+
+## Accessibility & Keyboard
+
+| Key / Interaction | Behavior |
+| :--- | :--- |
+| `Right-click` / `Long press` | Opens the context menu at the pointer position. Right-clicking elsewhere inside the trigger repositions it. |
+| `Shift+F10` / `ContextMenu` | Opens the context menu from a focused `ContextMenu.Trigger` (`tabIndex={0}`). |
+| `ArrowDown` / `ArrowUp` | Moves highlight between items. |
+| `ArrowRight` / `ArrowLeft` | Opens or closes nested submenus. |
+| `Escape` | Closes the current submenu or context menu and returns focus to the trigger. |

@@ -26,6 +26,7 @@ export function Variants() {
             <Button variant="outline">Outline</Button>
             <Button variant="filledOutline">Filled Outline</Button>
             <Button variant="ghost">Ghost</Button>
+            <Button variant="link">Link</Button>
         </Flex>
     );
 }
@@ -61,6 +62,7 @@ export function Sizes() {
             gap={2}
             wrapped
         >
+            <Button size="xs">Extra Small</Button>
             <Button size="sm">Small</Button>
             <Button size="md">Medium</Button>
             <Button size="lg">Large</Button>
@@ -87,6 +89,12 @@ export function Color() {
                 variant="outline"
             >
                 Outline warning
+            </Button>
+            <Button
+                scheme="info"
+                variant="filledOutline"
+            >
+                Filled outline info
             </Button>
             <Button
                 scheme="error"
@@ -554,6 +562,28 @@ export function PendingAsync() {
                 variant="outline"
             >
                 Focusable Disabled
+            </Button>
+        </Flex>
+    );
+}
+
+export function AsLink() {
+    return (
+        <Flex
+            gap={2}
+            wrapped
+        >
+            <Button
+                render={<a href="#docs" />}
+                variant="primary"
+            >
+                Via render
+            </Button>
+            <Button
+                asChild
+                variant="outline"
+            >
+                <a href="#docs">Via asChild</a>
             </Button>
         </Flex>
     );

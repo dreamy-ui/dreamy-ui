@@ -34,7 +34,11 @@ export const numberInput = defineSlotRecipe({
             maxW: "full",
             "&[data-disabled], &[data-disabled='true']": {
                 opacity: 0.4,
-                cursor: "not-allowed"
+                cursor: "not-allowed",
+                "& [data-slot='number-input-decrement'], & [data-slot='number-input-increment'], & [data-part='decrement'], & [data-part='increment']":
+                    {
+                        opacity: 1
+                    }
             }
         },
         group: {
@@ -218,8 +222,8 @@ export const numberInput = defineSlotRecipe({
                     "--number-input-height": "{sizes.8}",
                     "--number-input-padding-x": "{spacing.2}",
                     "--number-input-button-w": "{sizes.7}",
-                    "--number-input-input-min-w": "12",
-                    "--number-input-input-w": "16",
+                    "--number-input-input-min-w": "3rem",
+                    "--number-input-input-w": "4rem",
                     "--number-input-font-size": "{fontSizes.xs}",
                     "--number-input-icon-size": "{sizes.3.5}"
                 }
@@ -229,8 +233,8 @@ export const numberInput = defineSlotRecipe({
                     "--number-input-height": "{sizes.9}",
                     "--number-input-padding-x": "{spacing.3}",
                     "--number-input-button-w": "{sizes.8}",
-                    "--number-input-input-min-w": "14",
-                    "--number-input-input-w": "20",
+                    "--number-input-input-min-w": "3.5rem",
+                    "--number-input-input-w": "5rem",
                     "--number-input-font-size": "{fontSizes.md}",
                     "--number-input-icon-size": "{sizes.4}"
                 }
@@ -240,8 +244,8 @@ export const numberInput = defineSlotRecipe({
                     "--number-input-height": "{sizes.10}",
                     "--number-input-padding-x": "{spacing.4}",
                     "--number-input-button-w": "{sizes.9}",
-                    "--number-input-input-min-w": "16",
-                    "--number-input-input-w": "24",
+                    "--number-input-input-min-w": "4rem",
+                    "--number-input-input-w": "6rem",
                     "--number-input-font-size": "{fontSizes.lg}",
                     "--number-input-icon-size": "{sizes.4}"
                 }
@@ -251,8 +255,8 @@ export const numberInput = defineSlotRecipe({
                     "--number-input-height": "{sizes.11}",
                     "--number-input-padding-x": "{spacing.4}",
                     "--number-input-button-w": "{sizes.10}",
-                    "--number-input-input-min-w": "18",
-                    "--number-input-input-w": "28",
+                    "--number-input-input-min-w": "4.5rem",
+                    "--number-input-input-w": "7rem",
                     "--number-input-font-size": "{fontSizes.lg}",
                     "--number-input-icon-size": "{sizes.5}"
                 }
@@ -262,8 +266,8 @@ export const numberInput = defineSlotRecipe({
                     "--number-input-height": "{sizes.12}",
                     "--number-input-padding-x": "{spacing.5}",
                     "--number-input-button-w": "{sizes.11}",
-                    "--number-input-input-min-w": "20",
-                    "--number-input-input-w": "32",
+                    "--number-input-input-min-w": "5rem",
+                    "--number-input-input-w": "8rem",
                     "--number-input-font-size": "{fontSizes.xl}",
                     "--number-input-icon-size": "{sizes.5}"
                 }

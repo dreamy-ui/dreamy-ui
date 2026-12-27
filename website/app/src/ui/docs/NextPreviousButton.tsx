@@ -15,7 +15,7 @@ interface NextPreviousButtonProps {
 export default function NextPreviousButton({ direction, to, label }: NextPreviousButtonProps) {
     return (
         <Flex
-            as={<Link to={to} />}
+            render={<Link to={to} />}
             border={"default"}
             className="group"
             p={"4!"}
@@ -41,7 +41,7 @@ export default function NextPreviousButton({ direction, to, label }: NextPreviou
                             _groupHover={{
                                 transform: "translateX(-4px)"
                             }}
-                            as={BiChevronLeft}
+                            render={<BiChevronLeft />}
                             transition={"transform {durations.fast} {easings.easeInOut}"}
                         />
                     )}
@@ -51,7 +51,7 @@ export default function NextPreviousButton({ direction, to, label }: NextPreviou
                             _groupHover={{
                                 transform: "translateX(4px)"
                             }}
-                            as={BiChevronRight}
+                            render={<BiChevronRight />}
                             transition={"transform {durations.fast} {easings.easeInOut}"}
                         />
                     )}

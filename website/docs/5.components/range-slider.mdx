@@ -9,7 +9,7 @@ themeSource: /components/range-slider/range-slider.ts
 ## Installation
 
 ```bash
-bunx dreamy add range-slider
+bunx @dreamy-ui/cli add range-slider
 ```
 
 ## Composition
@@ -252,9 +252,9 @@ When `name` is set, a range submits `"start/end"` (for example `"200/800"`). Res
 </form>
 ```
 
-### Disabled & Read-Only
+### Disabled, Read-Only & Invalid
 
-Set `disabled` to prevent focus, interaction, and form submission, or `readOnly` to keep thumbs focusable and submitted without allowing value edits.
+Set `disabled` to prevent focus, interaction, and form submission, `readOnly` to keep thumbs focusable and submitted without allowing value edits, or `invalid` to display the error ring (also inherited from `Field.Root invalid`).
 
 <Wrapper>
 	<VStack align="start" gap={6} maxW="xs" w="full">
@@ -272,12 +272,40 @@ Set `disabled` to prevent focus, interaction, and form submission, or `readOnly`
 				<RangeSlider.Thumb index={1} />
 			</RangeSlider.Track>
 		</RangeSlider.Root>
+		<RangeSlider.Root defaultValue={[10, 90]} invalid aria-label={["Min invalid", "Max invalid"]}>
+			<RangeSlider.Track>
+				<RangeSlider.FilledTrack />
+				<RangeSlider.Thumb index={0} />
+				<RangeSlider.Thumb index={1} />
+			</RangeSlider.Track>
+		</RangeSlider.Root>
 	</VStack>
 </Wrapper>
 
 ```tsx
-<RangeSlider.Root defaultValue={[20, 80]} disabled>...</RangeSlider.Root>
-<RangeSlider.Root defaultValue={[30, 70]} readOnly>...</RangeSlider.Root>
+<RangeSlider.Root defaultValue={[20, 80]} disabled aria-label={["Min disabled", "Max disabled"]}>
+	<RangeSlider.Track>
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
+
+<RangeSlider.Root defaultValue={[30, 70]} readOnly aria-label={["Min read-only", "Max read-only"]}>
+	<RangeSlider.Track>
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
+
+<RangeSlider.Root defaultValue={[10, 90]} invalid aria-label={["Min invalid", "Max invalid"]}>
+	<RangeSlider.Track>
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
 ```
 
 ### Custom Rendering
@@ -334,7 +362,14 @@ Change the size of the Range Slider using `size` (`sm`, `md`, `lg`).
 </Wrapper>
 
 ```tsx
-<RangeSlider.Root size="lg">...</RangeSlider.Root>
+// size: "sm" | "md" (default) | "lg"
+<RangeSlider.Root size="lg" aria-label={["Lg min", "Lg max"]}>
+	<RangeSlider.Track maxW="xs">
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
 ```
 
 ### Scheme
@@ -396,7 +431,14 @@ Change the color scheme of the Range Slider using `scheme`.
 </Wrapper>
 
 ```tsx
-<RangeSlider.Root scheme="info">...</RangeSlider.Root>
+// scheme: "primary" (default) | "secondary" | "info" | "success" | "warning" | "error" | "none"
+<RangeSlider.Root scheme="info" aria-label={["Info min", "Info max"]}>
+	<RangeSlider.Track maxW="xs">
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
 ```
 
 ### Orientation
@@ -438,7 +480,13 @@ Use `isReversed` to reverse horizontal direction so the minimum value starts on 
 </Wrapper>
 
 ```tsx
-<RangeSlider.Root isReversed>...</RangeSlider.Root>
+<RangeSlider.Root isReversed aria-label={["Min reversed", "Max reversed"]}>
+	<RangeSlider.Track maxW="xs">
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
 ```
 
 ### Custom Thumb Size
@@ -465,17 +513,112 @@ Use `thumbSize` (in pixels) to override the thumb diameter.
 </Wrapper>
 
 ```tsx
-<RangeSlider.Root thumbSize={32}>...</RangeSlider.Root>
+<RangeSlider.Root thumbSize={32} aria-label={["32px min", "32px max"]}>
+	<RangeSlider.Track maxW="xs">
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
+```
+
+### Thumb Alignment
+
+By default thumbs are centered on their values (`thumbAlignment="center"`). Pass `thumbAlignment="edge"` to keep both thumbs flush inside the ends of the track.
+
+<Wrapper>
+	<RangeSlider.Root defaultValue={[0, 100]} thumbAlignment="edge" aria-label={["Min edge", "Max edge"]}>
+		<RangeSlider.Track maxW="xs">
+			<RangeSlider.FilledTrack />
+			<RangeSlider.Thumb index={0} />
+			<RangeSlider.Thumb index={1} />
+		</RangeSlider.Track>
+	</RangeSlider.Root>
+</Wrapper>
+
+```tsx
+<RangeSlider.Root defaultValue={[0, 100]} thumbAlignment="edge" aria-label={["Min edge", "Max edge"]}>
+	<RangeSlider.Track maxW="xs">
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+	</RangeSlider.Track>
+</RangeSlider.Root>
+```
+
+### Marks
+
+Use `RangeSlider.Mark` inside `RangeSlider.Track` to place reference markers at specific numeric values.
+
+<Wrapper>
+	<RangeSlider.Root defaultValue={[25, 75]} aria-label={["Min", "Max"]}>
+		<RangeSlider.Track maxW="xs">
+			<RangeSlider.FilledTrack />
+			<RangeSlider.Thumb index={0} />
+			<RangeSlider.Thumb index={1} />
+			<RangeSlider.Mark value={25}>25%</RangeSlider.Mark>
+			<RangeSlider.Mark value={50}>50%</RangeSlider.Mark>
+			<RangeSlider.Mark value={75}>75%</RangeSlider.Mark>
+		</RangeSlider.Track>
+	</RangeSlider.Root>
+</Wrapper>
+
+```tsx
+<RangeSlider.Root defaultValue={[25, 75]} aria-label={["Min", "Max"]}>
+	<RangeSlider.Track maxW="xs">
+		<RangeSlider.FilledTrack />
+		<RangeSlider.Thumb index={0} />
+		<RangeSlider.Thumb index={1} />
+		<RangeSlider.Mark value={25}>25%</RangeSlider.Mark>
+		<RangeSlider.Mark value={50}>50%</RangeSlider.Mark>
+		<RangeSlider.Mark value={75}>75%</RangeSlider.Mark>
+	</RangeSlider.Track>
+</RangeSlider.Root>
 ```
 
 ## Styling & Data Attributes
 
-- **CSS variables**: `--slider-indicator-start`, `--slider-indicator-size`, `--slider-thumb-position`.
-- **Data attributes**: `data-orientation`, `data-disabled`, `data-dragging`, `data-invalid`, and `data-index` on each `[data-slot="slider-thumb"]`.
+- **CSS variables**: `--slider-indicator-start`, `--slider-indicator-size`, `--slider-thumb-position`, `--range-slider-thumb-size`, `--range-slider-track-size`.
+- **Data attributes**: `data-orientation`, `data-disabled`, `data-dragging`, `data-invalid`, `data-required`, and `data-index` on each `[data-slot="slider-thumb"]`.
 
 ## API Reference
 
-`RangeSlider.Root` accepts all UI SDK `SliderOptions<Value>` (where `Value extends number[]`, defaulting to `[number, number]`) including `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `largeStep`, `minStepsBetweenThumbs`, `orientation`, `disabled`, `readOnly`, `required`, `name`, `form`, `format`, `locale`, `controller`, and `debug`, plus Dreamy presentation props `size`, `scheme`, `isReversed`, `thumbSize`, and `isInvalid`.
+### RangeSlider.Root
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `Value` | — | Controlled array of thumb values (`Value extends number[]`, default `[number, number]`) |
+| `defaultValue` | `Value` | `[min, max]` | Initial uncontrolled values (also restored on form reset) |
+| `onValueChange` | `(value: Value, details) => void` | — | Fires on every step while changing |
+| `onValueCommit` | `(value: Value, details) => void` | — | Fires once when the interaction ends |
+| `min`, `max`, `step` | `number` | `0`, `100`, `1` | Bounds and step increment |
+| `largeStep` | `number` | `10 * step` | Step size for `PageUp`, `PageDown`, and `Shift` + Arrow |
+| `minStepsBetweenThumbs` | `number` | `0` | Minimum step distance kept between neighbouring thumbs |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Slider axis (vertical grows upward) |
+| `thumbAlignment` | `"center" \| "edge"` | `"center"` | Keeps thumbs centered on values or flush within track bounds |
+| `disabled`, `readOnly`, `required` | `boolean` | `false` | Interactive and form validation states |
+| `invalid` | `boolean` | `false` | Marks the slider as invalid for styling |
+| `name`, `form` | `string` | — | Form field name (submits `"start/end"`) and external form ID |
+| `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | — | Formatting for `RangeSlider.Value` and screen readers |
+| `locale` | `string` | Page `lang` / browser | BCP 47 locale tag |
+| `controller` | `SliderController<Value>` | — | Imperative controller from `RangeSlider.createSliderController()` |
+| `aria-label` | `string \| string[]` | — | Single group label or per-thumb label array |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Track thickness and default thumb diameter |
+| `scheme` | `"primary" \| "secondary" \| "info" \| "success" \| "warning" \| "error" \| "none"` | `"primary"` | Color scheme |
+| `isReversed` | `boolean` | `false` | Places minimum value on the right (horizontal only) |
+| `thumbSize` | `number` | From `size` | Custom thumb diameter in pixels |
+| `debug` | `boolean` | `false` | Logs state transitions in development builds |
+
+### Sub-component Props
+
+- `RangeSlider.Thumb`: `index` (`number`, required), `children` (`ReactNode \| ((state: SliderThumbState) => ReactNode)`), `render` (`RenderProp<SliderThumbState>`).
+- `RangeSlider.Value`: `children` (`ReactNode \| ((state: SliderValueState) => ReactNode)`), `render` (`RenderProp<SliderValueState>`).
+- `RangeSlider.Mark`: `value` (`number`, required).
+
+### Controller & Reasons
+
+`RangeSlider.createSliderController<[number, number]>()` returns `{ getValue(), setValue(value, options?), focus(thumb?) }`.
+Change `details.reason` values: `track-press`, `drag`, `step-key`, `accessibility-adjust`, `reset`, `restore`, `imperative`.
 
 ## Accessibility & Keyboard
 

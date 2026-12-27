@@ -135,7 +135,7 @@ export default function DocsSectionPage() {
 
     return (
         <Flex
-            as={"main"}
+            render={<main />}
             col
             flex={1}
             gap={8}
@@ -164,7 +164,7 @@ export default function DocsSectionPage() {
                         wrapped
                     >
                         <Heading
-                            as={"h1"}
+                            render={<h1 />}
                             letterSpacing={"tight"}
                             size={"3xl"}
                         >
@@ -216,7 +216,7 @@ export default function DocsSectionPage() {
                                             _hover={{
                                                 y: "-1"
                                             }}
-                                            as={
+                                            render={
                                                 <ReactRouterLink
                                                     target="_blank"
                                                     to={`https://github.com/${

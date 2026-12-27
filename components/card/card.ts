@@ -50,7 +50,7 @@ export const card = defineSlotRecipe({
         size: {
             sm: {
                 root: {
-                    "--card-padding": "spacing.4"
+                    "--card-padding": "{spacing.4}"
                 },
                 title: {
                     textStyle: "md"
@@ -58,7 +58,7 @@ export const card = defineSlotRecipe({
             },
             md: {
                 root: {
-                    "--card-padding": "spacing.6"
+                    "--card-padding": "{spacing.6}"
                 },
                 title: {
                     textStyle: "lg"
@@ -66,7 +66,7 @@ export const card = defineSlotRecipe({
             },
             lg: {
                 root: {
-                    "--card-padding": "spacing.7"
+                    "--card-padding": "{spacing.7}"
                 },
                 title: {
                     textStyle: "xl"

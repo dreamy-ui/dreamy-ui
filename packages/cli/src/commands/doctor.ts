@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import * as p from "@clack/prompts";
 import { Command } from "commander";
-import { parse as parseJsonc } from "jsonc-parser";
+import { type ParseError, parse as parseJsonc } from "jsonc-parser";
 import picocolors from "picocolors";
 import {
     type ResolvedDreamyConfig,
@@ -231,42 +231,55 @@ export async function runDoctorChecks(opts: RunDoctorOptions = {}): Promise<Doct
             });
         } else {
             try {
-                const parsed = (parseJsonc(readFileSync(tsconfigPath, "utf-8")) ?? {}) as {
+                const rawTsconfig = readFileSync(tsconfigPath, "utf-8");
+                const parseErrors: ParseError[] = [];
+                const parsed = (parseJsonc(rawTsconfig, parseErrors, { allowTrailingComma: true }) ??
+                    {}) as {
                     include?: string[];
                     compilerOptions?: { paths?: Record<string, string[]> };
                 };
-                const paths = parsed.compilerOptions?.paths ?? {};
-                const styledSystemKey = `${config.aliases.styledSystem.replace(/\/+$/, "")}/*`;
-                const hasStyledSystemInclude =
-                    !Array.isArray(parsed.include) ||
-                    parsed.include.some((entry) => entry.includes("styled-system"));
-
-                const missingTs: string[] = [];
-                if (!hasStyledSystemInclude) {
-                    missingTs.push('"styled-system/**/*" in include');
-                }
-                if (!(config.aliases.ui in paths)) {
-                    missingTs.push(`"${config.aliases.ui}" path alias`);
-                }
-                if (!(styledSystemKey in paths)) {
-                    missingTs.push(`"${styledSystemKey}" path alias`);
-                }
-
-                if (missingTs.length === 0) {
+                if (parseErrors.length > 0) {
                     checks.push({
                         id: "tsconfig",
                         label: "TypeScript config",
-                        status: "pass",
-                        detail: `tsconfig.json maps "${config.aliases.ui}" and "${styledSystemKey}"`
+                        status: "fail",
+                        detail: `Failed to parse tsconfig.json (${parseErrors.length} syntax error${parseErrors.length === 1 ? "" : "s"})`,
+                        fix: "Fix syntax errors in tsconfig.json."
                     });
                 } else {
-                    checks.push({
-                        id: "tsconfig",
-                        label: "TypeScript config",
-                        status: "warn",
-                        detail: `Missing in tsconfig.json: ${missingTs.join(", ")}`,
-                        fix: "Add the missing path aliases/include entries to tsconfig.json."
-                    });
+                    const paths = parsed.compilerOptions?.paths ?? {};
+                    const styledSystemKey = `${config.aliases.styledSystem.replace(/\/+$/, "")}/*`;
+                    const hasStyledSystemInclude =
+                        !Array.isArray(parsed.include) ||
+                        parsed.include.some((entry) => entry.includes("styled-system"));
+
+                    const missingTs: string[] = [];
+                    if (!hasStyledSystemInclude) {
+                        missingTs.push('"styled-system/**/*" in include');
+                    }
+                    if (!(config.aliases.ui in paths)) {
+                        missingTs.push(`"${config.aliases.ui}" path alias`);
+                    }
+                    if (!(styledSystemKey in paths)) {
+                        missingTs.push(`"${styledSystemKey}" path alias`);
+                    }
+
+                    if (missingTs.length === 0) {
+                        checks.push({
+                            id: "tsconfig",
+                            label: "TypeScript config",
+                            status: "pass",
+                            detail: `tsconfig.json maps "${config.aliases.ui}" and "${styledSystemKey}"`
+                        });
+                    } else {
+                        checks.push({
+                            id: "tsconfig",
+                            label: "TypeScript config",
+                            status: "warn",
+                            detail: `Missing in tsconfig.json: ${missingTs.join(", ")}`,
+                            fix: "Add the missing path aliases/include entries to tsconfig.json."
+                        });
+                    }
                 }
             } catch (error) {
                 checks.push({

@@ -32,10 +32,12 @@ import {
 } from "@ui-sdk/react/tooltip";
 import {
     Children,
+    Fragment,
     type CSSProperties,
     type ReactElement,
     type ReactNode,
     createContext,
+    isValidElement,
     useContext,
     useMemo
 } from "react";
@@ -402,7 +404,7 @@ export const TooltipContent = withContext(
         );
     },
     "content",
-    { forwardProps: ["container"] } as never
+    { forwardProps: ["container", "align"] } as never
 ) as <Payload = unknown>(props: TooltipContentProps<Payload>) => ReactElement | null;
 
 type UiSdkTooltipShortcutComponentProps = React.ComponentProps<typeof UiSdkTooltipShortcut>;
@@ -412,7 +414,7 @@ export interface TooltipShortcutProps
             UiSdkTooltipShortcutComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkTooltipShortcutComponentProps["children"];
     className?: UiSdkTooltipShortcutComponentProps["className"];
     style?: UiSdkTooltipShortcutComponentProps["style"];
@@ -484,7 +486,8 @@ export function Tooltip(props: TooltipProps) {
         return <>{children}</>;
     }
 
-    const shouldWrap = shouldWrapChildren || typeof children === "string";
+    const shouldWrap =
+        shouldWrapChildren || !isValidElement(children) || children.type === Fragment;
 
     const trigger = shouldWrap ? (
         <UiSdkTooltipTrigger

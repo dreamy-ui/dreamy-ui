@@ -315,4 +315,54 @@ describe("Field", () => {
             expect(input).toHaveValue("");
         });
     });
+
+    it("aligns Field.Label htmlFor with Field.Control id even when Field.Root has an explicit id", async () => {
+        render(
+            <Field.Root
+                id="dept-field"
+                name="department"
+                readOnly
+                required
+            >
+                <Field.Label>Department</Field.Label>
+                <Field.Control />
+            </Field.Root>
+        );
+
+        const label = screen.getByText("Department");
+        const input = screen.getByRole("textbox");
+
+        expect(input).toBeRequired();
+        expect(input).toHaveAttribute("readonly");
+        expect(input).toHaveAttribute("aria-required", "true");
+        expect(input).toHaveAttribute("aria-readonly", "true");
+        await waitFor(() => {
+            expect(label).toHaveAttribute("for", input.id);
+        });
+    });
+
+    it("merges Field.Label render element handlers instead of overwriting them", async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+
+        render(
+            <Field.Root>
+                <Field.Label
+                    render={
+                        <label
+                            data-testid="merged-label"
+                            onClick={onClick}
+                        />
+                    }
+                >
+                    Merged
+                </Field.Label>
+                <Input />
+            </Field.Root>
+        );
+
+        const label = screen.getByTestId("merged-label");
+        await user.click(label);
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
 });

@@ -141,3 +141,73 @@ export function Controlled() {
         </VStack>
     );
 }
+
+export function ReadOnly() {
+    return (
+        <ColorPicker.Inline
+            aria-label="Read-only color picker"
+            defaultValue="#6885DA"
+            readOnly
+        />
+    );
+}
+
+export function ChannelInputsAndEyeDropper() {
+    return (
+        <ColorPicker.Inline
+            aria-label="RGB channel color picker"
+            defaultFormat="hex"
+            defaultValue="#0ea5e9"
+            space="srgb"
+        >
+            <ColorPicker.Header />
+            <ColorPicker.Swatches aria-label="Preset colors">
+                {PRESETS.map((preset) => (
+                    <ColorPicker.SwatchItem
+                        key={preset}
+                        value={preset}
+                    />
+                ))}
+            </ColorPicker.Swatches>
+            <ColorPicker.Controls>
+                <ColorPicker.Swatch />
+                <ColorPicker.ChannelInput
+                    aria-label="Red"
+                    channel="red"
+                />
+                <ColorPicker.ChannelInput
+                    aria-label="Green"
+                    channel="green"
+                />
+                <ColorPicker.ChannelInput
+                    aria-label="Blue"
+                    channel="blue"
+                />
+                <ColorPicker.EyeDropper aria-label="Pick from screen" />
+            </ColorPicker.Controls>
+        </ColorPicker.Inline>
+    );
+}
+
+export function OklchCanvas() {
+    return (
+        <ColorPicker.Inline
+            aria-label="OKLCH color picker"
+            defaultValue="oklch(0.62 0.19 259)"
+            gamut="p3"
+            space="oklch"
+        >
+            <ColorPicker.Header />
+            <ColorPicker.Area>
+                <ColorPicker.AreaCanvas />
+                <ColorPicker.AreaThumb />
+            </ColorPicker.Area>
+            <ColorPicker.HueSlider orientation="horizontal" />
+            <ColorPicker.AlphaSlider />
+            <ColorPicker.Controls>
+                <ColorPicker.FormatSelect />
+                <ColorPicker.Input aria-label="OKLCH value" />
+            </ColorPicker.Controls>
+        </ColorPicker.Inline>
+    );
+}

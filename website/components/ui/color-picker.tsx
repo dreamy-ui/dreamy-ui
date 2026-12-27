@@ -1,11 +1,14 @@
 "use client";
 
 import {
+    type DreamyHostProps,
+    type StyleContextSlotProps,
     UiSdkMotionSync,
     dataAttr,
     mergeMotionRefs,
     transformReducedMotion,
     useControllableState,
+    useFieldProps,
     useMotionVariants,
     useReducedMotion,
     useUiSdkMotion
@@ -105,7 +108,7 @@ export type {
 
 const WHITE_COLOR: Color = { space: "srgb", coords: [1, 1, 1], alpha: 1 };
 const DARK_COLOR: Color = { space: "srgb", coords: [0.06, 0.09, 0.16], alpha: 1 };
-const FALLBACK_COLOR: Color = { space: "hsv", coords: [225, 52, 85], alpha: 1 };
+const FALLBACK_COLOR: Color = { space: "srgb", coords: [0, 0, 0], alpha: 1 };
 const DEFAULT_FORMAT_BY_SPACE: Record<ColorPickerSpace, ColorFormat> = {
     hsv: "hex",
     hsl: "hsl",
@@ -161,11 +164,13 @@ function CheckMarkIcon() {
 
 export interface ColorPickerRootProps
     extends ColorPickerVariantProps,
-        Omit<
-            ColorPickerOptions,
-            "space" | "format"
+        Omit<ColorPickerOptions, "space" | "format">,
+        DreamyHostProps<
+            HTMLDreamyProps<"div">,
+            Omit<ColorPickerOptions, "space" | "format">,
+            "defaultValue" | "value" | "onChange" | "children"
         >,
-        Omit<HTMLDreamyProps<"div">, "defaultValue" | "value" | "onChange" | "children"> {
+        StyleContextSlotProps {
     children?: ReactNode | ((state: ColorPickerState) => ReactNode);
     /**
      * Color editing space for areas and sliders.
@@ -217,6 +222,10 @@ export interface ColorPickerRootProps
      * Renders without the internal Popover context (used automatically by `ColorPicker.Inline`).
      */
     inline?: boolean;
+    /**
+     * Marks the color picker as invalid for styling and accessibility.
+     */
+    invalid?: boolean;
 }
 
 function ColorPickerRootImpl(props: ColorPickerRootProps) {
@@ -231,9 +240,12 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
         defaultFormat,
         onFormatChange,
         gamut,
-        disabled = false,
-        readOnly = false,
-        required,
+        disabled: disabledProp,
+        readOnly: readOnlyProp,
+        required: requiredProp,
+        invalid: invalidProp,
+        id: idProp,
+        "aria-describedby": ariaDescribedByProp,
         name,
         form,
         controller: externalController,
@@ -250,8 +262,25 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
         ...rest
     } = props;
 
+    const field = useFieldProps({
+        id: idProp as string | undefined,
+        isDisabled: disabledProp,
+        isReadOnly: readOnlyProp,
+        isRequired: requiredProp,
+        isInvalid: invalidProp,
+        "aria-describedby": ariaDescribedByProp as string | undefined
+    });
+
+    const disabled = Boolean(disabledProp ?? field.isDisabled);
+    const readOnly = Boolean(readOnlyProp ?? field.isReadOnly);
+    const required = requiredProp ?? field.isRequired;
+    const invalid = Boolean(invalidProp ?? field.isInvalid);
+    const fieldId = field.id;
+    const ariaDescribedBy = field["aria-describedby"];
+
     const [fallbackController] = useState(() => createColorPickerController());
     const activeController = externalController ?? fallbackController;
+    const rootElementRef = useRef<HTMLElement | null>(null);
 
     const [activeFormat, setActiveFormat] = useControllableState<ColorFormat>({
         value: formatProp,
@@ -301,8 +330,31 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
                 return;
             }
             activeController.setValue(nextValue, { reason: "drag" });
+            const hiddenInput = rootElementRef.current?.querySelector('input[type="hidden"]');
+            if (hiddenInput) {
+                hiddenInput.dispatchEvent(new Event("input", { bubbles: true }));
+            }
         },
         [activeController, disabled, readOnly]
+    );
+
+    const commitColorValue = useCallback(
+        (nextValue: string, reason: "drag" | "step-key", event?: Event) => {
+            if (disabled || readOnly) {
+                return;
+            }
+            const hiddenInput = rootElementRef.current?.querySelector('input[type="hidden"]');
+            if (hiddenInput) {
+                hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            const committedColor = safeParseColor(nextValue, space);
+            onValueCommit?.(nextValue, {
+                reason,
+                event,
+                color: committedColor
+            } as ColorPickerValueCommitDetails);
+        },
+        [disabled, onValueCommit, readOnly, space]
     );
 
     const globalReduceMotion = useReducedMotion();
@@ -331,6 +383,10 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
             contrastTone,
             controller: activeController,
             setColorValue,
+            commitColorValue,
+            fieldId,
+            ariaDescribedBy,
+            invalid,
             reduceMotion,
             motion
         }),
@@ -338,11 +394,15 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
             activeController,
             activeFormat,
             activeView,
+            ariaDescribedBy,
+            commitColorValue,
             contrastTone,
             currentValue,
             disabled,
+            fieldId,
             formatLabel,
             formattedValue,
+            invalid,
             motion,
             parsedColor,
             readOnly,
@@ -355,42 +415,54 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
         ]
     );
 
-    const innerContent = inline ? (
-        children
-    ) : (
-        <UiSdkPopover
-            defaultOpen={defaultOpen}
-            onOpenChange={handleOpenChange}
-            open={open}
-        >
-            <UiSdkMotionSync
-                controller={motion}
+    const renderInnerContent = (content: ReactNode) =>
+        inline ? (
+            content
+        ) : (
+            <UiSdkPopover
+                defaultOpen={defaultOpen}
+                onOpenChange={handleOpenChange}
                 open={open}
-            />
-            {children}
-        </UiSdkPopover>
-    );
+            >
+                <UiSdkMotionSync
+                    controller={motion}
+                    open={open}
+                />
+                {content}
+            </UiSdkPopover>
+        );
+
+    const restRef = (rest as { ref?: React.Ref<HTMLDivElement> }).ref;
 
     return (
         <ColorPickerUiProvider value={uiValue}>
             <UiSdkColorPicker
                 {...(rest as unknown as Omit<ComponentProps<typeof UiSdkColorPicker>, "children">)}
+                aria-describedby={inline ? ariaDescribedBy : undefined}
+                aria-invalid={invalid ? true : undefined}
                 controller={activeController}
+                data-invalid={dataAttr(invalid)}
                 debug={debug}
                 defaultValue={defaultValue}
                 disabled={disabled}
                 form={form}
                 format={activeFormat}
                 gamut={gamut}
+                id={inline ? fieldId : undefined}
                 name={name}
                 onValueChange={handleValueChange}
                 onValueCommit={onValueCommit}
                 readOnly={readOnly}
+                ref={mergeMotionRefs(restRef, (el) => {
+                    rootElementRef.current = el as HTMLElement | null;
+                })}
                 required={required}
                 space={space}
                 value={valueProp}
             >
-                {innerContent}
+                {typeof children === "function"
+                    ? (state: ColorPickerState) => renderInnerContent(children(state))
+                    : renderInnerContent(children)}
             </UiSdkColorPicker>
         </ColorPickerUiProvider>
     );
@@ -401,10 +473,13 @@ function ColorPickerRootImpl(props: ColorPickerRootProps) {
  *
  * @see Docs https://dreamy-ui.com/docs/components/color-picker
  */
-export const Root = withProvider(ColorPickerRootImpl, "root");
+export const Root = withProvider(ColorPickerRootImpl, "root", {
+    forwardProps: ["inline", "debug"]
+} as never);
 
 export interface ColorPickerTriggerProps
-    extends Omit<HTMLDreamyProps<"button">, "children"> {
+    extends Omit<HTMLDreamyProps<"button">, "children">,
+        StyleContextSlotProps {
     children?: ReactNode;
 }
 
@@ -412,12 +487,27 @@ export interface ColorPickerTriggerProps
  * ColorPicker Trigger — button that opens the floating color picker popup.
  */
 export const Trigger = withContext(function ColorPickerTrigger(props: ColorPickerTriggerProps) {
-    const { children, "data-slot": _dataSlot, ...rest } = props;
-    const { formattedValue } = useColorPickerUi();
+    const {
+        children,
+        disabled: disabledProp,
+        id,
+        "aria-describedby": ariaDescribedByProp,
+        "aria-invalid": ariaInvalidProp,
+        "data-slot": _dataSlot,
+        ...rest
+    } = props;
+    const { ariaDescribedBy, disabled, fieldId, formattedValue, invalid } = useColorPickerUi();
+    const resolvedDisabled = disabledProp ?? disabled;
 
     return (
         <UiSdkPopoverTrigger
             {...(rest as unknown as ComponentProps<typeof UiSdkPopoverTrigger>)}
+            aria-describedby={ariaDescribedByProp ?? ariaDescribedBy}
+            aria-invalid={ariaInvalidProp ?? (invalid ? true : undefined)}
+            data-disabled={dataAttr(resolvedDisabled)}
+            data-invalid={dataAttr(invalid)}
+            disabled={resolvedDisabled}
+            id={id ?? fieldId}
             type="button"
         >
             {children ?? (
@@ -463,7 +553,9 @@ export const TriggerValue = withContext(function ColorPickerTriggerValue(
     );
 }, "triggerValue");
 
-export interface ColorPickerSwatchButtonProps extends HTMLDreamyProps<"button"> {
+export interface ColorPickerSwatchButtonProps
+    extends HTMLDreamyProps<"button">,
+        StyleContextSlotProps {
     /**
      * Optional custom click handler. When omitted, clicking copies the formatted color to the clipboard.
      */
@@ -491,9 +583,12 @@ export const SwatchButton = withContext(function ColorPickerSwatchButton(
     const { contrastTone, disabled, formattedValue } = useColorPickerUi();
     const [copied, setCopied] = useState(false);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const isMountedRef = useRef(true);
 
     useEffect(() => {
+        isMountedRef.current = true;
         return () => {
+            isMountedRef.current = false;
             if (timeoutRef.current) {
                 clearTimeout(timeoutRef.current);
             }
@@ -511,13 +606,22 @@ export const SwatchButton = withContext(function ColorPickerSwatchButton(
                 return;
             }
             if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(formattedValue).catch(() => {});
+                navigator.clipboard
+                    .writeText(formattedValue)
+                    .then(() => {
+                        if (!isMountedRef.current) return;
+                        setCopied(true);
+                        if (timeoutRef.current) {
+                            clearTimeout(timeoutRef.current);
+                        }
+                        timeoutRef.current = setTimeout(() => {
+                            if (isMountedRef.current) {
+                                setCopied(false);
+                            }
+                        }, 1200);
+                    })
+                    .catch(() => {});
             }
-            setCopied(true);
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
-            }
-            timeoutRef.current = setTimeout(() => setCopied(false), 1200);
         },
         [disabled, formattedValue, onClick, onSwatchClick]
     );
@@ -582,7 +686,9 @@ export const ValueText = withContext(function ColorPickerValueText(
 
 const HeaderMeta = withContext(dreamy.div, "headerMeta");
 
-export interface ColorPickerViewToggleProps extends HTMLDreamyProps<"button"> {}
+export interface ColorPickerViewToggleProps
+    extends HTMLDreamyProps<"button">,
+        StyleContextSlotProps {}
 
 /**
  * Circular rainbow wheel button that toggles between the 2D gradient area and the color wheel.
@@ -652,8 +758,9 @@ export const Header = withContext(function ColorPickerHeader(props: ColorPickerH
 }, "header");
 
 export interface ColorPickerAreaProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
-        UiSdkColorPickerAreaProps {
+    extends DreamyHostProps<HTMLDreamyProps<"div">, UiSdkColorPickerAreaProps, "children">,
+        UiSdkColorPickerAreaProps,
+        StyleContextSlotProps {
     children?: ReactNode;
 }
 
@@ -676,7 +783,9 @@ export const Area = withContext(
     { forwardProps: ["x", "y"] } as never
 );
 
-export interface ColorPickerAreaCanvasProps extends HTMLDreamyProps<"canvas"> {}
+export interface ColorPickerAreaCanvasProps
+    extends HTMLDreamyProps<"canvas">,
+        StyleContextSlotProps {}
 
 /**
  * Pixel-painted canvas for non-gradient color spaces such as OKLCH.
@@ -695,7 +804,9 @@ export const AreaCanvas = withContext(
     { forwardProps: ["x", "y"] } as never
 );
 
-export interface ColorPickerAreaThumbProps extends HTMLDreamyProps<"div"> {}
+export interface ColorPickerAreaThumbProps
+    extends HTMLDreamyProps<"div">,
+        StyleContextSlotProps {}
 
 /**
  * Draggable circular thumb inside `ColorPicker.Area`.
@@ -712,7 +823,9 @@ export const AreaThumb = withContext(function ColorPickerAreaThumb(
     );
 }, "areaThumb");
 
-export interface ColorPickerSliderThumbProps extends HTMLDreamyProps<"div"> {}
+export interface ColorPickerSliderThumbProps
+    extends HTMLDreamyProps<"div">,
+        StyleContextSlotProps {}
 
 /**
  * Draggable thumb inside `ColorPicker.Slider`, `ColorPicker.HueSlider`, or `ColorPicker.AlphaSlider`.
@@ -731,7 +844,8 @@ export const SliderThumb = withContext(function ColorPickerSliderThumb(
 
 export interface ColorPickerSliderProps
     extends Omit<HTMLDreamyProps<"div">, "children">,
-        UiSdkColorPickerSliderProps {
+        UiSdkColorPickerSliderProps,
+        StyleContextSlotProps {
     children?: ReactNode;
 }
 
@@ -760,11 +874,13 @@ export const Slider = withContext(
 export const HueSlider = withContext(
     function ColorPickerHueSlider(props: Omit<ColorPickerSliderProps, "channel">) {
         const { children, orientation = "vertical", "data-slot": _dataSlot, ...rest } = props;
+        const { space } = useColorPickerUi();
+        const channel = space === "srgb" ? "blue" : "hue";
 
         return (
             <UiSdkColorPickerSlider
                 {...(rest as unknown as ComponentProps<typeof UiSdkColorPickerSlider>)}
-                channel="hue"
+                channel={channel}
                 orientation={orientation}
             >
                 {children ?? <SliderThumb />}
@@ -794,22 +910,28 @@ const WheelWrapper = withContext(dreamy.div, "wheelWrapper");
 const WheelThumb = withContext(dreamy.div, "wheelThumb");
 
 export interface ColorPickerWheelProps
-    extends Omit<HTMLDreamyProps<"div">, "onChange" | "children"> {}
+    extends Omit<HTMLDreamyProps<"div">, "onChange" | "children">,
+        StyleContextSlotProps {}
 
 /**
  * Interactive HSL/HSV color wheel synchronized with the picker value.
  */
 export const Wheel = withContext(function ColorPickerWheel(props: ColorPickerWheelProps) {
     const { "data-slot": _dataSlot, ...rest } = props;
-    const { color, disabled, readOnly, setColorValue, value } = useColorPickerUi();
+    const { color, commitColorValue, disabled, readOnly, setColorValue } = useColorPickerUi();
+    const cssColor = useMemo(
+        () => formatColor(color, color.alpha < 1 ? "hsl" : "hex"),
+        [color]
+    );
 
     return (
         <ColorWheelControl
             {...(rest as unknown as ComponentProps<typeof ColorWheelControl>)}
             color={color}
-            cssColor={value}
+            cssColor={cssColor}
             disabled={disabled}
             onColorChange={setColorValue}
+            onColorCommit={commitColorValue}
             readOnly={readOnly}
             renderThumb={(thumbStyle) => (
                 <WheelThumb
@@ -867,7 +989,8 @@ export interface ColorPickerControlsProps extends HTMLDreamyProps<"div"> {}
 export const Controls = withContext(dreamy.div, "controls");
 
 export interface ColorPickerInputProps
-    extends Omit<HTMLDreamyProps<"input">, "value" | "defaultValue" | "children"> {}
+    extends Omit<HTMLDreamyProps<"input">, "value" | "defaultValue" | "children">,
+        StyleContextSlotProps {}
 
 /**
  * Text input that parses any valid CSS color on Enter or blur.
@@ -884,7 +1007,8 @@ export const Input = withContext(function ColorPickerInput(props: ColorPickerInp
 
 export interface ColorPickerChannelInputProps
     extends Omit<HTMLDreamyProps<"input">, "value" | "defaultValue" | "children">,
-        UiSdkColorPickerChannelInputProps {}
+        UiSdkColorPickerChannelInputProps,
+        StyleContextSlotProps {}
 
 /**
  * Numeric input for editing a single color channel in human-readable units.
@@ -904,7 +1028,8 @@ export const ChannelInput = withContext(
 );
 
 export interface ColorPickerFormatSelectProps
-    extends Omit<HTMLDreamyProps<"select">, "value" | "defaultValue" | "onChange"> {
+    extends Omit<HTMLDreamyProps<"select">, "value" | "defaultValue" | "onChange">,
+        StyleContextSlotProps {
     /**
      * Color formats listed in the dropdown.
      * @default ["hex", "srgb", "hsl", "oklch"]
@@ -921,18 +1046,25 @@ export const FormatSelect = withContext(function ColorPickerFormatSelect(
     const {
         formats = ["hex", "srgb", "hsl", "oklch"],
         "aria-label": ariaLabel = "Color format",
+        disabled: disabledProp,
         "data-slot": _dataSlot,
         ...rest
     } = props;
-    const { disabled, format, setFormat } = useColorPickerUi();
+    const { disabled, format, readOnly, setFormat } = useColorPickerUi();
+    const isDisabled = Boolean(disabledProp ?? disabled);
 
     return (
         <dreamy.select
             {...rest}
             aria-label={ariaLabel}
+            aria-readonly={readOnly ? true : undefined}
+            data-readonly={dataAttr(readOnly)}
             data-slot="color-picker-format-select"
-            disabled={disabled}
-            onChange={(event) => setFormat(event.currentTarget.value as ColorFormat)}
+            disabled={isDisabled || readOnly}
+            onChange={(event) => {
+                if (isDisabled || readOnly) return;
+                setFormat(event.currentTarget.value as ColorFormat);
+            }}
             value={format}
         >
             {formats.map((item) => (
@@ -947,7 +1079,9 @@ export const FormatSelect = withContext(function ColorPickerFormatSelect(
     );
 }, "formatSelect");
 
-export interface ColorPickerEyeDropperProps extends HTMLDreamyProps<"button"> {}
+export interface ColorPickerEyeDropperProps
+    extends HTMLDreamyProps<"button">,
+        StyleContextSlotProps {}
 
 /**
  * Button to sample a color from anywhere on the screen using the browser EyeDropper API.
@@ -964,7 +1098,9 @@ export const EyeDropper = withContext(function ColorPickerEyeDropper(
     );
 }, "eyeDropper");
 
-export interface ColorPickerSwatchProps extends HTMLDreamyProps<"div"> {}
+export interface ColorPickerSwatchProps
+    extends HTMLDreamyProps<"div">,
+        StyleContextSlotProps {}
 
 /**
  * Read-only swatch filled with the active color (`--color-picker-color`).
@@ -979,7 +1115,9 @@ export const Swatch = withContext(function ColorPickerSwatch(props: ColorPickerS
     );
 }, "swatch");
 
-export interface ColorPickerSwatchesProps extends HTMLDreamyProps<"div"> {}
+export interface ColorPickerSwatchesProps
+    extends HTMLDreamyProps<"div">,
+        StyleContextSlotProps {}
 
 /**
  * Accessible listbox of preset color swatches with arrow-key navigation.
@@ -996,7 +1134,8 @@ export const Swatches = withContext(function ColorPickerSwatches(props: ColorPic
 
 export interface ColorPickerSwatchItemProps
     extends Omit<HTMLDreamyProps<"button">, "value">,
-        UiSdkColorPickerSwatchItemProps {}
+        UiSdkColorPickerSwatchItemProps,
+        StyleContextSlotProps {}
 
 /**
  * Selectable preset color swatch button inside `ColorPicker.Swatches`.
@@ -1030,8 +1169,9 @@ type PickedPopupProps = Pick<
 >;
 
 export interface ColorPickerContentProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
-        PickedPopupProps {
+    extends DreamyHostProps<HTMLDreamyProps<"div">, PickedPopupProps, "children">,
+        PickedPopupProps,
+        StyleContextSlotProps {
     children?: ReactNode;
     /**
      * Optional custom click handler forwarded to the default header `SwatchButton`.
@@ -1062,12 +1202,17 @@ export const Content = withContext(
             initialFocus,
             finalFocus,
             keepMounted,
+            style,
             "data-slot": _dataSlot,
             ...rest
         } = props;
 
-        const { motion, reduceMotion } = useColorPickerUi();
+        const { color, motion, reduceMotion } = useColorPickerUi();
         const { popover: popoverVariants } = useMotionVariants();
+        const cssColor = useMemo(
+            () => formatColor(color, color.alpha < 1 ? "hsl" : "hex"),
+            [color]
+        );
 
         const renderContent: UiSdkPopoverContentComponentProps["render"] = (partProps, state) => {
             const {
@@ -1128,6 +1273,12 @@ export const Content = withContext(
                 render={renderContent}
                 side={side}
                 sideOffset={sideOffset}
+                style={
+                    {
+                        "--color-picker-color": cssColor,
+                        ...(style as React.CSSProperties | undefined)
+                    } as React.CSSProperties
+                }
             >
                 {children ?? (
                     <>
@@ -1139,7 +1290,7 @@ export const Content = withContext(
         );
     },
     "content",
-    { forwardProps: ["container"] } as never
+    { forwardProps: ["container", "align"] } as never
 );
 
 export interface ColorPickerPanelProps extends HTMLDreamyProps<"div"> {
@@ -1190,7 +1341,13 @@ export function Inline(props: ColorPickerInlineProps) {
             {...rootProps}
             inline
         >
-            <Panel onSwatchClick={onSwatchClick}>{children}</Panel>
+            {typeof children === "function" ? (
+                (state: ColorPickerState) => (
+                    <Panel onSwatchClick={onSwatchClick}>{children(state)}</Panel>
+                )
+            ) : (
+                <Panel onSwatchClick={onSwatchClick}>{children}</Panel>
+            )}
         </Root>
     );
 }

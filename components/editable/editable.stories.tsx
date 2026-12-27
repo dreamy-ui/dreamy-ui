@@ -1,4 +1,4 @@
-import { Editable, Flex, HStack, Text } from "@/ui";
+import { Button, Editable, Flex, HStack, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -176,5 +176,93 @@ export function SelectOnFocusDisabled() {
                 <Editable.CancelButton />
             </HStack>
         </Editable.Root>
+    );
+}
+
+export function DefaultEditing() {
+    return (
+        <Editable.Root
+            defaultEditing
+            defaultValue="Meow"
+            placeholder="Enter an animal sound"
+        >
+            <Editable.Preview />
+            <Editable.Input />
+            <HStack>
+                <Editable.EditButton />
+                <Editable.SubmitButton />
+                <Editable.CancelButton />
+            </HStack>
+        </Editable.Root>
+    );
+}
+
+export function States() {
+    return (
+        <VStack align="start">
+            <Editable.Root
+                defaultValue="Disabled"
+                disabled
+            >
+                <Editable.Preview />
+                <Editable.Input />
+                <Editable.EditButton />
+            </Editable.Root>
+            <Editable.Root
+                defaultValue="Read-only"
+                readOnly
+            >
+                <Editable.Preview />
+                <Editable.Input />
+                <Editable.EditButton />
+            </Editable.Root>
+            <Editable.Root
+                defaultValue="Invalid value"
+                invalid
+            >
+                <Editable.Preview />
+                <Editable.Input />
+                <Editable.EditButton />
+            </Editable.Root>
+        </VStack>
+    );
+}
+
+export function Controller() {
+    const [controller] = useState(() => Editable.createEditableController());
+
+    return (
+        <VStack align="start">
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.edit()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Edit
+                </Button>
+                <Button
+                    onClick={() => controller.submit()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Submit
+                </Button>
+                <Button
+                    onClick={() => controller.cancel()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Cancel
+                </Button>
+            </HStack>
+            <Editable.Root
+                controller={controller}
+                defaultValue="Controlled via controller"
+            >
+                <Editable.Preview />
+                <Editable.Input />
+            </Editable.Root>
+        </VStack>
     );
 }

@@ -41,7 +41,7 @@ export function Logo() {
     return (
         <HStack gap={4}>
             <HStack
-                as={<Link to={"/"} />}
+                render={<Link to={"/"} />}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
             >
@@ -84,7 +84,7 @@ export function Logo() {
             />
 
             <Button
-                as={
+                render={
                     <Link
                         isExternal
                         to={"/sponsor"}
@@ -96,7 +96,7 @@ export function Logo() {
                 }}
                 leftIcon={
                     <Icon
-                        as={MdOutlineFavorite}
+                        render={<MdOutlineFavorite />}
                         color={"error"}
                     />
                 }

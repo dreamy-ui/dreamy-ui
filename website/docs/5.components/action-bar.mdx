@@ -9,7 +9,7 @@ themeSource: /components/action-bar/action-bar.ts
 ## Installation
 
 ```bash
-bunx dreamy add action-bar
+bunx @dreamy-ui/cli add action-bar
 ```
 
 ## Usage
@@ -55,6 +55,22 @@ Add a close button to allow users to dismiss the action bar manually.
   <ActionBarWithClose />
 </Wrapper>
 
+```tsx
+<ActionBar.Root open={open} onOpenChange={setOpen}>
+  <ActionBar.Content>
+    <ActionBar.SelectionTrigger>5 items selected</ActionBar.SelectionTrigger>
+    <ActionBar.Separator />
+    <Button size="sm" variant="outline">
+      Add to collection
+    </Button>
+    <Button color="error" rightIcon={<LuTrash />} size="sm">
+      Delete items
+    </Button>
+    <ActionBar.CloseTrigger />
+  </ActionBar.Content>
+</ActionBar.Root>
+```
+
 ### Multiple Actions
 
 You can include multiple action buttons to provide various operations.
@@ -62,6 +78,20 @@ You can include multiple action buttons to provide various operations.
 <Wrapper>
   <ActionBarMultiple />
 </Wrapper>
+
+```tsx
+<ActionBar.Root open={open} onOpenChange={setOpen}>
+  <ActionBar.Content>
+    <ActionBar.SelectionTrigger>12 files selected</ActionBar.SelectionTrigger>
+    <ActionBar.Separator />
+    <Button size="sm" variant="outline">Download</Button>
+    <Button size="sm" variant="outline">Share</Button>
+    <Button size="sm" variant="outline">Move to folder</Button>
+    <ActionBar.Separator />
+    <Button color="error" rightIcon={<LuTrash />} size="sm">Delete</Button>
+  </ActionBar.Content>
+</ActionBar.Root>
+```
 
 ### Sizes
 
@@ -99,7 +129,7 @@ A common use case is integrating the action bar with table selections.
 You can use the action bar in an uncontrolled mode with `defaultOpen`.
 
 ```tsx
-<ActionBar.Root defaultOpen onOpenChange={(open) => console.log("open:", open)}>
+<ActionBar.Root defaultOpen onOpenChange={(open, details) => console.log(open, details.reason)}>
   <ActionBar.Content>
     <ActionBar.SelectionTrigger>1 selected</ActionBar.SelectionTrigger>
     <ActionBar.Separator />
@@ -110,3 +140,52 @@ You can use the action bar in an uncontrolled mode with `defaultOpen`.
   </ActionBar.Content>
 </ActionBar.Root>
 ```
+
+### Imperative Controller
+
+Create a controller with `ActionBar.createActionBarController()` to open, close, or inspect the bar programmatically.
+
+```tsx
+const [controller] = useState(() => ActionBar.createActionBarController());
+
+<Button onClick={() => controller.open()}>Show actions</Button>
+<ActionBar.Root controller={controller} loop={false}>
+  <ActionBar.Content aria-label="Bulk actions">
+    <ActionBar.SelectionTrigger>3 selected</ActionBar.SelectionTrigger>
+    <ActionBar.Separator />
+    <Button size="sm" variant="outline">Export</Button>
+    <ActionBar.CloseTrigger />
+  </ActionBar.Content>
+</ActionBar.Root>
+```
+
+## Styling & Data Attributes
+
+- `ActionBar.Root`, `ActionBar.Content`, `ActionBar.SelectionTrigger`:
+  - `data-open` / `data-closed`: Present according to open state.
+- `ActionBar.Content`:
+  - `data-orientation="horizontal"`.
+
+## API Reference
+
+| Part / Prop | Type | Description |
+| --- | --- | --- |
+| `ActionBar.Root` | `open?`, `defaultOpen?`, `onOpenChange?`, `closeOnEscape?` (default `true`), `loop?` (default `true`), `controller?`, `portalProps?`, `size?` (`"sm" \| "md" \| "lg"`), `debug?` | Controls visibility, portal, keyboard options, and recipe size |
+| `ActionBar.Content` | `aria-label?` (default `"Action bar"`), `role?` (default `"toolbar"`), `loop?`, `children?` | Floating animated toolbar surface |
+| `ActionBar.SelectionTrigger` | `children?` | Selection count or summary text |
+| `ActionBar.Separator` | `children?` | Vertical `role="separator"` divider |
+| `ActionBar.CloseTrigger` | `CloseButtonProps` (default `aria-label="Close action bar"`) | Dismisses the action bar |
+
+Controller methods: `open(options?)`, `close(options?)`, `setOpen(open, options?)`, `isOpen()`.
+Change `details.reason` values: `"close-press"`, `"escape-key"`, `"imperative"`.
+
+## Accessibility & Keyboard
+
+`ActionBar.Content` follows the [WAI-ARIA Toolbar Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) with `role="toolbar"`, `aria-orientation="horizontal"`, and `aria-label="Action bar"`.
+
+| Key | Action |
+| --- | --- |
+| `ArrowRight` / `ArrowLeft` | Move focus between action controls (RTL-aware; respects `loop`) |
+| `Home` / `End` | Focus first / last operable control |
+| `Escape` | Dismiss the action bar when `closeOnEscape` is `true` |
+| `Enter` / `Space` | Activate the focused control |

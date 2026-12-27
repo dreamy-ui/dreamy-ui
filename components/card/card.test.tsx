@@ -30,7 +30,7 @@ describe("Card", () => {
         render(
             <Card.Root>
                 <Card.Header>
-                    <Card.Title as="h2">Section card</Card.Title>
+                    <Card.Title render={<h2 />}>Section card</Card.Title>
                 </Card.Header>
             </Card.Root>
         );

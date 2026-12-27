@@ -162,7 +162,8 @@ function AccordionRoot(props: AccordionProps) {
  */
 export const Root: (props: AccordionProps) => React.JSX.Element = withProvider(
     AccordionRoot,
-    "root"
+    "root",
+    { forwardProps: ["debug"] } as never
 ) as (props: AccordionProps) => React.JSX.Element;
 
 export interface AccordionItemProps
@@ -276,7 +277,7 @@ export interface AccordionContentProps
     /**
      * Props passed to the underlying `Collapse` component.
      */
-    collapseProps?: Omit<CollapseProps, "isOpen">;
+    collapseProps?: Omit<CollapseProps, "open">;
     render?: RenderProp<AccordionPanelState>;
     children?: ReactNode | ((state: AccordionPanelState) => ReactNode);
 }
@@ -340,17 +341,21 @@ export const Content = withContext(function AccordionContent(props: AccordionCon
                 const resolvedChildren =
                     typeof children === "function" ? children(state) : children;
 
+                const { onAnimationComplete: userOnAnimationComplete, ...restCollapseProps } =
+                    collapseProps ?? {};
+
                 return (
                     <Collapse
                         animatePresenceProps={{ initial: true }}
                         initial={skipInitialEnter || reduceMotion ? false : "exit"}
                         open={state.open}
-                        onAnimationComplete={() => {
+                        {...restCollapseProps}
+                        onAnimationComplete={(definition) => {
                             if (!state.open) {
                                 itemMotionCtx?.motion.notifyAnimationComplete("panel");
                             }
+                            userOnAnimationComplete?.(definition);
                         }}
-                        {...collapseProps}
                     >
                         <Body>{resolvedChildren}</Body>
                     </Collapse>

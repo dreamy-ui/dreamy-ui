@@ -9,7 +9,7 @@ themeSource: /components/radio/radio.ts
 ## Installation
 
 ```bash
-bunx dreamy add radio
+bunx @dreamy-ui/cli add radio
 ```
 
 ## Usage
@@ -172,6 +172,24 @@ Pass `disabled` to `RadioGroup` or an individual `Radio` to prevent focus, chang
 </RadioGroup>
 ```
 
+### Invalid
+
+Pass `invalid` on `RadioGroup` or an individual `Radio` (or wrap in `<Field.Root invalid>`) to show the error border and `aria-invalid="true"`.
+
+<Wrapper>
+	<RadioGroup defaultValue="1" invalid>
+		<Radio value="1">Option 1</Radio>
+		<Radio value="2">Option 2</Radio>
+	</RadioGroup>
+</Wrapper>
+
+```tsx
+<RadioGroup defaultValue="1" invalid>
+	<Radio value="1">Option 1</Radio>
+	<Radio value="2">Option 2</Radio>
+</RadioGroup>
+```
+
 ### Controlled Radio
 
 You can control the Radio state by using `value` and `onValueChange` in `<RadioGroup />`.
@@ -300,7 +318,7 @@ Both `RadioGroup` and `Radio` accept a `render` prop—either a React element or
   - `data-disabled`: Present when the group is disabled.
   - `data-readonly`: Present when the group is read-only.
   - `data-required`: Present when the group is required.
-  - `data-invalid`: Present when `isInvalid` or inside an invalid `Field.Root`.
+  - `data-invalid`: Present when `invalid` or inside an invalid `Field.Root`.
 - `[data-part="wrapper"]` / `[data-slot="radio"]` / `[data-slot="radio-indicator"]`:
   - `data-checked`: Present when checked.
   - `data-unchecked`: Present when unchecked.
@@ -318,7 +336,7 @@ Both `RadioGroup` and `Radio` accept a `render` prop—either a React element or
 | `value`, `defaultValue` | `string \| null` | Controlled or initial checked value (`null` checks nothing) |
 | `onValueChange` | `(value: string \| null, details) => void` | Runs on user interaction, reset, or controller update |
 | `disabled`, `readOnly`, `required` | `boolean` | Interactive and native form constraint states |
-| `isInvalid` | `boolean` | Marks the group and radios as invalid |
+| `invalid` | `boolean` | Marks the group and radios as invalid |
 | `name`, `form` | `string` | Native form field name and external form association |
 | `loop` | `boolean` | Whether arrow keys wrap at the ends (default `true`) |
 | `controller` | `RadioGroupController<string>` | Imperative controller from `createRadioGroupController()` |
@@ -336,7 +354,7 @@ Change `details.reason` values: `item-press`, `list-navigation`, `reset`, `resto
 | `value` | `string` | Value submitted when checked |
 | `checked`, `defaultChecked`, `onCheckedChange` | `boolean` / callback | Standalone control outside `RadioGroup` |
 | `disabled`, `readOnly`, `required` | `boolean` | Item-level or standalone interactive state |
-| `isInvalid` | `boolean` | Marks the item as invalid |
+| `invalid` | `boolean` | Marks the item as invalid |
 | `name`, `form` | `string` | Standalone form participation |
 | `render` | `RenderProp<RadioState>` | Custom element or render function for the radio widget |
 

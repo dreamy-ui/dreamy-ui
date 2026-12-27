@@ -22,7 +22,7 @@ const cards: GuideCardItem[] = [
     },
     {
         title: "Styling & Utilities",
-        description: "Learn boolean style props, polymorphic rendering (as / asChild), and layout shortcuts.",
+        description: "Learn boolean style props, polymorphic rendering (render / asChild), and layout shortcuts.",
         href: "/docs/guide/styling",
         icon: LuSparkles
     },
@@ -71,9 +71,9 @@ export function IntroductionCards() {
     );
 }
 
-interface GuideCardProps extends GuideCardItem {}
+interface GuideCardProps extends GuideCardItem { }
 
-function GuideCard({ title, description, href, icon }: GuideCardProps) {
+function GuideCard({ title, description, href, icon: IconComponent }: GuideCardProps) {
     const [hovered, setHovered] = useState(false);
 
     return (
@@ -94,14 +94,13 @@ function GuideCard({ title, description, href, icon }: GuideCardProps) {
                 backdropBlur={"md"}
                 backdropFilter={"auto"}
                 bg={"bg.surface"}
-                border={"1px solid"}
-                borderColor={"border"}
+                border={"default"}
                 col
                 gap={4}
                 h={"full"}
                 px={6}
                 py={5}
-                rounded={"xl"}
+                rounded={"l3"}
                 transition={"colors"}
             >
                 <Flex
@@ -116,13 +115,13 @@ function GuideCard({ title, description, href, icon }: GuideCardProps) {
                         rounded={"lg"}
                     >
                         <Icon
-                            as={icon}
+                            render={<IconComponent />}
                             boxSize={"5"}
                             color={"primary"}
                         />
                     </Flex>
                     <Icon
-                        as={LuChevronRight}
+                        render={<LuChevronRight />}
                         boxSize={"4"}
                         color={"fg.disabled"}
                         style={{

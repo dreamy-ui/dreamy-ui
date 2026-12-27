@@ -37,7 +37,7 @@ Alert signalizes the user about important information.
 The `status` prop changes the color of the alert and the icon.
 
 <Wrapper>
-  <VStack spacing={3} w="100%">
+  <VStack gap={3} w="100%">
     <Alert status='error' title="Error" description="There has been an error!" />
     <Alert status='success' title="Success" description="Your visit has been created!" />
     <Alert status='warning' title="Warning" description="We may have some issues." />
@@ -46,7 +46,7 @@ The `status` prop changes the color of the alert and the icon.
 </Wrapper>
 
 ```tsx
-<VStack spacing={3} w="100%">
+<VStack gap={3} w="100%">
   <Alert status='error' title="Error" description="There has been an error!" />
   <Alert status='success' title="Success" description="Your visit has been created!" />
   <Alert status='warning' title="Warning" description="We may have some issues." />
@@ -59,15 +59,44 @@ The `status` prop changes the color of the alert and the icon.
 The `variant` prop changes the style of the alert.
 
 <Wrapper>
-  <VStack spacing={3} w="100%">
+  <VStack gap={3} w="100%">
     <Alert variant="subtle" status='error' title="Error" description="There has been an error!" />
     <Alert variant="outline" status='success' title="Success" description="Your visit has been created!" />
   </VStack>
 </Wrapper>
 
 ```tsx
-<VStack spacing={3} w="100%">
+<VStack gap={3} w="100%">
   <Alert variant="subtle" status='error' title="Error" description="There has been an error!" />
   <Alert variant="outline" status='success' title="Success" description="Your visit has been created!" />
 </VStack>
 ```
+
+### Custom Icon
+
+Pass a custom element to `icon` to replace the default status icon, or pass `icon={null}` to omit it.
+
+<Wrapper>
+  <VStack gap={3} w="100%">
+    <Alert status="info" icon={null} title="No icon" description="Alert rendered without a leading icon." />
+  </VStack>
+</Wrapper>
+
+```tsx
+<Alert status="info" icon={null} title="No icon" description="Alert rendered without a leading icon." />
+<Alert status="info" icon={<MyIcon data-part="icon" aria-hidden />} title="Custom" description="Uses a custom icon." />
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `status` | `"info" \| "success" \| "warning" \| "error"` | `"info"` | Controls status colors, default icon, and ARIA role |
+| `variant` | `"subtle" \| "outline"` | `"subtle"` | Visual style variant |
+| `title` | `ReactNode` | — | Heading text rendered as `h4` |
+| `description` | `ReactNode` | — | Optional supporting message |
+| `icon` | `ReactNode` | Status icon | Custom icon; pass `null` to hide |
+
+## Accessibility
+
+`Alert` renders `role="alert"` when `status="error"` and `role="status"` for `"info"`, `"success"`, and `"warning"`. Default status icons are marked `aria-hidden` so meaning comes from the visible text.

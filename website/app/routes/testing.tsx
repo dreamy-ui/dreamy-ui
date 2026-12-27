@@ -90,7 +90,7 @@ export default function Test() {
                 fDir={"col"}
                 isLoading
                 loadingText="Loading..."
-                rightIcon={<Icon as={PiSpinner} />}
+                rightIcon={<Icon render={<PiSpinner />} />}
                 size={"lg"}
                 variant={"primary"}
                 w={"full"}

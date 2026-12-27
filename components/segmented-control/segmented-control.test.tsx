@@ -13,7 +13,7 @@ vi.mock("styled-system/recipes", async (importOriginal) => {
     const segmentedControlRecipe = Object.assign(
         () => Object.fromEntries(slots.map((slot) => [slot, `segmented-control__${slot}`])),
         {
-            __recipe__: true,
+            __recipe__: false,
             __name__: "segmentedControl",
             variantKeys,
             splitVariantProps(props: Record<string, unknown>) {

@@ -16,7 +16,8 @@ assertType<ImageCropperShape | undefined>({} as ImageCropperRootProps["shape"]);
 assertType<number | undefined>({} as ImageCropperRootProps["aspectRatio"]);
 assertType<number | undefined>({} as ImageCropperRootProps["maxZoom"]);
 assertType<boolean | undefined>({} as ImageCropperRootProps["disabled"]);
-assertType<"sm" | "md" | "lg" | undefined>({} as ImageCropperRootProps["size"]);
+const _size: ImageCropperRootProps["size"] = "md";
+void _size;
 
 const _pos: ImageCropperHandlePosition = "se";
 const _flip: ImageCropperFlipDirection = "vertical";

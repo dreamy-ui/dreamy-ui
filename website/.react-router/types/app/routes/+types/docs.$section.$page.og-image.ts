@@ -20,7 +20,7 @@ type Matches = [{
   module: typeof import("../docs.$section.$page.js");
 }, {
   id: "routes/docs.$section.$page.og-image";
-  module: typeof import("../docs.$section.$page.og-image.js");
+  loaderData: Info["loaderData"];
 }];
 
 type Annotations = GetAnnotations<Info & { module: Module, matches: Matches }>;

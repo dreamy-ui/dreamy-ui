@@ -510,7 +510,7 @@ export const Header = withContext(function ModalHeader(props: ModalHeaderProps) 
         >
             {typeof children === "string" ? (
                 <Heading
-                    as="span"
+                    render={<span />}
                     size="lg"
                     variant="heading"
                 >
@@ -544,7 +544,7 @@ export function Title(props: ModalTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        as="h2"
+                        render={<h2 />}
                         size="lg"
                         variant="heading"
                     />
@@ -605,7 +605,7 @@ export function Description(props: ModalDescriptionProps) {
         <UiSdkDialogDescription
             {...(domProps as unknown as UiSdkDialogDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text as="p" />}
+            render={render ?? <Text render={<p />} />}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -682,7 +682,7 @@ export interface ModalShortcutProps
             UiSdkDialogShortcutComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkDialogShortcutComponentProps["children"];
     className?: UiSdkDialogShortcutComponentProps["className"];
     style?: UiSdkDialogShortcutComponentProps["style"];

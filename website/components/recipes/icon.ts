@@ -11,7 +11,7 @@ export const icon = defineRecipe({
         verticalAlign: "middle",
         lineHeight: "1em"
     },
-    jsx: ["Icon", "FieldErrorIcon"],
+    jsx: ["Icon"],
     defaultVariants: {
         size: "md"
     },

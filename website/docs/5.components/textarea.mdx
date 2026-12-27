@@ -9,7 +9,7 @@ themeSource: /components/textarea/textarea.ts
 ## Installation
 
 ```bash
-bunx dreamy add textarea
+bunx @dreamy-ui/cli add textarea
 ```
 
 ## Usage
@@ -243,7 +243,7 @@ Set `submitShortcut` to `"mod+enter"` (Command/Control + Enter submits; Enter in
 ```tsx
 <Textarea
 	submitShortcut="mod+enter"
-	onSubmit={(value, details) => console.log(value, details.key)}
+	onSubmit={(value, details) => console.log(value, details.event)}
 	placeholder="Press Cmd/Ctrl + Enter to submit…"
 />
 ```
@@ -259,7 +259,7 @@ Both `Textarea` and `TextareaNoAutoSize` accept `render` to render a custom elem
   - `data-disabled`: Present when disabled by its own prop or `Field.Root`.
   - `data-readonly`: Present when read-only.
   - `data-required`: Present when required.
-  - `data-invalid`: Present when invalid.
+  - `data-invalid`: Present when invalid (via `Field.Root invalid` or validation).
 
 ## API Reference
 
@@ -274,6 +274,7 @@ Both `Textarea` and `TextareaNoAutoSize` accept `render` to render a custom elem
 | `controller` | `InputController` | Imperative controller from `createInputController()` |
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Textarea size variant |
 | `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Visual variant |
+| `disabled`, `readOnly`, `required` | `boolean` | Native textarea states (also inherited from `Field.Root`) |
 | `render` | `RenderProp<TextareaState>` | Custom element or render function |
 | `debug` | `boolean` | Logs state transitions in development |
 

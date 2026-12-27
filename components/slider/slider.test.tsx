@@ -122,7 +122,7 @@ describe("Slider", () => {
                 <Field.Label>Volume</Field.Label>
                 <Slider.Root
                     defaultValue={10}
-                    isInvalid
+                    invalid
                     readOnly
                 >
                     <Slider.Track>
@@ -297,6 +297,24 @@ describe("Slider", () => {
         expect(screen.getByText("60%")).toBeInTheDocument();
         expect(screen.getByTestId("thumb-badge")).toHaveTextContent("60");
     });
+
+    it("does not synthesize a dangling aria-labelledby on standalone sliders", () => {
+        render(
+            <Slider.Root
+                defaultValue={25}
+                id="standalone-vol"
+            >
+                <Slider.Track>
+                    <Slider.FilledTrack />
+                    <Slider.Thumb />
+                </Slider.Track>
+            </Slider.Root>
+        );
+
+        const thumb = screen.getByRole("slider");
+        expect(thumb).not.toHaveAttribute("aria-labelledby");
+    });
+
 
     it("renders Thumb inside slider track so 0%-100% stays within track bounds", () => {
         const { container } = render(

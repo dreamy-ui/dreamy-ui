@@ -9,6 +9,7 @@ import {
     Docs,
     type LocalSection,
     type ValidDocsFile,
+    compareDocPages,
     filenameToTitle,
     getIndex,
     removeIndex
@@ -107,6 +108,7 @@ export async function getSectionsFromFilesystem(): Promise<LocalSection[]> {
                         index: getIndex(filename)
                     };
                 })
+                .sort(compareDocPages)
         });
     }
 

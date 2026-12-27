@@ -8,7 +8,7 @@ export const badge = defineRecipe({
     jsx: ["Badge"],
     staticCss: ["*"],
     base: {
-        display: "flex",
+        display: "inline-flex",
         alignItems: "center",
         whiteSpace: "nowrap",
         verticalAlign: "middle",

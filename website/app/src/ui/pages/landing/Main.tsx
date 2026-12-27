@@ -9,7 +9,7 @@ import { Link } from "~/src/ui/global/Link";
 import { useThemeCustomizer } from "~/src/ui/global/ThemeCustomizerContext";
 import { LandingSnippet } from "./LandingSnippet";
 
-const capabilities = ["React 19", "Panda CSS", "UI SDK", "Motion", "MCP + Skills"];
+const capabilities = ["Panda CSS", "UI SDK", "Motion", "MCP + Skills"];
 
 export default function Main() {
     const { version } = useLoaderData<Route.ComponentProps["loaderData"]>();
@@ -55,12 +55,12 @@ export default function Main() {
                             variant={"subtle"}
                         >
                             <Box
-                                as={LuSparkles}
+                                render={<LuSparkles />}
                                 boxSize={"3.5"}
                             />
                             v{version} - Built for humans and AI agents
                             <Box
-                                as={LuArrowRight}
+                                render={<LuArrowRight />}
                                 boxSize={"3.5"}
                             />
                         </Badge>
@@ -91,7 +91,7 @@ export default function Main() {
                             <br />
                             for humans{" "}
                             <Box
-                                as={"span"}
+                                render={<span />}
                                 bgClip={"text"}
                                 color={"transparent"}
                                 style={{

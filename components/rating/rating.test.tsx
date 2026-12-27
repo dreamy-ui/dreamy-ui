@@ -13,7 +13,7 @@ vi.mock("styled-system/recipes", async (importOriginal) => {
     const ratingRecipe = Object.assign(
         () => Object.fromEntries(slots.map((slot) => [slot, `rating__${slot}`])),
         {
-            __recipe__: true,
+            __recipe__: false,
             __name__: "rating",
             variantKeys,
             splitVariantProps(props: Record<string, unknown>) {
@@ -187,6 +187,21 @@ describe("Rating", () => {
         fireEvent.pointerMove(fourthRadio, { pointerType: "mouse" });
         expect(items[3]).not.toHaveAttribute("data-highlighted");
         expect(items[3]).not.toHaveAttribute("data-filled");
+    });
+
+    it("falls back to step=1 when step<=0 and forwards invalid", () => {
+        render(
+            <Rating.Root
+                aria-label="Score"
+                invalid
+                step={0}
+            />
+        );
+
+        const group = screen.getByRole("radiogroup", { name: "Score" });
+        expect(group).toHaveAttribute("aria-invalid", "true");
+        expect(group).toHaveAttribute("data-invalid", "");
+        expect(screen.getAllByRole("radio")).toHaveLength(5);
     });
 
     it("clears checked star on click and Space when deselectable", async () => {

@@ -339,3 +339,73 @@ export function CustomRendering() {
         </Tabs.Root>
     );
 }
+
+export function Sizes() {
+    return (
+        <Flex
+            col
+            gap={6}
+        >
+            {(["sm", "md", "lg"] as const).map((size) => (
+                <Flex
+                    col
+                    gap={2}
+                    key={size}
+                >
+                    <Text bold>{size.toUpperCase()}</Text>
+                    <Tabs.Root size={size}>
+                        <Tabs.List>
+                            <Tabs.Tab>Tab 1</Tabs.Tab>
+                            <Tabs.Tab>Tab 2</Tabs.Tab>
+                            <Tabs.Tab>Tab 3</Tabs.Tab>
+                        </Tabs.List>
+                        <Tabs.Panels>
+                            <Tabs.Panel>Tab 1 content</Tabs.Panel>
+                            <Tabs.Panel>Tab 2 content</Tabs.Panel>
+                            <Tabs.Panel>Tab 3 content</Tabs.Panel>
+                        </Tabs.Panels>
+                    </Tabs.Root>
+                </Flex>
+            ))}
+        </Flex>
+    );
+}
+
+export function LoopFalseAndFindInPage() {
+    return (
+        <VStack
+            align="start"
+            gap={6}
+        >
+            <Tabs.Root
+                defaultValue="day"
+                loop={false}
+                reduceMotion
+            >
+                <Tabs.List aria-label="Range">
+                    <Tabs.Tab value="day">Day</Tabs.Tab>
+                    <Tabs.Tab value="week">Week</Tabs.Tab>
+                    <Tabs.Tab value="month">Month</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panels>
+                    <Tabs.Panel value="day">Day view (no wrap, reduced motion)</Tabs.Panel>
+                    <Tabs.Panel value="week">Week view</Tabs.Panel>
+                    <Tabs.Panel value="month">Month view</Tabs.Panel>
+                </Tabs.Panels>
+            </Tabs.Root>
+            <Tabs.Root
+                defaultValue="shipping"
+                hiddenUntilFound
+            >
+                <Tabs.List aria-label="Policies">
+                    <Tabs.Tab value="shipping">Shipping</Tabs.Tab>
+                    <Tabs.Tab value="returns">Returns</Tabs.Tab>
+                </Tabs.List>
+                <Tabs.Panels>
+                    <Tabs.Panel value="shipping">Standard shipping takes 2 days.</Tabs.Panel>
+                    <Tabs.Panel value="returns">Opened electronics carry a restocking fee.</Tabs.Panel>
+                </Tabs.Panels>
+            </Tabs.Root>
+        </VStack>
+    );
+}

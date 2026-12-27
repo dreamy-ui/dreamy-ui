@@ -35,13 +35,30 @@ export function HStack_() {
     );
 }
 
-export function Seperator() {
+export function Direction() {
     return (
         <Stack
+            align="center"
+            direction="horizontal"
+            gap={4}
+            justify="space-between"
+            w="full"
+        >
+            <Text>Left</Text>
+            <Text>Center</Text>
+            <Text>Right</Text>
+        </Stack>
+    );
+}
+
+export function Separator() {
+    return (
+        <Stack
+            direction="horizontal"
             separator={
                 <Divider
-                    orientation="vertical"
                     h={5}
+                    orientation="vertical"
                 />
             }
         >

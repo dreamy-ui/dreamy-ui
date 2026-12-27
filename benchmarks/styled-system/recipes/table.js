@@ -1,0 +1,5 @@
+import { createSlotRecipe } from './runtime';
+
+const tableConfig = {"name":"table","slots":["root","table","body","header","row","cell","columnHeader","caption"],"defaultVariants":{"size":"md","variant":"simple"},"compoundVariants":[{"size":"sm","withBackground":true,"classNames":{"root":"table__root--compound__size_sm__withBackground_true"}},{"size":"md","withBackground":true,"classNames":{"root":"table__root--compound__size_md__withBackground_true"}},{"size":"lg","withBackground":true,"classNames":{"root":"table__root--compound__size_lg__withBackground_true"}},{"striped":true,"variant":"simple","classNames":{"cell":"table__cell--compound__striped_true__variant_simple"}}],"variantMap":{"interactive":["true"],"striped":["true"],"showColumnBorder":["true"],"withBackground":["true"],"variant":["simple","line","bordered"],"size":["sm","md","lg"],"scheme":["primary","secondary","success","warning","error","info","none"]}}
+
+export const table = /* @__PURE__ */ createSlotRecipe(tableConfig)

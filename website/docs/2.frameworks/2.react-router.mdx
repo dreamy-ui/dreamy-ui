@@ -12,7 +12,7 @@ bunx @dreamy-ui/cli init
 ```
 
 <Callout status="tip" title="What init configures for React Router">
-	Detects `react-router.config.*`, adds `@pandacss/vite` (`pandacss()`) to `vite.config.ts` (replacing Tailwind if present), sets up `app/app.css` with Panda `@layer` rules, updates `tsconfig.json`, and wires `DreamyProvider` + `getSSRColorMode(request)` in `app/root.tsx`.
+	Detects `react-router.config.*`, adds `@pandacss/vite` (`pandacss({ transform: true })`) to `vite.config.ts` (replacing Tailwind if present), sets up `app/app.css` with Panda `@layer` rules, updates `tsconfig.json`, and wires `DreamyProvider` + `getSSRColorMode(request)` in `app/root.tsx`.
 </Callout>
 
 ## Manual Installation
@@ -26,7 +26,7 @@ bunx @dreamy-ui/cli init
 	</Step>
 
 	<Step title="Configure Panda Vite Plugin">
-		Add `pandacss()` from `@pandacss/vite` to `vite.config.ts`:
+		Add `pandacss({ transform: true })` from `@pandacss/vite` to `vite.config.ts`:
 
 		```ts title="vite.config.ts"
 		import pandacss from "@pandacss/vite";
@@ -34,7 +34,7 @@ bunx @dreamy-ui/cli init
 		import { defineConfig } from "vite";
 
 		export default defineConfig({
-			plugins: [pandacss(), reactRouter()]
+			plugins: [pandacss({ transform: true }), reactRouter()]
 		});
 		```
 	</Step>

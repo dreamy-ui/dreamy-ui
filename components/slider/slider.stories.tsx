@@ -112,6 +112,12 @@ export function Scheme() {
                     <Slider.Thumb />
                 </Slider.Track>
             </Slider.Root>
+            <Slider.Root scheme="none">
+                <Slider.Track maxW="xs">
+                    <Slider.FilledTrack />
+                    <Slider.Thumb />
+                </Slider.Track>
+            </Slider.Root>
         </VStack>
     );
 }
@@ -472,6 +478,53 @@ export function ReadOnlyAndDisabled() {
                     </Slider.Track>
                 </Slider.Root>
             </Field.Root>
+            <Field.Root invalid>
+                <Slider.Root
+                    defaultValue={50}
+                    invalid
+                >
+                    <HStack justify="space-between">
+                        <Field.Label>Threshold (invalid)</Field.Label>
+                        <Slider.Value />
+                    </HStack>
+                    <Slider.Track>
+                        <Slider.FilledTrack />
+                        <Slider.Thumb />
+                    </Slider.Track>
+                </Slider.Root>
+            </Field.Root>
         </VStack>
+    );
+}
+
+export function Marks() {
+    return (
+        <Slider.Root
+            aria-label="Slider with marks"
+            defaultValue={50}
+        >
+            <Slider.Track maxW="xs">
+                <Slider.FilledTrack />
+                <Slider.Thumb />
+                <Slider.Mark value={25}>25%</Slider.Mark>
+                <Slider.Mark value={50}>50%</Slider.Mark>
+                <Slider.Mark value={75}>75%</Slider.Mark>
+            </Slider.Track>
+        </Slider.Root>
+    );
+}
+
+export function ThumbAlignment() {
+    return (
+        <Slider.Root
+            aria-label="Edge-aligned thumb"
+            defaultValue={0}
+            thumbAlignment="edge"
+        >
+            <Slider.Track maxW="xs">
+                <Slider.FilledTrack />
+                <Slider.Thumb />
+            </Slider.Track>
+        </Slider.Root>
     );
 }

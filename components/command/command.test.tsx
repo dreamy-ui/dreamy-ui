@@ -28,7 +28,7 @@ vi.mock("styled-system/recipes", async (importOriginal) => {
             srOnly: "command__srOnly"
         }),
         {
-            __recipe__: true,
+            __recipe__: false,
             __name__: "command",
             splitVariantProps: (props: Record<string, unknown>) => {
                 const { variant, size, ...rest } = props;

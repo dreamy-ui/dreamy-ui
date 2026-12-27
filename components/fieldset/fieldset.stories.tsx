@@ -1,4 +1,4 @@
-import { Field, Fieldset, Input, Stack } from "@/ui";
+import { Button, Field, Fieldset, Input, Stack, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 
 export default {
@@ -50,5 +50,45 @@ export function Invalid() {
             </Fieldset.Content>
             <Fieldset.ErrorText>One or more fields contain invalid values.</Fieldset.ErrorText>
         </Fieldset.Root>
+    );
+}
+
+export function Sizes() {
+    return (
+        <VStack
+            align="start"
+            gap={8}
+            maxW="md"
+        >
+            {(["sm", "md", "lg"] as const).map((size) => (
+                <Fieldset.Root
+                    full
+                    key={size}
+                    size={size}
+                >
+                    <Fieldset.Header>
+                        <Fieldset.Legend>{`Size ${size}`}</Fieldset.Legend>
+                        <Fieldset.HelperText>{`Fieldset using size="${size}".`}</Fieldset.HelperText>
+                    </Fieldset.Header>
+                    <Fieldset.Content>
+                        <Field.Root
+                            label="Name"
+                            name={`name-${size}`}
+                        >
+                            <Input placeholder="Enter your name" />
+                        </Field.Root>
+                    </Fieldset.Content>
+                    <Fieldset.Footer>
+                        <Button
+                            alignSelf="flex-start"
+                            type="submit"
+                            variant="primary"
+                        >
+                            Submit
+                        </Button>
+                    </Fieldset.Footer>
+                </Fieldset.Root>
+            ))}
+        </VStack>
     );
 }

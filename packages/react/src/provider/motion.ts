@@ -1,6 +1,13 @@
 import { TRANSITION_DEFAULTS, TRANSITION_EASINGS } from "@/utils";
-import { isNumeric } from "@/utils/number";
 import type { Transition, Variants } from "motion/react";
+
+function hasPositiveStartingHeight(startingHeight?: number | string) {
+    if (startingHeight == null || startingHeight === 0 || startingHeight === "0") {
+        return false;
+    }
+    const parsed = Number.parseFloat(startingHeight.toString());
+    return Number.isFinite(parsed) && parsed > 0;
+}
 
 type VariantKeys =
     | "modal"
@@ -151,7 +158,7 @@ export const defaultMotionVariants: DefaultVariants = {
         }),
         exit: ({ animateOpacity, startingHeight, transition, transitionEnd, delay }) => ({
             ...(animateOpacity && {
-                opacity: isNumeric(startingHeight) ? 1 : 0
+                opacity: hasPositiveStartingHeight(startingHeight) ? 1 : 0
             }),
             height: startingHeight,
             transitionEnd: transitionEnd?.exit,
@@ -380,7 +387,7 @@ export const bouncyMotionVariants: DefaultVariants = {
         }),
         exit: ({ animateOpacity, startingHeight, transition, transitionEnd, delay }) => ({
             ...(animateOpacity && {
-                opacity: isNumeric(startingHeight) ? 1 : 0
+                opacity: hasPositiveStartingHeight(startingHeight) ? 1 : 0
             }),
             height: startingHeight,
             transitionEnd: transitionEnd?.exit,

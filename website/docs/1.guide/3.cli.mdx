@@ -30,8 +30,8 @@ bunx @dreamy-ui/cli init
 ```
 
 ```bash
-# AI / CI non-interactive setup with MCP and agent skills
-bunx @dreamy-ui/cli init --yes --mcp --skills --json
+# AI / CI non-interactive setup with MCP and all agent skill packs
+bunx @dreamy-ui/cli init --yes --mcp --skills --optional-skills --json
 ```
 
 <ApiTable
@@ -51,7 +51,8 @@ bunx @dreamy-ui/cli init --yes --mcp --skills --json
 		["--styled-system-alias <alias>", "Import alias for Panda styled-system", "styled-system"],
 		["--no-barrel", "Disable barrel index file generation", "false"],
 		["--tsx / --no-tsx", "Force TypeScript or JavaScript output", "auto-detected"],
-		["--skills / --no-skills", "Install or skip Dreamy UI agent skills non-interactively", "prompt (false with -y)"],
+		["--skills / --no-skills", "Install or skip the default agent skills pack (Dreamy UI, Panda CSS, UI SDK)", "prompt (false with -y)"],
+		["--optional-skills / --no-optional-skills", "Include or skip optional recommended UI/UX design skills (implies --skills)", "prompt (false with -y)"],
 		["--mcp / --no-mcp", "Configure or skip Dreamy UI MCP server", "prompt (false with -y)"],
 		["--client <clients>", "AI clients for MCP: claude, cursor, vscode, windsurf, codex, all", "auto-detected in -y"],
 		["--agent <agents>", "Target AI agents for skills (e.g. claude-code,cursor,codex)", "default"],
@@ -165,16 +166,24 @@ bunx @dreamy-ui/cli add-mcp --client cursor,claude,vscode --yes
 
 ### `add-skill`
 
-Install the official Dreamy UI agent skills (`dreamy-ui`, `dreamy-ui-frontend`, `dreamy-ui-theming`) into your project.
+Install agent skills in two packs:
+
+- **Default pack** (Dreamy UI, Panda CSS, UI SDK): `dreamy-ui`, `dreamy-ui-frontend`, `dreamy-ui-theming`, `tailwind-to-dreamy`, `dreamy-ui-motion`, `panda-css`, `panda-css-theming`, `ui-sdk`
+- **Optional UI/UX pack** (`--optional`): `frontend-design`, `emil-design-eng`, `break-ui`, `better-ui`
 
 ```bash
+# Default pack only
 bunx @dreamy-ui/cli add-skill --yes
+
+# Default + optional UI/UX pack
+bunx @dreamy-ui/cli add-skill --optional --yes
 ```
 
 <ApiTable
 	headers={["Option", "Description", "Default"]}
 	rows={[
 		["-y, --yes", "Non-interactive mode: skip confirmation prompts", "false"],
+		["--optional / --no-optional", "Include or skip optional recommended UI/UX design skills", "prompt (false with -y)"],
 		["--agent <agents>", "Comma-separated AI agents (e.g. claude-code,cursor,codex)", "interactive"],
 		["-g, --global", "Install skills globally instead of project-local", "false"],
 		["--json", "Output result as JSON (implies --yes)", "false"],

@@ -181,3 +181,52 @@ export function Invalid() {
         />
     );
 }
+
+export function Controller() {
+    const [controller] = useState(() => NumberInput.createNumberInputController());
+
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.increment()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Increment
+                </Button>
+                <Button
+                    onClick={() => controller.decrement()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Decrement
+                </Button>
+                <Button
+                    onClick={() => controller.setValue(200)}
+                    size="xs"
+                    variant="outline"
+                >
+                    Set 200
+                </Button>
+                <Button
+                    onClick={() => controller.focus()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Focus
+                </Button>
+            </HStack>
+            <NumberInput.Root
+                controller={controller}
+                defaultValue={100}
+                max={400}
+                min={10}
+                step={10}
+            />
+        </VStack>
+    );
+}

@@ -48,6 +48,35 @@ describe("Link", () => {
         expect(link).toHaveAttribute("rel", "noopener noreferrer");
     });
 
+    it("adds safe rel when target=_blank is passed without isExternal and preserves explicit rel", () => {
+        render(
+            <>
+                <Link
+                    href="https://dreamy-ui.com"
+                    target="_blank"
+                >
+                    Default blank
+                </Link>
+                <Link
+                    href="https://dreamy-ui.com"
+                    rel="nofollow"
+                    target="_blank"
+                >
+                    Custom rel blank
+                </Link>
+            </>
+        );
+
+        expect(screen.getByRole("link", { name: "Default blank" })).toHaveAttribute(
+            "rel",
+            "noopener noreferrer"
+        );
+        expect(screen.getByRole("link", { name: "Custom rel blank" })).toHaveAttribute(
+            "rel",
+            "nofollow"
+        );
+    });
+
     it("preserves explicit rel on external links", () => {
         render(
             <Link
@@ -109,7 +138,7 @@ describe("Link", () => {
         expect(docsLink).toHaveAttribute("data-framework", "router");
         expect(docsLink).toHaveAttribute("href", "/docs");
         expect(docsLink.className).toContain("extra-class");
-        expect(docsLink.className).toContain("fw_semibold");
+        expect(docsLink.className).toContain("link");
 
         const externalLink = screen.getByRole("link", { name: "Router External" });
         expect(externalLink).toHaveAttribute("data-framework", "router");
@@ -130,6 +159,37 @@ describe("Link", () => {
 
         const link = screen.getByRole("link", { name: "About" });
         expect(link.className).toContain("custom-link");
-        expect(link.className).toContain("fw_semibold");
+        expect(link.className).toContain("link");
+    });
+
+    it("supports unstyled prop to omit default link recipe classes", () => {
+        render(
+            <Link
+                className="plain-link"
+                href="/plain"
+                unstyled
+            >
+                Plain
+            </Link>
+        );
+
+        const link = screen.getByRole("link", { name: "Plain" });
+        expect(link.className).toBe("plain-link");
+    });
+
+    it("applies variant and size recipe classes", () => {
+        render(
+            <Link
+                href="/heading"
+                size="lg"
+                variant="heading"
+            >
+                Heading Link
+            </Link>
+        );
+
+        const link = screen.getByRole("link", { name: "Heading Link" });
+        expect(link.className).toContain("link--variant_heading");
+        expect(link.className).toContain("link--size_lg");
     });
 });

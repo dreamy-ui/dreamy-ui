@@ -2,7 +2,6 @@
 
 import {
     type DreamyHostProps,
-    type UserFeedbackProps,
     createContext,
     useField
 } from "@dreamy-ui/react";
@@ -43,7 +42,14 @@ const [InputGroupProvider, useInputGroup] = createContext<InputGroupProviderCont
     name: "InputGroupContext"
 });
 
-interface InputGroupProviderContext extends InputVariantProps, UserFeedbackProps {}
+export { useInputGroup };
+
+interface InputGroupProviderContext extends InputVariantProps {
+    disabled?: boolean;
+    invalid?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+}
 
 type UiSdkPickedInputProps = Pick<
     UiSdkInputProps,
@@ -78,10 +84,10 @@ const Group = withProvider(function InputGroup(props: InputGroupProps) {
         render,
         size,
         variant,
-        isDisabled,
-        isInvalid,
-        isReadOnly,
-        isRequired,
+        disabled,
+        invalid,
+        readOnly,
+        required,
         className,
         style,
         "data-slot": _dataSlot,
@@ -89,8 +95,8 @@ const Group = withProvider(function InputGroup(props: InputGroupProps) {
     } = groupProps as InputGroupProps & { "data-slot"?: string };
 
     const providerValue = useMemo<InputGroupProviderContext>(
-        () => ({ size, variant, isDisabled, isInvalid, isReadOnly, isRequired }),
-        [size, variant, isDisabled, isInvalid, isReadOnly, isRequired]
+        () => ({ size, variant, disabled, invalid, readOnly, required }),
+        [size, variant, disabled, invalid, readOnly, required]
     );
 
     return (
@@ -114,21 +120,49 @@ export interface InputClearProps extends Omit<HTMLDreamyProps<"button">, "childr
     children?: ComponentProps<typeof UiSdkInputClear>["children"];
 }
 
+function ClearCloseIcon() {
+    return (
+        <svg
+            aria-hidden="true"
+            fill="none"
+            height="14"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="14"
+        >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+        </svg>
+    );
+}
+
 /**
  * Input Clear — button that clears the input in its `Input.Group` and returns focus to it.
  */
 function Clear(props: InputClearProps) {
-    const { className, style, children, ...rest } = props;
+    const {
+        className,
+        style,
+        children,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledBy,
+        ...rest
+    } = props;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkInputClear
             {...(domProps as unknown as ComponentProps<typeof UiSdkInputClear>)}
+            aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Clear")}
+            aria-labelledby={ariaLabelledBy}
             className={cx(className as string | undefined, css(cssProps))}
             data-part="clear"
             style={style as CSSProperties | undefined}
         >
-            {children}
+            {children ?? <ClearCloseIcon />}
         </UiSdkInputClear>
     );
 }
@@ -177,7 +211,15 @@ const EndAddon = withContext(dreamy.div, "endAddon", {
  */
 export function Input(props: InputProps) {
     const groupContext = useInputGroup();
-    const field = useField({ ...groupContext, ...props });
+    const field = useField({
+        size: groupContext?.size,
+        variant: groupContext?.variant,
+        isDisabled: groupContext?.disabled,
+        isInvalid: groupContext?.invalid,
+        isReadOnly: groupContext?.readOnly,
+        isRequired: groupContext?.required,
+        ...props
+    });
 
     return <StyledInput {...field} />;
 }

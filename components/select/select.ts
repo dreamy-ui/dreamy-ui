@@ -7,10 +7,26 @@ export const select = defineSlotRecipe({
         "A dropdown select for choosing one value from a list with chevron indicator and clear button. triggerVariant outline shows a bordered transparent trigger; solid uses a tinted background with no border; filledOutline combines border and tinted fill; variant plain pads and rounds dropdown items while stretched makes them edge-to-edge; selectedItemVariant solid uses a filled scheme background while subtle uses a tinted alpha background with high-contrast scheme text; selectedItemBackgroundScheme controls the selected item highlight color.",
     jsx: [
         "Select.Root",
+        "Select.Label",
         "Select.Trigger",
+        "Select.Value",
+        "Select.ValueIcon",
+        "Select.Clear",
+        "Select.Arrow",
         "Select.Content",
         "Select.VirtualContent",
-        "Select.Item"
+        "Select.Input",
+        "Select.List",
+        "Select.Group",
+        "Select.GroupLabel",
+        "Select.Separator",
+        "Select.Item",
+        "Select.ItemText",
+        "Select.ItemIcon",
+        "Select.ItemIndicator",
+        "Select.SelectAll",
+        "Select.Empty",
+        "Select.Status"
     ],
     slots: [
         "root",
@@ -92,15 +108,17 @@ export const select = defineSlotRecipe({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: {
-                base: "fg.medium",
-                _disabled: "fg.disabled",
-                _invalid: "error"
-            },
+            color: "fg.medium",
             transition: "transform {durations.normal} {easings.easeInOut}",
             transform: "rotate(0deg)",
             "[data-slot='select-trigger'][data-open] &": {
                 transform: "rotate(180deg)"
+            },
+            "[data-slot='select-trigger'][data-disabled] &": {
+                color: "fg.disabled"
+            },
+            "[data-slot='select-trigger'][data-invalid] &": {
+                color: "error"
             }
         },
         clearButton: {
@@ -310,6 +328,9 @@ export const select = defineSlotRecipe({
             width: "full",
             display: "flex",
             alignItems: "center",
+            "&[data-clearable] [data-slot='select-trigger']": {
+                pe: "14"
+            },
             "& [data-slot='select-clear']": {
                 display: "inline-flex",
                 alignItems: "center",
@@ -441,10 +462,13 @@ export const select = defineSlotRecipe({
                 },
                 item: {
                     py: "1",
-                    px: "2"
+                    px: "2",
+                    "&:is([data-selected-strategy='checkmark'], [data-selected-strategy='both'])": {
+                        pe: "7"
+                    }
                 },
                 itemIndicator: {
-                    right: "2"
+                    insetInlineEnd: "2"
                 },
                 indicator: {
                     width: "3.5",
@@ -476,10 +500,13 @@ export const select = defineSlotRecipe({
                 },
                 item: {
                     py: "1",
-                    px: "1.5"
+                    px: "1.5",
+                    "&:is([data-selected-strategy='checkmark'], [data-selected-strategy='both'])": {
+                        pe: "6"
+                    }
                 },
                 itemIndicator: {
-                    right: "1.5"
+                    insetInlineEnd: "1.5"
                 },
                 clearButton: {
                     p: 1.5,
@@ -499,10 +526,13 @@ export const select = defineSlotRecipe({
                 },
                 item: {
                     py: "1.5",
-                    px: "2"
+                    px: "2",
+                    "&:is([data-selected-strategy='checkmark'], [data-selected-strategy='both'])": {
+                        pe: "7"
+                    }
                 },
                 itemIndicator: {
-                    right: "2"
+                    insetInlineEnd: "2"
                 },
                 trigger: {
                     textStyle: "md",
@@ -530,14 +560,17 @@ export const select = defineSlotRecipe({
                 },
                 item: {
                     py: "2",
-                    px: "3"
+                    px: "3",
+                    "&:is([data-selected-strategy='checkmark'], [data-selected-strategy='both'])": {
+                        pe: "9"
+                    }
                 },
                 trigger: {
                     textStyle: "lg",
                     gap: "3"
                 },
                 itemIndicator: {
-                    right: "3"
+                    insetInlineEnd: "3"
                 },
                 indicator: {
                     width: "5",
@@ -561,14 +594,17 @@ export const select = defineSlotRecipe({
                 },
                 item: {
                     py: "2",
-                    px: "3"
+                    px: "3",
+                    "&:is([data-selected-strategy='checkmark'], [data-selected-strategy='both'])": {
+                        pe: "9"
+                    }
                 },
                 trigger: {
                     textStyle: "lg",
                     gap: "3"
                 },
                 itemIndicator: {
-                    right: "3"
+                    insetInlineEnd: "3"
                 },
                 indicator: {
                     width: "5",
@@ -592,14 +628,17 @@ export const select = defineSlotRecipe({
                 },
                 item: {
                     py: "2.5",
-                    px: "3.5"
+                    px: "3.5",
+                    "&:is([data-selected-strategy='checkmark'], [data-selected-strategy='both'])": {
+                        pe: "10"
+                    }
                 },
                 trigger: {
                     textStyle: "xl",
                     gap: "3"
                 },
                 itemIndicator: {
-                    right: "3.5"
+                    insetInlineEnd: "3.5"
                 },
                 indicator: {
                     width: "5.5",

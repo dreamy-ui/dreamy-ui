@@ -1,0 +1,310 @@
+---
+title: Calendar
+description: Standalone inline calendar grid supporting single date, multiple date, and date range selection.
+isServerComponent: false
+source: /components/calendar/index.tsx
+themeSource: /components/calendar/calendar.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add calendar
+```
+
+## Usage
+
+Calendar renders the same interactive month grid used inside [Date Picker](/docs/components/date-picker) and [Date Range Picker](/docs/components/date-range-picker) directly on the page. It supports `single`, `multiple`, and `range` selection modes, multi-month layouts, month/year selects, unavailable date matchers, and full keyboard navigation powered by [UI SDK Calendar](https://ui-sdk.dev/docs/components/calendar).
+
+### Basic
+
+With no children, `Calendar.Root` renders a default header with navigation buttons, heading, and month grid.
+
+<Wrapper>
+    <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} />
+</Wrapper>
+
+```tsx
+<Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} />
+```
+
+### Controlled
+
+Use `value` and `onValueChange` to control the selected date. Pass `deselectable` to allow clicking the selected date again to clear it.
+
+<Wrapper>
+    <ControlledCalendar />
+</Wrapper>
+
+```tsx
+function Example() {
+    const [date, setDate] = useState<Date | null>(new Date(2026, 9, 16));
+
+    return (
+        <Calendar.Root
+            defaultMonth="2026-10"
+            deselectable
+            onValueChange={setDate}
+            value={date}
+        />
+    );
+}
+```
+
+### Date Range
+
+Set `mode="range"` to select a start and end date (`DreamyDateRange | null`). Combine with `months={2}` and `pageBy="page"` for side-by-side months.
+
+<Wrapper>
+    <RangeCalendarDemo />
+</Wrapper>
+
+```tsx
+function Example() {
+    const [range, setRange] = useState<Calendar.DreamyDateRange | null>({
+        start: new Date(2026, 9, 12),
+        end: new Date(2026, 9, 16)
+    });
+
+    return (
+        <Calendar.Root
+            defaultMonth="2026-10"
+            mode="range"
+            monthFormat="short"
+            months={2}
+            onValueChange={setRange}
+            pageBy="page"
+            value={range}
+        />
+    );
+}
+```
+
+### Multiple Dates
+
+Set `mode="multiple"` to toggle any number of independent dates (`Date[]`).
+
+<Wrapper>
+    <MultipleCalendarDemo />
+</Wrapper>
+
+```tsx
+function Example() {
+    const [dates, setDates] = useState<Date[]>([
+        new Date(2026, 9, 7),
+        new Date(2026, 9, 16),
+        new Date(2026, 9, 26)
+    ]);
+
+    return (
+        <Calendar.Root
+            defaultMonth="2026-10"
+            mode="multiple"
+            onValueChange={setDates}
+            value={dates}
+        />
+    );
+}
+```
+
+### Month & Year Selects
+
+Compose `Calendar.MonthSelect` and `Calendar.YearSelect` inside `Calendar.Header` for quick navigation across years.
+
+<Wrapper>
+    <MonthYearSelectCalendar />
+</Wrapper>
+
+```tsx
+<Calendar.Root
+    defaultMonth="1995-06"
+    maxDate={new Date(2030, 11, 31)}
+    minDate={new Date(1950, 0, 1)}
+>
+    <Calendar.Header>
+        <Calendar.Previous aria-label="Previous month" />
+        <HStack gap={1.5}>
+            <Calendar.MonthSelect />
+            <Calendar.YearSelect />
+        </HStack>
+        <Calendar.Next aria-label="Next month" />
+    </Calendar.Header>
+    <Calendar.Grid />
+</Calendar.Root>
+```
+
+### Unavailable & Bounds
+
+Use `minDate` / `maxDate` (or ISO `min` / `max`) to constrain navigation and `unavailable` to disable specific dates, ranges, weekdays, or predicate matches.
+
+<Wrapper>
+    <UnavailableCalendarDemo />
+</Wrapper>
+
+```tsx
+<Calendar.Root
+    defaultMonth="2026-10"
+    maxDate={new Date(2026, 10, 20)}
+    minDate={new Date(2026, 9, 5)}
+    unavailable={[
+        "2026-10-08",
+        { from: "2026-10-20", to: "2026-10-23" },
+        { weekday: [0, 6] }
+    ]}
+/>
+```
+
+### Footer Actions
+
+Use `Calendar.Footer` with `Calendar.Clear` and `Calendar.TodayButton` for quick actions below the grid.
+
+<Wrapper>
+    <Calendar.Root
+        defaultMonth="2026-10"
+        defaultValue={new Date(2026, 9, 16)}
+        today="2026-10-16"
+    >
+        <Calendar.Header />
+        <Calendar.Grid />
+        <Calendar.Footer>
+            <Calendar.Clear />
+            <Calendar.TodayButton />
+        </Calendar.Footer>
+    </Calendar.Root>
+</Wrapper>
+
+```tsx
+<Calendar.Root
+    defaultMonth="2026-10"
+    defaultValue={new Date(2026, 9, 16)}
+    today="2026-10-16"
+>
+    <Calendar.Header />
+    <Calendar.Grid />
+    <Calendar.Footer>
+        <Calendar.Clear />
+        <Calendar.TodayButton />
+    </Calendar.Footer>
+</Calendar.Root>
+```
+
+### Custom Day Cells
+
+Pass `renderDay` to `Calendar.Grid` to render custom content inside each day cell.
+
+<Wrapper>
+    <CustomDaysCalendar />
+</Wrapper>
+
+```tsx
+<Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)}>
+    <Calendar.Header />
+    <Calendar.Grid
+        renderDay={(state) => (
+            <VStack gap={0}>
+                <Text fontSize="xs">{state.label}</Text>
+                {!state.outside && !state.disabled ? (
+                    <Text color="fg.medium" fontSize="2xs">
+                        $90
+                    </Text>
+                ) : null}
+            </VStack>
+        )}
+    />
+</Calendar.Root>
+```
+
+### Controller
+
+Use `Calendar.createCalendarController()` to jump to dates, switch months, or move focus imperatively.
+
+<Wrapper>
+    <CalendarControllerDemo />
+</Wrapper>
+
+```tsx
+function Example() {
+    const [controller] = useState(() => Calendar.createCalendarController());
+
+    return (
+        <VStack alignItems="flex-start" gap={3}>
+            <HStack gap={2}>
+                <Button
+                    onClick={() => {
+                        controller.setValue("2026-12-25");
+                        controller.setMonth("2026-12");
+                    }}
+                    size="sm"
+                    variant="outline"
+                >
+                    Jump to Dec 25
+                </Button>
+                <Button
+                    onClick={() => controller.focus("2026-10-16")}
+                    size="sm"
+                    variant="outline"
+                >
+                    Focus Oct 16
+                </Button>
+            </HStack>
+            <Calendar.Root controller={controller} defaultMonth="2026-10" />
+        </VStack>
+    );
+}
+```
+
+### Variants
+
+Choose between `outline` (default), `elevated`, and `plain` (borderless with zero outer padding for embedding inside cards or dialogs).
+
+<Wrapper>
+    <HStack alignItems="flex-start" flexWrap="wrap" gap={6}>
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} variant="outline" />
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} variant="elevated" />
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} variant="plain" />
+    </HStack>
+</Wrapper>
+
+```tsx
+<HStack alignItems="flex-start" flexWrap="wrap" gap={6}>
+    <Calendar.Root variant="outline" />
+    <Calendar.Root variant="elevated" />
+    <Calendar.Root variant="plain" />
+</HStack>
+```
+
+### Sizes
+
+Supports `xs`, `sm`, `md` (default), `lg`, `xl`, and `2xl`.
+
+<Wrapper>
+    <HStack alignItems="flex-start" flexWrap="wrap" gap={6}>
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} size="sm" />
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} size="md" />
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} size="lg" />
+    </HStack>
+</Wrapper>
+
+```tsx
+<HStack alignItems="flex-start" flexWrap="wrap" gap={6}>
+    <Calendar.Root size="sm" />
+    <Calendar.Root size="md" />
+    <Calendar.Root size="lg" />
+</HStack>
+```
+
+### Disabled & Read-only
+
+<Wrapper>
+    <HStack alignItems="flex-start" flexWrap="wrap" gap={6}>
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} disabled />
+        <Calendar.Root defaultMonth="2026-10" defaultValue={new Date(2026, 9, 16)} readOnly />
+    </HStack>
+</Wrapper>
+
+```tsx
+<HStack alignItems="flex-start" flexWrap="wrap" gap={6}>
+    <Calendar.Root disabled defaultValue={new Date(2026, 9, 16)} />
+    <Calendar.Root readOnly defaultValue={new Date(2026, 9, 16)} />
+</HStack>
+```

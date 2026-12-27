@@ -1,4 +1,5 @@
 export function isMobile() {
+	if (typeof navigator === "undefined") return false;
 	const result = navigator.userAgent.match(
 		/(iphone)|(ipod)|(ipad)|(android)|(blackberry)|(windows phone)|(symbian)/i
 	);
@@ -10,6 +11,7 @@ import { getEventWindow } from "./owner";
 
 function pointFromTouch(e: TouchEvent, type: PointType = "page") {
 	const point = e.touches[0] || e.changedTouches[0];
+	if (!point) return { x: 0, y: 0 };
 	return { x: point[`${type}X`], y: point[`${type}Y`] };
 }
 

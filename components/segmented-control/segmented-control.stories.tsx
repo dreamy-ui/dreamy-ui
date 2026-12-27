@@ -1,13 +1,4 @@
-import {
-    Button,
-    Field,
-    Flex,
-    HStack,
-    SegmentedControl,
-    Text,
-    VStack,
-    createSegmentedControlController
-} from "@/ui";
+import { Button, Field, Flex, HStack, SegmentedControl, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 import { LuColumns3, LuLayoutGrid, LuList, LuMonitor, LuMoon, LuSun } from "react-icons/lu";
@@ -240,7 +231,7 @@ export function ReadOnly() {
 
 export function Controlled() {
     const [controller] = useState(() =>
-        createSegmentedControlController<"day" | "week" | "month">()
+        SegmentedControl.createSegmentedControlController<"day" | "week" | "month">()
     );
     const [value, setValue] = useState<"day" | "week" | "month" | null>("week");
 
@@ -288,5 +279,88 @@ export function WithField() {
             </SegmentedControl.Root>
             <Field.Hint>Adjusts spacing across dense tables and lists.</Field.Hint>
         </Field.Root>
+    );
+}
+
+export function LoopDisabled() {
+    return (
+        <SegmentedControl.Root
+            aria-label="View (no loop)"
+            defaultValue="list"
+            loop={false}
+        >
+            <SegmentedControl.Indicator />
+            <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+            <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+            <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+        </SegmentedControl.Root>
+    );
+}
+
+export function CustomRendering() {
+    return (
+        <SegmentedControl.Root
+            aria-label="Plan"
+            defaultValue="pro"
+        >
+            <SegmentedControl.Indicator />
+            <SegmentedControl.Item value="free">
+                {(state) => (state.checked ? "Free (Selected)" : "Free")}
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="pro">
+                {(state) => (state.checked ? "Pro (Selected)" : "Pro")}
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="team">
+                {(state) => (state.checked ? "Team (Selected)" : "Team")}
+            </SegmentedControl.Item>
+        </SegmentedControl.Root>
+    );
+}
+
+export function FormIntegration() {
+    const [submitted, setSubmitted] = useState("");
+
+    return (
+        <form
+            onSubmit={(event) => {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                setSubmitted(`theme=${data.get("theme")}`);
+            }}
+        >
+            <VStack
+                align="start"
+                gap={3}
+            >
+                <Field.Root required>
+                    <Field.Label>Theme</Field.Label>
+                    <SegmentedControl.Root
+                        defaultValue="system"
+                        name="theme"
+                    >
+                        <SegmentedControl.Indicator />
+                        <SegmentedControl.Item value="light">Light</SegmentedControl.Item>
+                        <SegmentedControl.Item value="dark">Dark</SegmentedControl.Item>
+                        <SegmentedControl.Item value="system">System</SegmentedControl.Item>
+                    </SegmentedControl.Root>
+                </Field.Root>
+                <HStack gap={2}>
+                    <Button
+                        size="sm"
+                        type="submit"
+                    >
+                        Save
+                    </Button>
+                    <Button
+                        size="sm"
+                        type="reset"
+                        variant="outline"
+                    >
+                        Reset
+                    </Button>
+                </HStack>
+                {submitted ? <Text fontSize="sm">Submitted: {submitted}</Text> : null}
+            </VStack>
+        </form>
     );
 }

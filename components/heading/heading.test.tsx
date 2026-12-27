@@ -12,10 +12,10 @@ describe("Heading", () => {
         expect(heading.tagName).toBe("H3");
     });
 
-    it("supports semantic heading levels via as", () => {
+    it("supports semantic heading levels via render", () => {
         render(
             <Heading
-                as="h1"
+                render={<h1 />}
                 size="2xl"
             >
                 Page title
@@ -27,7 +27,7 @@ describe("Heading", () => {
 
     it("can render other heading levels for nested outline", () => {
         render(
-            <Heading as="h2">
+            <Heading render={<h2 />}>
                 Nested section
             </Heading>
         );
@@ -49,5 +49,14 @@ describe("Heading", () => {
         const heading = screen.getByRole("heading", { level: 3, name: "Large heading" });
 
         expect(heading).toHaveClass("textStyle_2xl", "fw_bold", "ff_heading");
+    });
+
+    it("supports link variant styling", () => {
+        render(<Heading variant="link">Linked heading</Heading>);
+
+        const heading = screen.getByRole("heading", { level: 3, name: "Linked heading" });
+
+        expect(heading).toHaveClass("fw_semibold");
+        expect(heading).not.toHaveClass("ff_heading");
     });
 });

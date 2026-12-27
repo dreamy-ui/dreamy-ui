@@ -9,7 +9,7 @@ themeSource: /components/image-cropper/image-cropper.ts
 ## Installation
 
 ```bash
-bunx dreamy add image-cropper
+bunx @dreamy-ui/cli add image-cropper
 ```
 
 ## Usage
@@ -92,6 +92,94 @@ Use `mode="frame"` and `shape="circle"` to lock the selection in place while pan
 </ImageCropper.Root>
 ```
 
-### Disabled & Controlled
+### Sizes
 
-Pass `crop` and `onCropChange` (or `onCropCommit` for saving) to control the crop rectangle, or `disabled` to prevent focus and edits.
+Pass `size="sm" | "md" | "lg"` on `ImageCropper.Root` to scale viewport dimensions, padding, handle size, and max width.
+
+```tsx
+<ImageCropper.Root size="sm" src={src}>...</ImageCropper.Root>
+<ImageCropper.Root size="md" src={src}>...</ImageCropper.Root>
+<ImageCropper.Root size="lg" src={src}>...</ImageCropper.Root>
+```
+
+### Handles, Reset & Status
+
+Use `<ImageCropper.Handles cornersOnly />` for corner handles only, or pass explicit `positions`. Pair with `ImageCropper.Reset` to restore the initial crop/zoom/rotation/flip, and `ImageCropper.Status` for custom loading or error messaging inside the viewport.
+
+```tsx
+<ImageCropper.Root aria-label="Crop photo" src={src}>
+    <ImageCropper.Viewport>
+        <ImageCropper.Image alt="Preview" />
+        <ImageCropper.Selection>
+            <ImageCropper.Grid alwaysVisible />
+        </ImageCropper.Selection>
+        <ImageCropper.Handles cornersOnly />
+        <ImageCropper.Status>Loading image…</ImageCropper.Status>
+    </ImageCropper.Viewport>
+    <ImageCropper.Controls>
+        <ImageCropper.Zoom step={0.1} showValue />
+        <ImageCropper.Actions>
+            <ImageCropper.Rotate />
+            <ImageCropper.Flip direction="horizontal" />
+            <ImageCropper.Reset />
+        </ImageCropper.Actions>
+    </ImageCropper.Controls>
+</ImageCropper.Root>
+```
+
+### Disabled, Controlled & Controller
+
+Pass `crop` and `onCropChange` (or `onCropCommit` for saving) to control the crop rectangle, `controller={ImageCropper.createImageCropperController()}` for imperative control, or `disabled` to prevent focus and edits.
+
+```tsx
+const [controller] = useState(() => ImageCropper.createImageCropperController());
+const [crop, setCrop] = useState<ImageCropper.ImageCrop>();
+
+<ImageCropper.Root
+    aria-label="Controlled cropper"
+    controller={controller}
+    crop={crop}
+    onCropChange={(next) => setCrop(next)}
+    onCropCommit={(next) => console.log("Saved", next)}
+    minWidth={64}
+    minHeight={64}
+    src={src}
+>
+    {/* Viewport & Controls */}
+</ImageCropper.Root>
+
+<ImageCropper.Root aria-label="Disabled cropper" disabled src={src}>
+    {/* Viewport & Controls */}
+</ImageCropper.Root>
+```
+
+## API Reference
+
+| Prop (`ImageCropper.Root`) | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | — | Image URL or data/object URL |
+| `crop`, `defaultCrop` | `ImageCrop` | Centered crop | Controlled or initial crop bounds in image pixels |
+| `onCropChange` | `(crop, details) => void` | — | Fires on every drag, key, wheel, or load (`details.cancel()` cancels) |
+| `onCropCommit` | `(crop, details) => void` | — | Fires once when an interaction completes |
+| `mode` | `"box" \| "frame"` | `"box"` | Move/resize selection (`box`) or pan/zoom image under fixed frame (`frame`) |
+| `shape` | `"rectangle" \| "circle"` | `"rectangle"` | Mask shape for the selection overlay |
+| `aspectRatio` | `number` | — | Fixed width/height ratio (`1`, `16 / 9`, etc.); omit for freeform |
+| `minWidth`, `minHeight` | `number` | — | Minimum crop dimensions in image pixels |
+| `maxZoom` | `number` | `10` | Maximum zoom multiplier |
+| `disabled` | `boolean` | `false` | Disables selection, handles, zoom, and action buttons |
+| `controller` | `ImageCropperController` | — | Imperative controller from `createImageCropperController()` |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Viewport height, padding, gap, and handle size |
+
+Parts: `ImageCropper.Root`, `ImageCropper.Viewport`, `ImageCropper.Image`, `ImageCropper.Selection`, `ImageCropper.Grid` (`alwaysVisible`), `ImageCropper.Handle` (`position`), `ImageCropper.Handles` (`cornersOnly`, `positions`), `ImageCropper.Controls`, `ImageCropper.ZoomGroup`, `ImageCropper.Zoom` (`step`, `showValue`, `aria-label`), `ImageCropper.Actions`, `ImageCropper.Rotate` (`variant`, `size`, `disableRipple`), `ImageCropper.Flip` (`direction`, `variant`, `size`, `disableRipple`), `ImageCropper.Reset` (`variant`, `size`, `disableRipple`), `ImageCropper.Status`.
+
+## Accessibility & Keyboard
+
+The selection and each resize handle implement the [WAI-ARIA Slider Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/).
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move the selection (or resize edges on a focused handle) |
+| `Shift` + Arrow | Moves ten times further |
+| `+` / `-` | Zooms in or out around the crop center |
+| `R` / `Shift+R` | Rotates 90° clockwise / counter-clockwise |
+| `Escape` | Cancels the active drag and restores its starting crop |

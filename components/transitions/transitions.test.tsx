@@ -168,4 +168,18 @@ describe("Transitions", () => {
         await user.tab();
         expect(screen.queryByRole("button", { name: "Inside collapse" })).not.toBeInTheDocument();
     });
+
+    it("forwards inline style prop to Collapse", () => {
+        render(
+            <Collapse
+                data-testid="styled-collapse"
+                open
+                style={{ paddingLeft: "12px" }}
+            >
+                <p>Styled</p>
+            </Collapse>
+        );
+
+        expect(screen.getByTestId("styled-collapse")).toHaveStyle({ paddingLeft: "12px" });
+    });
 });

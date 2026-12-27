@@ -3,7 +3,6 @@
 import { setClientCookie, type SetClientCookieOptions } from "@/utils/cookie";
 import { useSafeLayoutEffect } from "@/hooks/use-safe-layout-effect";
 import { useColorModeScript } from "@/provider/color-mode-script";
-import { objectToDeps } from "@/utils";
 import { nextTick } from "@/utils/ticks";
 import {
     type FeatureBundle,
@@ -13,7 +12,15 @@ import {
     type Transition
 } from "motion/react";
 import type React from "react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
 import { type DefaultVariants, defaultDefaultTransition, defaultMotionVariants } from "./motion";
 import { DREAMY_COLOR_MODE_COOKIE_KEY } from "./ssr-color-mode";
 
@@ -90,23 +97,44 @@ export function DreamyProvider({
     motionStrict = false,
     colorModeCookieOptions = {}
 }: DreamyProviderProps) {
-    const [reduceMotion, setReduceMotion] = useState(InitialReduceMotion);
+    const [reduceMotion, setReduceMotion] = useState<boolean>(
+        typeof InitialReduceMotion === "boolean" ? InitialReduceMotion : false
+    );
     const [colorMode, setResolvedColorMode] = useState<ColorMode>(
         InitialColorMode ?? defaultColorMode
     );
+    const colorModeRef = useRef<ColorMode>(colorMode);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-    const setColorModeCookie = useCallback((newColorMode: ColorMode) => {
-        setClientCookie(DREAMY_COLOR_MODE_COOKIE_KEY, newColorMode, {
-            path: "/",
-            sameSite: "lax",
-            expires: Date.now() + 31536000000,
-            ...colorModeCookieOptions
-        });
-    }, objectToDeps(colorModeCookieOptions));
+    useSafeLayoutEffect(() => {
+        colorModeRef.current = colorMode;
+    }, [colorMode]);
+
+    const { path, expires, sameSite, secure } = colorModeCookieOptions;
+    // biome-ignore lint/correctness/useExhaustiveDependencies: keyed by known cookie option primitives
+    const cookieOptions = useMemo<Partial<SetClientCookieOptions>>(
+        () => ({ ...colorModeCookieOptions }),
+        [path, expires, sameSite, secure]
+    );
+
+    const setColorModeCookie = useCallback(
+        (newColorMode: ColorMode) => {
+            setClientCookie(DREAMY_COLOR_MODE_COOKIE_KEY, newColorMode, {
+                path: "/",
+                sameSite: "lax",
+                expires: Date.now() + 31536000000,
+                ...cookieOptions
+            });
+        },
+        [cookieOptions]
+    );
 
     const setColorMode = useCallback(
         (colorModeCb: ColorMode | ((prevColorMode: ColorMode) => ColorMode)) => {
+            const newColorMode =
+                typeof colorModeCb === "function"
+                    ? colorModeCb(colorModeRef.current)
+                    : colorModeCb;
+
             const css = document.createElement("style");
             css.appendChild(
                 document.createTextNode(
@@ -115,22 +143,16 @@ export function DreamyProvider({
             );
             document.head.appendChild(css);
 
-            setResolvedColorMode((prev) => {
-                const newColorMode =
-                    typeof colorModeCb === "function" ? colorModeCb(prev) : colorModeCb;
-
-                document.documentElement.style.colorScheme = newColorMode;
-                document.documentElement.dataset.theme = newColorMode;
-
-                setColorModeCookie(newColorMode);
-
-                return newColorMode;
-            });
+            colorModeRef.current = newColorMode;
+            document.documentElement.style.colorScheme = newColorMode;
+            document.documentElement.dataset.theme = newColorMode;
+            setColorModeCookie(newColorMode);
+            setResolvedColorMode(newColorMode);
 
             (() => window.getComputedStyle(document.body))();
 
             nextTick(() => {
-                document.head.removeChild(css);
+                css.remove();
             });
         },
         [setColorModeCookie]
@@ -142,13 +164,10 @@ export function DreamyProvider({
 
     const [hasHydrated, setHasHydrated] = useState(false);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     useEffect(() => {
-        if (!hasHydrated) {
-            nextTick(() => {
-                setHasHydrated(true);
-            });
-        }
+        return nextTick(() => {
+            setHasHydrated(true);
+        });
     }, []);
 
     const context = useMemo<IDreamContext>(
@@ -182,15 +201,21 @@ export function DreamyProvider({
     );
 
     useSafeLayoutEffect(() => {
-        if (InitialReduceMotion === "system") {
-            const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-            function listener(e: MediaQueryListEvent) {
-                setReduceMotion(e.matches);
-            }
-            mediaQuery.addEventListener("change", listener);
-            return () => mediaQuery.removeEventListener("change", listener);
+        if (InitialReduceMotion !== "system") {
+            setReduceMotion(InitialReduceMotion);
+            return;
         }
-    }, []);
+        if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+            return;
+        }
+        const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        setReduceMotion(mediaQuery.matches);
+        function listener(e: MediaQueryListEvent) {
+            setReduceMotion(e.matches);
+        }
+        mediaQuery.addEventListener("change", listener);
+        return () => mediaQuery.removeEventListener("change", listener);
+    }, [InitialReduceMotion]);
 
     useColorModeScript({
         setColorMode,
@@ -204,7 +229,13 @@ export function DreamyProvider({
         <DreamContext.Provider value={context}>
             <ThemeContext.Provider value={themeContext}>
                 <MotionConfig
-                    reducedMotion={reduceMotion && reduceMotion !== "system" ? "always" : "never"}
+                    reducedMotion={
+                        InitialReduceMotion === "system"
+                            ? "user"
+                            : reduceMotion
+                              ? "always"
+                              : "never"
+                    }
                     transition={defaultTransition}
                 >
                     <LazyMotion

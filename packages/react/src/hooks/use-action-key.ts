@@ -33,6 +33,7 @@ export function useActionKey(
  * @returns "metaKey" for Mac and "ctrlKey" for other platforms.
  */
 export function getActionKeyCode() {
-    const isMac = /(Mac|iPhone|iPod|iPad)/i.test(navigator?.platform);
+    if (typeof navigator === "undefined") return "ctrlKey";
+    const isMac = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform ?? "");
     return isMac ? "metaKey" : "ctrlKey";
 }

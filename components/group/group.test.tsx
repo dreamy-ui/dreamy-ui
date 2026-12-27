@@ -68,5 +68,41 @@ describe("Group", () => {
 
         expect(root.tagName).toBe("DIV");
         expect(root).toHaveClass("custom-group");
+        expect(root.className).toContain("group");
+        expect(root.className).not.toContain("d_flex");
+    });
+
+    it("skips matching children when assigning group metadata", () => {
+        render(
+            <Group skip={(child) => child.type === "span"}>
+                <button type="button">First</button>
+                <span>Divider</span>
+                <button type="button">Last</button>
+            </Group>
+        );
+
+        const first = screen.getByRole("button", { name: "First" });
+        const divider = screen.getByText("Divider");
+        const last = screen.getByRole("button", { name: "Last" });
+
+        expect(first).toHaveAttribute("data-first");
+        expect(last).toHaveAttribute("data-last");
+        expect(divider).not.toHaveAttribute("data-group-item");
+    });
+
+    it("flattens React.Fragment children without warning or losing attached metadata", () => {
+        render(
+            <Group attached>
+                <>
+                    <button type="button">First</button>
+                    <button type="button">Second</button>
+                </>
+                <button type="button">Third</button>
+            </Group>
+        );
+
+        expect(screen.getByRole("button", { name: "First" })).toHaveAttribute("data-first");
+        expect(screen.getByRole("button", { name: "Second" })).toHaveAttribute("data-between");
+        expect(screen.getByRole("button", { name: "Third" })).toHaveAttribute("data-last");
     });
 });

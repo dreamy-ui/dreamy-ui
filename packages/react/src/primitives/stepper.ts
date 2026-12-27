@@ -66,8 +66,13 @@ export interface StepperApi {
 
 export type StepperController = StepperApi;
 
+function safeCount(count: number): number {
+    return Number.isFinite(count) ? Math.max(0, count) : 0;
+}
+
 function clampStep(step: number, count: number): number {
-    return Math.max(0, Math.min(step, Math.max(0, count)));
+    if (!Number.isFinite(step)) return 0;
+    return Math.max(0, Math.min(step, safeCount(count)));
 }
 
 function stepStatus(index: number, step: number): StepStatus {
@@ -108,7 +113,7 @@ const _stepperPrimitive = definePrimitive({
     },
     controlled: ["step"],
     state: (options: StepperOptions): StepperInternalState => {
-        const count = Math.max(0, options.count);
+        const count = safeCount(options.count);
         const initial = options.step ?? options.defaultStep ?? 0;
         return {
             count,
@@ -117,7 +122,7 @@ const _stepperPrimitive = definePrimitive({
         };
     },
     sync: (options): Partial<StepperInternalState> => {
-        const count = Math.max(0, options.count);
+        const count = safeCount(options.count);
         const next: Partial<StepperInternalState> = { count };
         if (options.step !== undefined) {
             next.step = clampStep(options.step, count);
@@ -172,7 +177,16 @@ const _stepperPrimitive = definePrimitive({
             }),
             attrs: (state) => ({
                 "data-orientation": state.orientation
-            })
+            }),
+            bind: (_el, part) => {
+                return part.store.subscribe(() => {
+                    const state = part.store.get();
+                    if (state.step > state.count || !Number.isFinite(state.step)) {
+                        const target = !Number.isFinite(state.step) ? 0 : state.count;
+                        part.api.setStep(target, { reason: "imperative" });
+                    }
+                });
+            }
         }),
         list: slot({
             attrs: (state) => ({
@@ -219,7 +233,7 @@ const _stepperPrimitive = definePrimitive({
             })
         }),
         content: slot<{ index: number }, StepperContentState>({
-            role: "tabpanel",
+            role: "region",
             props: { index: "number" },
             state: (state, { props }) => ({
                 index: props.index,

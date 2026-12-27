@@ -12,7 +12,8 @@ export const pagination = defineSlotRecipe({
         "Pagination.FirstTrigger",
         "Pagination.PrevTrigger",
         "Pagination.NextTrigger",
-        "Pagination.LastTrigger"
+        "Pagination.LastTrigger",
+        "Pagination.PageText"
     ],
     base: {
         root: {
@@ -29,6 +30,9 @@ export const pagination = defineSlotRecipe({
             "& [data-slot='pagination-item']": {
                 display: "inline-flex",
                 alignItems: "center"
+            },
+            "& [data-part='chevron-icon']": {
+                boxSize: "6"
             }
         },
         item: {

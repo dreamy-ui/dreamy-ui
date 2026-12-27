@@ -9,7 +9,7 @@ themeSource: /components/radio-card/radio-card.ts
 ## Installation
 
 ```bash
-bunx dreamy add radio-card
+bunx @dreamy-ui/cli add radio-card
 ```
 
 ## Usage
@@ -319,6 +319,52 @@ Set `disabled` on `RadioGroup` or an individual `RadioCard.Root` to skip it duri
 </RadioGroup>
 ```
 
+### Invalid
+
+Pass `invalid` on `RadioCard.Root`, `RadioGroup`, or `Field.Root` to apply the error border and `aria-invalid="true"`.
+
+<Wrapper>
+	<RadioGroup defaultValue="starter" full invalid>
+		<Group full wrapped>
+			<RadioCard.Root full value="starter" variant="outline">
+				<RadioCard.Header>
+					<RadioCard.Title>Invalid outline</RadioCard.Title>
+					<RadioCard.Radio />
+				</RadioCard.Header>
+				<RadioCard.Description>Please select a valid plan.</RadioCard.Description>
+			</RadioCard.Root>
+			<RadioCard.Root full value="pro" variant="subtle">
+				<RadioCard.Header>
+					<RadioCard.Title>Invalid subtle</RadioCard.Title>
+					<RadioCard.Radio />
+				</RadioCard.Header>
+				<RadioCard.Description>Please select a valid plan.</RadioCard.Description>
+			</RadioCard.Root>
+		</Group>
+	</RadioGroup>
+</Wrapper>
+
+```tsx
+<RadioGroup defaultValue="starter" full invalid>
+	<Group full wrapped>
+		<RadioCard.Root full value="starter" variant="outline">
+			<RadioCard.Header>
+				<RadioCard.Title>Invalid outline</RadioCard.Title>
+				<RadioCard.Radio />
+			</RadioCard.Header>
+			<RadioCard.Description>Please select a valid plan.</RadioCard.Description>
+		</RadioCard.Root>
+		<RadioCard.Root full value="pro" variant="subtle">
+			<RadioCard.Header>
+				<RadioCard.Title>Invalid subtle</RadioCard.Title>
+				<RadioCard.Radio />
+			</RadioCard.Header>
+			<RadioCard.Description>Please select a valid plan.</RadioCard.Description>
+		</RadioCard.Root>
+	</Group>
+</RadioGroup>
+```
+
 ### Form & Validation
 
 Wrap `RadioGroup` + `RadioCard.Root` inside a `<form>` or `Field.Root` with `name` and `required` for native `FormData` submission, constraint validation, and reset to `defaultValue`. Standalone cards also support `form`.
@@ -365,7 +411,7 @@ Use custom content inside `RadioCard.Title` or `RadioCard.Description` for riche
 				<RadioCard.Header>
 					<RadioCard.Title>
 						<Flex col gap={2}> 
-							<Icon as={<SiReactrouter />} boxSize={"5"} color="fg.medium" />
+							<Icon render={<SiReactrouter />} boxSize={"5"} color="fg.medium" />
 							<Text>React Router</Text>
 						</Flex>
 					</RadioCard.Title>
@@ -377,7 +423,7 @@ Use custom content inside `RadioCard.Title` or `RadioCard.Description` for riche
 				<RadioCard.Header>
 					<RadioCard.Title>
 						<Flex col gap={2}> 
-							<Icon as={<RiNextjsLine />} boxSize={"5"} color="fg.medium" />
+							<Icon render={<RiNextjsLine />} boxSize={"5"} color="fg.medium" />
 							<Text>Next.js</Text>
 						</Flex>
 					</RadioCard.Title>
@@ -389,7 +435,7 @@ Use custom content inside `RadioCard.Title` or `RadioCard.Description` for riche
 				<RadioCard.Header>
 					<RadioCard.Title>
 						<Flex col gap={2}> 
-							<Icon as={<FaVuejs />} boxSize={"5"} color="fg.medium" />
+							<Icon render={<FaVuejs />} boxSize={"5"} color="fg.medium" />
 							<Text>Vue.js</Text>
 						</Flex>
 					</RadioCard.Title>
@@ -406,7 +452,7 @@ Use custom content inside `RadioCard.Title` or `RadioCard.Description` for riche
 	<RadioCard.Header>
 		<RadioCard.Title>
 			<Flex col gap={2}> 
-				<Icon as={<SiReactrouter />} boxSize="5" color="fg.medium" />
+				<Icon render={<SiReactrouter />} boxSize="5" color="fg.medium" />
 				<Text>React Router</Text>
 			</Flex>
 		</RadioCard.Title>
@@ -427,7 +473,7 @@ Omit `RadioCard.Radio` to hide the radio indicator.
 				<RadioCard.Header>
 					<RadioCard.Title>
 						<Flex full gap={2} row center>
-							<Icon as={<FaPaypal />} boxSize={"5"} color="fg.medium" />
+							<Icon render={<FaPaypal />} boxSize={"5"} color="fg.medium" />
 							<Text>Paypal</Text>
 						</Flex>
 					</RadioCard.Title>
@@ -437,7 +483,7 @@ Omit `RadioCard.Radio` to hide the radio indicator.
 				<RadioCard.Header>
 					<RadioCard.Title>
 						<Flex full gap={2} row center>
-							<Icon as={<FiCreditCard />} boxSize={"5"} color="fg.medium" />
+							<Icon render={<FiCreditCard />} boxSize={"5"} color="fg.medium" />
 							<Text>Credit Card</Text>
 						</Flex>
 					</RadioCard.Title>
@@ -447,7 +493,7 @@ Omit `RadioCard.Radio` to hide the radio indicator.
 				<RadioCard.Header>
 					<RadioCard.Title>
 						<Flex full gap={2} row center>
-							<Icon as={<SiApple />} boxSize={"5"} color="fg.medium" />
+							<Icon render={<SiApple />} boxSize={"5"} color="fg.medium" />
 							<Text>Apple</Text>
 						</Flex>
 					</RadioCard.Title>
@@ -462,7 +508,7 @@ Omit `RadioCard.Radio` to hide the radio indicator.
 	<RadioCard.Header>
 		<RadioCard.Title>
 			<Flex full gap={2} row center>
-				<Icon as={<FaPaypal />} boxSize="5" color="fg.medium" />
+				<Icon render={<FaPaypal />} boxSize="5" color="fg.medium" />
 				<Text>Paypal</Text>
 			</Flex>
 		</RadioCard.Title>

@@ -46,7 +46,11 @@ export const progressCircular = defineRecipe({
             flexDirection: "column",
             textStyle: "sm",
             position: "relative",
-            gap: 2
+            gap: 2,
+            "&[data-disabled]": {
+                opacity: 0.4,
+                cursor: "not-allowed"
+            }
         },
         circleContainer: {
             position: "relative",
@@ -57,7 +61,10 @@ export const progressCircular = defineRecipe({
         circle: {
             display: "block",
             "[data-indeterminate]&": {
-                animation: "spin 2s linear infinite"
+                animation: "spin 2s linear infinite",
+                "@media (prefers-reduced-motion: reduce)": {
+                    animation: "none"
+                }
             }
         },
         circleTrack: {
@@ -65,10 +72,18 @@ export const progressCircular = defineRecipe({
         },
         circleRange: {
             stroke: "var(--track-color)",
-            transitionProperty: "stroke-dasharray",
+            transitionProperty: "stroke-dashoffset, opacity",
             transitionDuration: "0.6s",
             "[data-indeterminate]&": {
-                animation: "progress-spin var(--speed, 1.5s) linear infinite"
+                strokeDasharray:
+                    "calc(var(--circumference, 100px) * 0.35), var(--circumference, 100px)",
+                animation: "progress-spin var(--speed, 1.5s) linear infinite",
+                "@media (prefers-reduced-motion: reduce)": {
+                    animation: "none"
+                }
+            },
+            "@media (prefers-reduced-motion: reduce)": {
+                transition: "none"
             }
         },
         label: {

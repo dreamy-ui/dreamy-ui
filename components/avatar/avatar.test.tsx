@@ -122,4 +122,54 @@ describe("Avatar", () => {
             expect(screen.getByText("AL")).toBeInTheDocument();
         });
     });
+
+    it("forwards fallbackDelay in custom-parts mode and trims default iconLabel", async () => {
+        render(
+            <>
+                <Avatar data-testid="default-icon-avatar" />
+                <Avatar fallbackDelay={80}>
+                    <AvatarImage alt="Custom" src="https://example.com/slow-custom.png" />
+                    <AvatarFallback>CF</AvatarFallback>
+                </Avatar>
+            </>
+        );
+
+        expect(screen.getByRole("img", { name: "avatar" })).toBeInTheDocument();
+        expect(screen.queryByText("CF")).not.toBeInTheDocument();
+
+        await waitFor(() => {
+            expect(screen.getByText("CF")).toBeInTheDocument();
+        });
+    });
+
+    it("merges child style in AvatarGroup and styles excess badge when maxAvatars=0", () => {
+        render(
+            <>
+                <AvatarGroup aria-label="Styled team">
+                    <Avatar
+                        data-testid="styled-av"
+                        name="One"
+                        showBorder={false}
+                        style={{ zIndex: 5 }}
+                    />
+                    <Avatar name="Two" />
+                </AvatarGroup>
+                <AvatarGroup
+                    aria-label="Overflow only"
+                    maxAvatars={0}
+                >
+                    <Avatar name="A" />
+                    <Avatar name="B" />
+                </AvatarGroup>
+            </>
+        );
+
+        const styledAv = screen.getByTestId("styled-av");
+        expect(styledAv).toHaveStyle({ zIndex: "5" });
+
+        const overflowGroup = screen.getByRole("group", { name: "Overflow only" });
+        const excess = within(overflowGroup).getByText("+2");
+        expect(excess.className).toContain("bg_alpha.100");
+        expect(excess.className).toContain("bdr_full");
+    });
 });

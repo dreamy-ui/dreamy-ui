@@ -81,7 +81,7 @@ export function ErrorBoundary() {
             w={"100%"}
         >
             <Icon
-                as={LuCircleAlert}
+                render={<LuCircleAlert />}
                 boxSize={"10"}
             />
             <Heading>

@@ -9,7 +9,7 @@ themeSource: /components/pagination/pagination.ts
 ## Installation
 
 ```bash
-bunx dreamy add pagination
+bunx @dreamy-ui/cli add pagination
 ```
 
 ## Usage
@@ -80,10 +80,15 @@ You can display the current page information using the `PageText` component.
 
 ### Automatic Ellipsis
 
-The `Items` component automatically handles ellipsis placement based on the current page, `siblings`, and `boundaries`.
+The `Items` component automatically handles ellipsis placement based on the current page, `siblings` (pages beside current, default `1`), and `boundaries` (pages always shown at each end, default `1`).
 
 <Wrapper>
-    <Pagination.Root total={200} pageSize={10} defaultPage={10} siblings={1}>
+    <Pagination.Root total={200} pageSize={10} defaultPage={10} siblings={1} boundaries={1}>
+        <Pagination.PrevTrigger />
+        <Pagination.Items />
+        <Pagination.NextTrigger />
+    </Pagination.Root>
+    <Pagination.Root total={200} pageSize={10} defaultPage={10} siblings={2} boundaries={2}>
         <Pagination.PrevTrigger />
         <Pagination.Items />
         <Pagination.NextTrigger />
@@ -91,7 +96,7 @@ The `Items` component automatically handles ellipsis placement based on the curr
 </Wrapper>
 
 ```tsx
-<Pagination.Root total={200} pageSize={10} defaultPage={10} siblings={1}>
+<Pagination.Root total={200} pageSize={10} defaultPage={10} siblings={2} boundaries={2}>
     <Pagination.PrevTrigger />
     <Pagination.Items />
     <Pagination.NextTrigger />
@@ -415,6 +420,14 @@ You can also customize items directly via `Pagination.Items` `render` prop:
 	<CustomItemPagination />
 </Wrapper>
 
+```tsx
+<Pagination.Root total={100} pageSize={10} defaultPage={1}>
+	<Pagination.PrevTrigger />
+	<Pagination.Items render={(page) => `P${page}`} />
+	<Pagination.NextTrigger />
+</Pagination.Root>
+```
+
 ### Custom Markup with `paginationRange`
 
 Use `Pagination.paginationRange({ page, pageCount, siblings, boundaries })` as a pure helper to render custom pagination controls such as carousel slide dots.
@@ -441,19 +454,32 @@ const items = Pagination.paginationRange({ page: slide, pageCount: 15, siblings:
 
 ### Pagination.Root
 
-| Prop | Type | Description |
-| --- | --- | --- |
-| `page`, `defaultPage` | `number` | Controlled or initial 1-based page |
-| `onPageChange` | `(page: number, details) => void` | Runs on page change; `details.cancel()` cancels navigation |
-| `pageCount` | `number` | Total number of pages (alternative to `total` + `pageSize`) |
-| `total`, `pageSize` | `number` | Total items and items per page (default `10`) |
-| `siblings`, `boundaries` | `number` | Visible pages beside current / at ends (default `1`) |
-| `getHref` | `(page: number) => string` | Renders links (`<a>`) instead of `<button>` |
-| `disabled` | `boolean` | Disables all page links and step triggers |
-| `controller` | `PaginationController` | Imperative controller from `Pagination.createPaginationController()` |
-| `translations` | `Partial<PaginationTranslations>` | Custom ARIA labels |
-| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Button and ellipsis size |
-| `debug` | `boolean` | Logs state transitions in development builds |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `page` | `number` | — | Controlled 1-based page |
+| `defaultPage` | `number` | `1` | Initial uncontrolled 1-based page |
+| `onPageChange` | `(page: number, details) => void` | — | Runs on page change; `details.cancel()` cancels navigation |
+| `pageCount` | `number` | — | Total number of pages (alternative to `total` + `pageSize`) |
+| `total` | `number` | — | Total items used to compute `pageCount` with `pageSize` |
+| `pageSize` | `number` | `10` | Items per page when `total` is provided |
+| `siblings` | `number` | `1` | Visible pages on each side of the current page |
+| `boundaries` | `number` | `1` | Visible pages always shown at the start and end |
+| `getHref` | `(page: number) => string` | — | Renders links (`<a>`) instead of `<button>` |
+| `disabled` | `boolean` | `false` | Disables all page links and step triggers |
+| `controller` | `PaginationController` | — | Imperative controller from `Pagination.createPaginationController()` |
+| `translations` | `Partial<PaginationTranslations>` | English defaults | Custom ARIA labels (`rootLabel`, `firstTriggerLabel`, `prevTriggerLabel`, `nextTriggerLabel`, `lastTriggerLabel`, `itemLabel`) |
+| `render` | `RenderProp<PaginationState>` | — | Custom element or render function for `<nav>` |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` | Button and ellipsis size |
+| `debug` | `boolean` | `false` | Logs state transitions in development builds |
+
+### Sub-component Props
+
+- `Pagination.Item`: `page` (`number`), `render` (`RenderProp<PaginationLinkState>`), `children` (`ReactNode \| ((state: PaginationLinkState) => ReactNode)`).
+- `Pagination.Items`: `render` (`(page: number) => ReactNode`).
+- `Pagination.Ellipsis`: `render` (`RenderProp<{}>`), `children` (`ReactNode \| ((state: {}) => ReactNode)`, default `"…"`).
+- `Pagination.FirstTrigger`, `PrevTrigger`, `NextTrigger`, `LastTrigger`: `render` (`RenderProp<PaginationStepState>`), `children` (`ReactNode \| ((state: PaginationStepState) => ReactNode)`).
+- `Pagination.PageText`: `format` (`"short" \| "compact" \| "long"`, default `"compact"`).
+- `Pagination.Context`: `children` (`(state: { page, pageCount, items, pageSize, total }) => ReactNode`).
 
 Controller methods: `getPage()`, `getPageCount()`, `setPage(page, options?)`, `next(options?)`, `previous(options?)`, `first(options?)`, `last(options?)`.
 Change `details.reason` values: `item-press`, `previous-press`, `next-press`, `first-press`, `last-press`, `imperative`.

@@ -411,7 +411,7 @@ export function CustomRenderAccordion() {
         {
             value: "install",
             label: "Install the package",
-            content: "Add it with bunx dreamy add accordion."
+            content: "Add it with bunx @dreamy-ui/cli add accordion."
         },
         {
             value: "import",
@@ -443,7 +443,7 @@ export function CustomRenderAccordion() {
                                     <HStack gap={2}>
                                         {state.index >= 0 ? (
                                             <Box
-                                                as="span"
+                                                render={<span />}
                                                 color="fg.medium"
                                                 fontFamily="mono"
                                                 fontSize="xs"

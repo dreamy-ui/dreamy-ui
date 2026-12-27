@@ -228,3 +228,78 @@ export function Shortcut() {
         </AlertDialog.Root>
     );
 }
+
+export function Placement() {
+    return (
+        <HStack gap={2}>
+            {(["center", "top"] as const).map((placement) => (
+                <AlertDialog.Root
+                    key={placement}
+                    placement={placement}
+                >
+                    <AlertDialog.Trigger render={<Button variant="outline" />}>
+                        Placement: {placement}
+                    </AlertDialog.Trigger>
+                    <AlertDialog.Overlay />
+                    <AlertDialog.Content>
+                        <AlertDialog.Title>Placed at {placement}</AlertDialog.Title>
+                        <AlertDialog.Description>
+                            AlertDialog shares placement variants with Modal.
+                        </AlertDialog.Description>
+                        <AlertDialog.Footer>
+                            <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+                            <AlertDialog.Action>OK</AlertDialog.Action>
+                        </AlertDialog.Footer>
+                    </AlertDialog.Content>
+                </AlertDialog.Root>
+            ))}
+        </HStack>
+    );
+}
+
+export function NonDismissible() {
+    return (
+        <AlertDialog.Root dismissible={false}>
+            <AlertDialog.Trigger render={<Button variant="outline" />}>
+                Open Non-Dismissible
+            </AlertDialog.Trigger>
+            <AlertDialog.Overlay />
+            <AlertDialog.Content>
+                <AlertDialog.Header>Action required</AlertDialog.Header>
+                <AlertDialog.Body>
+                    Escape and backdrop presses are ignored. Choose one of the actions below.
+                </AlertDialog.Body>
+                <AlertDialog.Footer>
+                    <AlertDialog.Cancel>Keep editing</AlertDialog.Cancel>
+                    <AlertDialog.Action variant="danger">Discard</AlertDialog.Action>
+                </AlertDialog.Footer>
+            </AlertDialog.Content>
+        </AlertDialog.Root>
+    );
+}
+
+export function ScrollBehavior() {
+    return (
+        <AlertDialog.Root scrollBehavior="outside">
+            <AlertDialog.Trigger render={<Button variant="outline" />}>
+                Outside Scroll
+            </AlertDialog.Trigger>
+            <AlertDialog.Overlay />
+            <AlertDialog.Content>
+                <AlertDialog.Header>Updated terms</AlertDialog.Header>
+                <AlertDialog.Body>
+                    {Array.from({ length: 12 }, (_, i) => (
+                        <Text key={i}>
+                            Clause {i + 1}: Please review the updated workspace terms and
+                            confirm whether you want to continue using this configuration.
+                        </Text>
+                    ))}
+                </AlertDialog.Body>
+                <AlertDialog.Footer>
+                    <AlertDialog.Cancel>Decline</AlertDialog.Cancel>
+                    <AlertDialog.Action>Accept</AlertDialog.Action>
+                </AlertDialog.Footer>
+            </AlertDialog.Content>
+        </AlertDialog.Root>
+    );
+}

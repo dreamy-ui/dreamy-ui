@@ -165,3 +165,41 @@ export function Wrap() {
         </Flex>
     );
 }
+
+export function GrowShrinkBasis() {
+    return (
+        <Flex
+            full
+            gap={4}
+        >
+            <Flex
+                basis="120px"
+                bg="green.400"
+                center
+                color="black/87"
+                p={2}
+                shrink={0}
+            >
+                basis 120px / shrink 0
+            </Flex>
+            <Flex
+                bg="blue.400"
+                center
+                color="white"
+                grow={1}
+                p={2}
+            >
+                grow 1
+            </Flex>
+            <Flex
+                bg="purple.400"
+                center
+                color="white"
+                grow={2}
+                p={2}
+            >
+                grow 2
+            </Flex>
+        </Flex>
+    );
+}

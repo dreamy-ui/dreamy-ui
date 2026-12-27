@@ -43,10 +43,31 @@ const data = {
 
 ### Variants & Sizes
 
-Choose between `surface` (`bg.surface`), `subtle` (`bg.subtle`), and `plain` variants, plus `sm`, `md`, and `lg` sizes. Toggle indentation guide lines with `showLines` or customize spacing with `indent`.
+Choose between `surface` (`bg.surface`), `subtle` (`bg.subtle`), and `plain` variants, plus `sm`, `md`, and `lg` sizes. Toggle indentation guide lines with `showLines`, wrap object keys in double quotes with `quotesOnKeys`, or customize spacing with `indent`.
 
 ```tsx
-<JsonTreeView.Root data={data} variant="subtle" size="sm" showLines indent={20} />
+<JsonTreeView.Root data={data} variant="surface" />
+<JsonTreeView.Root data={data} variant="subtle" size="sm" />
+<JsonTreeView.Root data={data} variant="plain" size="lg" showLines={false} indent={20} />
+<JsonTreeView.Root data={data} quotesOnKeys />
+```
+
+### Empty State & Header
+
+Pass `showRoot={false}` with `emptyText` to customize empty root objects or arrays. Render optional toolbars or filenames above the tree using `header`.
+
+```tsx
+<JsonTreeView.Root
+    data={{}}
+    emptyText="No properties to display"
+    showRoot={false}
+/>
+
+<JsonTreeView.Root
+    data={data}
+    header={<Text fontSize="xs" fontWeight="semibold">package.json</Text>}
+    showCopy={false}
+/>
 ```
 
 ### Rich Runtime Types & Circular Safety
@@ -119,8 +140,25 @@ const [expanded, setExpanded] = useState<string[]>(["$"]);
 | `showTypes` | `boolean` | `false` | Render type tags for `Date`, `RegExp`, `Map`, `Set`, `BigInt`, etc. |
 | `showCopy` | `boolean` | `true` | Show hover/focus copy button per row |
 | `copyTarget` | `"value" \| "path"` | `"value"` | Copy serialized value or JSONPath |
+| `onCopy` | `(details: JsonTreeCopyDetails) => void` | — | Callback fired when a row's copy button is clicked |
 | `maxStringLength` | `number` | — | Truncate displayed string length while copying full text |
 | `indent` | `number \| string` | `1.25rem` | Indentation per nesting level |
 | `showLines` | `boolean` | `true` | Render vertical indentation guide lines |
+| `mode` | `TreeMode` | `"none"` | Selection mode passed to UI SDK Tree |
+| `controller` | `JsonTreeController` | — | Imperative controller from `createJsonTreeController()` |
+| `emptyText` | `string` | `"Empty"` | Fallback text when `data` is empty and `showRoot={false}` |
+| `header` | `ReactNode` | — | Optional header/toolbar rendered above the tree |
+| `aria-label`, `aria-labelledby` | `string` | `"JSON tree viewer"` | Accessible name for the tree widget |
 | `variant` | `"surface" \| "subtle" \| "plain"` | `"surface"` | Container surface styling |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Typography and row density |
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Tree View Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) via `@ui-sdk/react/tree`.
+
+| Key | Action |
+| --- | --- |
+| `ArrowDown` / `ArrowUp` | Moves focus to the next or previous visible node |
+| `ArrowRight` | Expands a collapsed branch, or moves into its first child |
+| `ArrowLeft` | Collapses an expanded branch, or moves to its parent node |
+| `Home` / `End` | Moves focus to the first or last visible node |

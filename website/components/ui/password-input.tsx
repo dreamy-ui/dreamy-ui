@@ -151,36 +151,50 @@ export const Root = withProvider(function PasswordInputRoot(props: PasswordInput
         debug,
         id,
         children,
+        "aria-describedby": ariaDescribedByProp,
+        "aria-invalid": ariaInvalidProp,
         "data-slot": _dataSlot,
         ...rest
     } = props as PasswordInputProps & { "data-slot"?: string };
+
+    const explicitInvalid =
+        invalid ??
+        (ariaInvalidProp === true || ariaInvalidProp === "true"
+            ? true
+            : ariaInvalidProp === false || ariaInvalidProp === "false"
+              ? false
+              : undefined);
 
     const {
         isDisabled: isDisabledField,
         isReadOnly: isReadOnlyField,
         isRequired: isRequiredField,
         isInvalid: isInvalidField,
+        id: fieldId,
         "aria-describedby": ariaDescribedBy
     } = useFieldProps({
         isDisabled: disabled,
         isReadOnly: readOnly,
         isRequired: required,
-        isInvalid: invalid,
-        id
+        isInvalid: explicitInvalid,
+        id,
+        "aria-describedby": ariaDescribedByProp
     });
 
     const resolvedDisabled = disabled ?? isDisabledField;
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
     const resolvedRequired = required ?? isRequiredField;
-    const resolvedInvalid = Boolean(invalid ?? isInvalidField);
+    const resolvedInvalid = Boolean(explicitInvalid ?? isInvalidField);
+    const resolvedControlId = id ?? fieldId;
+    const resolvedAriaDescribedBy = ariaDescribedBy ?? ariaDescribedByProp;
 
     const uiValue = useMemo<PasswordInputUiContextValue>(
         () => ({
             invalid: resolvedInvalid,
-            explicitId: id,
-            ariaDescribedBy
+            explicitId: resolvedControlId,
+            ariaDescribedBy: resolvedAriaDescribedBy
         }),
-        [ariaDescribedBy, id, resolvedInvalid]
+        [resolvedAriaDescribedBy, resolvedControlId, resolvedInvalid]
     );
 
     return (
@@ -188,6 +202,8 @@ export const Root = withProvider(function PasswordInputRoot(props: PasswordInput
             <UiSdkPasswordInput
                 {...(rest as unknown as UiSdkPasswordInputProps)}
                 autoComplete={autoComplete}
+                // @ui-sdk/core supports controlId at runtime so <input id> matches toggle aria-controls
+                {...({ controlId: resolvedControlId } as Partial<UiSdkPasswordInputProps>)}
                 controller={controller}
                 data-invalid={dataAttr(resolvedInvalid)}
                 debug={debug}

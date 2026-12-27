@@ -72,7 +72,7 @@ export default function ComponentsIndexPage() {
 
     return (
         <Flex
-            as={"main"}
+            render={<main />}
             col
             flex={1}
             gap={10}
@@ -103,7 +103,7 @@ export default function ComponentsIndexPage() {
                         wrap={"wrap"}
                     >
                         <Heading
-                            as={"h1"}
+                            render={<h1 />}
                             letterSpacing={"tight"}
                             size={"3xl"}
                         >
@@ -143,7 +143,7 @@ export default function ComponentsIndexPage() {
                     >
                         <Input.Prefix>
                             <Icon
-                                as={LuSearch}
+                                render={<LuSearch />}
                                 boxSize={"4"}
                                 color={"fg.medium"}
                             />
@@ -157,7 +157,7 @@ export default function ComponentsIndexPage() {
                         {query && (
                             <Input.Clear aria-label="Clear filter">
                                 <Icon
-                                    as={LuX}
+                                    render={<LuX />}
                                     boxSize={"3.5"}
                                 />
                             </Input.Clear>
@@ -220,7 +220,7 @@ export default function ComponentsIndexPage() {
                 >
                     <EmptyState.Indicator>
                         <Icon
-                            as={LuSearch}
+                            render={<LuSearch />}
                             boxSize={"6"}
                             color={"fg.medium"}
                         />
@@ -249,7 +249,7 @@ export default function ComponentsIndexPage() {
                 >
                     {filteredGroups.map((group) => (
                         <Box
-                            as={"section"}
+                            render={<section />}
                             id={group.id}
                             key={group.id}
                             scrollMarginTop={24}
@@ -265,7 +265,7 @@ export default function ComponentsIndexPage() {
                                     gap={2.5}
                                 >
                                     <Heading
-                                        as={"h2"}
+                                        render={<h2 />}
                                         letterSpacing={"tight"}
                                         size={"xl"}
                                     >
@@ -334,7 +334,7 @@ function FilterChip({ label, count, isActive, onClick }: FilterChipProps) {
         >
             <span>{label}</span>
             <Text
-                as={"span"}
+                render={<span />}
                 color={isActive ? "primary.fg" : "fg.disabled"}
                 fontFamily={"mono"}
                 fontSize={"xs"}
@@ -446,7 +446,7 @@ function ComponentCard({ item }: { item: ComponentItem }) {
                                 opacity: 1,
                                 transform: "translate(1px, -1px)"
                             }}
-                            as={LuArrowUpRight}
+                            render={<LuArrowUpRight />}
                             boxSize={"4"}
                             color={"fg.disabled"}
                             flexShrink={0}

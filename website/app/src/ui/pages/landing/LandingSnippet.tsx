@@ -103,7 +103,7 @@ export function LandingSnippet() {
                             fontWeight={mode === "cli" ? "semibold" : "normal"}
                             gap={1}
                             h={6}
-                            leftIcon={<Icon as={LuTerminal} boxSize={"3"} />}
+                            leftIcon={<Icon render={<LuTerminal />} boxSize={"3"} />}
                             onClick={() => setMode("cli")}
                             px={2}
                             rounded={"xs"}
@@ -119,7 +119,7 @@ export function LandingSnippet() {
                             fontWeight={mode === "prompt" ? "semibold" : "normal"}
                             gap={1}
                             h={6}
-                            leftIcon={<Icon as={LuSparkles} boxSize={"3"} />}
+                            leftIcon={<Icon render={<LuSparkles />} boxSize={"3"} />}
                             onClick={() => setMode("prompt")}
                             px={2}
                             rounded={"xs"}
@@ -152,7 +152,7 @@ export function LandingSnippet() {
                     </Text>
                     <Button
                         flexShrink={0}
-                        leftIcon={<Icon as={copied ? LuCheck : LuCopy} boxSize={"3.5"} />}
+                        leftIcon={<Icon render={copied ? <LuCheck /> : <LuCopy />} boxSize={"3.5"} />}
                         onClick={() => copy(INSTALL_PROMPT)}
                         size={"xs"}
                         variant={copied ? "outline" : "primary"}

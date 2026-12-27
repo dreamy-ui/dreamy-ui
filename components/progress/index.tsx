@@ -26,7 +26,7 @@ interface ProgressOptions {
 export type { GaugeLabelDetails, NumberFormat, ProgressValueState };
 
 export interface ProgressLabelProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkProgressLabel>, "children" | "render"> {}
 
 /**
@@ -53,7 +53,7 @@ export function ProgressLabel(props: ProgressLabelProps) {
 }
 
 export interface ProgressValueProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkProgressValue>, "children" | "render"> {}
 
 /**
@@ -182,7 +182,7 @@ export function Progress(props: ProgressProps) {
             data-speed={speed}
             debug={debug}
             format={format}
-            getValueLabel={getValueLabel ?? (ariaValueText ? () => ariaValueText : undefined)}
+            getValueLabel={getValueLabel ?? (ariaValueText != null ? () => ariaValueText : undefined)}
             isIndeterminate={isIndeterminate}
             locale={locale}
             max={max}

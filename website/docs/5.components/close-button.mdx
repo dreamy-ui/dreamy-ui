@@ -1,14 +1,12 @@
 ---
 title: Close Button
-description: CloseButton can be used to close a container.
+description: CloseButton can be used to close a container or dismiss an overlay.
 isServerComponent: false
 source: /components/close-button/index.tsx
-themeSource: /components/recipes/close-button.ts
+themeSource: /components/button/button.ts
 ---
 
 ## Installation
-
--   `CloseButton` - The true CloseButton component.
 
 ```bash
 bunx @dreamy-ui/cli add close-button
@@ -16,9 +14,9 @@ bunx @dreamy-ui/cli add close-button
 
 ## Usage
 
-`CloseButton` is built on top of the `Button`, so all props of [Button](./button) are available. Can be used to close any container.
+`CloseButton` is built on top of [`IconButton`](./icon-button) (which wraps [`Button`](./button)), so all `Button` props are available. It defaults to `variant="ghost"`, `size="sm"`, and `aria-label="Close"`.
 
-`aria-label` prop is required for accessibility.
+Override `aria-label` whenever context helps clarify what is being dismissed (for example, `"Close settings"`).
 
 <Wrapper>
 	<CloseButton w="fit-content" aria-label="Close Modal" />
@@ -27,3 +25,84 @@ bunx @dreamy-ui/cli add close-button
 ```tsx
 <CloseButton aria-label="Close Modal" />
 ```
+
+### Variants
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<CloseButton aria-label="Close ghost" variant="ghost" />
+		<CloseButton aria-label="Close solid" variant="solid" />
+		<CloseButton aria-label="Close outline" variant="outline" />
+		<CloseButton aria-label="Close filled outline" variant="filledOutline" />
+		<CloseButton aria-label="Close danger subtle" variant="dangerSubtle" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped gap={2}>
+	<CloseButton aria-label="Close ghost" variant="ghost" />
+	<CloseButton aria-label="Close solid" variant="solid" />
+	<CloseButton aria-label="Close outline" variant="outline" />
+	<CloseButton aria-label="Close filled outline" variant="filledOutline" />
+	<CloseButton aria-label="Close danger subtle" variant="dangerSubtle" />
+</Flex>
+```
+
+### Sizes
+
+<Wrapper>
+	<Flex wrapped align="center" gap={2}>
+		<CloseButton aria-label="Close xs" size="xs" />
+		<CloseButton aria-label="Close sm" size="sm" />
+		<CloseButton aria-label="Close md" size="md" />
+		<CloseButton aria-label="Close lg" size="lg" />
+		<CloseButton aria-label="Close xl" size="xl" />
+		<CloseButton aria-label="Close 2xl" size="2xl" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped align="center" gap={2}>
+	<CloseButton aria-label="Close xs" size="xs" />
+	<CloseButton aria-label="Close sm" size="sm" />
+	<CloseButton aria-label="Close md" size="md" />
+	<CloseButton aria-label="Close lg" size="lg" />
+	<CloseButton aria-label="Close xl" size="xl" />
+	<CloseButton aria-label="Close 2xl" size="2xl" />
+</Flex>
+```
+
+### Custom Icon & States
+
+Pass `icon` to replace the default close glyph, and use `disabled` or `isLoading` from `Button`.
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<CloseButton aria-label="Close disabled" disabled />
+		<CloseButton aria-label="Close loading" isLoading />
+	</Flex>
+</Wrapper>
+
+```tsx
+<CloseButton aria-label="Close" icon={<CustomIcon />} />
+<CloseButton aria-label="Close disabled" disabled />
+<CloseButton aria-label="Close loading" isLoading />
+```
+
+## API Reference
+
+`CloseButton` extends `Omit<IconButtonProps, "aria-label" | "icon">`:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | `"Close"` | Accessible name describing what is dismissed |
+| `icon` | `ReactNode` | Close `×` SVG | Overrides the default close icon |
+| `variant` | `ButtonProps["variant"]` | `"ghost"` | Button visual variant |
+| `size` | `ButtonProps["size"]` | `"sm"` | Button size (`xs`–`2xl`) |
+| `scheme` | `ButtonProps["scheme"]` | — | Color scheme |
+| `disabled` / `isLoading` | `boolean` | `false` | Disables interaction or shows loading spinner |
+
+## Accessibility
+
+The default close SVG sets `aria-hidden="true"`, so the button exposes a single accessible name from `aria-label`. Provide a contextual label when multiple close buttons appear on the same screen.
+

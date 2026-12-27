@@ -1,4 +1,5 @@
 import {
+    Box,
     Button,
     HStack,
     Text,
@@ -200,6 +201,71 @@ export function SharedController() {
             >
                 <TooltipContent<string>>{(state) => state.payload}</TooltipContent>
             </TooltipRoot>
+        </HStack>
+    );
+}
+
+export function Placements() {
+    return (
+        <HStack gap={4} wrapped>
+            {(["top", "bottom", "left", "right"] as const).map((side) => (
+                <Tooltip
+                    content={`Placed on the ${side}`}
+                    delay={0}
+                    key={side}
+                    side={side}
+                >
+                    <Button
+                        size="sm"
+                        variant="outline"
+                    >
+                        {side}
+                    </Button>
+                </Tooltip>
+            ))}
+        </HStack>
+    );
+}
+
+export function DisabledTriggerAndAnchor() {
+    const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
+
+    return (
+        <HStack gap={6}>
+            <Tooltip
+                content="Upgrade your plan to export PDFs"
+                shouldWrapChildren
+            >
+                <Button
+                    disabled
+                    size="sm"
+                >
+                    Export PDF
+                </Button>
+            </Tooltip>
+            <Tooltip
+                anchor={anchorEl}
+                content="Anchored to target"
+                delay={0}
+                side="bottom"
+            >
+                <Button
+                    size="sm"
+                    variant="outline"
+                >
+                    Hover trigger
+                </Button>
+            </Tooltip>
+            <Box
+                border="1px solid"
+                borderColor="border"
+                px={3}
+                py={1}
+                ref={setAnchorEl}
+                rounded="l2"
+            >
+                <Text fontSize="sm">Anchor target</Text>
+            </Box>
         </HStack>
     );
 }

@@ -53,7 +53,12 @@ export interface TableBodyProps extends HTMLDreamyProps<"tbody"> {}
  */
 export const Body = withContext(dreamy.tbody, "body");
 
-export interface TablePropsProps extends HTMLDreamyProps<"tr"> {}
+export interface TableRowProps extends HTMLDreamyProps<"tr"> {}
+
+/**
+ * @deprecated Use `TableRowProps`.
+ */
+export type TablePropsProps = TableRowProps;
 
 /**
  * Table Row — a single table row.

@@ -9,7 +9,7 @@ themeSource: /components/avatar/avatar.ts
 ## Installation
 
 ```bash
-bunx dreamy add avatar
+bunx @dreamy-ui/cli add avatar
 ```
 
 ## Usage
@@ -93,6 +93,34 @@ You can change the variant of the avatar by using the `variant` prop.
 	<Avatar variant="subtle" name="Girlfriend" />
 	<Avatar variant="outline" name="Girlfriend" />
 </HStack>
+```
+
+### Schemes
+
+Use the `scheme` prop to change the fallback background and text colors when using the `filled` variant.
+
+<Wrapper>
+	<Wrap>
+		<Avatar scheme="primary" name="Primary" />
+		<Avatar scheme="secondary" name="Secondary" />
+		<Avatar scheme="success" name="Success" />
+		<Avatar scheme="warning" name="Warning" />
+		<Avatar scheme="error" name="Error" />
+		<Avatar scheme="info" name="Info" />
+		<Avatar scheme="none" name="None" />
+	</Wrap>
+</Wrapper>
+
+```tsx
+<Wrap>
+	<Avatar scheme="primary" name="Primary" />
+	<Avatar scheme="secondary" name="Secondary" />
+	<Avatar scheme="success" name="Success" />
+	<Avatar scheme="warning" name="Warning" />
+	<Avatar scheme="error" name="Error" />
+	<Avatar scheme="info" name="Info" />
+	<Avatar scheme="none" name="None" />
+</Wrap>
 ```
 
 ### Badge

@@ -176,6 +176,37 @@ export function ControllerAndReadOnly() {
     );
 }
 
+export function States() {
+    return (
+        <VStack
+            align="start"
+            gap={4}
+        >
+            <RadioGroup
+                defaultValue="1"
+                disabled
+            >
+                <Radio value="1">Disabled selected</Radio>
+                <Radio value="2">Disabled</Radio>
+            </RadioGroup>
+            <RadioGroup
+                defaultValue="1"
+                invalid
+            >
+                <Radio value="1">Invalid option 1</Radio>
+                <Radio value="2">Invalid option 2</Radio>
+            </RadioGroup>
+            <RadioGroup
+                defaultValue="low"
+                loop={false}
+            >
+                <Radio value="low">No wrap (Low)</Radio>
+                <Radio value="high">No wrap (High)</Radio>
+            </RadioGroup>
+        </VStack>
+    );
+}
+
 export function CustomRender() {
     return (
         <RadioGroup

@@ -163,3 +163,17 @@ You can combine the `variant` and `scheme` props to create a badge with differen
 	</Badge>
 </Wrap>
 ```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"pill" \| "pillOutline" \| "outline" \| "subtle" \| "plain"` | `"pill"` | Visual style variant |
+| `scheme` | Color scheme (`"primary" \| "secondary" \| "success" \| "warning" \| "error" \| "info" \| "none"`) | `"primary"` | Color scheme for text, border, and fill |
+| `dot` | `boolean` | `false` | Prepends a circular indicator dot |
+| `dotScheme` | Color scheme | Badge `scheme` | Overrides the indicator dot color independently |
+
+## Accessibility
+
+`Badge` renders a styled `<div>` with no implicit ARIA role. Pair color with visible text so status does not rely on color alone. Use `aria-label` for icon-only informative badges, or `aria-hidden="true"` when purely decorative.
+

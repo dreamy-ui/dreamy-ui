@@ -21,8 +21,7 @@ export const globalCss = defineGlobalStyles({
         MozOsxFontSmoothing: "grayscale",
         textRendering: "optimizeLegibility",
         WebkitFontSmoothing: "antialiased",
-        WebkitTextSizeAdjust: "100%",
-        fontSmoothing: "always"
+        WebkitTextSizeAdjust: "100%"
     },
     body: {
         fontFamily: "body",

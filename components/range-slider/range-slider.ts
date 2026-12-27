@@ -8,8 +8,9 @@ export const rangeSlider = defineSlotRecipe({
     jsx: [
         "RangeSlider.Root",
         "RangeSlider.Track",
-        "RangeSlider.TrackFilled",
+        "RangeSlider.FilledTrack",
         "RangeSlider.Thumb",
+        "RangeSlider.Value",
         "RangeSlider.Mark"
     ],
     slots: ["root", "control", "track", "trackFilled", "thumb", "marker"],
@@ -115,7 +116,12 @@ export const rangeSlider = defineSlotRecipe({
                 cursor: "not-allowed"
             }
         },
-        marker: {}
+        marker: {
+            "--slider-mark-x": "-50%",
+            "[dir='rtl'] &, &:dir(rtl)": {
+                "--slider-mark-x": "50%"
+            }
+        }
     },
     defaultVariants: {
         scheme: "primary"

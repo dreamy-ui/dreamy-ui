@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { rename, unlink, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { consola } from "consola";
@@ -141,10 +142,10 @@ function parseRecipeId(content: string): string[] {
 function parsePatternId(content: string): string[] {
     const patternIds: string[] = [];
 
-    const importMatch = content.match(
-        /import\s+\{([^}]+)\}\s+from\s+["']styled-system\/patterns["']/
+    const importMatches = content.matchAll(
+        /import\s+\{([^}]+)\}\s+from\s+["']styled-system\/patterns["']/g
     );
-    if (importMatch) {
+    for (const importMatch of importMatches) {
         const imports = importMatch[1];
         const importList = imports.split(",").map((item) => item.trim());
         for (const item of importList) {
@@ -158,17 +159,17 @@ function parsePatternId(content: string): string[] {
         }
     }
 
-    const simpleImportMatch = content.match(
-        /import\s+(\w+)\s+from\s+["']styled-system\/patterns["']/
+    const simpleImportMatches = content.matchAll(
+        /import\s+(\w+)\s+from\s+["']styled-system\/patterns["']/g
     );
-    if (simpleImportMatch) {
+    for (const simpleImportMatch of simpleImportMatches) {
         patternIds.push(camelToKebabCase(simpleImportMatch[1]));
     }
 
-    const specificPatternMatch = content.match(
-        /import\s+\{([^}]+)\}\s+from\s+["']styled-system\/patterns\/(\w+)["']/
+    const specificPatternMatches = content.matchAll(
+        /import\s+\{([^}]+)\}\s+from\s+["']styled-system\/patterns\/(\w+)["']/g
     );
-    if (specificPatternMatch) {
+    for (const specificPatternMatch of specificPatternMatches) {
         const imports = specificPatternMatch[1];
         const importList = imports.split(",").map((item) => item.trim());
         for (const item of importList) {
@@ -182,7 +183,7 @@ function parsePatternId(content: string): string[] {
         }
     }
 
-    return patternIds;
+    return [...new Set(patternIds)];
 }
 
 const setFileExtension = (file: string, ext: string) => basename(file, extname(file)) + ext;
@@ -195,8 +196,38 @@ const getFileName = (file: string) => basename(file, extname(file));
 
 const getComponentName = (file: string) => getFileName(file).split("-").map(camelCase).join("");
 
+function isExcludedMetaFile(file: string): boolean {
+    if (file.endsWith(".d.ts") || file.endsWith(".d.mts") || file.endsWith(".d.cts")) {
+        return true;
+    }
+    return /\.(test|test-d|stories)\.(tsx|ts)$/.test(file);
+}
+
 function isRecipeFile(content: string) {
     return /defineRecipe|defineSlotRecipe/.test(content);
+}
+
+export function findColocatedRecipeIds(componentDir: string): string[] {
+    if (!existsSync(componentDir)) {
+        return [];
+    }
+
+    const recipeIds: string[] = [];
+    for (const file of readdirSync(componentDir, { encoding: "utf-8" })) {
+        if (!file.endsWith(".ts") || isExcludedMetaFile(file)) {
+            continue;
+        }
+        const filePath = join(componentDir, file);
+        if (!statSync(filePath).isFile()) {
+            continue;
+        }
+        const content = readFileSync(filePath, "utf-8");
+        if (isRecipeFile(content)) {
+            recipeIds.push(getFileName(file));
+        }
+    }
+
+    return recipeIds;
 }
 
 function isPatternFile(content: string) {
@@ -214,12 +245,15 @@ function generateRecipes(publicDir: string) {
     }> = [];
 
     for (const componentDir of getComponentDirectories()) {
-        const files = readdirSync(componentDir, { encoding: "utf-8" }).filter((file) =>
-            file.endsWith(".ts")
+        const files = readdirSync(componentDir, { encoding: "utf-8" }).filter(
+            (file) => file.endsWith(".ts") && !isExcludedMetaFile(file)
         );
 
         for (const file of files) {
             const filePath = join(componentDir, file);
+            if (!statSync(filePath).isFile()) {
+                continue;
+            }
             const content = readFileSync(filePath, "utf-8");
             if (!isRecipeFile(content)) {
                 continue;
@@ -264,12 +298,15 @@ function generatePatterns(publicDir: string) {
     }> = [];
 
     for (const componentDir of getComponentDirectories()) {
-        const files = readdirSync(componentDir, { encoding: "utf-8" }).filter((file) =>
-            file.endsWith(".ts")
+        const files = readdirSync(componentDir, { encoding: "utf-8" }).filter(
+            (file) => file.endsWith(".ts") && !isExcludedMetaFile(file)
         );
 
         for (const file of files) {
             const filePath = join(componentDir, file);
+            if (!statSync(filePath).isFile()) {
+                continue;
+            }
             const content = readFileSync(filePath, "utf-8");
             if (!isPatternFile(content)) {
                 continue;
@@ -331,7 +368,7 @@ function isAuxiliarySourceFile(file: string, content: string) {
         return false;
     }
 
-    if (/\.(test|test-d|stories)\.(tsx|ts)$/.test(file)) {
+    if (isExcludedMetaFile(file)) {
         return false;
     }
 
@@ -348,6 +385,7 @@ function isAuxiliarySourceFile(file: string, content: string) {
 
 function getModuleFiles() {
     const files: Array<{ moduleId: string; filePath: string; fileName: string }> = [];
+    const seenModulePaths = new Map<string, string>();
 
     for (const componentDir of getComponentDirectories()) {
         const indexPath = join(componentDir, "index.tsx");
@@ -356,13 +394,26 @@ function getModuleFiles() {
         }
 
         for (const file of readdirSync(componentDir, { encoding: "utf-8" })) {
+            if (isExcludedMetaFile(file) || (!file.endsWith(".tsx") && !file.endsWith(".ts"))) {
+                continue;
+            }
             const filePath = join(componentDir, file);
+            if (!statSync(filePath).isFile()) {
+                continue;
+            }
             const content = readFileSync(filePath, "utf-8");
             if (!isAuxiliarySourceFile(file, content)) {
                 continue;
             }
 
             const moduleId = getFileName(file);
+            const existing = seenModulePaths.get(moduleId);
+            if (existing) {
+                throw new Error(
+                    `Duplicate auxiliary module id "${moduleId}": ${existing} and ${filePath}`
+                );
+            }
+            seenModulePaths.set(moduleId, filePath);
             files.push({ moduleId, filePath, fileName: file });
         }
     }
@@ -412,7 +463,7 @@ function buildManifest(opts: {
         : {};
 
     const registryVersion = opts.registryPkg.version ?? "0.0.0";
-    const pandaVersion = opts.registryPkg.devDependencies?.["@pandacss/dev"] ?? "^2.7.0";
+    const pandaVersion = opts.registryPkg.devDependencies?.["@pandacss/dev"] ?? "^2.8.0";
     const pandaViteVersion = pandaVersion;
     const motionVersion = opts.registryPkg.dependencies?.motion ?? "^15.0.3";
     const reactPkgVersion = reactPkg.version ? `^${reactPkg.version}` : `^${registryVersion}`;
@@ -476,7 +527,12 @@ export async function main() {
             dependencies
         );
 
-        const recipeIds = parseRecipeId(content);
+        const recipeIds = [
+            ...new Set([
+                ...parseRecipeId(content),
+                ...findColocatedRecipeIds(join(REGISTRY_DIR, componentId))
+            ])
+        ];
         const patternIds = parsePatternId(content);
 
         const { hasRecipe, hasPattern } = checkForRecipesOrPatterns(recipeIds, patternIds);
@@ -508,6 +564,9 @@ export async function main() {
             getImports(content),
             dependencies
         );
+        const recipeIds = parseRecipeId(content);
+        const patternIds = parsePatternId(content);
+        const { hasRecipe, hasPattern } = checkForRecipesOrPatterns(recipeIds, patternIds);
 
         return {
             path: join(publicDir, "components", setFileExtension(fileName, ".json")),
@@ -521,8 +580,10 @@ export async function main() {
                     content: transformContentForOutput(content)
                 },
                 component: getComponentName(fileName),
-                hasRecipe: false,
-                hasPattern: false
+                hasRecipe,
+                hasPattern,
+                ...(recipeIds.length > 0 && { recipeIds }),
+                ...(patternIds.length > 0 && { patternIds })
             } satisfies RegistryFileData
         };
     });
@@ -569,6 +630,9 @@ export async function main() {
     const allFiles = [...registryCompositions, indexFile, manifestFile, ...recipes, ...patterns];
     const promises = allFiles.map(async ({ path, data }) => {
         const content = JSON.stringify(data, null, 2);
+        if (!content.trim()) {
+            throw new Error(`Refusing to write empty registry file: ${path}`);
+        }
         if (existsSync(path)) {
             try {
                 if (readFileSync(path, "utf-8") === content) {
@@ -578,17 +642,17 @@ export async function main() {
                 // Fall through and rewrite if reading fails.
             }
         }
-        const tempPath = `${path}.${process.pid}.${Date.now()}.tmp`;
+        const tempPath = `${path}.${process.pid}.${randomUUID()}.tmp`;
         try {
-            await writeFile(tempPath, content);
+            await writeFile(tempPath, content, "utf-8");
             await rename(tempPath, path);
-        } catch {
+        } catch (error) {
             try {
                 await unlink(tempPath);
             } catch {
                 // Ignore temp cleanup errors.
             }
-            await writeFile(path, content);
+            throw error;
         }
     });
 

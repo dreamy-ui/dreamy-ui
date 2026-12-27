@@ -163,6 +163,13 @@ export function Scheme() {
                 scheme="info"
                 title="Info"
             />
+            <CheckboxCardOption
+                defaultChecked
+                description="Description for None"
+                full
+                scheme="none"
+                title="None"
+            />
         </Grid>
     );
 }
@@ -266,9 +273,9 @@ export function WithIcon() {
                         gap={2}
                     >
                         <Icon
-                            as={<SiReactrouter />}
                             boxSize="5"
                             color="fg.medium"
+                            render={<SiReactrouter />}
                         />
                         <Text>React Router</Text>
                     </Flex>
@@ -283,9 +290,9 @@ export function WithIcon() {
                         gap={2}
                     >
                         <Icon
-                            as={<RiNextjsLine />}
                             boxSize="5"
                             color="fg.medium"
+                            render={<RiNextjsLine />}
                         />
                         <Text>Next.js</Text>
                     </Flex>
@@ -300,9 +307,9 @@ export function WithIcon() {
                         gap={2}
                     >
                         <Icon
-                            as={<FaVuejs />}
                             boxSize="5"
                             color="fg.medium"
+                            render={<FaVuejs />}
                         />
                         <Text>Vue.js</Text>
                     </Flex>
@@ -329,9 +336,9 @@ export function HideCheckbox() {
                         row
                     >
                         <Icon
-                            as={<FaPaypal />}
                             boxSize="5"
                             color="fg.medium"
+                            render={<FaPaypal />}
                         />
                         <Text>Paypal</Text>
                     </Flex>
@@ -348,9 +355,9 @@ export function HideCheckbox() {
                         row
                     >
                         <Icon
-                            as={<FiCreditCard />}
                             boxSize="5"
                             color="fg.medium"
+                            render={<FiCreditCard />}
                         />
                         <Text>Credit Card</Text>
                     </Flex>
@@ -367,9 +374,9 @@ export function HideCheckbox() {
                         row
                     >
                         <Icon
-                            as={<SiApple />}
                             boxSize="5"
                             color="fg.medium"
+                            render={<SiApple />}
                         />
                         <Text>Apple</Text>
                     </Flex>
@@ -404,6 +411,12 @@ export function IndeterminateAndReadOnly() {
                 disabled
                 full
                 title="Disabled"
+            />
+            <CheckboxCardOption
+                description="Invalid state"
+                full
+                invalid
+                title="Invalid"
             />
         </Group>
     );

@@ -9,7 +9,7 @@ themeSource: /components/switch/swittch.ts
 ## Installation
 
 ```bash
-bunx dreamy add switch
+bunx @dreamy-ui/cli add switch
 ```
 
 ## Usage
@@ -88,6 +88,18 @@ Make an entire settings card clickable by expanding the `Field.Label` hit target
 		<Field.Hint>Your organization manages this setting.</Field.Hint>
 	</Field.Root>
 </VStack>
+```
+
+### Invalid
+
+Pass `invalid` on `Switch` (or wrap in `<Field.Root invalid>`) to mark the switch invalid with an error ring and `aria-invalid="true"`.
+
+<Wrapper>
+	<Switch invalid>Enable notifications</Switch>
+</Wrapper>
+
+```tsx
+<Switch invalid>Enable notifications</Switch>
 ```
 
 ### Controlled & Controller
@@ -258,7 +270,7 @@ Change the Switch size (`sm`, `md`, `lg`).
   - `data-disabled`: Present when disabled.
   - `data-readonly`: Present when read-only.
   - `data-required`: Present when required.
-  - `data-invalid`: Present on root and switch control when `isInvalid` or inside an invalid `Field.Root`.
+  - `data-invalid`: Present on root and switch control when `invalid` or inside an invalid `Field.Root`.
 
 ## API Reference
 
@@ -267,7 +279,7 @@ Change the Switch size (`sm`, `md`, `lg`).
 | `checked`, `defaultChecked` | `boolean` | Controlled or initial checked state |
 | `onCheckedChange` | `(checked: boolean, details) => void` | Runs when toggled, reset, or set via controller |
 | `disabled`, `readOnly`, `required` | `boolean` | Interactive and form validation states |
-| `isInvalid` | `boolean` | Marks the switch as invalid for styling and ARIA |
+| `invalid` | `boolean` | Marks the switch as invalid for styling and ARIA |
 | `name`, `value`, `form` | `string` | Native form participation |
 | `icon` | `ReactNode \| ((state: SwitchThumbState) => ReactNode)` | Static or state-aware content inside the thumb |
 | `thumbProps` | `MotionProps` | Motion props for the thumb |

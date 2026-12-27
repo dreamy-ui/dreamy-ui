@@ -9,6 +9,7 @@ import {
     type RadioGroupValueChangeReason
 } from "@ui-sdk/react/radio";
 import {
+    type FocusEvent,
     type KeyboardEvent,
     type PointerEvent,
     type ReactNode,
@@ -88,6 +89,8 @@ function RadioCardItem(props: RadioCardRootProps) {
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedbyProp,
+        onBlur,
+        onPointerCancel,
         onPointerDown,
         onPointerUp,
         onPointerLeave,
@@ -113,17 +116,17 @@ function RadioCardItem(props: RadioCardRootProps) {
     const isDisabled =
         Boolean(disabledProp) ||
         (hasOwnField && Boolean(field.isDisabled)) ||
-        groupContext?.isDisabled === true;
+        groupContext?.disabled === true;
     const isReadOnly =
         Boolean(readOnlyProp) ||
         (hasOwnField && Boolean(field.isReadOnly)) ||
-        groupContext?.isReadOnly === true;
+        groupContext?.readOnly === true;
     const isRequired =
         Boolean(requiredProp) ||
         (hasOwnField && Boolean(field.isRequired)) ||
-        groupContext?.isRequired === true;
+        groupContext?.required === true;
     const isInvalid =
-        invalidProp ?? (hasOwnField ? field.isInvalid : undefined) ?? groupContext?.isInvalid;
+        invalidProp ?? (hasOwnField ? field.isInvalid : undefined) ?? groupContext?.invalid;
     const ariaDescribedBy =
         (ariaDescribedbyProp as string | undefined) ??
         (hasOwnField ? field["aria-describedby"] : groupContext?.ariaDescribedBy);
@@ -148,53 +151,104 @@ function RadioCardItem(props: RadioCardRootProps) {
             data-required={dataAttr(isRequired)}
             disabled={isDisabled}
             id={resolvedId}
-            render={
-                <StyledRoot
-                    {...rest}
-                    className={cx("group", className as string | undefined)}
-                    scheme={scheme ?? groupContext?.scheme}
-                    size={size ?? groupContext?.size}
-                    variant={variant ?? inheritedVariant}
-                    onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-                        (onKeyDown as ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined)?.(
-                            event
-                        );
-                        if (event.key === " " && !isInteractionDisabled) {
-                            setIsActive(true);
-                        }
-                    }}
-                    onKeyUp={(event: KeyboardEvent<HTMLDivElement>) => {
-                        (onKeyUp as ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined)?.(
-                            event
-                        );
-                        if (event.key === " ") {
+            onBlur={(event: FocusEvent<HTMLButtonElement>) => {
+                if (hasOwnField) {
+                    field.onBlur?.(event as unknown as FocusEvent<HTMLDivElement>);
+                }
+                (onBlur as ((e: FocusEvent<HTMLDivElement>) => void) | undefined)?.(
+                    event as unknown as FocusEvent<HTMLDivElement>
+                );
+                setIsActive(false);
+            }}
+            onFocus={hasOwnField ? field.onFocus : undefined}
+            render={(partProps) => {
+                const { type: _type, ...safePartProps } = partProps as Record<string, unknown>;
+                return (
+                    <StyledRoot
+                        {...safePartProps}
+                        {...rest}
+                        className={cx(
+                            "group",
+                            safePartProps.className as string | undefined,
+                            className as string | undefined
+                        )}
+                        scheme={scheme ?? groupContext?.scheme}
+                        size={size ?? groupContext?.size}
+                        variant={variant ?? inheritedVariant}
+                        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+                            (
+                                safePartProps.onKeyDown as
+                                    | ((e: KeyboardEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
+                            (onKeyDown as ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined)?.(
+                                event
+                            );
+                            if (event.key === " " && !isInteractionDisabled) {
+                                setIsActive(true);
+                            }
+                        }}
+                        onKeyUp={(event: KeyboardEvent<HTMLDivElement>) => {
+                            (
+                                safePartProps.onKeyUp as
+                                    | ((e: KeyboardEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
+                            (onKeyUp as ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined)?.(
+                                event
+                            );
+                            if (event.key === " ") {
+                                setIsActive(false);
+                            }
+                        }}
+                        onPointerCancel={(event: PointerEvent<HTMLDivElement>) => {
+                            (
+                                onPointerCancel as
+                                    | ((e: PointerEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
                             setIsActive(false);
-                        }
-                    }}
-                    onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
-                        (
-                            onPointerDown as ((e: PointerEvent<HTMLDivElement>) => void) | undefined
-                        )?.(event);
-                        if (!isInteractionDisabled) {
-                            setIsActive(true);
-                        }
-                    }}
-                    onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
-                        (
-                            onPointerLeave as
-                                | ((e: PointerEvent<HTMLDivElement>) => void)
-                                | undefined
-                        )?.(event);
-                        setIsActive(false);
-                    }}
-                    onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
-                        (onPointerUp as ((e: PointerEvent<HTMLDivElement>) => void) | undefined)?.(
-                            event
-                        );
-                        setIsActive(false);
-                    }}
-                />
-            }
+                        }}
+                        onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
+                            (
+                                safePartProps.onPointerDown as
+                                    | ((e: PointerEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
+                            (
+                                onPointerDown as
+                                    | ((e: PointerEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
+                            if (
+                                !isInteractionDisabled &&
+                                (event.button == null || event.button === 0)
+                            ) {
+                                setIsActive(true);
+                            }
+                        }}
+                        onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
+                            (
+                                onPointerLeave as
+                                    | ((e: PointerEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
+                            setIsActive(false);
+                        }}
+                        onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
+                            (
+                                safePartProps.onPointerUp as
+                                    | ((e: PointerEvent<HTMLDivElement>) => void)
+                                    | undefined
+                            )?.(event);
+                            (onPointerUp as ((e: PointerEvent<HTMLDivElement>) => void) | undefined)?.(
+                                event
+                            );
+                            setIsActive(false);
+                        }}
+                    />
+                );
+            }}
             value={value}
         >
             {children}

@@ -91,7 +91,7 @@ const _controller = createAlertDialogController<Payload, "confirm">();
 assertType<AlertDialogController<Payload, "confirm">>(_controller);
 
 const _confirm = createConfirm<Payload>();
-assertType<AlertDialogController<Payload, "confirm">>(_confirm.controller);
+assertType<AlertDialogController<Payload, string>>(_confirm.controller);
 
 assertType<AlertDialogContentProps<Payload>>({
     children: (state: AlertDialogContentState<Payload>) => state.payload?.name

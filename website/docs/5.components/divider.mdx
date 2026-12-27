@@ -63,3 +63,33 @@ You can add a label between dividers to create a visual separation.
 	<Divider />
 </HStack>
 ```
+
+### Thickness & Color
+
+Use `thickness` to control border width and `color` to customize the line color.
+
+<Wrapper>
+	<VStack w="full" gap={4}>
+		<Divider thickness="2px" />
+		<Divider thickness="3px" color="primary" />
+	</VStack>
+</Wrapper>
+
+```tsx
+<VStack w="full" gap={4}>
+	<Divider thickness="2px" />
+	<Divider thickness="3px" color="primary" />
+</VStack>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the divider line |
+| `thickness` | `sizes` token / CSS border width | `"1px"` | Thickness of the divider border |
+| `color` | `colors` token | `"border"` | Color of the divider line |
+
+## Accessibility
+
+`Divider` renders a native `<hr>` element exposing separator semantics for meaningful thematic breaks. For purely decorative lines, prefer a non-`hr` element with `aria-hidden="true"`.

@@ -15,19 +15,19 @@ import {
     type SliderValueCommitDetails,
     type SliderValueState
 } from "@ui-sdk/react/slider";
-import { dataAttr, useFieldProps, useSliderThumbDrag } from "@dreamy-ui/react";
+import { dataAttr, useFieldContext, useFieldProps, useSliderThumbDrag } from "@dreamy-ui/react";
 import {
     type CSSProperties,
     Children,
     cloneElement,
     createContext,
     isValidElement,
-    useContext
+    useContext,
+    useMemo
 } from "react";
 import { css, cx } from "styled-system/css";
-import { type HTMLDreamyProps, createStyleContext, splitCssProps } from "styled-system/jsx";
+import { type HTMLDreamyProps, createStyleContext, dreamy, splitCssProps } from "styled-system/jsx";
 import { type RangeSliderVariantProps, rangeSlider } from "styled-system/recipes";
-import { Box } from "./box";
 
 const { withProvider, withContext } = createStyleContext(rangeSlider);
 
@@ -47,6 +47,8 @@ interface RangeSliderState {
     isInvalid: boolean;
     isReadOnly: boolean;
     getThumbAria: (index: number) => RangeSliderThumbAria;
+    onFieldFocus?: (event: React.FocusEvent<HTMLElement>) => void;
+    onFieldBlur?: (event: React.FocusEvent<HTMLElement>) => void;
 }
 
 const RangeSliderStateContext = createContext<RangeSliderState>({
@@ -155,6 +157,10 @@ export interface RangeSliderProps<Value extends number[] = RangeValue>
         | "onValueChange"
         | "onValueCommit"
     > {
+    /**
+     * Size preset controlling track thickness and default thumb diameter.
+     * @default "md"
+     */
     size?: "sm" | "md" | "lg";
     /**
      * Thumb diameter in pixels. Overrides the thumb size of the `size` variant.
@@ -167,17 +173,53 @@ export interface RangeSliderProps<Value extends number[] = RangeValue>
     /**
      * Marks the slider as invalid for styling purposes.
      */
-    isInvalid?: boolean;
+    invalid?: boolean;
+    /**
+     * Disables all thumbs and omits the value from form submission.
+     */
     disabled?: boolean;
+    /**
+     * Keeps thumbs focusable and submitted while preventing value changes.
+     */
     readOnly?: boolean;
+    /**
+     * Marks the slider as required via `data-required`.
+     */
     required?: boolean;
+    /**
+     * Controlled array of thumb values.
+     */
     value?: Value;
+    /**
+     * Initial uncontrolled array of thumb values (also restored on form reset).
+     */
     defaultValue?: Value;
+    /**
+     * Called on every change step during drags, track presses, or key navigation.
+     */
     onValueChange?: (value: Value, details: SliderValueChangeDetails) => void;
+    /**
+     * Called once when an interaction that changed the value ends.
+     */
     onValueCommit?: (value: Value, details: SliderValueCommitDetails) => void;
+    /**
+     * Minimum slider bound.
+     * @default 0
+     */
     min?: number;
+    /**
+     * Maximum slider bound.
+     * @default 100
+     */
     max?: number;
+    /**
+     * Orientation axis of the slider. Vertical sliders grow upward.
+     * @default "horizontal"
+     */
     orientation?: "horizontal" | "vertical";
+    /**
+     * Imperative controller from `RangeSlider.createSliderController()`.
+     */
     controller?: SliderController<Value>;
     /**
      * Names each thumb for screen readers: one label per thumb, in thumb
@@ -193,7 +235,11 @@ const SIZE_CONFIG = {
 } as const;
 
 function RangeSliderRoot<Value extends number[] = RangeValue>(props: RangeSliderProps<Value>) {
-    const field = useFieldProps(props as Parameters<typeof useFieldProps>[0]);
+    const fieldContext = useFieldContext();
+    const field = useFieldProps({
+        ...(props as Parameters<typeof useFieldProps>[0]),
+        isInvalid: props.invalid
+    });
 
     const {
         size = "md",
@@ -212,7 +258,7 @@ function RangeSliderRoot<Value extends number[] = RangeValue>(props: RangeSlider
         className,
         style,
         children,
-        isInvalid: isInvalidProp,
+        invalid: invalidProp,
         disabled: disabledProp,
         readOnly: readOnlyProp,
         required: requiredProp,
@@ -224,7 +270,7 @@ function RangeSliderRoot<Value extends number[] = RangeValue>(props: RangeSlider
 
     const config = SIZE_CONFIG[size];
     const thumbSize = thumbSizeProp ?? config.thumbSize;
-    const isInvalid = Boolean(isInvalidProp ?? field.isInvalid);
+    const isInvalid = Boolean(invalidProp ?? field.isInvalid);
     const isDisabled = Boolean(disabledProp ?? field.isDisabled);
     const isReadOnly = Boolean(readOnlyProp ?? field.isReadOnly);
     const isRequired = Boolean(requiredProp ?? field.isRequired);
@@ -236,15 +282,22 @@ function RangeSliderRoot<Value extends number[] = RangeValue>(props: RangeSlider
         label: usingArrayLabels ? ariaLabel[index] : undefined,
         labelledby:
             ariaLabelledby ??
-            (usingArrayLabels || !field.id ? undefined : `${field.id}-label`),
+            (usingArrayLabels || !fieldContext?.id ? undefined : `${fieldContext.id}-label`),
         describedby: field["aria-describedby"]
     });
 
     const sliderState: RangeSliderState = {
         isInvalid,
         isReadOnly,
-        getThumbAria
+        getThumbAria,
+        onFieldFocus: field.onFocus as ((event: React.FocusEvent<HTMLElement>) => void) | undefined,
+        onFieldBlur: field.onBlur as ((event: React.FocusEvent<HTMLElement>) => void) | undefined
     };
+
+    const resolvedDefaultValue = useMemo<RangeValue | undefined>(
+        () => (value !== undefined ? undefined : ((defaultValue as RangeValue | undefined) ?? [min, max])),
+        [defaultValue, max, min, value]
+    );
 
     const markContext: RangeSliderMarkContextValue = {
         min,
@@ -261,7 +314,7 @@ function RangeSliderRoot<Value extends number[] = RangeValue>(props: RangeSlider
             ref={ref}
             className={className}
             data-invalid={dataAttr(isInvalid)}
-            defaultValue={defaultValue ?? ([min, max] as RangeValue)}
+            defaultValue={resolvedDefaultValue}
             dir={resolvedDir}
             disabled={isDisabled}
             id={field.id}
@@ -294,6 +347,11 @@ function RangeSliderRoot<Value extends number[] = RangeValue>(props: RangeSlider
     );
 }
 
+/**
+ * RangeSlider component — multi-thumb slider for selecting a min-max interval powered by UI SDK `Slider`.
+ *
+ * @see Docs https://dreamy-ui.com/docs/components/range-slider
+ */
 export const Root = withProvider(RangeSliderRoot, "root") as {
     <Value extends number[] = RangeValue>(
         props: RangeSliderProps<Value> &
@@ -361,6 +419,9 @@ export const Track = withContext(function Component(props: RangeSliderTrackProps
 
 export interface RangeSliderFilledTrackProps extends HTMLDreamyProps<"div"> {}
 
+/**
+ * Filled track segment spanning between the first and last thumb.
+ */
 export const FilledTrack = withContext(function Component(props: RangeSliderFilledTrackProps) {
     const { className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -375,7 +436,7 @@ export const FilledTrack = withContext(function Component(props: RangeSliderFill
 }, "trackFilled");
 
 export interface RangeSliderThumbProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSliderThumb>, "children" | "render"> {
     index: number;
 }
@@ -387,6 +448,9 @@ function RangeSliderThumbComponent(props: RangeSliderThumbProps) {
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedby,
+        "aria-invalid": ariaInvalid,
+        onFocus,
+        onBlur,
         children,
         render,
         className,
@@ -394,18 +458,32 @@ function RangeSliderThumbComponent(props: RangeSliderThumbProps) {
         ...rest
     } = props;
     const [cssProps, domProps] = splitCssProps(rest);
-    const { isInvalid, isReadOnly, getThumbAria } = useContext(RangeSliderStateContext);
+    const { isInvalid, isReadOnly, getThumbAria, onFieldFocus, onFieldBlur } =
+        useContext(RangeSliderStateContext);
     const fallback = getThumbAria(index);
 
     return (
         <UiSdkSliderThumb
             aria-describedby={ariaDescribedby ?? fallback?.describedby}
+            aria-invalid={ariaInvalid ?? (isInvalid ? true : undefined)}
             aria-label={ariaLabel ?? fallback?.label}
             aria-labelledby={ariaLabelledby ?? fallback?.labelledby}
             aria-readonly={ariaReadonly ?? (isReadOnly || undefined)}
             className={cx(className as string | undefined, css(cssProps))}
             data-invalid={dataAttr(isInvalid)}
             index={index}
+            onBlur={(event) => {
+                onFieldBlur?.(event as unknown as React.FocusEvent<HTMLElement>);
+                (onBlur as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                    event as unknown as React.FocusEvent<HTMLDivElement>
+                );
+            }}
+            onFocus={(event) => {
+                onFieldFocus?.(event as unknown as React.FocusEvent<HTMLElement>);
+                (onFocus as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                    event as unknown as React.FocusEvent<HTMLDivElement>
+                );
+            }}
             render={render}
             style={style as CSSProperties | undefined}
             {...(domProps as unknown as Omit<
@@ -420,14 +498,20 @@ function RangeSliderThumbComponent(props: RangeSliderThumbProps) {
 
 RangeSliderThumbComponent.thumbType = RANGE_THUMB_TYPE;
 
+/**
+ * Draggable thumb for a single value index inside `RangeSlider.Root`.
+ */
 export const Thumb = withContext(RangeSliderThumbComponent, "thumb");
 
 (Thumb as { thumbType?: symbol }).thumbType = RANGE_THUMB_TYPE;
 
 export interface RangeSliderValueProps
-    extends Omit<HTMLDreamyProps<"output">, "children">,
+    extends Omit<HTMLDreamyProps<"output">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSliderValue>, "children" | "render"> {}
 
+/**
+ * Displays the formatted range joined with an en dash inside an `<output>` element.
+ */
 export function Value(props: RangeSliderValueProps) {
     const { children, render, className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -451,6 +535,9 @@ export interface RangeSliderMarkProps extends HTMLDreamyProps<"div"> {
     value: number;
 }
 
+/**
+ * Reference marker positioned at a specific numeric `value` along the track.
+ */
 export const Mark = withContext(function Component(props: RangeSliderMarkProps) {
     const { value, children, style, ...rest } = props;
     const { min, max, orientation, reversed } = useContext(RangeSliderMarkContext);
@@ -460,13 +547,17 @@ export const Mark = withContext(function Component(props: RangeSliderMarkProps) 
     const horizontal = orientation === "horizontal";
 
     return (
-        <Box
+        <dreamy.div
             data-part="marker"
             {...rest}
             style={{
                 position: "absolute",
                 ...(horizontal
-                    ? { left: `${position}%`, top: "50%", translate: "-50% -50%" }
+                    ? {
+                          insetInlineStart: `${position}%`,
+                          top: "50%",
+                          translate: "var(--slider-mark-x, -50%) -50%"
+                      }
                     : {
                           bottom: `${position}%`,
                           left: "50%",
@@ -476,6 +567,6 @@ export const Mark = withContext(function Component(props: RangeSliderMarkProps) 
             }}
         >
             {children}
-        </Box>
+        </dreamy.div>
     );
 }, "marker");

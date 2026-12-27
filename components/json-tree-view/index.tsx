@@ -57,7 +57,7 @@ export interface JsonTreeCopyDetails {
     text: string;
 }
 
-const TreeSlot = withContext(UiSdkTree, "tree");
+const TreeSlot = withContext(UiSdkTree, "tree", { forwardProps: ["items"] });
 const ItemSlot = withContext(UiSdkTreeItem, "item");
 const RowSlot = withContext(UiSdkTreeItemLabel, "row");
 const IndicatorSlot = withContext(UiSdkTreeItemIndicator, "indicator");
@@ -85,7 +85,7 @@ export const Preview = withContext(dreamy.span, "preview");
 
 export interface JsonTreeViewRootProps
     extends JsonTreeViewVariantProps,
-        Omit<HTMLDreamyProps<"div">, "children" | "data" | "size" | "defaultValue"> {
+        Omit<HTMLDreamyProps<"div">, "children" | "data" | "size" | "defaultValue" | "onCopy"> {
     /**
      * Any JSON or JavaScript value to inspect (objects, arrays, primitives,
      * `Date`, `RegExp`, `Map`, `Set`, `BigInt`, circular references, etc.).
@@ -200,14 +200,32 @@ function CopyButton({
 }) {
     const [copied, setCopied] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const isMountedRef = useRef(true);
 
     useEffect(() => {
+        isMountedRef.current = true;
         return () => {
+            isMountedRef.current = false;
             if (timerRef.current !== null) {
                 clearTimeout(timerRef.current);
             }
         };
     }, []);
+
+    const markCopied = useCallback(
+        (text: string) => {
+            onCopy?.({ path: node.path, value: node.value, text });
+            if (!isMountedRef.current) return;
+            setCopied(true);
+            if (timerRef.current !== null) {
+                clearTimeout(timerRef.current);
+            }
+            timerRef.current = setTimeout(() => {
+                if (isMountedRef.current) setCopied(false);
+            }, 1400);
+        },
+        [node.path, node.value, onCopy]
+    );
 
     const handleCopy = useCallback(
         (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -217,20 +235,21 @@ function CopyButton({
             try {
                 const write = globalThis.navigator?.clipboard?.writeText;
                 if (typeof write === "function") {
-                    void write.call(globalThis.navigator.clipboard, text).catch(() => {});
+                    void Promise.resolve(write.call(globalThis.navigator.clipboard, text))
+                        .then(() => markCopied(text))
+                        .catch(() => {
+                            // Do not falsely mark copied when clipboard write fails.
+                        });
+                    return;
                 }
             } catch {
-                // Ignore clipboard errors in restricted environments.
+                return;
             }
 
-            onCopy?.({ path: node.path, value: node.value, text });
-            setCopied(true);
-            if (timerRef.current !== null) {
-                clearTimeout(timerRef.current);
-            }
-            timerRef.current = setTimeout(() => setCopied(false), 1400);
+            // Clipboard API unavailable (e.g. non-secure context / minimal env).
+            markCopied(text);
         },
-        [copyTarget, node.path, node.value, onCopy]
+        [copyTarget, markCopied, node.path, node.value]
     );
 
     const stopKeyPropagation = useCallback((event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -257,7 +276,6 @@ function CopyButton({
             onClick={handleCopy}
             onKeyDown={stopKeyPropagation}
             onPointerDown={stopPointerPropagation}
-            tabIndex={-1}
             title={label}
             type="button"
         >

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as p from "@clack/prompts";
-import { applyEdits, modify, parse } from "jsonc-parser";
+import { type ParseError, applyEdits, modify, parse } from "jsonc-parser";
 import type { ResolvedDreamyConfig } from "../config";
 
 export interface PatchTsConfigOptions {
@@ -34,12 +34,18 @@ export function patchTsConfigContent(
     content: string,
     opts: PatchTsConfigOptions
 ): { content: string; changed: boolean } {
-    const parsed = (parse(content) ?? {}) as {
+    const parseErrors: ParseError[] = [];
+    const parsed = (parse(content, parseErrors, { allowTrailingComma: true }) ?? {}) as {
         include?: string[];
         compilerOptions?: {
             paths?: Record<string, string[]>;
         };
     };
+    if (parseErrors.length > 0) {
+        throw new Error(
+            `Invalid JSON/JSONC in tsconfig.json (${parseErrors.length} syntax error${parseErrors.length === 1 ? "" : "s"})`
+        );
+    }
 
     let updated = content;
     let changed = false;
@@ -113,10 +119,16 @@ export async function updateTsConfig(
         }
 
         const content = readFileSync(tsconfigPath, "utf-8");
-        const parsed = (parse(content) ?? {}) as {
+        const parseErrors: ParseError[] = [];
+        const parsed = (parse(content, parseErrors, { allowTrailingComma: true }) ?? {}) as {
             include?: string[];
             compilerOptions?: { paths?: Record<string, string[]> };
         };
+        if (parseErrors.length > 0) {
+            throw new Error(
+                `Invalid JSON/JSONC in tsconfig.json (${parseErrors.length} syntax error${parseErrors.length === 1 ? "" : "s"})`
+            );
+        }
 
         const hasStyledSystem =
             Array.isArray(parsed.include) &&

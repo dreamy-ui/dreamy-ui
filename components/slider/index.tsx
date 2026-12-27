@@ -15,12 +15,11 @@ import {
     type SliderValueCommitDetails,
     type SliderValueState
 } from "@ui-sdk/react/slider";
-import { dataAttr, useFieldProps, useSliderThumbDrag } from "@dreamy-ui/react";
+import { dataAttr, useFieldContext, useFieldProps, useSliderThumbDrag } from "@dreamy-ui/react";
 import { type CSSProperties, Children, createContext, isValidElement, useContext } from "react";
 import { css, cx } from "styled-system/css";
-import { type HTMLDreamyProps, createStyleContext, splitCssProps } from "styled-system/jsx";
+import { type HTMLDreamyProps, createStyleContext, dreamy, splitCssProps } from "styled-system/jsx";
 import { slider } from "styled-system/recipes";
-import { Box } from "../box";
 
 const SLIDER_THUMB_TYPE = Symbol.for("dreamy.slider.thumb");
 
@@ -34,6 +33,8 @@ interface SliderControlState {
     isInvalid?: boolean;
     isReadOnly?: boolean;
     thumbAria?: SliderThumbAria;
+    onFieldFocus?: (event: React.FocusEvent<HTMLElement>) => void;
+    onFieldBlur?: (event: React.FocusEvent<HTMLElement>) => void;
 }
 
 const SliderControlContext = createContext<SliderControlState>({});
@@ -81,7 +82,15 @@ export interface SliderProps
         | "isReadOnly"
         | "isRequired"
     > {
+    /**
+     * Size preset controlling track thickness and default thumb diameter.
+     * @default "md"
+     */
     size?: "sm" | "md" | "lg";
+    /**
+     * Hides the draggable thumb visually for a bar-style slider.
+     * @default false
+     */
     hideThumb?: boolean;
     /**
      * Thumb diameter in pixels. Overrides the thumb size of the `size` variant.
@@ -94,17 +103,53 @@ export interface SliderProps
     /**
      * Marks the slider as invalid for styling purposes.
      */
-    isInvalid?: boolean;
+    invalid?: boolean;
+    /**
+     * Disables the thumb and omits the value from form submission.
+     */
     disabled?: boolean;
+    /**
+     * Keeps the thumb focusable and submitted while preventing value changes.
+     */
     readOnly?: boolean;
+    /**
+     * Marks the slider as required via `data-required`.
+     */
     required?: boolean;
+    /**
+     * Controlled numeric value.
+     */
     value?: number;
+    /**
+     * Initial uncontrolled value (also restored on form reset).
+     */
     defaultValue?: number;
+    /**
+     * Called on every change step during drags, track presses, or key navigation.
+     */
     onValueChange?: (value: number, details: SliderValueChangeDetails) => void;
+    /**
+     * Called once when an interaction that changed the value ends.
+     */
     onValueCommit?: (value: number, details: SliderValueCommitDetails) => void;
+    /**
+     * Minimum slider bound.
+     * @default 0
+     */
     min?: number;
+    /**
+     * Maximum slider bound.
+     * @default 100
+     */
     max?: number;
+    /**
+     * Orientation axis of the slider. Vertical sliders grow upward.
+     * @default "horizontal"
+     */
     orientation?: "horizontal" | "vertical";
+    /**
+     * Imperative controller from `Slider.createSliderController()`.
+     */
     controller?: SliderController<number>;
 }
 
@@ -114,8 +159,17 @@ const SIZE_CONFIG = {
     lg: { thumbSize: 24, trackSize: "24px" }
 } as const;
 
+/**
+ * Slider component — single-thumb numeric slider powered by UI SDK `Slider`.
+ *
+ * @see Docs https://dreamy-ui.com/docs/components/slider
+ */
 export const Root = withProvider(function Component(props: SliderProps) {
-    const field = useFieldProps(props);
+    const fieldContext = useFieldContext();
+    const field = useFieldProps({
+        ...props,
+        isInvalid: props.invalid
+    });
 
     const {
         size = "md",
@@ -135,7 +189,7 @@ export const Root = withProvider(function Component(props: SliderProps) {
         className,
         style,
         children,
-        isInvalid: isInvalidProp,
+        invalid: invalidProp,
         disabled: disabledProp,
         readOnly: readOnlyProp,
         required: requiredProp,
@@ -146,7 +200,7 @@ export const Root = withProvider(function Component(props: SliderProps) {
 
     const config = SIZE_CONFIG[size];
     const thumbSize = hideThumb ? 0 : (thumbSizeProp ?? config.thumbSize);
-    const isInvalid = Boolean(isInvalidProp ?? field.isInvalid);
+    const isInvalid = Boolean(invalidProp ?? field.isInvalid);
     const isDisabled = Boolean(disabledProp ?? field.isDisabled);
     const isReadOnly = Boolean(readOnlyProp ?? field.isReadOnly);
     const isRequired = Boolean(requiredProp ?? field.isRequired);
@@ -160,9 +214,11 @@ export const Root = withProvider(function Component(props: SliderProps) {
             label: ariaLabel,
             labelledby:
                 ariaLabelledby ??
-                (ariaLabel || !field.id ? undefined : `${field.id}-label`),
+                (ariaLabel || !fieldContext?.id ? undefined : `${fieldContext.id}-label`),
             describedby: field["aria-describedby"]
-        }
+        },
+        onFieldFocus: field.onFocus as ((event: React.FocusEvent<HTMLElement>) => void) | undefined,
+        onFieldBlur: field.onBlur as ((event: React.FocusEvent<HTMLElement>) => void) | undefined
     };
 
     const markContext: SliderMarkContextValue = {
@@ -261,6 +317,9 @@ export const Track = withContext(function Component(props: SliderTrackProps) {
 
 export interface SliderFilledTrackProps extends HTMLDreamyProps<"div"> {}
 
+/**
+ * Filled track segment extending from the start of the track to the thumb.
+ */
 export const FilledTrack = withContext(function Component(props: SliderFilledTrackProps) {
     const { className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -275,7 +334,7 @@ export const FilledTrack = withContext(function Component(props: SliderFilledTra
 }, "trackFilled");
 
 export interface SliderThumbProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSliderThumb>, "children" | "render"> {}
 
 function SliderThumbComponent(props: SliderThumbProps) {
@@ -285,6 +344,9 @@ function SliderThumbComponent(props: SliderThumbProps) {
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedby,
+        "aria-invalid": ariaInvalid,
+        onFocus,
+        onBlur,
         children,
         render,
         className,
@@ -297,12 +359,25 @@ function SliderThumbComponent(props: SliderThumbProps) {
     return (
         <UiSdkSliderThumb
             aria-describedby={ariaDescribedby ?? thumbAria?.describedby}
+            aria-invalid={ariaInvalid ?? (control.isInvalid ? true : undefined)}
             aria-label={ariaLabel ?? thumbAria?.label}
             aria-labelledby={ariaLabelledby ?? thumbAria?.labelledby}
             aria-readonly={ariaReadonly ?? (control.isReadOnly || undefined)}
             className={cx(className as string | undefined, css(cssProps))}
             data-invalid={dataAttr(control.isInvalid)}
             index={0}
+            onBlur={(event) => {
+                control.onFieldBlur?.(event as unknown as React.FocusEvent<HTMLElement>);
+                (onBlur as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                    event as unknown as React.FocusEvent<HTMLDivElement>
+                );
+            }}
+            onFocus={(event) => {
+                control.onFieldFocus?.(event as unknown as React.FocusEvent<HTMLElement>);
+                (onFocus as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                    event as unknown as React.FocusEvent<HTMLDivElement>
+                );
+            }}
             render={render}
             style={style as CSSProperties | undefined}
             {...(domProps as unknown as Omit<
@@ -317,14 +392,20 @@ function SliderThumbComponent(props: SliderThumbProps) {
 
 SliderThumbComponent.thumbType = SLIDER_THUMB_TYPE;
 
+/**
+ * Draggable thumb wrapping a visually hidden native `<input type="range">`.
+ */
 export const Thumb = withContext(SliderThumbComponent, "thumb");
 
 (Thumb as { thumbType?: symbol }).thumbType = SLIDER_THUMB_TYPE;
 
 export interface SliderValueProps
-    extends Omit<HTMLDreamyProps<"output">, "children">,
+    extends Omit<HTMLDreamyProps<"output">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkSliderValue>, "children" | "render"> {}
 
+/**
+ * Displays the formatted slider value inside an `<output>` element.
+ */
 export function Value(props: SliderValueProps) {
     const { children, render, className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -348,6 +429,9 @@ export interface SliderMarkProps extends HTMLDreamyProps<"div"> {
     value: number;
 }
 
+/**
+ * Reference marker positioned at a specific numeric `value` along the track.
+ */
 export const Mark = withContext(function Component(props: SliderMarkProps) {
     const { value, children, style, ...rest } = props;
     const { min, max, orientation, reversed } = useContext(SliderMarkContext);
@@ -357,13 +441,17 @@ export const Mark = withContext(function Component(props: SliderMarkProps) {
     const horizontal = orientation === "horizontal";
 
     return (
-        <Box
+        <dreamy.div
             data-part="marker"
             {...rest}
             style={{
                 position: "absolute",
                 ...(horizontal
-                    ? { left: `${position}%`, top: "50%", translate: "-50% -50%" }
+                    ? {
+                          insetInlineStart: `${position}%`,
+                          top: "50%",
+                          translate: "var(--slider-mark-x, -50%) -50%"
+                      }
                     : {
                           bottom: `${position}%`,
                           left: "50%",
@@ -373,6 +461,6 @@ export const Mark = withContext(function Component(props: SliderMarkProps) {
             }}
         >
             {children as React.ReactNode}
-        </Box>
+        </dreamy.div>
     );
 }, "marker");

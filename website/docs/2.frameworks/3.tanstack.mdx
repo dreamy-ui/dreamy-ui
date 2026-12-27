@@ -12,7 +12,7 @@ bunx @dreamy-ui/cli init
 ```
 
 <Callout status="tip" title="What init configures for TanStack Start">
-	Detects `@tanstack/react-start`, adds `@pandacss/vite` (`pandacss()`) to `vite.config.ts` (removing `@tailwindcss/vite` if present), updates `src/styles.css` with Panda layers (preserving `?url` linking in `src/routes/__root.tsx`), and wires SSR color mode with `createServerFn`.
+	Detects `@tanstack/react-start`, adds `@pandacss/vite` (`pandacss({ transform: true })`) to `vite.config.ts` (removing `@tailwindcss/vite` if present), updates `src/styles.css` with Panda layers (preserving `?url` linking in `src/routes/__root.tsx`), and wires SSR color mode with `createServerFn`.
 </Callout>
 
 ## Manual Installation
@@ -26,7 +26,7 @@ bunx @dreamy-ui/cli init
 	</Step>
 
 	<Step title="Configure Panda Vite Plugin">
-		Add `pandacss()` from `@pandacss/vite` to `vite.config.ts` and remove `@tailwindcss/vite` if present:
+		Add `pandacss({ transform: true })` from `@pandacss/vite` to `vite.config.ts` and remove `@tailwindcss/vite` if present:
 
 		```ts title="vite.config.ts"
 		import pandacss from "@pandacss/vite";
@@ -35,7 +35,7 @@ bunx @dreamy-ui/cli init
 		import { defineConfig } from "vite";
 
 		export default defineConfig({
-			plugins: [pandacss(), tanstackStart(), react()]
+			plugins: [pandacss({ transform: true }), tanstackStart(), react()]
 		});
 		```
 	</Step>

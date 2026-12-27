@@ -33,7 +33,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 
     return new Response(doc.content, {
         headers: {
-            "Content-Type": "text/markdown"
+            "Content-Type": "text/markdown; charset=utf-8"
         }
     });
 }

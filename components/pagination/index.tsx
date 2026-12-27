@@ -109,8 +109,17 @@ export interface PaginationRootProps
     extends PaginationOptions,
         PaginationVariantProps,
         DreamyHostProps<HTMLDreamyProps<"nav">, PaginationOptions, "size"> {
+    /**
+     * Custom accessible labels for the root landmark, triggers, and page items.
+     */
     translations?: Partial<PaginationTranslations>;
+    /**
+     * Custom element or render function for the root `<nav>` element.
+     */
     render?: RenderProp<PaginationState>;
+    /**
+     * Pagination controls rendered inside the list (`Pagination.PrevTrigger`, `Pagination.Items`, etc.).
+     */
     children?: ReactNode;
 }
 
@@ -233,7 +242,13 @@ export interface PaginationItemProps
      * The page number for this item (1-based).
      */
     page: number;
+    /**
+     * Custom element or render function for the page button or link.
+     */
     render?: RenderProp<PaginationLinkState>;
+    /**
+     * Custom label or state-aware render function. Defaults to the page number.
+     */
     children?: ReactNode | ((state: PaginationLinkState) => ReactNode);
 }
 
@@ -281,7 +296,13 @@ export const Item: (props: PaginationItemProps) => React.JSX.Element = withConte
 } as never) as (props: PaginationItemProps) => React.JSX.Element;
 
 export interface PaginationEllipsisProps extends Omit<HTMLDreamyProps<"span">, "children"> {
+    /**
+     * Custom element or render function for the ellipsis element.
+     */
     render?: RenderProp<{}>;
+    /**
+     * Custom ellipsis content or render function. Defaults to `"…"`.
+     */
     children?: ReactNode | ((state: {}) => ReactNode);
 }
 
@@ -307,7 +328,13 @@ export const Ellipsis = withContext(function PaginationEllipsis(props: Paginatio
 }, "ellipsis");
 
 export interface PaginationTriggerProps extends Omit<HTMLDreamyProps<"button">, "children" | "size"> {
+    /**
+     * Custom element or render function for the step trigger button or link.
+     */
     render?: RenderProp<PaginationStepState>;
+    /**
+     * Custom content or state-aware render function. Defaults to the matching chevron icon.
+     */
     children?: ReactNode | ((state: PaginationStepState) => ReactNode);
 }
 
@@ -463,7 +490,7 @@ function ChevronIcon(props: ChevronIconProps) {
     return (
         <Icon
             aria-hidden="true"
-            boxSize={"6"}
+            data-part="chevron-icon"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"

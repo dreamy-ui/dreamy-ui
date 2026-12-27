@@ -102,4 +102,34 @@ describe("Fieldset", () => {
         expect(screen.getByTestId("footer")).not.toHaveAttribute("role");
         expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     });
+
+    it("sets data-disabled on Legend, omits dangling aria-labelledby without Legend, and respects caller overrides", () => {
+        render(
+            <>
+                <Fieldset.Root disabled>
+                    <Fieldset.Legend data-testid="disabled-legend">Disabled group</Fieldset.Legend>
+                </Fieldset.Root>
+                <Fieldset.Root
+                    aria-labelledby="custom-label"
+                    data-testid="custom-fieldset"
+                >
+                    <Fieldset.Content>
+                        <Input aria-label="Item" />
+                    </Fieldset.Content>
+                </Fieldset.Root>
+                <Fieldset.Root data-testid="no-legend-fieldset">
+                    <Fieldset.Content>
+                        <Input aria-label="Orphan" />
+                    </Fieldset.Content>
+                </Fieldset.Root>
+            </>
+        );
+
+        expect(screen.getByTestId("disabled-legend")).toHaveAttribute("data-disabled");
+        expect(screen.getByTestId("custom-fieldset")).toHaveAttribute(
+            "aria-labelledby",
+            "custom-label"
+        );
+        expect(screen.getByTestId("no-legend-fieldset")).not.toHaveAttribute("aria-labelledby");
+    });
 });

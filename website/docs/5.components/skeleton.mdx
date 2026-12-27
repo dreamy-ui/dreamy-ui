@@ -165,3 +165,56 @@ Base usage of a Skeleton.
     </Flex>
 </Flex>
 ```
+
+### Loaded State
+
+Set `isLoaded` to `true` to hide the placeholder and reveal real content with a fade-in transition.
+
+<Wrapper>
+    <VStack align="start" gap={4} maxW="300px" w="full">
+        <Skeleton full isLoaded={false} h="8" rounded="md">
+            <Text>Still loading</Text>
+        </Skeleton>
+        <Skeleton full isLoaded rounded="md">
+            <Text>Content finished loading.</Text>
+        </Skeleton>
+    </VStack>
+</Wrapper>
+
+```tsx
+<Skeleton isLoaded={isLoaded} rounded="md">
+    <Text>Content finished loading.</Text>
+</Skeleton>
+```
+
+### SkeletonText
+
+Use `SkeletonText` to render multiple stacked text placeholder lines. The last line automatically narrows to `80%` when `lines` is greater than `1`.
+
+<Wrapper>
+    <SkeletonText lines={3} maxW="300px" />
+</Wrapper>
+
+```tsx
+<SkeletonText lines={3} />
+```
+
+### Custom Duration
+
+Override `--duration` (animation cycle for `pulse` and `shine`) or `--fade-duration` (fade-in when `isLoaded` becomes `true`) via inline `style` or `css`.
+
+```tsx
+<Skeleton h="8" variant="pulse" style={{ "--duration": "0.8s" }} />
+<Skeleton h="8" variant="shine" style={{ "--duration": "2s" }} />
+<Skeleton isLoaded style={{ "--fade-duration": "0.3s" }}>
+    <Text>Loaded slowly</Text>
+</Skeleton>
+```
+
+## API Reference
+
+| Component | Prop | Type | Description |
+| --- | --- | --- | --- |
+| `Skeleton` | `variant` | `"pulse" \| "shine" \| "none"` | Placeholder animation style (default `"pulse"`) |
+| `Skeleton` | `isLoaded` | `boolean` | Reveals children when `true` (default `false`) |
+| `SkeletonText` | `lines` | `number` | Number of placeholder lines (default `1`) |

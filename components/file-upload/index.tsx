@@ -32,6 +32,7 @@ import {
     createContext,
     useContext,
     useEffect,
+    useId,
     useMemo,
     useState
 } from "react";
@@ -57,6 +58,19 @@ export {
     type FileInputValueChangeDetails,
     type FileRejection
 };
+
+const fileKeyMap = new WeakMap<File, number>();
+let nextFileKeyId = 1;
+
+function getFileKey(file: File): number {
+    const existing = fileKeyMap.get(file);
+    if (existing !== undefined) {
+        return existing;
+    }
+    const id = nextFileKeyId++;
+    fileKeyMap.set(file, id);
+    return id;
+}
 
 export interface FileUploadUiState {
     files: readonly File[];
@@ -130,12 +144,13 @@ export const Root = withProvider(function FileUploadRoot(props: FileUploadRootPr
 
     const [internalController] = useState(createFileInputController);
     const resolvedController = controllerProp ?? internalController;
+    const generatedId = useId();
 
     const {
         isDisabled: isDisabledField = false,
         isRequired: isRequiredField = false,
         isInvalid: isInvalidField = false,
-        id: fieldId,
+        id: fieldIdProp,
         "aria-describedby": ariaDescribedBy
     } = useFieldProps({
         isDisabled: disabled,
@@ -143,6 +158,8 @@ export const Root = withProvider(function FileUploadRoot(props: FileUploadRootPr
         isInvalid: invalid,
         id
     });
+
+    const fieldId = fieldIdProp ?? `file-upload-${generatedId}`;
 
     const resolvedDisabled = disabled ?? isDisabledField;
     const resolvedRequired = required ?? isRequiredField;
@@ -197,7 +214,7 @@ export const Root = withProvider(function FileUploadRoot(props: FileUploadRootPr
             )}
         </UiSdkFileInput>
     );
-}, "root");
+}, "root", { forwardProps: ["debug"] } as never);
 
 // ─── Label ───────────────────────────────────────────────────────────────────
 
@@ -468,7 +485,7 @@ export const ItemDeleteTrigger = withContext(function FileUploadItemDeleteTrigge
 
 // ─── ClearTrigger ────────────────────────────────────────────────────────────
 
-const StyledClearTrigger = withContext(dreamy.button, "itemDeleteTrigger");
+const StyledClearTrigger = withContext(dreamy.button, "clearTrigger");
 
 /**
  * File Upload Clear Trigger — removes all accepted files.
@@ -483,7 +500,9 @@ export function ClearTrigger(props: HTMLDreamyProps<"button">) {
             disabled={disabled ?? ui.disabled}
             onClick={(event) => {
                 (onClick as React.MouseEventHandler<HTMLButtonElement> | undefined)?.(event);
-                ui.controller.clear();
+                if (!event.defaultPrevented) {
+                    ui.controller.clear();
+                }
             }}
             type="button"
             {...rest}
@@ -515,7 +534,7 @@ export function FileText(props: FileUploadFileTextProps) {
         return fallback;
     }, [ui.files, fallback]);
 
-    const isPlaceholder = fileText === fallback;
+    const isPlaceholder = ui.files.length === 0;
 
     return (
         <StyledFileText
@@ -553,10 +572,10 @@ export function Items(props: FileUploadItemsProps) {
 
     return (
         <>
-            {ui.files.map((file, index) => (
+            {ui.files.map((file) => (
                 <Item
                     file={file}
-                    key={`${file.name}-${file.size}-${index}`}
+                    key={getFileKey(file)}
                     {...rest}
                 >
                     <ItemPreview />

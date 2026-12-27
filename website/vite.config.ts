@@ -13,8 +13,8 @@ import Inspect from "vite-plugin-inspect";
 
 function pandacssPlugin() {
     const plugin = pandacss({
-        transform: false
-        // transform: true
+        // transform: false
+        transform: true
     });
     const originalTransform = plugin.transform;
     if (originalTransform && typeof originalTransform === "object" && "handler" in originalTransform) {
@@ -45,23 +45,23 @@ function pandacssPlugin() {
 const execFileAsync = promisify(execFile);
 
 async function openInAntigravity(
-	filePath: string,
-	lineNumber: string | undefined,
-	columnNumber?: string
+    filePath: string,
+    lineNumber: string | undefined,
+    columnNumber?: string
 ) {
-	// launch-editor does not map Antigravity IDE to -g goto args on Windows,
-	// so files open without jumping to the line. Force the antigravity-ide CLI.
-	const target = `${filePath}${lineNumber ? `:${lineNumber}` : ""}${columnNumber ? `:${columnNumber}` : ""}`;
-	try {
-		// Dev server sets NODE_OPTIONS=--import ./instrument.server.mjs. Antigravity IDE
-		// is Electron and would inherit that, then crash on @sentry/profiling-node.
-		const env = { ...process.env };
-		delete env.NODE_OPTIONS;
-		await execFileAsync("antigravity-ide", ["-r", "-g", target], { shell: true, env });
-	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
-		console.warn(`Failed to open ${filePath} in Antigravity IDE: ${message}`);
-	}
+    // launch-editor does not map Antigravity IDE to -g goto args on Windows,
+    // so files open without jumping to the line. Force the antigravity-ide CLI.
+    const target = `${filePath}${lineNumber ? `:${lineNumber}` : ""}${columnNumber ? `:${columnNumber}` : ""}`;
+    try {
+        // Dev server sets NODE_OPTIONS=--import ./instrument.server.mjs. Antigravity IDE
+        // is Electron and would inherit that, then crash on @sentry/profiling-node.
+        const env = { ...process.env };
+        delete env.NODE_OPTIONS;
+        await execFileAsync("antigravity-ide", ["-r", "-g", target], { shell: true, env });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn(`Failed to open ${filePath} in Antigravity IDE: ${message}`);
+    }
 }
 
 export default defineConfig(({ mode }) => ({
@@ -92,19 +92,19 @@ export default defineConfig(({ mode }) => ({
             open: true
         }),
         reactRouterDevTools({
-			tanstackViteConfig: {
-				editor: {
-					name: "Antigravity",
-					open: openInAntigravity
-				},
-				injectSource: {
-					enabled: true,
-					ignore: {
-						files: ["**/components/ui/**"]
-					}
-				}
-			}
-		}),
+            tanstackViteConfig: {
+                editor: {
+                    name: "Antigravity",
+                    open: openInAntigravity
+                },
+                injectSource: {
+                    enabled: true,
+                    ignore: {
+                        files: ["**/components/ui/**"]
+                    }
+                }
+            }
+        }),
         pandacssPlugin(),
         // remixDevTools(),
         circleDependency(),

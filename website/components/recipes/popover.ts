@@ -9,11 +9,17 @@ export const popover = defineSlotRecipe({
     jsx: [
         ...mapJsx("Popover", [
             "Root",
+            "Trigger",
             "Content",
             "Body",
             "Header",
+            "Title",
+            "Description",
             "Footer",
+            "Close",
             "CloseButton",
+            "Shortcut",
+            "Anchor",
             "Arrow"
         ]),
         ...mapJsx("Menu", ["Root", "Trigger", "TriggerItem", "Content", "Item"]),

@@ -1,8 +1,9 @@
-import { dataAttr, splitProps } from "@dreamy-ui/react";
-import { Children, cloneElement, isValidElement, useMemo } from "react";
+import { dataAttr, splitProps } from "@dreamy-ui/react/rsc";
+import { Children, Fragment, cloneElement, isValidElement } from "react";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
-import { type FlexProperties, flex } from "styled-system/patterns";
+import { type FlexProperties } from "styled-system/patterns";
 import { type GroupVariantProps, group } from "styled-system/recipes";
+
 export interface GroupProps
     extends Omit<HTMLDreamyProps<"div">, keyof FlexProperties | keyof GroupVariantProps>,
         GroupVariantProps,
@@ -14,6 +15,23 @@ export interface GroupProps
 }
 
 const StyledGroup = dreamy("div", group);
+
+function flattenValidElements(nodes: React.ReactNode): React.ReactElement[] {
+    const result: React.ReactElement[] = [];
+    for (const child of Children.toArray(nodes)) {
+        if (!isValidElement(child)) continue;
+        if (child.type === Fragment) {
+            result.push(
+                ...flattenValidElements(
+                    (child.props as { children?: React.ReactNode }).children
+                )
+            );
+            continue;
+        }
+        result.push(child);
+    }
+    return result;
+}
 
 /**
  * Group component — groups related controls with shared styling.
@@ -38,43 +56,46 @@ export function Group({ children, skip, ...props }: GroupProps) {
         "shrink"
     ]);
 
-    const _children = useMemo(() => {
-        const childArray = Children.toArray(children).filter(isValidElement);
-        if (childArray.length === 1) return childArray;
+    const childArray = flattenValidElements(children);
+    const validChildArray = childArray.filter((child) => !skip?.(child));
+    const validChildCount = validChildArray.length;
 
-        const validChildArray = childArray.filter((child) => !skip?.(child));
-        const validChildCount = validChildArray.length;
-        if (validChildArray.length === 1) return childArray;
-
-        return childArray.map((child) => {
-            const typedChild = child as React.ReactElement<{
-                style?: React.CSSProperties;
-                "data-group-item"?: string;
-                "data-first"?: string | boolean;
-                "data-last"?: string | boolean;
-                "data-between"?: string | boolean;
-            }>;
-            const childProps = typedChild.props;
-            if (skip?.(typedChild)) return typedChild;
-            const index = validChildArray.indexOf(child);
-            return cloneElement(typedChild, {
-                ...childProps,
-                "data-group-item": "",
-                "data-first": dataAttr(index === 0),
-                "data-last": dataAttr(index === validChildCount - 1),
-                "data-between": dataAttr(index > 0 && index < validChildCount - 1),
-                style: {
-                    "--group-count": validChildCount,
-                    "--group-index": index,
-                    ...(childProps.style ?? {})
-                } as React.CSSProperties
-            });
-        });
-    }, [children, skip]);
+    const _children =
+        childArray.length <= 1 || validChildCount <= 1
+            ? childArray
+            : childArray.map((child) => {
+                  const typedChild = child as React.ReactElement<{
+                      style?: React.CSSProperties;
+                      "data-group-item"?: string;
+                      "data-first"?: string | boolean;
+                      "data-last"?: string | boolean;
+                      "data-between"?: string | boolean;
+                  }>;
+                  const childProps = typedChild.props;
+                  if (skip?.(typedChild)) return typedChild;
+                  const index = validChildArray.indexOf(child);
+                  return cloneElement(typedChild, {
+                      ...childProps,
+                      "data-group-item": "",
+                      "data-first": dataAttr(index === 0),
+                      "data-last": dataAttr(index === validChildCount - 1),
+                      "data-between": dataAttr(index > 0 && index < validChildCount - 1),
+                      style: {
+                          "--group-count": validChildCount,
+                          "--group-index": index,
+                          ...(childProps.style ?? {})
+                      } as React.CSSProperties
+                  });
+              });
 
     return (
         <StyledGroup
-            className={flex(patternProps)}
+            alignItems={patternProps.align}
+            flexBasis={patternProps.basis}
+            flexDirection={patternProps.direction}
+            flexShrink={patternProps.shrink}
+            flexWrap={patternProps.wrap}
+            justifyContent={patternProps.justify}
             {...restProps}
         >
             {_children}

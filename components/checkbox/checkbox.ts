@@ -30,13 +30,13 @@ const schemeVariants = getColorSchemes(
                     ? "{colors.primary.fg}"
                     : scheme === "secondary"
                       ? "{colors.secondary.fg}"
-                      : scheme === "success"
+                    : scheme === "success"
                         ? "{colors.success.fg}"
-                        : scheme === "warning" || scheme === "info"
-                          ? "black/87"
-                          : scheme === "none"
-                            ? "var(--colors-bg)"
-                            : "white/87"
+                        : scheme === "error"
+                          ? "{colors.error.fg}"
+                          : scheme === "warning" || scheme === "info"
+                            ? "black/87"
+                            : "{colors.bg}"
         };
     },
     "root"
@@ -64,7 +64,7 @@ export const checkbox = defineRecipe({
                 cursor: "not-allowed",
                 opacity: 0.6
             },
-            "&:hover [data-part=control]": {
+            "&:not([data-disabled]):not([data-readonly]):hover [data-part=control]": {
                 bg: "alpha.50"
             }
         },
@@ -138,9 +138,10 @@ export const checkbox = defineRecipe({
                         {
                             borderColor: "var(--checkbox-bg)"
                         },
-                    "&:is(:active, [data-active]) [data-part=control]": {
-                        borderColor: "var(--checkbox-bg)"
-                    },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=control]":
+                        {
+                            borderColor: "var(--checkbox-bg)"
+                        },
                     "&[data-invalid] [data-part=control], & [data-part=control][data-invalid], & [data-part=control][aria-invalid='true']":
                         {
                             borderColor: "error"
@@ -157,10 +158,11 @@ export const checkbox = defineRecipe({
                             background: "var(--checkbox-bg)",
                             borderColor: "var(--checkbox-bg)"
                         },
-                    "&:is(:active, [data-active]) [data-part=control]": {
-                        background: "var(--checkbox-bg)/50",
-                        borderColor: "var(--checkbox-bg)"
-                    },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=control]":
+                        {
+                            background: "var(--checkbox-bg)/50",
+                            borderColor: "var(--checkbox-bg)"
+                        },
                     "&[data-invalid] [data-part=control], & [data-part=control][data-invalid], & [data-part=control][aria-invalid='true']":
                         {
                             borderColor: "error"

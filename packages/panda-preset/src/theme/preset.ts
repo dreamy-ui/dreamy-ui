@@ -176,8 +176,8 @@ export const defaultPresetOptions: Omit<
     "buttonPrimaryTextColor" | "buttonSecondaryTextColor"
 > = {
     backgrounds: {
-        light: "#fff",
-        dark: "#0D0D0E"
+        light: "oklch(100% 0 none)",
+        dark: "oklch(15.95% 0.0021 286.16)"
     },
     fonts: {
         body: "sans-serif",
@@ -185,12 +185,12 @@ export const defaultPresetOptions: Omit<
         mono: "monospace"
     },
     primaryColor: {
-        light: "#000000",
-        dark: "#ffffff"
+        light: "oklch(0% 0 none)",
+        dark: "oklch(100% 0 none)"
     },
     secondaryColor: {
-        light: "#000000",
-        dark: "#ffffff"
+        light: "oklch(0% 0 none)",
+        dark: "oklch(100% 0 none)"
     },
     // buttonPrimaryTextColor: "{colors.bg}",
     // buttonSecondaryTextColor: "{colors.bg}",
@@ -225,10 +225,10 @@ export function createDreamyPresets(
 export default function createDreamyPreset(
     optionsArg: DeepPartial<PresetOptions> = defaultPresetOptions
 ): Preset {
-    if (!optionsArg.fonts?.heading && optionsArg.fonts?.body) {
-        optionsArg.fonts.heading = optionsArg.fonts.body;
-    }
     const options = deepmerge(defaultPresetOptions, optionsArg) as PresetOptions;
+    if (!optionsArg.fonts?.heading && optionsArg.fonts?.body) {
+        options.fonts.heading = optionsArg.fonts.body;
+    }
 
     // Set options in async local storage for other functions to access
     return presetStorage.run(options, () => {
@@ -242,9 +242,6 @@ export default function createDreamyPreset(
             conditions,
             theme: {
                 extend: {
-                    colorPalette: {
-                        enabled: false
-                    },
                     textStyles,
                     tokens,
                     semanticTokens,

@@ -218,4 +218,25 @@ describe("ImageCropper", () => {
         expect(screen.getByRole("button", { name: "Rotate" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Flip H" })).toBeDisabled();
     });
+
+    it("disables Zoom and Reset controls while image is still loading (FRM-24)", () => {
+        render(
+            <ImageCropper.Root
+                aria-label="Loading cropper"
+                src={TEST_IMAGE}
+            >
+                <ImageCropper.Viewport>
+                    <ImageCropper.Image alt="Photo" />
+                    <ImageCropper.Selection />
+                </ImageCropper.Viewport>
+                <ImageCropper.Controls>
+                    <ImageCropper.Zoom aria-label="Zoom" />
+                    <ImageCropper.Reset />
+                </ImageCropper.Controls>
+            </ImageCropper.Root>
+        );
+
+        expect(screen.getByRole("slider", { name: "Zoom" })).toHaveAttribute("data-disabled");
+        expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+    });
 });

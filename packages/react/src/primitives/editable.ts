@@ -91,6 +91,7 @@ export interface EditableApi {
         runWithRestoringFocus: (run: () => void) => void;
         restoreFocusTarget: () => { focus(options?: FocusOptions): void } | null;
         rootEl: () => HTMLElement | undefined;
+        capturePreviousValue: (value: string) => void;
     };
 }
 
@@ -181,11 +182,14 @@ const _editablePrimitive = definePrimitive({
             if (state.disabled || state.readOnly || state.editing) {
                 return false;
             }
-            previousValue = state.value;
-            return change("editing", true, {
+            const changed = change("editing", true, {
                 reason: options?.reason ?? "imperative",
                 event: options?.event
             });
+            if (changed) {
+                previousValue = state.value;
+            }
+            return changed;
         }
 
         function submit(options?: ChangeOptions<EditableEditingChangeReason>) {
@@ -194,14 +198,20 @@ const _editablePrimitive = definePrimitive({
                 return false;
             }
             const committed = state.value;
-            previousValue = committed;
-            restoreFocusPending = true;
+            const shouldRestoreFocus = options?.reason !== "focus-out";
             const changed = change("editing", false, {
                 reason: options?.reason ?? "imperative",
                 event: options?.event
             });
+            if (!changed) {
+                return false;
+            }
+            previousValue = committed;
+            if (shouldRestoreFocus) {
+                restoreFocusPending = true;
+            }
             context.options().onValueCommit?.(committed);
-            return changed;
+            return true;
         }
 
         function cancel(options?: ChangeOptions<EditableEditingChangeReason>) {
@@ -210,7 +220,13 @@ const _editablePrimitive = definePrimitive({
                 return false;
             }
             const reverted = previousValue;
-            restoreFocusPending = true;
+            const changed = change("editing", false, {
+                reason: options?.reason ?? "imperative",
+                event: options?.event
+            });
+            if (!changed) {
+                return false;
+            }
             if (reverted !== state.value) {
                 const valueReason: EditableValueChangeReason =
                     options?.reason === "escape-key" ? "escape-key" : "close-press";
@@ -219,12 +235,9 @@ const _editablePrimitive = definePrimitive({
                     event: options?.event
                 });
             }
-            const changed = change("editing", false, {
-                reason: options?.reason ?? "imperative",
-                event: options?.event
-            });
+            restoreFocusPending = true;
             context.options().onValueRevert?.(reverted);
-            return changed;
+            return true;
         }
 
         return {
@@ -254,7 +267,10 @@ const _editablePrimitive = definePrimitive({
                     }
                     return null;
                 },
-                rootEl: () => context.element("root")
+                rootEl: () => context.element("root"),
+                capturePreviousValue: (value: string) => {
+                    previousValue = value;
+                }
             }
         };
     },
@@ -271,7 +287,20 @@ const _editablePrimitive = definePrimitive({
                 "data-editable-state": state.editing ? "editing" : "view",
                 "data-disabled": state.disabled ? "" : undefined,
                 "data-invalid": state.invalid ? "" : undefined
-            })
+            }),
+            bind: (_el, part) => {
+                let wasEditing = part.store.get().editing;
+                let lastViewValue = part.store.get().value;
+                return part.store.subscribe(() => {
+                    const state = part.store.get();
+                    if (!wasEditing && state.editing) {
+                        part.api.internal.capturePreviousValue(lastViewValue);
+                    } else if (!state.editing) {
+                        lastViewValue = state.value;
+                    }
+                    wasEditing = state.editing;
+                });
+            }
         }),
         preview: slot<{}, EditablePreviewState>({
             state: (state) => ({
@@ -286,6 +315,7 @@ const _editablePrimitive = definePrimitive({
                 const focusable =
                     state.activationMode !== "none" && !state.disabled && !state.readOnly;
                 return {
+                    role: focusable ? "button" : undefined,
                     "aria-disabled": state.disabled ? "true" : undefined,
                     "data-disabled": state.disabled ? "" : undefined,
                     "data-empty": state.value.length === 0 ? "" : undefined,
@@ -311,6 +341,7 @@ const _editablePrimitive = definePrimitive({
                     }
                 },
                 keydown: (event, { store, api }) => {
+                    if (event.isComposing) return;
                     if (
                         (event.key === "Enter" || event.key === " ") &&
                         store.get().activationMode !== "none"
@@ -365,6 +396,7 @@ const _editablePrimitive = definePrimitive({
                     api.setValue(target.value, { reason: "input-change", event });
                 },
                 keydown: (event, { store, api }) => {
+                    if (event.isComposing) return;
                     const { submitMode } = store.get();
                     if (event.key === "Enter" && (submitMode === "enter" || submitMode === "both")) {
                         event.preventDefault();
@@ -453,6 +485,13 @@ const _editablePrimitive = definePrimitive({
                     hidden: state.editing ? undefined : ""
                 };
             },
+            on: {
+                // Prevent input blur before click fires on Safari/Firefox
+                mousedown: (event, { props, store }) => {
+                    if (props.disabled ?? store.get().disabled) return;
+                    event.preventDefault();
+                }
+            },
             press: ({ api, props, store }, event) => {
                 if (props.disabled ?? store.get().disabled) return;
                 api.submit({ reason: "trigger-press", event });
@@ -471,6 +510,13 @@ const _editablePrimitive = definePrimitive({
                     disabled: disabled ? "" : undefined,
                     hidden: state.editing ? undefined : ""
                 };
+            },
+            on: {
+                // Prevent input blur before click fires on Safari/Firefox
+                mousedown: (event, { props, store }) => {
+                    if (props.disabled ?? store.get().disabled) return;
+                    event.preventDefault();
+                }
             },
             press: ({ api, props, store }, event) => {
                 if (props.disabled ?? store.get().disabled) return;

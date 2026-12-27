@@ -4,7 +4,7 @@ export default defineConfig((options) => ({
     entry: ["src/index.ts", "src/runtime.ts"],
     format: "esm",
     dts: {
-        oxc: true,
+        generator: "oxc",
         compilerOptions: {
             isolatedDeclarations: true
         }

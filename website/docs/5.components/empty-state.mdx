@@ -213,3 +213,18 @@ Here's an example of an empty state with a list.
     </EmptyState.Content>
 </EmptyState.Root>
 ```
+
+## API Reference
+
+| Part / Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `EmptyState.Root` | `size?` (`"sm" \| "md" \| "lg"`) | `"md"` | Container setting spacing and typography scale |
+| `EmptyState.Content` | `HTMLDreamyProps<"div">` | — | Centered vertical layout wrapper |
+| `EmptyState.Indicator` | `HTMLDreamyProps<"div">` | — | Icon or illustration slot |
+| `EmptyState.Title` | `HTMLDreamyProps<"h3">` | — | Primary heading (`render` to adjust heading level) |
+| `EmptyState.Description` | `HTMLDreamyProps<"p">` | — | Supporting description text |
+
+## Accessibility
+
+`EmptyState.Title` renders an `<h3>` by default (use `render` to match the surrounding heading outline) and `EmptyState.Description` renders a `<p>`. Mark decorative icons inside `EmptyState.Indicator` with `aria-hidden="true"`.
+

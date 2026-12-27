@@ -1,11 +1,9 @@
-import { useClipboard } from "@/hooks";
 import { mergeRefs } from "@/hooks/use-merge-refs";
 import { createContext } from "@/provider/create-context";
 import type { PropGetter } from "@/utils";
 import { callAllHandlers } from "@/utils";
 import { dataAttr } from "@/utils/attr";
 import {
-	type ComponentPropsWithoutRef,
 	type ReactNode,
 	isValidElement,
 	useCallback,
@@ -22,9 +20,11 @@ export interface SnippetContextValue {
 	setCodeString: (value: string | undefined) => void;
 	copy: (value?: string) => void;
 	copied: boolean;
+	error?: Error | null;
 	resetCopied: () => void;
 	onCopy?: (value: string) => void;
 	disableCopy: boolean;
+	setPreElement?: (el: HTMLPreElement | null) => void;
 }
 
 export const [SnippetProvider, useSnippetContext] = createContext<SnippetContextValue>({
@@ -51,16 +51,48 @@ export interface UseSnippetRootProps {
 }
 
 export function useSnippetRoot(props: UseSnippetRootProps) {
-	const { timeout, disableCopy = false, onCopy } = props;
+	const { timeout = 5000, disableCopy = false, onCopy } = props;
 
 	const [bodyContent, setBodyContent] = useState<ReactNode>(null);
 	const [codeString, setCodeString] = useState<string | undefined>();
+	const [copied, setCopied] = useState(false);
+	const [error, setError] = useState<Error | null>(null);
+	const preElementRef = useRef<HTMLPreElement | null>(null);
+	const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const onCopyRef = useRef(onCopy);
+	const isMountedRef = useRef(true);
 
-	const { copy, copied, reset } = useClipboard({ timeout });
+	useEffect(() => {
+		onCopyRef.current = onCopy;
+	}, [onCopy]);
+
+	const clearCopyTimeout = useCallback(() => {
+		if (copyTimeoutRef.current !== null) {
+			clearTimeout(copyTimeoutRef.current);
+			copyTimeoutRef.current = null;
+		}
+	}, []);
+
+	useEffect(() => {
+		isMountedRef.current = true;
+		return () => {
+			isMountedRef.current = false;
+			clearCopyTimeout();
+		};
+	}, [clearCopyTimeout]);
+
+	const setPreElement = useCallback((el: HTMLPreElement | null) => {
+		preElementRef.current = el;
+	}, []);
 
 	const getCopyValue = useCallback(() => {
-		if (codeString) {
+		if (codeString !== undefined) {
 			return codeString;
+		}
+
+		const domText = preElementRef.current?.textContent;
+		if (domText != null && domText.length > 0) {
+			return domText;
 		}
 
 		return getNodeText(bodyContent);
@@ -73,15 +105,46 @@ export function useSnippetRoot(props: UseSnippetRootProps) {
 			}
 
 			const nextValue = valueToCopy ?? getCopyValue();
-			copy(nextValue);
-			onCopy?.(nextValue);
+			if (
+				typeof navigator !== "undefined" &&
+				navigator.clipboard &&
+				typeof navigator.clipboard.writeText === "function"
+			) {
+				navigator.clipboard
+					.writeText(nextValue)
+					.then(() => {
+						if (!isMountedRef.current) return;
+						clearCopyTimeout();
+						setError(null);
+						setCopied(true);
+						copyTimeoutRef.current = setTimeout(() => {
+							copyTimeoutRef.current = null;
+							if (isMountedRef.current) {
+								setCopied(false);
+							}
+						}, timeout);
+						onCopyRef.current?.(nextValue);
+					})
+					.catch((err) => {
+						if (!isMountedRef.current) return;
+						clearCopyTimeout();
+						setCopied(false);
+						setError(err instanceof Error ? err : new Error(String(err)));
+					});
+			} else {
+				clearCopyTimeout();
+				setCopied(false);
+				setError(new Error("useSnippet: navigator.clipboard is not supported"));
+			}
 		},
-		[copy, disableCopy, getCopyValue, onCopy]
+		[clearCopyTimeout, disableCopy, getCopyValue, timeout]
 	);
 
 	const resetCopied = useCallback(() => {
-		reset();
-	}, [reset]);
+		clearCopyTimeout();
+		setCopied(false);
+		setError(null);
+	}, [clearCopyTimeout]);
 
 	const getRootProps = useCallback<PropGetter>((props = {}) => props, []);
 
@@ -93,11 +156,23 @@ export function useSnippetRoot(props: UseSnippetRootProps) {
 			setCodeString,
 			copy: handleCopy,
 			copied,
+			error,
 			resetCopied,
 			onCopy,
-			disableCopy
+			disableCopy,
+			setPreElement
 		}),
-		[bodyContent, codeString, handleCopy, copied, resetCopied, onCopy, disableCopy]
+		[
+			bodyContent,
+			codeString,
+			handleCopy,
+			copied,
+			error,
+			resetCopied,
+			onCopy,
+			disableCopy,
+			setPreElement
+		]
 	);
 
 	return {
@@ -120,7 +195,7 @@ export function useSnippetHeader() {
 	const getCopyButtonProps = useCallback<PropGetter>(
 		(props = {}) => ({
 			...props,
-			"aria-label": props["aria-label"] ?? "Copy",
+			"aria-label": props["aria-label"] ?? (copied ? "Copied" : "Copy"),
 			"data-copied": dataAttr(copied),
 			"data-part": "copy",
 			onClick: callAllHandlers(props.onClick, () => copy())
@@ -151,16 +226,28 @@ export function useSnippetBody(props: UseSnippetBodyProps) {
 	const { codeString, children } = props;
 	const preRef = useRef<HTMLPreElement>(null);
 
-	const { setBodyContent, setCodeString } = useSnippetContext();
+	const { setBodyContent, setCodeString, setPreElement } = useSnippetContext();
 
+	const extractedText = getNodeText(children);
 	useEffect(() => {
-		setBodyContent(children ?? null);
-	}, [children, setBodyContent]);
+		// Store extracted primitive text so inline JSX element re-creation does not
+		// trigger redundant Snippet.Root context updates; DOM textContent is read
+		// directly from `preRef` on copy to support custom component children.
+		setBodyContent(extractedText || null);
+	}, [extractedText, setBodyContent]);
 
 	useEffect(() => {
 		setCodeString(codeString);
 		return () => setCodeString(undefined);
 	}, [codeString, setCodeString]);
+
+	const preRefCallback = useCallback(
+		(node: HTMLPreElement | null) => {
+			preRef.current = node;
+			setPreElement?.(node);
+		},
+		[setPreElement]
+	);
 
 	const getBodyProps = useCallback<PropGetter>((props = {}) => props, []);
 
@@ -168,10 +255,10 @@ export function useSnippetBody(props: UseSnippetBodyProps) {
 		(props = {}) => ({
 			...props,
 			"data-part": "pre",
-			ref: mergeRefs(props.ref, preRef),
+			ref: props.ref ? mergeRefs(props.ref, preRefCallback) : preRefCallback,
 			tabIndex: props.tabIndex ?? 0
 		}),
-		[]
+		[preRefCallback]
 	);
 
 	return {
@@ -186,7 +273,7 @@ function getNodeText(node: ReactNode): string {
 		return "";
 	}
 
-	if (typeof node === "string" || typeof node === "number") {
+	if (typeof node === "string" || typeof node === "number" || typeof node === "bigint") {
 		return String(node);
 	}
 

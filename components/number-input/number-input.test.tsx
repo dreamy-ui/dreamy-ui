@@ -15,7 +15,7 @@ vi.mock("styled-system/recipes", async (importOriginal) => {
             scrubAreaCursor: "number-input__scrubAreaCursor"
         }),
         {
-            __recipe__: true,
+            __recipe__: false,
             __name__: "numberInput",
             raw: (props?: Record<string, unknown>) => numberInput(props),
             variantKeys: ["size", "variant"],
@@ -49,8 +49,11 @@ describe("NumberInput", () => {
 
     afterEach(() => {
         try {
-            const uiSdkWarnings = warnSpy.mock.calls.filter((call) =>
-                call.some((arg) => String(arg).includes("@ui-sdk") || String(arg).includes("ui-sdk"))
+            const uiSdkWarnings = warnSpy.mock.calls.filter((call: unknown[]) =>
+                call.some(
+                    (arg: unknown) =>
+                        String(arg).includes("@ui-sdk") || String(arg).includes("ui-sdk")
+                )
             );
             expect(uiSdkWarnings).toEqual([]);
         } finally {
@@ -422,6 +425,54 @@ describe("NumberInput", () => {
 
         await waitFor(() => {
             expect(input).toHaveValue("42");
+        });
+    });
+
+    it("keeps explicit id and aria-controls in sync and forwards aria-invalid/aria-describedby to input", () => {
+        render(
+            <>
+                <span id="qty-help">Enter quantity</span>
+                <NumberInput.Root
+                    aria-describedby="qty-help"
+                    aria-invalid="true"
+                    defaultValue={2}
+                    id="qty"
+                />
+            </>
+        );
+
+        const root = document.querySelector('[data-slot="number-input"]');
+        const input = screen.getByRole("textbox");
+        const decrement = screen.getByRole("button", { name: "Decrease" });
+        const increment = screen.getByRole("button", { name: "Increase" });
+
+        expect(input).toHaveAttribute("id", "qty");
+        expect(decrement).toHaveAttribute("aria-controls", "qty");
+        expect(increment).toHaveAttribute("aria-controls", "qty");
+        expect(input).toHaveAttribute("aria-describedby", "qty-help");
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(root).not.toHaveAttribute("aria-describedby");
+        expect(root).not.toHaveAttribute("aria-invalid");
+    });
+
+    it("wires Field.Root explicit id to NumberInput input, step buttons, and Field.Label", async () => {
+        render(
+            <Field.Root id="field-qty">
+                <Field.Label>Quantity</Field.Label>
+                <NumberInput.Root defaultValue={1} />
+            </Field.Root>
+        );
+
+        const label = screen.getByText("Quantity");
+        const input = screen.getByRole("textbox");
+        const decrement = screen.getByRole("button", { name: "Decrease" });
+        const increment = screen.getByRole("button", { name: "Increase" });
+
+        expect(input).toHaveAttribute("id", "field-qty");
+        expect(decrement).toHaveAttribute("aria-controls", "field-qty");
+        expect(increment).toHaveAttribute("aria-controls", "field-qty");
+        await waitFor(() => {
+            expect(label).toHaveAttribute("for", "field-qty");
         });
     });
 });

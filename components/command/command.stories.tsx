@@ -373,3 +373,137 @@ export function LoadingAndEmpty() {
         </VStack>
     );
 }
+
+export function Variants() {
+    return (
+        <HStack
+            align="start"
+            gap={6}
+            wrapped
+        >
+            {(["inline", "plain"] as const).map((variant) => (
+                <VStack
+                    align="stretch"
+                    gap={2}
+                    key={variant}
+                    maxW="sm"
+                    w="full"
+                >
+                    <Text
+                        color="fg.medium"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        textTransform="uppercase"
+                    >
+                        {variant}
+                    </Text>
+                    <Command.Root variant={variant}>
+                        <Command.Input placeholder={`Variant ${variant}…`} />
+                        <Command.List>
+                            <Command.Item value="profile">Profile</Command.Item>
+                            <Command.Item value="settings">Settings</Command.Item>
+                        </Command.List>
+                    </Command.Root>
+                </VStack>
+            ))}
+        </HStack>
+    );
+}
+
+export function DataItems() {
+    const items: Command.CommandData = [
+        {
+            type: "group",
+            label: "Navigation",
+            items: [
+                { value: "home", label: "Go home", keywords: ["start"] },
+                { value: "inbox", label: "Open inbox", shortcut: "mod+i" }
+            ]
+        },
+        { type: "separator" },
+        {
+            type: "group",
+            label: "Preferences",
+            items: [
+                {
+                    value: "theme",
+                    label: "Change theme…",
+                    items: [
+                        { value: "light", label: "Light" },
+                        { value: "dark", label: "Dark" }
+                    ]
+                },
+                { value: "sign-out", label: "Sign out", shortcut: "mod+shift+q" }
+            ]
+        }
+    ];
+    const emptyItems: Command.CommandData = [
+        {
+            type: "group",
+            label: "Recent",
+            items: [{ value: "inbox", label: "Open inbox", shortcut: "mod+i" }]
+        }
+    ];
+
+    return (
+        <Box
+            maxW="lg"
+            w="full"
+        >
+            <Command.Root
+                emptyItems={emptyItems}
+                items={items}
+            >
+                <Command.Input placeholder="Type to search all commands…" />
+                <Command.Empty>No results found.</Command.Empty>
+                <Command.List />
+                <Command.Footer />
+            </Command.Root>
+        </Box>
+    );
+}
+
+export function CustomFilter() {
+    const [mode, setMode] = useState<"fuzzy" | "contains" | "startsWith">("fuzzy");
+
+    return (
+        <VStack
+            align="stretch"
+            gap={3}
+            maxW="lg"
+            w="full"
+        >
+            <HStack gap={2}>
+                {(["fuzzy", "contains", "startsWith"] as const).map((next) => (
+                    <Button
+                        key={next}
+                        onClick={() => setMode(next)}
+                        size="sm"
+                        variant={mode === next ? "primary" : "outline"}
+                    >
+                        {next}
+                    </Button>
+                ))}
+            </HStack>
+            <Command.Root filter={mode}>
+                <Command.Input placeholder={`Filter (${mode}) — try "nf" or "trash"…`} />
+                <Command.Empty>No matching commands.</Command.Empty>
+                <Command.List>
+                    <Command.Item value="new-file">New file</Command.Item>
+                    <Command.Item
+                        keywords={["remove", "trash"]}
+                        value="delete"
+                    >
+                        Delete
+                    </Command.Item>
+                    <Command.Item
+                        keywords={["preferences"]}
+                        value="settings"
+                    >
+                        Settings
+                    </Command.Item>
+                </Command.List>
+            </Command.Root>
+        </VStack>
+    );
+}

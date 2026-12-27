@@ -17,12 +17,12 @@ export const stack = definePattern({
         align: "center",
         direction: "vertical"
     },
-    transform(props) {
+    transform(props, { map }) {
         const { direction, gap, align, justify, ...rest } = props;
 
         return {
             display: "flex",
-            flexDirection: direction === "horizontal" ? "row" : "column",
+            flexDirection: map(direction, (v) => (v === "horizontal" ? "row" : "column")),
             alignItems: align,
             justifyContent: justify,
             gap,

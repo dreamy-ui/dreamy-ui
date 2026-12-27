@@ -41,11 +41,20 @@ export interface ActionBarApi {
 export type ActionBarController = ActionBarApi;
 
 function getOperableToolbarItems(container: HTMLElement): HTMLElement[] {
-    return Array.from(container.querySelectorAll<HTMLElement>("button, a[href]")).filter(
-        (el) =>
-            !("disabled" in el && (el as HTMLButtonElement).disabled) &&
-            el.getAttribute("aria-disabled") !== "true"
-    );
+    const view = container.ownerDocument?.defaultView;
+    return Array.from(
+        container.querySelectorAll<HTMLElement>('button, a[href], [role="button"]')
+    ).filter((el) => {
+        if ("disabled" in el && (el as HTMLButtonElement).disabled) return false;
+        if (el.getAttribute("aria-disabled") === "true") return false;
+        if (el.getAttribute("tabindex") === "-1") return false;
+        if (el.hidden || el.closest("[hidden], [inert]")) return false;
+        if (view && typeof view.getComputedStyle === "function") {
+            const style = view.getComputedStyle(el);
+            if (style.display === "none" || style.visibility === "hidden") return false;
+        }
+        return true;
+    });
 }
 
 function isElementRTL(el: HTMLElement): boolean {
@@ -62,9 +71,10 @@ function moveToolbarFocus(container: HTMLElement, event: KeyboardEvent, loop: bo
     const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
     const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
 
+    const ownerDoc = container.ownerDocument ?? document;
     const active =
-        document.activeElement instanceof HTMLElement && container.contains(document.activeElement)
-            ? document.activeElement
+        ownerDoc.activeElement instanceof HTMLElement && container.contains(ownerDoc.activeElement)
+            ? ownerDoc.activeElement
             : null;
     const currentIndex = active ? items.indexOf(active) : -1;
 

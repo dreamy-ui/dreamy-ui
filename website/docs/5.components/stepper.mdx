@@ -9,7 +9,7 @@ themeSource: /components/stepper/stepper.ts
 ## Installation
 
 ```bash
-bunx dreamy add stepper
+bunx @dreamy-ui/cli add stepper
 ```
 
 ## Usage
@@ -344,3 +344,98 @@ Use `Stepper.Context` to access the stepper state from within any child componen
     ...
 </Stepper.Root>
 ```
+
+### Color Schemes
+
+Use `scheme` to theme step indicators and completed connectors (`primary`, `secondary`, `success`, `warning`, `error`, `info`, etc.).
+
+<Wrapper>
+    <VStack w="full" gap={6}>
+        {["primary", "success", "warning", "error"].map((scheme) => (
+            <Stepper.Root key={scheme} count={3} defaultStep={1} scheme={scheme}>
+                <Stepper.List>
+                    {["Account", "Profile", "Done"].map((title, index) => (
+                        <Stepper.Item key={index} index={index}>
+                            <Stepper.Trigger index={index}>
+                                <Stepper.Indicator index={index} />
+                                <Stepper.Title>{title}</Stepper.Title>
+                            </Stepper.Trigger>
+                            {index < 2 ? <Stepper.Separator index={index} /> : null}
+                        </Stepper.Item>
+                    ))}
+                </Stepper.List>
+            </Stepper.Root>
+        ))}
+    </VStack>
+</Wrapper>
+
+```tsx
+<Stepper.Root count={3} defaultStep={1} scheme="success">
+    ...
+</Stepper.Root>
+```
+
+### Custom Indicator Icon
+
+Pass `icon` (or custom `children`) to `Stepper.Indicator` to override the default step number and checkmark icon.
+
+```tsx
+<Stepper.Indicator index={0} icon={<LuUser />} />
+```
+
+### Controller
+
+Create a controller with `Stepper.createStepperController()` to jump to steps imperatively.
+
+```tsx
+const [controller] = useState(() => Stepper.createStepperController());
+
+<Button onClick={() => controller.setStep(1)}>Jump to step 2</Button>
+<Stepper.Root controller={controller} count={3}>
+    ...
+</Stepper.Root>
+```
+
+## Styling & Data Attributes
+
+- `data-orientation`: `"horizontal" | "vertical"` on `Root`, `List`, `Item`, and `Separator`.
+- `data-complete`, `data-current`, `data-incomplete`: status attributes on `Item`, `Trigger`, and `Indicator`.
+- `data-complete`: set on `Separator` when `index < step`, and on `CompletedContent` when `step >= count`.
+- `data-state`: `"open" | "closed"` on `Content`.
+- `data-disabled`: set on `PrevTrigger` / `NextTrigger` at bounds.
+- `data-part="separator"`: set on `Separator`.
+
+## API Reference
+
+### `Stepper.Root`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `count` | `number` | — | Total number of steps. |
+| `step` | `number` | — | Controlled current step index (0-based). |
+| `defaultStep` | `number` | `0` | Initial step index when uncontrolled. |
+| `onStepChange` | `(step: number, details) => void` | — | Called when the step changes (`details.reason`, `details.cancel()`). |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout orientation. |
+| `variant` | `"solid" \| "subtle"` | `"solid"` | Indicator visual style. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Indicator and spacing size. |
+| `scheme` | `ColorScheme` | `"primary"` | Accent color scheme. |
+| `controller` | `StepperController` | — | Imperative controller from `Stepper.createStepperController()`. |
+| `debug` | `boolean` | `false` | Logs state changes in development builds. |
+
+### Parts
+
+- **`Stepper.List` / `Stepper.Item`**: Ordered list (`<ol>`) and list item (`<li>`, requires `index`).
+- **`Stepper.Trigger`**: Step header (`index`, `aria-current="step"` when active).
+- **`Stepper.Indicator`**: Step badge (`index`, optional `icon` or `children`).
+- **`Stepper.Title` / `Stepper.Description`**: Step heading and supporting text.
+- **`Stepper.Separator`**: Connector line (`index`).
+- **`Stepper.Content` / `Stepper.CompletedContent`**: Active step `tabpanel` (`index`) and completion view.
+- **`Stepper.PrevTrigger` / `Stepper.NextTrigger`**: Navigation buttons (`render` or `asChild`).
+- **`Stepper.Context`**: Render-prop helper exposing `{ step, count, ... }`.
+
+## Accessibility & Keyboard
+
+- Steps render in an ordered `<ol>` with `aria-current="step"` on the active `Stepper.Trigger`.
+- Active `Stepper.Content` uses `role="tabpanel"` linked with `aria-labelledby`.
+- `PrevTrigger` and `NextTrigger` are automatically disabled at the first and final boundaries.
+- Operate `PrevTrigger`, `NextTrigger`, and interactive triggers with `Tab`, `Shift+Tab`, `Enter`, and `Space`.

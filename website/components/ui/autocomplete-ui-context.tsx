@@ -22,7 +22,7 @@ export interface AutocompleteUiContextValue {
     positioning?: PositioningProps;
     inputFieldProps: React.InputHTMLAttributes<HTMLInputElement>;
     registerVirtualHighlight?: (handler: ((index: number) => void) | null) => void;
-    openOnFocusTrigger: (event?: FocusEvent) => void;
+    openOnFocusTrigger: () => void;
     suppressFocusOpen: () => void;
     markPointerType: (pointerType: string) => void;
     isTouchInteraction: () => boolean;

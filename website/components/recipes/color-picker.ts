@@ -378,7 +378,7 @@ export const colorPicker = defineSlotRecipe({
             height: "var(--color-picker-area-height)",
             borderRadius: "full",
             background:
-                "linear-gradient(to top, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)",
+                "var(--color-slider-spectrum, var(--color-slider-background, linear-gradient(to top, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)))",
             boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.16)",
             cursor: "pointer",
             touchAction: "none",
@@ -387,7 +387,7 @@ export const colorPicker = defineSlotRecipe({
                 width: "full",
                 height: "var(--color-picker-slider-thickness)",
                 background:
-                    "linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)"
+                    "var(--color-slider-spectrum, var(--color-slider-background, linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)))"
             },
             "&[data-disabled]": {
                 cursor: "not-allowed"
@@ -435,6 +435,9 @@ export const colorPicker = defineSlotRecipe({
                 width: "4px",
                 height: "calc(var(--color-picker-slider-thickness) + 6px)",
                 transform: "translate(-50%, -50%)",
+                _rtl: {
+                    transform: "translate(50%, -50%)"
+                },
                 borderRadius: "full"
             },
             "&[data-channel='alpha'][data-orientation='horizontal']": {

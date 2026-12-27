@@ -74,9 +74,11 @@ function toErrorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : "Unknown error";
 }
 
+const DEFAULT_FETCH_TIMEOUT_MS = 15_000;
+
 async function fetchJsonSafe<T>(url: string, errorContext?: string): Promise<SafeFetchResult<T>> {
 	try {
-		const response = await fetch(url);
+		const response = await fetch(url, { signal: AbortSignal.timeout(DEFAULT_FETCH_TIMEOUT_MS) });
 
 		if (!response.ok) {
 			const context = errorContext || `fetch ${url}`;
@@ -102,7 +104,7 @@ async function fetchTextSafe(
 	errorContext?: string
 ): Promise<SafeFetchResult<string>> {
 	try {
-		const response = await fetch(url);
+		const response = await fetch(url, { signal: AbortSignal.timeout(DEFAULT_FETCH_TIMEOUT_MS) });
 
 		if (!response.ok) {
 			const context = errorContext || `fetch ${url}`;
@@ -254,55 +256,56 @@ function extractFrontmatterDescription(mdx: string): string | undefined {
 	return descriptionLine.replace(/^description:\s*/, "").trim();
 }
 
-let descriptionsCache: Map<string, string> | null = null;
-let descriptionsPromise: Promise<Map<string, string>> | null = null;
+const descriptionsCache = new Map<string, string>();
+const descriptionInFlight = new Map<string, Promise<string | null>>();
 
 /**
- * Lazily load docs descriptions for the component catalog (cached).
+ * Lazily load docs descriptions for the component catalog (cached per id).
+ * Failed fetches are not cached so subsequent calls can retry.
  */
 export async function getComponentDescriptions(
 	componentIds: string[]
 ): Promise<Map<string, string>> {
-	if (descriptionsCache) {
-		return descriptionsCache;
-	}
+	const missingIds = componentIds.filter(function (id) {
+		return !descriptionsCache.has(id);
+	});
 
-	if (descriptionsPromise) {
-		return descriptionsPromise;
-	}
-
-	descriptionsPromise = (async function () {
-		const entries = await Promise.all(
-			componentIds.map(async function (id) {
-				const result = await fetchDocsSafe(id);
-
-				if (!result.ok) {
-					return null;
+	if (missingIds.length > 0) {
+		await Promise.all(
+			missingIds.map(async function (id) {
+				let pending = descriptionInFlight.get(id);
+				if (!pending) {
+					pending = (async function () {
+						try {
+							const result = await fetchDocsSafe(id);
+							if (!result.ok) {
+								return null;
+							}
+							const description = extractFrontmatterDescription(result.data);
+							if (!description) {
+								return null;
+							}
+							descriptionsCache.set(id, description);
+							return description;
+						} finally {
+							descriptionInFlight.delete(id);
+						}
+					})();
+					descriptionInFlight.set(id, pending);
 				}
-
-				const description = extractFrontmatterDescription(result.data);
-
-				if (!description) {
-					return null;
-				}
-
-				return [id, description] as const;
+				await pending;
 			})
 		);
+	}
 
-		const map = new Map<string, string>();
-
-		for (const entry of entries) {
-			if (entry) {
-				map.set(entry[0], entry[1]);
-			}
+	const map = new Map<string, string>();
+	for (const id of componentIds) {
+		const value = descriptionsCache.get(id);
+		if (value !== undefined) {
+			map.set(id, value);
 		}
-
-		descriptionsCache = map;
-		return map;
-	})();
-
-	return descriptionsPromise;
+	}
+	return map;
 }
 
 

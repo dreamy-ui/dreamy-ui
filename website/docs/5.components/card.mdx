@@ -117,7 +117,7 @@ Example of a card with a dividers layout.
         </Card.Body>
         <Divider />
         <Card.Footer pt={6}>
-            <Link isExternal href="https://github.com/dreamy-ui/dreamy-ui" fontWeight={500} display={"flex"} alignItems={"center"} gap={1}>Visit source code on GitHub <Icon h={4} as={<HiExternalLink />} /></Link>
+            <Link isExternal href="https://github.com/dreamy-ui/dreamy-ui" fontWeight={500} display={"flex"} alignItems={"center"} gap={1}>Visit source code on GitHub <Icon h={4} render={<HiExternalLink />} /></Link>
         </Card.Footer>
     </Card.Root>
 </Wrapper>
@@ -142,7 +142,7 @@ Example of a card with a dividers layout.
     <Divider />
     <Card.Footer pt={6}>
         <Link isExternal href="https://github.com/dreamy-ui/dreamy-ui" fontWeight={500} display={"flex"} alignItems={"center"} gap={1}>
-            Visit source code on GitHub <Icon h={4} as={HiExternalLink} />
+            Visit source code on GitHub <Icon h={4} render={<HiExternalLink />} />
         </Link>
     </Card.Footer>
 </Card.Root>
@@ -274,10 +274,11 @@ Example of a card with a multiple fields and a buttons.
 
 ### As Link
 
-Example of a card as a link, that navigates to a different page.
+Example of a card rendered as a link with `asChild`. Avoid nesting interactive links or buttons inside a whole-card link.
 
 <Wrapper p={10}>
-    <Card.Root as={<RemixLink target="_blank" to="https://github.com/dreamy-ui/dreamy-ui" />} maxW="sm">
+    <Card.Root asChild maxW="sm">
+        <RemixLink target="_blank" rel="noopener noreferrer" to="https://github.com/dreamy-ui/dreamy-ui">
         <Card.Header row alignItems="center" gap={4}>
             <Image
                 alt="Dreamy UI logo"
@@ -293,13 +294,15 @@ Example of a card as a link, that navigates to a different page.
             <Card.Description>Create dream websites with next-gen DX and crispy UI. Powered by Panda CSS.</Card.Description>
         </Card.Body>
         <Card.Footer>
-            <Link isExternal href="https://github.com/dreamy-ui/dreamy-ui" fontWeight={500} display={"flex"} alignItems={"center"} gap={1}>Star on GitHub <Icon h={4} as={<HiExternalLink />} /></Link>
+            <Text fontWeight={500} display="flex" alignItems="center" gap={1}>Star on GitHub <Icon h={4} render={<HiExternalLink />} aria-hidden="true" /></Text>
         </Card.Footer>
+        </RemixLink>
     </Card.Root>
 </Wrapper>
 
 ```tsx
-<Card.Root as={<a target="_blank" to="https://github.com/dreamy-ui/dreamy-ui" />} maxW="sm">
+<Card.Root asChild maxW="sm">
+    <a target="_blank" rel="noopener noreferrer" href="https://github.com/dreamy-ui/dreamy-ui">
     <Card.Header row alignItems="center" gap={4}>
         <Image
             alt="Dreamy UI logo"
@@ -315,9 +318,25 @@ Example of a card as a link, that navigates to a different page.
         <Card.Description>Create dream websites with next-gen DX and crispy UI. Powered by Panda CSS.</Card.Description>
     </Card.Body>
     <Card.Footer>
-        <Link isExternal href="https://github.com/dreamy-ui/dreamy-ui" fontWeight={500} display={"flex"} alignItems={"center"} gap={1}>
-            Star on GitHub <Icon h={4} as={<HiExternalLink />} />
-        </Link>
+        <Text fontWeight={500} display="flex" alignItems="center" gap={1}>
+            Star on GitHub <Icon h={4} render={<HiExternalLink />} aria-hidden="true" />
+        </Text>
     </Card.Footer>
+    </a>
 </Card.Root>
 ```
+
+## API Reference
+
+| Part / Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Card.Root` | `variant?` (`"outline" \| "elevated"`), `size?` (`"sm" \| "md" \| "lg"`), `asChild?` | `variant="outline"`, `size="md"` | Surface container (`bg.surface`) |
+| `Card.Header` | `HTMLDreamyProps<"div">` | — | Top section for title and description |
+| `Card.Title` | `HTMLDreamyProps<"h3">` | — | Heading (`render` to adjust heading level) |
+| `Card.Description` | `HTMLDreamyProps<"p">` | — | Supporting text |
+| `Card.Body` | `HTMLDreamyProps<"div">` | — | Main content area |
+| `Card.Footer` | `HTMLDreamyProps<"div">` | — | Bottom section for actions or metadata |
+
+## Accessibility
+
+`Card` is a presentational container with no interactive role by default. Use `render` on `Card.Title` to match the page heading outline. When making an entire card clickable via `asChild` + `<a>` or `<button>`, avoid nesting additional interactive elements inside it.

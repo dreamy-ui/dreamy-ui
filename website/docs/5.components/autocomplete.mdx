@@ -9,7 +9,7 @@ themeSource: /components/autocomplete/autocomplete.ts
 ## Installation
 
 ```bash
-bunx dreamy add autocomplete
+bunx @dreamy-ui/cli add autocomplete
 ```
 
 ## Usage
@@ -703,6 +703,68 @@ Wrap `Autocomplete.Root` inside `Field.Root` with `name`, `form`, and `required`
 </form>
 ```
 
+### Disabled, Read-Only & Invalid
+
+Pass `disabled`, `readOnly`, or `invalid` to `Autocomplete.Root` (or inherit them from `Field.Root`).
+
+<Wrapper>
+    <VStack align="start" gap={3}>
+        <Autocomplete.Root
+            defaultValue="strawberry"
+            disabled
+            items={[
+                { value: "strawberry", label: "Strawberry" },
+                { value: "banana", label: "Banana" },
+                { value: "orange", label: "Orange" },
+            ]}
+            width="xs"
+        >
+            <Autocomplete.Input placeholder="Disabled..." />
+            <Autocomplete.Content />
+        </Autocomplete.Root>
+        <Autocomplete.Root
+            defaultValue="banana"
+            items={[
+                { value: "strawberry", label: "Strawberry" },
+                { value: "banana", label: "Banana" },
+                { value: "orange", label: "Orange" },
+            ]}
+            readOnly
+            width="xs"
+        >
+            <Autocomplete.Input placeholder="Read only..." />
+            <Autocomplete.Content />
+        </Autocomplete.Root>
+        <Autocomplete.Root
+            invalid
+            items={[
+                { value: "strawberry", label: "Strawberry" },
+                { value: "banana", label: "Banana" },
+                { value: "orange", label: "Orange" },
+            ]}
+            width="xs"
+        >
+            <Autocomplete.Input placeholder="Invalid..." />
+            <Autocomplete.Content />
+        </Autocomplete.Root>
+    </VStack>
+</Wrapper>
+
+```tsx
+<Autocomplete.Root defaultValue="strawberry" disabled items={fruits}>
+    <Autocomplete.Input placeholder="Disabled..." />
+    <Autocomplete.Content />
+</Autocomplete.Root>
+<Autocomplete.Root defaultValue="banana" items={fruits} readOnly>
+    <Autocomplete.Input placeholder="Read only..." />
+    <Autocomplete.Content />
+</Autocomplete.Root>
+<Autocomplete.Root invalid items={fruits}>
+    <Autocomplete.Input placeholder="Invalid..." />
+    <Autocomplete.Content />
+</Autocomplete.Root>
+```
+
 ### Virtualized
 
 For large lists (100+ items), use `Autocomplete.VirtualContent` instead of `Autocomplete.Content`. It uses windowed rendering — only visible items are in the DOM — and automatically scrolls highlighted items into view during keyboard navigation.
@@ -725,7 +787,7 @@ const manyItems = Array.from({ length: 1000 }, (_, i) => ({
 
 #### Props
 
-- `estimatedItemHeight` — Estimated height of each item in pixels. For different autocomplete sizes: `xs`: `26`, `sm`: `28`, `md`: `32`, `lg`: `40`. Default: `32`
+- `estimatedItemHeight` — Estimated height of each item in pixels. Matches the recipe's item `minH` tokens: `xs`: `32`, `sm`: `32`, `md`: `36`, `lg`: `40`, `xl`: `40`, `2xl`: `44`. Default: `32`
 - `overscan` — Number of items to render outside the visible area. Higher values reduce flickering during fast scrolling. Default: `5`
 - `maxHeight` — Maximum height of the virtualized list in pixels. Default: `300`
 
@@ -734,7 +796,7 @@ const manyItems = Array.from({ length: 1000 }, (_, i) => ({
 You can customise the background color of the selected item with the `selectedItemBackgroundScheme` prop.
 
 <Wrapper>
-    {["primary", "success", "warning", "error", "none"].map((scheme) => (
+    {["primary", "secondary", "success", "warning", "error", "info", "none"].map((scheme) => (
         <VStack key={scheme} align="start" gap={1}>
             <Text>{scheme}</Text>
             <Autocomplete.Root
@@ -755,7 +817,7 @@ You can customise the background color of the selected item with the `selectedIt
 </Wrapper>
 
 ```tsx
-{["primary", "success", "warning", "error", "none"].map((scheme) => (
+{["primary", "secondary", "success", "warning", "error", "info", "none"].map((scheme) => (
     <Autocomplete.Root
         key={scheme}
         defaultValue="strawberry"

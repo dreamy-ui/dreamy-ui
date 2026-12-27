@@ -179,8 +179,8 @@ export function WithIcon() {
                     <Accordion.Trigger>
                         <HStack>
                             <Icon
-                                as={PiConfetti}
                                 color="fg.medium"
+                                render={<PiConfetti />}
                             />
                             <Text>Item {index + 1}</Text>
                         </HStack>
@@ -328,5 +328,89 @@ export function Sizes() {
                 ))}
             </Accordion.Root>
         </>
+    );
+}
+
+export function DisabledRoot() {
+    return (
+        <Accordion.Root disabled>
+            {items.map((value, index) => (
+                <Accordion.Item
+                    key={value}
+                    value={value}
+                >
+                    <Accordion.Trigger>Item {index + 1}</Accordion.Trigger>
+                    <Accordion.Content>Content {index + 1}</Accordion.Content>
+                </Accordion.Item>
+            ))}
+        </Accordion.Root>
+    );
+}
+
+export function KeepMounted() {
+    return (
+        <Accordion.Root
+            defaultValue={["item-1"]}
+            keepMounted
+        >
+            <Accordion.Item value="item-1">
+                <Accordion.Trigger>Draft</Accordion.Trigger>
+                <Accordion.Content>This panel stays mounted while collapsed.</Accordion.Content>
+            </Accordion.Item>
+            <Accordion.Item value="item-2">
+                <Accordion.Trigger>Formatting</Accordion.Trigger>
+                <Accordion.Content>Use Markdown syntax for rich formatting.</Accordion.Content>
+            </Accordion.Item>
+        </Accordion.Root>
+    );
+}
+
+export function FindInPage() {
+    return (
+        <Accordion.Root hiddenUntilFound>
+            <Accordion.Item value="shipping">
+                <Accordion.Trigger>Shipping</Accordion.Trigger>
+                <Accordion.Content>Orders ship worldwide with tracking.</Accordion.Content>
+            </Accordion.Item>
+            <Accordion.Item value="refunds">
+                <Accordion.Trigger>Refunds</Accordion.Trigger>
+                <Accordion.Content>
+                    <Text id="story-refund-timeline">Timeline: 5 to 7 business days.</Text>
+                </Accordion.Content>
+            </Accordion.Item>
+        </Accordion.Root>
+    );
+}
+
+export function Nested() {
+    return (
+        <Accordion.Root defaultValue={["notifications"]}>
+            <Accordion.Item value="profile">
+                <Accordion.Trigger>Profile</Accordion.Trigger>
+                <Accordion.Content>Manage your name and avatar.</Accordion.Content>
+            </Accordion.Item>
+            <Accordion.Item value="notifications">
+                <Accordion.Trigger>Notifications</Accordion.Trigger>
+                <Accordion.Content>
+                    <Accordion.Root
+                        multiple
+                        variant="subtle"
+                    >
+                        <Accordion.Item value="email">
+                            <Accordion.Header render={<h4 />}>
+                                <Accordion.Trigger>Email</Accordion.Trigger>
+                            </Accordion.Header>
+                            <Accordion.Content>Weekly digest and mentions.</Accordion.Content>
+                        </Accordion.Item>
+                        <Accordion.Item value="push">
+                            <Accordion.Header render={<h4 />}>
+                                <Accordion.Trigger>Push</Accordion.Trigger>
+                            </Accordion.Header>
+                            <Accordion.Content>Direct messages and replies.</Accordion.Content>
+                        </Accordion.Item>
+                    </Accordion.Root>
+                </Accordion.Content>
+            </Accordion.Item>
+        </Accordion.Root>
     );
 }

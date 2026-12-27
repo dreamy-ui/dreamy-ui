@@ -9,7 +9,7 @@ themeSource: /components/tabs/tabs.ts
 ## Installation
 
 ```bash
-bunx dreamy add tabs
+bunx @dreamy-ui/cli add tabs
 ```
 
 ## Usage
@@ -280,12 +280,12 @@ You can control the selected tab by passing `value`, `defaultValue`, and `onValu
 
 ```tsx
 function ControlledTabs() {
-    const [value, setValue] = useState("0");
+    const [value, setValue] = useState<string | null>("0");
     const tabs = ["Dashboard", "AI Chat", "Security"];
 
     return (
         <>
-            <Text bold>Current Tab: {tabs[Number(value)]}</Text>
+            <Text bold>Current Tab: {tabs[Number(value ?? "0")]}</Text>
 
             <Tabs.Root
                 value={value}
@@ -580,6 +580,7 @@ Both `Tabs.Tab` and `Tabs.Panel` support `render` and state-function `children` 
   - `data-orientation` (`"horizontal"` | `"vertical"`).
   - `data-activation-direction` (`"none"` | `"left"` | `"right"` | `"up"` | `"down"`).
   - `data-has-icons` (on `Tabs.List` when any tab contains `Tabs.TabIcon`).
+  - `data-visible` (on `Tabs.Indicator` once positioned).
 - `[data-slot="tabs-tab"]` (`Tabs.Tab`):
   - `data-selected`, `data-disabled`, `data-orientation`, `data-activation-direction`, `data-has-icon`.
 - `[data-slot="tabs-tab-icon"]` (`Tabs.TabIcon`):

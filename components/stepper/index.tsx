@@ -81,13 +81,17 @@ function StepperRoot(props: StepperRootProps) {
  */
 export const Root: (props: StepperRootProps) => React.JSX.Element = withProvider(
     StepperRoot,
-    "root"
+    "root",
+    { forwardProps: ["debug"] } as never
 ) as (props: StepperRootProps) => React.JSX.Element;
 
 export interface StepperListProps extends Omit<HTMLDreamyProps<"ol">, "children"> {
     children?: ReactNode;
 }
 
+/**
+ * Stepper List — ordered list container for step items.
+ */
 export const List = withContext(function StepperList(props: StepperListProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -108,6 +112,9 @@ export interface StepperItemProps extends Omit<HTMLDreamyProps<"li">, "title" | 
     children?: ReactNode;
 }
 
+/**
+ * Stepper Item — single step item inside `Stepper.List`.
+ */
 export const Item = withContext(function StepperItem(props: StepperItemProps) {
     const { index, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -129,6 +136,9 @@ export interface StepperTriggerProps extends Omit<HTMLDreamyProps<"div">, "child
     children?: ReactNode;
 }
 
+/**
+ * Stepper Trigger — interactive header region for a step (`aria-current="step"` when active).
+ */
 export const Trigger = withContext(function StepperTrigger(props: StepperTriggerProps) {
     const { index, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -151,6 +161,9 @@ export interface StepperIndicatorProps extends Omit<HTMLDreamyProps<"div">, "chi
     children?: ReactNode;
 }
 
+/**
+ * Stepper Indicator — circular step marker showing index, custom icon, or completion check.
+ */
 export const Indicator = withContext(function StepperIndicator(props: StepperIndicatorProps) {
     const { index, icon, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -174,12 +187,18 @@ export const Indicator = withContext(function StepperIndicator(props: StepperInd
 
 export interface StepperTitleProps extends HTMLDreamyProps<"p"> {}
 
+/**
+ * Stepper Title — concise step heading text.
+ */
 export const Title = withContext(function StepperTitle(props: StepperTitleProps) {
     return <dreamy.p {...props} />;
 }, "title");
 
 export interface StepperDescriptionProps extends HTMLDreamyProps<"p"> {}
 
+/**
+ * Stepper Description — supporting helper text for a step.
+ */
 export const Description = withContext(function StepperDescription(props: StepperDescriptionProps) {
     return <dreamy.p {...props} />;
 }, "description");
@@ -189,6 +208,9 @@ export interface StepperSeparatorProps extends Omit<HTMLDreamyProps<"div">, "chi
     children?: ReactNode;
 }
 
+/**
+ * Stepper Separator — connecting line between adjacent steps.
+ */
 export const Separator = withContext(function StepperSeparator(props: StepperSeparatorProps) {
     const { index, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -210,6 +232,9 @@ export interface StepperContentProps extends Omit<HTMLDreamyProps<"div">, "child
     children?: ReactNode;
 }
 
+/**
+ * Stepper Content — region content displayed for the active step index.
+ */
 export const Content = withContext(function StepperContent(props: StepperContentProps) {
     const { index, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -230,6 +255,9 @@ export interface StepperCompletedContentProps extends Omit<HTMLDreamyProps<"div"
     children?: ReactNode;
 }
 
+/**
+ * Stepper CompletedContent — content shown once all steps are complete.
+ */
 export const CompletedContent = withContext(function StepperCompletedContent(
     props: StepperCompletedContentProps
 ) {
@@ -256,6 +284,9 @@ export interface StepperNextTriggerProps extends Omit<HTMLDreamyProps<"button">,
     children?: ReactNode;
 }
 
+/**
+ * Stepper NextTrigger — button that advances to the next step.
+ */
 export function NextTrigger(props: StepperNextTriggerProps) {
     const { render, asChild, disabled, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -292,6 +323,9 @@ export interface StepperPrevTriggerProps extends Omit<HTMLDreamyProps<"button">,
     children?: ReactNode;
 }
 
+/**
+ * Stepper PrevTrigger — button that moves back to the previous step.
+ */
 export function PrevTrigger(props: StepperPrevTriggerProps) {
     const { render, asChild, disabled, className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -326,6 +360,9 @@ export interface StepperContextProps {
     children: (ctx: StepperState) => ReactNode;
 }
 
+/**
+ * Stepper Context — render-prop helper exposing live stepper state.
+ */
 export function Context({ children }: StepperContextProps) {
     const ctx = StepperPrimitiveParts.useState();
     return <>{children(ctx)}</>;

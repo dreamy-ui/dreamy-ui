@@ -1,8 +1,16 @@
+import { readFile } from "node:fs/promises";
 import { createRequestLogger } from "evlog";
 import { type MiddlewareFunction, createContext, redirect } from "react-router";
 import redirects from "~/redirects";
 import { getTimings, requestStorage } from "~/src/.server/als";
+import { resolveSiteOrigin } from "~/src/functions/seo";
 import { Docs, type Sections } from "./docs";
+import {
+    buildComponentsIndexMarkdown,
+    buildHomeMarkdown,
+    markdownResponse,
+    wantsMarkdown
+} from "./markdown";
 
 const redirectMap = new Map<string, string>();
 
@@ -100,4 +108,71 @@ export const sectionsMiddleware: MiddlewareFunction = async ({ context }, _next)
     const end = performance.now();
     getTimings().set("sections", end - start);
     context.set(sectionsContext, sections);
+};
+
+const DOC_PAGE_PATTERN = /^\/docs\/([^/]+)\/([^/]+)$/;
+
+export const markdownNegotiationMiddleware: MiddlewareFunction = async (
+    { request, url },
+    next
+) => {
+    const method = request.method.toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+        return next();
+    }
+
+    if (!wantsMarkdown(request)) {
+        return next();
+    }
+
+    const pathname = normalizePathname(url.pathname);
+    const origin = resolveSiteOrigin(request);
+
+    let response: Response | null = null;
+
+    if (pathname === "/") {
+        const [sections, packageJson] = await Promise.all([
+            Docs.getSections(),
+            readFile("package.json", "utf-8")
+        ]);
+        const version = JSON.parse(packageJson).version || "2";
+        response = markdownResponse(buildHomeMarkdown(version, sections, origin));
+    } else if (pathname === "/docs/components") {
+        response = markdownResponse(buildComponentsIndexMarkdown(origin));
+    } else {
+        const match = DOC_PAGE_PATTERN.exec(pathname);
+        if (match && !match[2].endsWith(".mdx") && !match[2].endsWith(".data")) {
+            const [, rawSection, rawPage] = match;
+            const section = decodeURIComponent(rawSection);
+            const page = decodeURIComponent(rawPage);
+
+            const startSections = performance.now();
+            const sections = await Docs.getSections();
+            getTimings().set("sections", performance.now() - startSections);
+
+            const startDoc = performance.now();
+            const doc = await Docs.getDoc(section, page, sections).catch((e) => {
+                console.error(e);
+                return null;
+            });
+            getTimings().set("doc", performance.now() - startDoc);
+
+            if (doc?.content) {
+                response = markdownResponse(doc.content);
+            }
+        }
+    }
+
+    if (!response) {
+        return next();
+    }
+
+    if (method === "HEAD") {
+        return new Response(null, {
+            status: response.status,
+            headers: response.headers
+        });
+    }
+
+    return response;
 };

@@ -184,7 +184,7 @@ export default function Communities() {
                         >
                             Ready to build something{" "}
                             <Box
-                                as={"span"}
+                                render={<span />}
                                 gradientFrom={"primary"}
                                 gradientTo={"secondary"}
                                 textGradient={"to-r"}
@@ -259,7 +259,7 @@ function CommunityCard({
     href,
     tagline,
     description,
-    icon,
+    icon: IconComponent,
     accent,
     cta,
     highlights
@@ -299,7 +299,7 @@ function CommunityCard({
                     shrink={"0"}
                 >
                     <Icon
-                        as={icon}
+                        render={<IconComponent />}
                         boxSize={"7"}
                         color={isSecondary ? "secondary" : "primary"}
                     />
@@ -353,7 +353,7 @@ function CommunityCard({
                             shrink={"0"}
                         >
                             <Icon
-                                as={h.icon}
+                                render={<h.icon />}
                                 boxSize={"3.5"}
                                 color={isSecondary ? "secondary" : "primary"}
                             />
@@ -382,7 +382,7 @@ function CommunityCard({
                     {cta}
                 </Text>
                 <Icon
-                    as={FiExternalLink}
+                    render={<FiExternalLink />}
                     boxSize={"3.5"}
                 />
             </HStack>

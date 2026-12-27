@@ -89,7 +89,7 @@ export default function MobileMenu({ isOpen, setIsOpen }: Props) {
                             aria-label="Close Menu"
                             icon={
                                 <Icon
-                                    as={BsArrowRight}
+                                    render={<BsArrowRight />}
                                     boxSize={"5"}
                                 />
                             }

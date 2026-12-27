@@ -23,7 +23,7 @@ assertType<((checked: CheckedState, details: never) => void) | undefined>(
 assertType<boolean | undefined>({} as CheckboxProps["disabled"]);
 assertType<boolean | undefined>({} as CheckboxProps["readOnly"]);
 assertType<boolean | undefined>({} as CheckboxProps["required"]);
-assertType<boolean | undefined>({} as CheckboxProps["isInvalid"]);
+assertType<boolean | undefined>({} as CheckboxProps["invalid"]);
 
 const _scheme: CheckboxProps["scheme"] = "primary";
 const _size: CheckboxProps["size"] = "md";
@@ -89,7 +89,7 @@ assertType<CheckboxProps>({
     disabled: false,
     readOnly: false,
     required: false,
-    isInvalid: false,
+    invalid: false,
     variant: "solid",
     size: "md",
     scheme: "primary"
@@ -102,12 +102,23 @@ assertType<CheckboxGroupProps>({
     disabled: false,
     readOnly: false,
     required: false,
+    invalid: false,
     name: "terms",
     variant: "outline",
     size: "sm",
     scheme: "primary",
     render: (props, _state: CheckboxGroupState) => <div {...props} />
 });
+
+type _HasNoLegacyProps = ExpectTrue<
+    "isInvalid" extends keyof CheckboxProps
+        ? false
+        : "isInvalid" extends keyof CheckboxGroupProps
+          ? false
+          : true
+>;
+const _noLegacyProps: _HasNoLegacyProps = true;
+void _noLegacyProps;
 
 const _cbCtrl: CheckboxController = createCheckboxController();
 const _grpCtrl: CheckboxGroupController<string> = createCheckboxGroupController();

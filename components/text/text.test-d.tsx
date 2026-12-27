@@ -29,7 +29,7 @@ const _styleProps: _HasStyleProps = true;
 void (_patternProps && _styleProps && _size);
 
 assertType<TextProps>({
-    as: "span",
+    render: <span />,
     size: "lg",
     children: "Body copy",
     className: "custom-text",

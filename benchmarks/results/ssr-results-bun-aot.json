@@ -1,0 +1,1090 @@
+{
+  "timestamp": "2026-12-25T21:39:50.511Z",
+  "runtime": "Bun 1.5.0 (AOT)",
+  "platform": "darwin x64",
+  "libraries": [
+    {
+      "id": "dreamy-transform",
+      "label": "Dreamy UI (Panda transform: true)",
+      "hasRuntimeCssExtraction": false,
+      "jsBytes": 242408,
+      "staticCssBytes": 59575,
+      "staticCssGzBytes": 12125,
+      "buildMs": 1669,
+      "transformStats": {
+        "changed": true,
+        "beforeBytes": 14310,
+        "afterBytes": 14092,
+        "remainingBoxTags": 0,
+        "remainingFlexTags": 0,
+        "remainingGridTags": 0,
+        "remainingStackTags": 0,
+        "remainingHeadingTags": 0,
+        "remainingTextTags": 0,
+        "remainingDividerTags": 3,
+        "buttonTags": 13,
+        "cardTags": 18
+      }
+    },
+    {
+      "id": "dreamy-runtime",
+      "label": "Dreamy UI (Panda transform: false)",
+      "hasRuntimeCssExtraction": false,
+      "jsBytes": 246189,
+      "staticCssBytes": 59575,
+      "staticCssGzBytes": 12125,
+      "buildMs": 511,
+      "transformStats": null
+    },
+    {
+      "id": "shadcn",
+      "label": "shadcn/ui v4 + Tailwind v4",
+      "hasRuntimeCssExtraction": false,
+      "jsBytes": 53669,
+      "staticCssBytes": 50357,
+      "staticCssGzBytes": 8991,
+      "buildMs": 338,
+      "transformStats": null
+    },
+    {
+      "id": "untitledui",
+      "label": "Untitled UI + React Aria + Tailwind v4",
+      "hasRuntimeCssExtraction": false,
+      "jsBytes": 134326,
+      "staticCssBytes": 50357,
+      "staticCssGzBytes": 8991,
+      "buildMs": 355,
+      "transformStats": null
+    },
+    {
+      "id": "chakra",
+      "label": "Chakra UI v3 + Emotion",
+      "hasRuntimeCssExtraction": true,
+      "jsBytes": 349749,
+      "staticCssBytes": 0,
+      "staticCssGzBytes": 0,
+      "buildMs": 338,
+      "transformStats": null
+    },
+    {
+      "id": "mui",
+      "label": "MUI v9 + Emotion",
+      "hasRuntimeCssExtraction": true,
+      "jsBytes": 302035,
+      "staticCssBytes": 0,
+      "staticCssGzBytes": 0,
+      "buildMs": 320,
+      "transformStats": null
+    },
+    {
+      "id": "antd",
+      "label": "Ant Design v6 + cssinjs",
+      "hasRuntimeCssExtraction": true,
+      "jsBytes": 417485,
+      "staticCssBytes": 0,
+      "staticCssGzBytes": 0,
+      "buildMs": 331,
+      "transformStats": null
+    },
+    {
+      "id": "plain",
+      "label": "Plain HTML + CSS",
+      "hasRuntimeCssExtraction": false,
+      "jsBytes": 8680,
+      "staticCssBytes": 6324,
+      "staticCssGzBytes": 1464,
+      "buildMs": 17,
+      "transformStats": null
+    }
+  ],
+  "scenarios": {
+    "landing": {
+      "label": "Landing Page",
+      "warmup": 8,
+      "runs": 50,
+      "results": [
+        {
+          "id": "dreamy-transform",
+          "label": "Dreamy UI (Panda transform: true)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 2.915,
+            "p50": 2.06,
+            "p95": 8.244,
+            "min": 1.068,
+            "max": 10.728,
+            "opsPerSec": 343.1
+          },
+          "warm": {
+            "mean": 2.915,
+            "p50": 2.06,
+            "p95": 8.244,
+            "min": 1.068,
+            "max": 10.728,
+            "opsPerSec": 343.1
+          },
+          "htmlBytes": 17153,
+          "htmlGzBytes": 2665,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 76728,
+          "totalPayloadGzBytes": 14790,
+          "domNodes": 181
+        },
+        {
+          "id": "dreamy-runtime",
+          "label": "Dreamy UI (Panda transform: false)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 2.467,
+            "p50": 2.14,
+            "p95": 4.646,
+            "min": 1.429,
+            "max": 5.668,
+            "opsPerSec": 405.3
+          },
+          "warm": {
+            "mean": 2.467,
+            "p50": 2.14,
+            "p95": 4.646,
+            "min": 1.429,
+            "max": 5.668,
+            "opsPerSec": 405.3
+          },
+          "htmlBytes": 17153,
+          "htmlGzBytes": 2686,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 76728,
+          "totalPayloadGzBytes": 14811,
+          "domNodes": 181
+        },
+        {
+          "id": "shadcn",
+          "label": "shadcn/ui v4 + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 0.629,
+            "p50": 0.601,
+            "p95": 0.9,
+            "min": 0.415,
+            "max": 2.115,
+            "opsPerSec": 1591.1
+          },
+          "warm": {
+            "mean": 0.629,
+            "p50": 0.601,
+            "p95": 0.9,
+            "min": 0.415,
+            "max": 2.115,
+            "opsPerSec": 1591.1
+          },
+          "htmlBytes": 33318,
+          "htmlGzBytes": 3368,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 83675,
+          "totalPayloadGzBytes": 12359,
+          "domNodes": 181
+        },
+        {
+          "id": "untitledui",
+          "label": "Untitled UI + React Aria + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 3.656,
+            "p50": 2.805,
+            "p95": 9.51,
+            "min": 1.077,
+            "max": 10.768,
+            "opsPerSec": 273.5
+          },
+          "warm": {
+            "mean": 3.656,
+            "p50": 2.805,
+            "p95": 9.51,
+            "min": 1.077,
+            "max": 10.768,
+            "opsPerSec": 273.5
+          },
+          "htmlBytes": 34004,
+          "htmlGzBytes": 3736,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 84361,
+          "totalPayloadGzBytes": 12727,
+          "domNodes": 203
+        },
+        {
+          "id": "chakra",
+          "label": "Chakra UI v3 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 24.43,
+            "p50": 17.639,
+            "p95": 56.756,
+            "min": 10.095,
+            "max": 160.013,
+            "opsPerSec": 40.9
+          },
+          "warm": {
+            "mean": 14.899,
+            "p50": 14.844,
+            "p95": 18.934,
+            "min": 8.817,
+            "max": 21.301,
+            "opsPerSec": 67.1
+          },
+          "htmlBytes": 12172,
+          "htmlGzBytes": 2353,
+          "runtimeCssBytes": 98778,
+          "runtimeCssGzBytes": 10302,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 110950,
+          "totalPayloadGzBytes": 12655,
+          "domNodes": 181
+        },
+        {
+          "id": "mui",
+          "label": "MUI v9 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 13.282,
+            "p50": 11.312,
+            "p95": 17.328,
+            "min": 7.369,
+            "max": 87.821,
+            "opsPerSec": 75.3
+          },
+          "warm": {
+            "mean": 13.797,
+            "p50": 13.176,
+            "p95": 23.697,
+            "min": 7.508,
+            "max": 24.67,
+            "opsPerSec": 72.5
+          },
+          "htmlBytes": 19902,
+          "htmlGzBytes": 2945,
+          "runtimeCssBytes": 42102,
+          "runtimeCssGzBytes": 4407,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 62004,
+          "totalPayloadGzBytes": 7352,
+          "domNodes": 225
+        },
+        {
+          "id": "antd",
+          "label": "Ant Design v6 + cssinjs",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 46.309,
+            "p50": 40.126,
+            "p95": 69.56,
+            "min": 29.173,
+            "max": 249.449,
+            "opsPerSec": 21.6
+          },
+          "warm": {
+            "mean": 10.203,
+            "p50": 9.738,
+            "p95": 13.219,
+            "min": 7.316,
+            "max": 16.829,
+            "opsPerSec": 98
+          },
+          "htmlBytes": 19644,
+          "htmlGzBytes": 2631,
+          "runtimeCssBytes": 122265,
+          "runtimeCssGzBytes": 13248,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 141909,
+          "totalPayloadGzBytes": 15879,
+          "domNodes": 215
+        },
+        {
+          "id": "plain",
+          "label": "Plain HTML + CSS",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 0.149,
+            "p50": 0.142,
+            "p95": 0.207,
+            "min": 0.111,
+            "max": 0.284,
+            "opsPerSec": 6694.2
+          },
+          "warm": {
+            "mean": 0.149,
+            "p50": 0.142,
+            "p95": 0.207,
+            "min": 0.111,
+            "max": 0.284,
+            "opsPerSec": 6694.2
+          },
+          "htmlBytes": 8478,
+          "htmlGzBytes": 2003,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 6324,
+          "staticCssGzBytes": 1464,
+          "totalPayloadBytes": 14802,
+          "totalPayloadGzBytes": 3467,
+          "domNodes": 177
+        }
+      ]
+    },
+    "boxes-1000": {
+      "label": "1000x Styled Boxes",
+      "warmup": 6,
+      "runs": 30,
+      "results": [
+        {
+          "id": "dreamy-transform",
+          "label": "Dreamy UI (Panda transform: true)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 1.985,
+            "p50": 1.521,
+            "p95": 4.023,
+            "min": 0.993,
+            "max": 4.88,
+            "opsPerSec": 503.8
+          },
+          "warm": {
+            "mean": 1.985,
+            "p50": 1.521,
+            "p95": 4.023,
+            "min": 0.993,
+            "max": 4.88,
+            "opsPerSec": 503.8
+          },
+          "htmlBytes": 114160,
+          "htmlGzBytes": 3035,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 173735,
+          "totalPayloadGzBytes": 15160,
+          "domNodes": 1001
+        },
+        {
+          "id": "dreamy-runtime",
+          "label": "Dreamy UI (Panda transform: false)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 7.07,
+            "p50": 7.03,
+            "p95": 9.782,
+            "min": 4.358,
+            "max": 10.335,
+            "opsPerSec": 141.5
+          },
+          "warm": {
+            "mean": 7.07,
+            "p50": 7.03,
+            "p95": 9.782,
+            "min": 4.358,
+            "max": 10.335,
+            "opsPerSec": 141.5
+          },
+          "htmlBytes": 114160,
+          "htmlGzBytes": 3035,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 173735,
+          "totalPayloadGzBytes": 15160,
+          "domNodes": 1001
+        },
+        {
+          "id": "shadcn",
+          "label": "shadcn/ui v4 + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 1.522,
+            "p50": 1.389,
+            "p95": 3.138,
+            "min": 1.102,
+            "max": 3.197,
+            "opsPerSec": 656.9
+          },
+          "warm": {
+            "mean": 1.522,
+            "p50": 1.389,
+            "p95": 3.138,
+            "min": 1.102,
+            "max": 3.197,
+            "opsPerSec": 656.9
+          },
+          "htmlBytes": 125636,
+          "htmlGzBytes": 3060,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 175993,
+          "totalPayloadGzBytes": 12051,
+          "domNodes": 1001
+        },
+        {
+          "id": "untitledui",
+          "label": "Untitled UI + React Aria + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 2.159,
+            "p50": 1.968,
+            "p95": 3.861,
+            "min": 1.3,
+            "max": 4.08,
+            "opsPerSec": 463.1
+          },
+          "warm": {
+            "mean": 2.159,
+            "p50": 1.968,
+            "p95": 3.861,
+            "min": 1.3,
+            "max": 4.08,
+            "opsPerSec": 463.1
+          },
+          "htmlBytes": 120636,
+          "htmlGzBytes": 2979,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 170993,
+          "totalPayloadGzBytes": 11970,
+          "domNodes": 1001
+        },
+        {
+          "id": "chakra",
+          "label": "Chakra UI v3 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 44.356,
+            "p50": 40.844,
+            "p95": 50.553,
+            "min": 33.368,
+            "max": 170.284,
+            "opsPerSec": 22.5
+          },
+          "warm": {
+            "mean": 53.974,
+            "p50": 39.905,
+            "p95": 98.946,
+            "min": 32.909,
+            "max": 137.745,
+            "opsPerSec": 18.5
+          },
+          "htmlBytes": 49723,
+          "htmlGzBytes": 2344,
+          "runtimeCssBytes": 52139,
+          "runtimeCssGzBytes": 7261,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 101862,
+          "totalPayloadGzBytes": 9605,
+          "domNodes": 1001
+        },
+        {
+          "id": "mui",
+          "label": "MUI v9 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 17.493,
+            "p50": 17.392,
+            "p95": 20.589,
+            "min": 14.128,
+            "max": 27.064,
+            "opsPerSec": 57.2
+          },
+          "warm": {
+            "mean": 28.853,
+            "p50": 21.044,
+            "p95": 38.09,
+            "min": 15.652,
+            "max": 253.237,
+            "opsPerSec": 34.7
+          },
+          "htmlBytes": 58332,
+          "htmlGzBytes": 2478,
+          "runtimeCssBytes": 2021,
+          "runtimeCssGzBytes": 564,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 60353,
+          "totalPayloadGzBytes": 3042,
+          "domNodes": 1001
+        },
+        {
+          "id": "antd",
+          "label": "Ant Design v6 + cssinjs",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 39.541,
+            "p50": 35.25,
+            "p95": 47.594,
+            "min": 27.918,
+            "max": 153.269,
+            "opsPerSec": 25.3
+          },
+          "warm": {
+            "mean": 36.282,
+            "p50": 31.749,
+            "p95": 38.794,
+            "min": 28.732,
+            "max": 153.764,
+            "opsPerSec": 27.6
+          },
+          "htmlBytes": 197581,
+          "htmlGzBytes": 3264,
+          "runtimeCssBytes": 4697,
+          "runtimeCssGzBytes": 1020,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 202278,
+          "totalPayloadGzBytes": 4284,
+          "domNodes": 1001
+        },
+        {
+          "id": "plain",
+          "label": "Plain HTML + CSS",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 1.248,
+            "p50": 1.218,
+            "p95": 2.083,
+            "min": 0.85,
+            "max": 2.126,
+            "opsPerSec": 801.3
+          },
+          "warm": {
+            "mean": 1.248,
+            "p50": 1.218,
+            "p95": 2.083,
+            "min": 0.85,
+            "max": 2.126,
+            "opsPerSec": 801.3
+          },
+          "htmlBytes": 48924,
+          "htmlGzBytes": 2286,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 6324,
+          "staticCssGzBytes": 1464,
+          "totalPayloadBytes": 55248,
+          "totalPayloadGzBytes": 3750,
+          "domNodes": 1001
+        }
+      ]
+    },
+    "buttons-1000": {
+      "label": "1000x Buttons",
+      "warmup": 6,
+      "runs": 30,
+      "results": [
+        {
+          "id": "dreamy-transform",
+          "label": "Dreamy UI (Panda transform: true)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 49.966,
+            "p50": 34.636,
+            "p95": 123.047,
+            "min": 28.706,
+            "max": 195.942,
+            "opsPerSec": 20
+          },
+          "warm": {
+            "mean": 49.966,
+            "p50": 34.636,
+            "p95": 123.047,
+            "min": 28.706,
+            "max": 195.942,
+            "opsPerSec": 20
+          },
+          "htmlBytes": 122536,
+          "htmlGzBytes": 2711,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 182111,
+          "totalPayloadGzBytes": 14836,
+          "domNodes": 1001
+        },
+        {
+          "id": "dreamy-runtime",
+          "label": "Dreamy UI (Panda transform: false)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 61.766,
+            "p50": 36.957,
+            "p95": 255.15,
+            "min": 29.891,
+            "max": 386.944,
+            "opsPerSec": 16.2
+          },
+          "warm": {
+            "mean": 61.766,
+            "p50": 36.957,
+            "p95": 255.15,
+            "min": 29.891,
+            "max": 386.944,
+            "opsPerSec": 16.2
+          },
+          "htmlBytes": 122536,
+          "htmlGzBytes": 2711,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 182111,
+          "totalPayloadGzBytes": 14836,
+          "domNodes": 1001
+        },
+        {
+          "id": "shadcn",
+          "label": "shadcn/ui v4 + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 9.702,
+            "p50": 9.2,
+            "p95": 13.645,
+            "min": 7.196,
+            "max": 13.699,
+            "opsPerSec": 103.1
+          },
+          "warm": {
+            "mean": 9.702,
+            "p50": 9.2,
+            "p95": 13.645,
+            "min": 7.196,
+            "max": 13.699,
+            "opsPerSec": 103.1
+          },
+          "htmlBytes": 674534,
+          "htmlGzBytes": 7810,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 724891,
+          "totalPayloadGzBytes": 16801,
+          "domNodes": 1001
+        },
+        {
+          "id": "untitledui",
+          "label": "Untitled UI + React Aria + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 71.826,
+            "p50": 53.051,
+            "p95": 227.507,
+            "min": 42.822,
+            "max": 381.954,
+            "opsPerSec": 13.9
+          },
+          "warm": {
+            "mean": 71.826,
+            "p50": 53.051,
+            "p95": 227.507,
+            "min": 42.822,
+            "max": 381.954,
+            "opsPerSec": 13.9
+          },
+          "htmlBytes": 1425903,
+          "htmlGzBytes": 16040,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 1476260,
+          "totalPayloadGzBytes": 25031,
+          "domNodes": 2001
+        },
+        {
+          "id": "chakra",
+          "label": "Chakra UI v3 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 101.144,
+            "p50": 91.411,
+            "p95": 212.341,
+            "min": 79.278,
+            "max": 239.514,
+            "opsPerSec": 9.9
+          },
+          "warm": {
+            "mean": 115.601,
+            "p50": 105.047,
+            "p95": 195.314,
+            "min": 77.507,
+            "max": 344.812,
+            "opsPerSec": 8.7
+          },
+          "htmlBytes": 85123,
+          "htmlGzBytes": 2527,
+          "runtimeCssBytes": 63062,
+          "runtimeCssGzBytes": 7989,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 148185,
+          "totalPayloadGzBytes": 10516,
+          "domNodes": 1001
+        },
+        {
+          "id": "mui",
+          "label": "MUI v9 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 61.362,
+            "p50": 56.62,
+            "p95": 71.558,
+            "min": 51.014,
+            "max": 158.112,
+            "opsPerSec": 16.3
+          },
+          "warm": {
+            "mean": 63.287,
+            "p50": 57.924,
+            "p95": 69.453,
+            "min": 52.431,
+            "max": 169.951,
+            "opsPerSec": 15.8
+          },
+          "htmlBytes": 177732,
+          "htmlGzBytes": 2848,
+          "runtimeCssBytes": 13377,
+          "runtimeCssGzBytes": 1388,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 191109,
+          "totalPayloadGzBytes": 4236,
+          "domNodes": 1001
+        },
+        {
+          "id": "antd",
+          "label": "Ant Design v6 + cssinjs",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 87.778,
+            "p50": 76.754,
+            "p95": 214.74,
+            "min": 67.039,
+            "max": 237.588,
+            "opsPerSec": 11.4
+          },
+          "warm": {
+            "mean": 82.315,
+            "p50": 71.213,
+            "p95": 210.538,
+            "min": 62.838,
+            "max": 261.008,
+            "opsPerSec": 12.1
+          },
+          "htmlBytes": 160390,
+          "htmlGzBytes": 2970,
+          "runtimeCssBytes": 32362,
+          "runtimeCssGzBytes": 4135,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 192752,
+          "totalPayloadGzBytes": 7105,
+          "domNodes": 2001
+        },
+        {
+          "id": "plain",
+          "label": "Plain HTML + CSS",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 1.87,
+            "p50": 1.743,
+            "p95": 2.716,
+            "min": 1.146,
+            "max": 4.341,
+            "opsPerSec": 534.9
+          },
+          "warm": {
+            "mean": 1.87,
+            "p50": 1.743,
+            "p95": 2.716,
+            "min": 1.146,
+            "max": 4.341,
+            "opsPerSec": 534.9
+          },
+          "htmlBytes": 85516,
+          "htmlGzBytes": 2540,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 6324,
+          "staticCssGzBytes": 1464,
+          "totalPayloadBytes": 91840,
+          "totalPayloadGzBytes": 4004,
+          "domNodes": 1001
+        }
+      ]
+    },
+    "cards-200": {
+      "label": "200x Compound Cards",
+      "warmup": 6,
+      "runs": 30,
+      "results": [
+        {
+          "id": "dreamy-transform",
+          "label": "Dreamy UI (Panda transform: true)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 30.832,
+            "p50": 18.634,
+            "p95": 108.305,
+            "min": 14.035,
+            "max": 187.677,
+            "opsPerSec": 32.4
+          },
+          "warm": {
+            "mean": 30.832,
+            "p50": 18.634,
+            "p95": 108.305,
+            "min": 14.035,
+            "max": 187.677,
+            "opsPerSec": 32.4
+          },
+          "htmlBytes": 198206,
+          "htmlGzBytes": 3524,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 257781,
+          "totalPayloadGzBytes": 15649,
+          "domNodes": 1801
+        },
+        {
+          "id": "dreamy-runtime",
+          "label": "Dreamy UI (Panda transform: false)",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 45.105,
+            "p50": 21.617,
+            "p95": 209.235,
+            "min": 13.654,
+            "max": 393.36,
+            "opsPerSec": 22.2
+          },
+          "warm": {
+            "mean": 45.105,
+            "p50": 21.617,
+            "p95": 209.235,
+            "min": 13.654,
+            "max": 393.36,
+            "opsPerSec": 22.2
+          },
+          "htmlBytes": 198206,
+          "htmlGzBytes": 3522,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 59575,
+          "staticCssGzBytes": 12125,
+          "totalPayloadBytes": 257781,
+          "totalPayloadGzBytes": 15647,
+          "domNodes": 1801
+        },
+        {
+          "id": "shadcn",
+          "label": "shadcn/ui v4 + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 7.997,
+            "p50": 7.227,
+            "p95": 12.776,
+            "min": 5.298,
+            "max": 12.787,
+            "opsPerSec": 125
+          },
+          "warm": {
+            "mean": 7.997,
+            "p50": 7.227,
+            "p95": 12.776,
+            "min": 5.298,
+            "max": 12.787,
+            "opsPerSec": 125
+          },
+          "htmlBytes": 407516,
+          "htmlGzBytes": 5134,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 457873,
+          "totalPayloadGzBytes": 14125,
+          "domNodes": 1801
+        },
+        {
+          "id": "untitledui",
+          "label": "Untitled UI + React Aria + Tailwind v4",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 12.315,
+            "p50": 12.087,
+            "p95": 17.97,
+            "min": 8.536,
+            "max": 18.393,
+            "opsPerSec": 81.2
+          },
+          "warm": {
+            "mean": 12.315,
+            "p50": 12.087,
+            "p95": 17.97,
+            "min": 8.536,
+            "max": 18.393,
+            "opsPerSec": 81.2
+          },
+          "htmlBytes": 419815,
+          "htmlGzBytes": 6353,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 50357,
+          "staticCssGzBytes": 8991,
+          "totalPayloadBytes": 470172,
+          "totalPayloadGzBytes": 15344,
+          "domNodes": 2001
+        },
+        {
+          "id": "chakra",
+          "label": "Chakra UI v3 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 141.923,
+            "p50": 124.612,
+            "p95": 265.754,
+            "min": 88.319,
+            "max": 397.132,
+            "opsPerSec": 7
+          },
+          "warm": {
+            "mean": 145.002,
+            "p50": 106.003,
+            "p95": 329.27,
+            "min": 92.216,
+            "max": 441.991,
+            "opsPerSec": 6.9
+          },
+          "htmlBytes": 120903,
+          "htmlGzBytes": 2665,
+          "runtimeCssBytes": 62532,
+          "runtimeCssGzBytes": 8388,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 183435,
+          "totalPayloadGzBytes": 11053,
+          "domNodes": 1801
+        },
+        {
+          "id": "mui",
+          "label": "MUI v9 + Emotion",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 81.746,
+            "p50": 78.888,
+            "p95": 95.539,
+            "min": 68.618,
+            "max": 207.071,
+            "opsPerSec": 12.2
+          },
+          "warm": {
+            "mean": 95.452,
+            "p50": 85.574,
+            "p95": 159.899,
+            "min": 70.815,
+            "max": 273.13,
+            "opsPerSec": 10.5
+          },
+          "htmlBytes": 244578,
+          "htmlGzBytes": 3812,
+          "runtimeCssBytes": 13418,
+          "runtimeCssGzBytes": 2128,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 257996,
+          "totalPayloadGzBytes": 5940,
+          "domNodes": 2601
+        },
+        {
+          "id": "antd",
+          "label": "Ant Design v6 + cssinjs",
+          "hasRuntimeCssExtraction": true,
+          "isolated": {
+            "mean": 124.814,
+            "p50": 107.561,
+            "p95": 227.38,
+            "min": 92.43,
+            "max": 311.015,
+            "opsPerSec": 8
+          },
+          "warm": {
+            "mean": 100.936,
+            "p50": 92.609,
+            "p95": 192.282,
+            "min": 81.895,
+            "max": 230.51,
+            "opsPerSec": 9.9
+          },
+          "htmlBytes": 174427,
+          "htmlGzBytes": 3152,
+          "runtimeCssBytes": 70854,
+          "runtimeCssGzBytes": 8418,
+          "staticCssBytes": 0,
+          "staticCssGzBytes": 0,
+          "totalPayloadBytes": 245281,
+          "totalPayloadGzBytes": 11570,
+          "domNodes": 1801
+        },
+        {
+          "id": "plain",
+          "label": "Plain HTML + CSS",
+          "hasRuntimeCssExtraction": false,
+          "isolated": {
+            "mean": 2.207,
+            "p50": 2.019,
+            "p95": 3.602,
+            "min": 1.534,
+            "max": 4.216,
+            "opsPerSec": 453.2
+          },
+          "warm": {
+            "mean": 2.207,
+            "p50": 2.019,
+            "p95": 3.602,
+            "min": 1.534,
+            "max": 4.216,
+            "opsPerSec": 453.2
+          },
+          "htmlBytes": 98004,
+          "htmlGzBytes": 2425,
+          "runtimeCssBytes": 0,
+          "runtimeCssGzBytes": 0,
+          "staticCssBytes": 6324,
+          "staticCssGzBytes": 1464,
+          "totalPayloadBytes": 104328,
+          "totalPayloadGzBytes": 3889,
+          "domNodes": 1801
+        }
+      ]
+    }
+  }
+}

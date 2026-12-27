@@ -9,7 +9,7 @@ themeSource: /components/accordion/accordion.ts
 ## Installation
 
 ```bash
-bunx dreamy add accordion
+bunx @dreamy-ui/cli add accordion
 ```
 
 ## Usage
@@ -512,6 +512,8 @@ Use `Accordion.Header`, `render`, and state-function `children` on `Accordion.Tr
 | `hiddenUntilFound` | `boolean` | Uses `hidden="until-found"` on closed panels for Find-in-Page and hash links |
 | `controller` | `AccordionController` | Imperative controller from `Accordion.createAccordionController()` |
 | `variant`, `size` | Recipe variants | `outline` \| `cards` \| `solid` \| `subtle` and `sm` \| `md` \| `lg` |
+| `render` | `RenderProp<AccordionState<string>>` | Custom root element or render function |
+| `children` | `ReactNode \| ((state: AccordionState<string>) => ReactNode)` | Static content or render function receiving accordion state |
 | `debug` | `boolean` | Logs state transitions in development builds |
 
 ### Accordion.Item / Header / Trigger / Content

@@ -146,7 +146,7 @@ describe("RangeSlider", () => {
             <RangeSlider.Root
                 aria-label={["Minimum price", "Maximum price"]}
                 defaultValue={[20, 80]}
-                isInvalid
+                invalid
                 readOnly
             >
                 <RangeSlider.Track>

@@ -1,8 +1,9 @@
 ---
 title: Grid
-description: Grid is a `div` tag that is Gridbox by default.
+description: Grid is a responsive CSS Grid layout container with `GridItem` child placement helpers.
 isServerComponent: true
 source: /components/grid/index.tsx
+themeSource: /components/grid/grid.ts
 ---
 
 ## Installation
@@ -84,6 +85,109 @@ Use the `minChildWidth` prop to set the minimum width of the child and make grid
     <GridItem bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">7</GridItem>
     <GridItem bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">8</GridItem>
     <GridItem bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">9</GridItem>
+</Grid>
+```
+
+### Row and Column Gap
+
+By default, `Grid` applies `gap="10px"` unless `columnGap` or `rowGap` is provided. Use `rowGap` and `columnGap` to control axis spacing independently.
+
+<Wrapper>
+	<Grid columnGap={8} columns={3} rowGap={2} w="full">
+		{Array.from({ length: 6 }).map((_, i) => (
+			<GridItem
+				bg="bg.subtle"
+				border="1px solid"
+				borderColor={i % 2 === 0 ? "border" : "primary/30"}
+				color="fg"
+				fontSize="sm"
+				fontWeight={500}
+				key={i}
+				p={2}
+				rounded="l2"
+			>
+				{i + 1}
+			</GridItem>
+		))}
+	</Grid>
+</Wrapper>
+
+```tsx
+<Grid columnGap={8} columns={3} rowGap={2} w="full">
+  {Array.from({ length: 6 }).map((_, i) => (
+    <GridItem key={i} bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">
+      {i + 1}
+    </GridItem>
+  ))}
+</Grid>
+```
+
+### Explicit Placement
+
+Use `colStart`, `colEnd`, `rowStart`, and `rowEnd` on `GridItem` to place items at exact grid lines.
+
+<Wrapper>
+	<Grid columns={4} gap={3} w="full">
+		<GridItem
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			colEnd={3}
+			colStart={1}
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			p={2}
+			rounded="l2"
+			rowEnd={3}
+			rowStart={1}
+		>
+			col 1–3, row 1–3
+		</GridItem>
+		<GridItem
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="primary/30"
+			colEnd={5}
+			colStart={3}
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			p={2}
+			rounded="l2"
+			rowStart={1}
+		>
+			col 3–5, row 1
+		</GridItem>
+		<GridItem
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="secondary/30"
+			colEnd={5}
+			colStart={3}
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			p={2}
+			rounded="l2"
+			rowStart={2}
+		>
+			col 3–5, row 2
+		</GridItem>
+	</Grid>
+</Wrapper>
+
+```tsx
+<Grid columns={4} gap={3} w="full">
+  <GridItem colStart={1} colEnd={3} rowStart={1} rowEnd={3} bg="bg.subtle" border="1px solid" borderColor="border" p={2} rounded="l2">
+    col 1–3, row 1–3
+  </GridItem>
+  <GridItem colStart={3} colEnd={5} rowStart={1} bg="bg.subtle" border="1px solid" borderColor="primary/30" p={2} rounded="l2">
+    col 3–5, row 1
+  </GridItem>
+  <GridItem colStart={3} colEnd={5} rowStart={2} bg="bg.subtle" border="1px solid" borderColor="secondary/30" p={2} rounded="l2">
+    col 3–5, row 2
+  </GridItem>
 </Grid>
 ```
 

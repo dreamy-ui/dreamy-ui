@@ -4,11 +4,14 @@
 	"description": "CLI for Dreamy UI",
 	"author": "imexoodeex",
 	"license": "MIT",
+	"publishConfig": {
+		"access": "public"
+	},
 	"type": "module",
 	"sideEffects": false,
-	"main": "dist/index.js",
-	"module": "dist/index.js",
-	"types": "dist/index.d.ts",
+	"main": "dist/index.mjs",
+	"module": "dist/index.mjs",
+	"types": "dist/index.d.mts",
 	"files": [
 		"dist",
 		"bin"
@@ -20,7 +23,7 @@
 		".": {
 			"source": "./src/index.ts",
 			"import": {
-				"types": "./dist/index.d.ts",
+				"types": "./dist/index.d.mts",
 				"default": "./dist/index.mjs"
 			}
 		},
@@ -58,10 +61,10 @@
 		"@types/debug": "^4.1.12",
 		"@types/diff": "^7.0.2",
 		"@types/node": "22.10.1",
-		"tsdown": "^0.22.4",
-		"typescript": "7.0.2"
+		"tsdown": "^0.23.12",
+		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
-		"typescript": "^5.0.0"
+		"typescript": ">=5.0.0"
 	}
 }

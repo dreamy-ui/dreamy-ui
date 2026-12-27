@@ -9,7 +9,7 @@ themeSource: /components/popover/popover.ts
 ## Installation
 
 ```bash
-bunx dreamy add popover
+bunx @dreamy-ui/cli add popover
 ```
 
 ## Usage
@@ -450,7 +450,7 @@ Every part supports `render` and state-function `children`. `Popover.Title`, `Po
 
 | Prop / Part | Type | Description |
 | --- | --- | --- |
-| `Popover.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `modal`, `openOnHover`, `delay`, `closeDelay`, `dismissible`, `onDismissAttempt`, `presentation`, `controller`, `container`, `size`, `hasArrow`, `arrowSize`, `arrowShadowColor`, `reduceMotion`, `debug` | Root popover controller, compat props, and Dreamy variants |
+| `Popover.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `modal`, `openOnHover`, `delay`, `closeDelay`, `dismissible`, `onDismissAttempt`, `presentation`, `controller`, `container`, `size` (`"md"`; `"reference"` reserved for picker inputs), `hasArrow` (`false`), `arrowSize` (`12`), `arrowShadowColor`, `reduceMotion`, `debug` | Root popover controller, compat props (`positioning`, `initialFocusRef`, `trigger`, `openDelay`, `usePortal`, `portalProps`, `closeOnEscape`, `closeOnInteractOutside`, `restoreFocus`, `autoFocus`, `lazyMount`), and Dreamy variants |
 | `Popover.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button (accepts `<Button>`, plain text, multi-child, or `render`) |
 | `Popover.Content<Payload>` | `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `arrowPadding`, `anchor`, `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container`, `render`, `children` | Positioned panel with generic payload state function |
 | `Popover.Title`, `Popover.Description` | `render`, `children` | Accessible heading (`aria-labelledby`) and description (`aria-describedby`) |

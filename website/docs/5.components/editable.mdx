@@ -9,7 +9,7 @@ themeSource: /components/editable/editable.ts
 ## Installation
 
 ```bash
-bunx dreamy add editable
+bunx @dreamy-ui/cli add editable
 ```
 
 ## Usage
@@ -56,6 +56,17 @@ Use `variant` to change how editability is signaled. `plain` (default) is text-o
         </Editable.Root>
     </HStack>
 </Wrapper>
+
+```tsx
+<Editable.Root defaultValue="Plain" placeholder="Enter text" variant="plain">
+    <Editable.Preview />
+    <Editable.Input />
+</Editable.Root>
+<Editable.Root defaultValue="Soft" placeholder="Enter text" variant="soft">
+    <Editable.Preview />
+    <Editable.Input />
+</Editable.Root>
+```
 
 ### Activation Mode
 
@@ -146,6 +157,48 @@ Use `submitMode` (`"both"`, `"enter"`, `"blur"`, or `"none"`) to control when ed
     </Editable.Root>
 </Wrapper>
 
+### Disabled, Read-Only & Invalid
+
+Pass `disabled`, `readOnly`, or `invalid` to `Editable.Root` (or inherit them from `Field.Root`).
+
+<Wrapper>
+    <VStack alignItems="flex-start" gap={3}>
+        <Editable.Root defaultValue="Disabled" disabled>
+            <Editable.Preview />
+            <Editable.Input />
+            <Editable.EditButton />
+        </Editable.Root>
+        <Editable.Root defaultValue="Read-only" readOnly>
+            <Editable.Preview />
+            <Editable.Input />
+            <Editable.EditButton />
+        </Editable.Root>
+        <Editable.Root defaultValue="Invalid value" invalid>
+            <Editable.Preview />
+            <Editable.Input />
+            <Editable.EditButton />
+        </Editable.Root>
+    </VStack>
+</Wrapper>
+
+```tsx
+<Editable.Root defaultValue="Disabled" disabled>
+    <Editable.Preview />
+    <Editable.Input />
+    <Editable.EditButton />
+</Editable.Root>
+<Editable.Root defaultValue="Read-only" readOnly>
+    <Editable.Preview />
+    <Editable.Input />
+    <Editable.EditButton />
+</Editable.Root>
+<Editable.Root defaultValue="Invalid value" invalid>
+    <Editable.Preview />
+    <Editable.Input />
+    <Editable.EditButton />
+</Editable.Root>
+```
+
 ### Final Focus Ref
 
 Use `finalFocusRef` to direct focus when edit mode closes.
@@ -153,3 +206,71 @@ Use `finalFocusRef` to direct focus when edit mode closes.
 <Wrapper>
     <FinalFocusRefEditable />
 </Wrapper>
+
+```tsx
+const targetRef = useRef<HTMLButtonElement>(null);
+
+<Editable.Root defaultValue="Meow" finalFocusRef={targetRef}>
+    <Editable.Preview />
+    <Editable.Input />
+    <Editable.SubmitButton />
+    <Editable.CancelButton />
+</Editable.Root>
+<Button ref={targetRef}>Focus returns here</Button>
+```
+
+### Select on Focus
+
+Text is selected automatically when entering edit mode. Pass `selectOnFocus={false}` to disable automatic selection.
+
+```tsx
+<Editable.Root defaultValue="Meow" selectOnFocus={false}>
+    <Editable.Preview />
+    <Editable.Input />
+</Editable.Root>
+```
+
+### Controller
+
+Use `createEditableController()` to enter edit mode, submit, or cancel imperatively.
+
+```tsx
+const [controller] = useState(() => createEditableController());
+
+<Button onClick={() => controller.edit()}>Edit</Button>
+<Button onClick={() => controller.submit()}>Submit</Button>
+<Button onClick={() => controller.cancel()}>Cancel</Button>
+<Editable.Root controller={controller} defaultValue="Meow">
+    <Editable.Preview />
+    <Editable.Input />
+</Editable.Root>
+```
+
+## API Reference
+
+| Prop (`Editable.Root`) | Type | Description |
+| --- | --- | --- |
+| `value`, `defaultValue` | `string` | Controlled or initial text value |
+| `onValueChange` | `(value: string, details: ChangeDetails<EditableValueChangeReason>) => void` | Fires as the draft value changes |
+| `onValueCommit` | `(value: string) => void` | Fires when edits are committed |
+| `onValueRevert` | `(previousValue: string) => void` | Fires when edits are reverted |
+| `editing`, `defaultEditing`, `onEditingChange` | `boolean` / callback | Controlled or initial edit mode state |
+| `activationMode` | `"focus" \| "dblclick" \| "none"` | How edit mode is entered from the preview |
+| `submitMode` | `"both" \| "enter" \| "blur" \| "none"` | Which interaction commits edits |
+| `selectOnFocus` | `boolean` | Selects all text when the input receives focus |
+| `placeholder` | `string` | Fallback text shown in preview when empty |
+| `finalFocusRef` | `RefObject<HTMLElement \| null>` | Element to focus after exiting edit mode |
+| `disabled`, `readOnly`, `invalid` | `boolean` | Interactive and validation states |
+| `controller` | `EditableController` | Imperative controller from `createEditableController()` |
+| `variant` | `"plain" \| "soft"` | Visual style variant |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Parts: `Editable.Root`, `Editable.Preview`, `Editable.Input`, `Editable.EditButton`, `Editable.SubmitButton`, `Editable.CancelButton`.
+
+## Accessibility & Keyboard
+
+| Key | Action |
+| --- | --- |
+| `Enter` | Commits edits (when `submitMode` is `"enter"` or `"both"`) |
+| `Escape` | Reverts edits and returns to preview mode |
+| `Tab` | Moves focus between preview/input and action buttons |

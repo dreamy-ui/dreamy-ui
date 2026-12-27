@@ -136,6 +136,7 @@ Use `size` (`sm`, `md`, `lg`, `xl`, or `2xl`) to scale the control to match `Inp
         <NumberInput.Root defaultValue={10} size="md" />
         <NumberInput.Root defaultValue={10} size="lg" />
         <NumberInput.Root defaultValue={10} size="xl" />
+        <NumberInput.Root defaultValue={10} size="2xl" />
     </HStack>
 </Wrapper>
 
@@ -144,6 +145,7 @@ Use `size` (`sm`, `md`, `lg`, `xl`, or `2xl`) to scale the control to match `Inp
 <NumberInput.Root defaultValue={10} size="md" />
 <NumberInput.Root defaultValue={10} size="lg" />
 <NumberInput.Root defaultValue={10} size="xl" />
+<NumberInput.Root defaultValue={10} size="2xl" />
 ```
 
 ### Disabled, Read-Only, and Invalid
@@ -269,6 +271,12 @@ A hidden input submits the unformatted numeric string under `name`. Form resets 
 | `controller` | `NumberInputController` | Imperative controller from `createNumberInputController()` |
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Control size matching `Input` |
 | `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Visual variant matching `Input` |
+| `render` | `RenderProp<NumberInputState>` | Custom element or render function |
+| `debug` | `boolean` | Logs state transitions in development |
+
+`NumberInput.ScrubArea` accepts `orientation` (`"horizontal" \| "vertical"`), `pixelsPerStep`, `disabled`, and `render`.
+
+Parts: `NumberInput.Root`, `NumberInput.Group`, `NumberInput.Input`, `NumberInput.Decrement`, `NumberInput.Increment`, `NumberInput.ScrubArea`, `NumberInput.ScrubAreaCursor`.
 
 ## Accessibility & Keyboard
 

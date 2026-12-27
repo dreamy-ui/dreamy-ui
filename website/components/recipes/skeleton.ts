@@ -50,7 +50,10 @@ export const skeleton = defineRecipe({
             },
             true: {
                 background: "unset",
-                animation: "fade-in var(--fade-duration, 0.1s) ease-out !important"
+                animation: "fade-in var(--fade-duration, 0.1s) ease-out !important",
+                "@media (prefers-reduced-motion: reduce)": {
+                    animation: "none !important"
+                }
             }
         },
         variant: {
@@ -58,7 +61,10 @@ export const skeleton = defineRecipe({
                 background: "alpha.200",
                 animation: "pulse",
                 animationTimingFunction: "ease-in-out",
-                animationDuration: "var(--duration, 2s)"
+                animationDuration: "var(--duration, 2s)",
+                "@media (prefers-reduced-motion: reduce)": {
+                    animation: "none"
+                }
             },
             shine: {
                 "--animate-from": "200%",
@@ -68,7 +74,12 @@ export const skeleton = defineRecipe({
                 backgroundImage:
                     "linear-gradient(270deg,var(--start-color),var(--end-color),var(--end-color),var(--start-color))",
                 backgroundSize: "400% 100%",
-                animation: "bg-position var(--duration, 5s) ease-in-out infinite"
+                animation: "bg-position var(--duration, 5s) ease-in-out infinite",
+                "@media (prefers-reduced-motion: reduce)": {
+                    animation: "none",
+                    backgroundImage: "none",
+                    background: "alpha.200"
+                }
             },
             none: {
                 animation: "none",

@@ -60,16 +60,16 @@ export function createColorTokens() {
     const fgDark = genForegroundTokens(darkBackground, fgChromaScaleDark, fgOffsets("dark"));
     const bgSurfaces = genBackgroundSurfaceTokens(lightBackground, darkBackground);
 
-    // const borderLight = genBorderTokens(
-    //     lightBackground,
-    //     borderChromaScaleLight,
-    //     borderOffsets("light")
-    // );
-    // const borderDark = genBorderTokens(
-    //     darkBackground,
-    //     borderChromaScaleDark,
-    //     borderOffsets("dark")
-    // );
+    const borderLight = genBorderTokens(
+        lightBackground,
+        borderChromaScaleLight,
+        borderOffsets("light")
+    );
+    const borderDark = genBorderTokens(
+        darkBackground,
+        borderChromaScaleDark,
+        borderOffsets("dark")
+    );
 
     return defineSemanticTokens.colors({
         primary: {
@@ -78,6 +78,7 @@ export function createColorTokens() {
                     typeof primaryColor === "string"
                         ? primaryColor
                         : {
+                              base: primaryColor.light,
                               _light: primaryColor.light,
                               _dark: primaryColor.dark
                           }
@@ -87,6 +88,7 @@ export function createColorTokens() {
                     typeof buttonPrimaryTextColor === "string"
                         ? buttonPrimaryTextColor
                         : {
+                              base: buttonPrimaryTextColor.light,
                               _light: buttonPrimaryTextColor.light,
                               _dark: buttonPrimaryTextColor.dark
                           }
@@ -94,43 +96,49 @@ export function createColorTokens() {
             hover: {
                 value:
                     typeof primaryColor === "string"
-                        ? `color-mix(in srgb, ${primaryColor}, currentColor 10%)`
+                        ? `color-mix(in oklch, ${primaryColor}, currentColor 10%)`
                         : {
-                              _light: `color-mix(in srgb, ${primaryColor.light}, currentColor 10%)`,
-                              _dark: `color-mix(in srgb, ${primaryColor.dark}, currentColor 10%)`
+                              base: `color-mix(in oklch, ${primaryColor.light}, currentColor 10%)`,
+                              _light: `color-mix(in oklch, ${primaryColor.light}, currentColor 10%)`,
+                              _dark: `color-mix(in oklch, ${primaryColor.dark}, currentColor 10%)`
                           }
             },
             active: {
                 value:
                     typeof primaryColor === "string"
-                        ? `color-mix(in srgb, ${primaryColor}, currentColor 20%)`
+                        ? `color-mix(in oklch, ${primaryColor}, currentColor 20%)`
                         : {
-                              _light: `color-mix(in srgb, ${primaryColor.light}, currentColor 20%)`,
-                              _dark: `color-mix(in srgb, ${primaryColor.dark}, currentColor 20%)`
+                              base: `color-mix(in oklch, ${primaryColor.light}, currentColor 20%)`,
+                              _light: `color-mix(in oklch, ${primaryColor.light}, currentColor 20%)`,
+                              _dark: `color-mix(in oklch, ${primaryColor.dark}, currentColor 20%)`
                           }
             },
             subtle: {
                 value:
                     typeof primaryColor === "string"
                         ? {
-                              _light: `color-mix(in srgb, ${primaryColor} 12%, transparent)`,
-                              _dark: `color-mix(in srgb, ${primaryColor} 16%, transparent)`
+                              base: `color-mix(in oklch, ${primaryColor} 12%, transparent)`,
+                              _light: `color-mix(in oklch, ${primaryColor} 12%, transparent)`,
+                              _dark: `color-mix(in oklch, ${primaryColor} 16%, transparent)`
                           }
                         : {
-                              _light: `color-mix(in srgb, ${primaryColor.light} 12%, transparent)`,
-                              _dark: `color-mix(in srgb, ${primaryColor.dark} 16%, transparent)`
+                              base: `color-mix(in oklch, ${primaryColor.light} 12%, transparent)`,
+                              _light: `color-mix(in oklch, ${primaryColor.light} 12%, transparent)`,
+                              _dark: `color-mix(in oklch, ${primaryColor.dark} 16%, transparent)`
                           }
             },
             subtleFg: {
                 value:
                     typeof primaryColor === "string"
                         ? {
-                              _light: `color-mix(in srgb, ${primaryColor}, black 45%)`,
-                              _dark: `color-mix(in srgb, ${primaryColor}, white 25%)`
+                              base: `color-mix(in oklch, ${primaryColor}, oklch(0% 0 none) 45%)`,
+                              _light: `color-mix(in oklch, ${primaryColor}, oklch(0% 0 none) 45%)`,
+                              _dark: `color-mix(in oklch, ${primaryColor}, oklch(100% 0 none) 25%)`
                           }
                         : {
-                              _light: `color-mix(in srgb, ${primaryColor.light}, black 45%)`,
-                              _dark: `color-mix(in srgb, ${primaryColor.dark}, white 25%)`
+                              base: `color-mix(in oklch, ${primaryColor.light}, oklch(0% 0 none) 45%)`,
+                              _light: `color-mix(in oklch, ${primaryColor.light}, oklch(0% 0 none) 45%)`,
+                              _dark: `color-mix(in oklch, ${primaryColor.dark}, oklch(100% 0 none) 25%)`
                           }
             }
         },
@@ -140,6 +148,7 @@ export function createColorTokens() {
                     typeof secondaryColor === "string"
                         ? secondaryColor
                         : {
+                              base: secondaryColor.light,
                               _light: secondaryColor.light,
                               _dark: secondaryColor.dark
                           }
@@ -149,6 +158,7 @@ export function createColorTokens() {
                     typeof buttonSecondaryTextColor === "string"
                         ? buttonSecondaryTextColor
                         : {
+                              base: buttonSecondaryTextColor.light,
                               _light: buttonSecondaryTextColor.light,
                               _dark: buttonSecondaryTextColor.dark
                           }
@@ -156,43 +166,49 @@ export function createColorTokens() {
             hover: {
                 value:
                     typeof secondaryColor === "string"
-                        ? `color-mix(in srgb, ${secondaryColor}, currentColor 10%)`
+                        ? `color-mix(in oklch, ${secondaryColor}, currentColor 10%)`
                         : {
-                              _light: `color-mix(in srgb, ${secondaryColor.light}, currentColor 10%)`,
-                              _dark: `color-mix(in srgb, ${secondaryColor.dark}, currentColor 10%)`
+                              base: `color-mix(in oklch, ${secondaryColor.light}, currentColor 10%)`,
+                              _light: `color-mix(in oklch, ${secondaryColor.light}, currentColor 10%)`,
+                              _dark: `color-mix(in oklch, ${secondaryColor.dark}, currentColor 10%)`
                           }
             },
             active: {
                 value:
                     typeof secondaryColor === "string"
-                        ? `color-mix(in srgb, ${secondaryColor}, currentColor 20%)`
+                        ? `color-mix(in oklch, ${secondaryColor}, currentColor 20%)`
                         : {
-                              _light: `color-mix(in srgb, ${secondaryColor.light}, currentColor 20%)`,
-                              _dark: `color-mix(in srgb, ${secondaryColor.dark}, currentColor 20%)`
+                              base: `color-mix(in oklch, ${secondaryColor.light}, currentColor 20%)`,
+                              _light: `color-mix(in oklch, ${secondaryColor.light}, currentColor 20%)`,
+                              _dark: `color-mix(in oklch, ${secondaryColor.dark}, currentColor 20%)`
                           }
             },
             subtle: {
                 value:
                     typeof secondaryColor === "string"
                         ? {
-                              _light: `color-mix(in srgb, ${secondaryColor} 12%, transparent)`,
-                              _dark: `color-mix(in srgb, ${secondaryColor} 16%, transparent)`
+                              base: `color-mix(in oklch, ${secondaryColor} 12%, transparent)`,
+                              _light: `color-mix(in oklch, ${secondaryColor} 12%, transparent)`,
+                              _dark: `color-mix(in oklch, ${secondaryColor} 16%, transparent)`
                           }
                         : {
-                              _light: `color-mix(in srgb, ${secondaryColor.light} 12%, transparent)`,
-                              _dark: `color-mix(in srgb, ${secondaryColor.dark} 16%, transparent)`
+                              base: `color-mix(in oklch, ${secondaryColor.light} 12%, transparent)`,
+                              _light: `color-mix(in oklch, ${secondaryColor.light} 12%, transparent)`,
+                              _dark: `color-mix(in oklch, ${secondaryColor.dark} 16%, transparent)`
                           }
             },
             subtleFg: {
                 value:
                     typeof secondaryColor === "string"
                         ? {
-                              _light: `color-mix(in srgb, ${secondaryColor}, black 45%)`,
-                              _dark: `color-mix(in srgb, ${secondaryColor}, white 25%)`
+                              base: `color-mix(in oklch, ${secondaryColor}, oklch(0% 0 none) 45%)`,
+                              _light: `color-mix(in oklch, ${secondaryColor}, oklch(0% 0 none) 45%)`,
+                              _dark: `color-mix(in oklch, ${secondaryColor}, oklch(100% 0 none) 25%)`
                           }
                         : {
-                              _light: `color-mix(in srgb, ${secondaryColor.light}, black 45%)`,
-                              _dark: `color-mix(in srgb, ${secondaryColor.dark}, white 25%)`
+                              base: `color-mix(in oklch, ${secondaryColor.light}, oklch(0% 0 none) 45%)`,
+                              _light: `color-mix(in oklch, ${secondaryColor.light}, oklch(0% 0 none) 45%)`,
+                              _dark: `color-mix(in oklch, ${secondaryColor.dark}, oklch(100% 0 none) 25%)`
                           }
             }
         },
@@ -242,24 +258,28 @@ export function createColorTokens() {
         fg: {
             DEFAULT: {
                 value: {
+                    base: fgLight.normal,
                     _light: fgLight.normal,
                     _dark: fgDark.normal
                 }
             },
             max: {
                 value: {
+                    base: fgLight.max,
                     _light: fgLight.max,
                     _dark: fgDark.max
                 }
             },
             medium: {
                 value: {
+                    base: fgLight.medium,
                     _light: fgLight.medium,
                     _dark: fgDark.medium
                 }
             },
             disabled: {
                 value: {
+                    base: fgLight.disabled,
                     _light: fgLight.disabled,
                     _dark: fgDark.disabled
                 }
@@ -268,184 +288,212 @@ export function createColorTokens() {
         success: {
             DEFAULT: {
                 value: {
+                    base: "{colors.green.600}",
                     _light: "{colors.green.600}",
                     _dark: "{colors.green.400}"
                 }
             },
             fg: {
                 value: {
-                    _light: "white",
-                    _dark: "rgba(0, 0, 0, 0.87)"
+                    base: "oklch(100% 0 none)",
+                    _light: "oklch(100% 0 none)",
+                    _dark: "oklch(0% 0 none / 0.87)"
                 }
             },
             subtle: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.success} 12%, transparent)",
-                    _dark: "color-mix(in srgb, {colors.success} 16%, transparent)"
+                    base: "color-mix(in oklch, {colors.success} 12%, transparent)",
+                    _light: "color-mix(in oklch, {colors.success} 12%, transparent)",
+                    _dark: "color-mix(in oklch, {colors.success} 16%, transparent)"
                 }
             },
             subtleFg: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.success}, black 45%)",
-                    _dark: "color-mix(in srgb, {colors.success}, white 25%)"
+                    base: "color-mix(in oklch, {colors.success}, oklch(0% 0 none) 45%)",
+                    _light: "color-mix(in oklch, {colors.success}, oklch(0% 0 none) 45%)",
+                    _dark: "color-mix(in oklch, {colors.success}, oklch(100% 0 none) 25%)"
                 }
             }
         },
         warning: {
             DEFAULT: {
                 value: {
+                    base: "{colors.yellow.500}",
                     _light: "{colors.yellow.500}",
                     _dark: "{colors.yellow.400}"
                 }
             },
             fg: {
-                value: "rgba(0, 0, 0, 0.87)"
+                value: "oklch(0% 0 none / 0.87)"
             },
             subtle: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.warning} 12%, transparent)",
-                    _dark: "color-mix(in srgb, {colors.warning} 16%, transparent)"
+                    base: "color-mix(in oklch, {colors.warning} 12%, transparent)",
+                    _light: "color-mix(in oklch, {colors.warning} 12%, transparent)",
+                    _dark: "color-mix(in oklch, {colors.warning} 16%, transparent)"
                 }
             },
             subtleFg: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.warning}, black 45%)",
-                    _dark: "color-mix(in srgb, {colors.warning}, white 25%)"
+                    base: "color-mix(in oklch, {colors.warning}, oklch(0% 0 none) 45%)",
+                    _light: "color-mix(in oklch, {colors.warning}, oklch(0% 0 none) 45%)",
+                    _dark: "color-mix(in oklch, {colors.warning}, oklch(100% 0 none) 25%)"
                 }
             }
         },
         error: {
             DEFAULT: {
                 value: {
-                    _light: "#d60b3e",
-                    _dark: "#db6371"
+                    base: "oklch(55.77% 0.2198 18.45)",
+                    _light: "oklch(55.77% 0.2198 18.45)",
+                    _dark: "oklch(65.01% 0.1506 15.09)"
                 }
             },
             fg: {
                 value: {
-                    _light: "white",
-                    _dark: "rgba(0, 0, 0, 0.87)"
+                    base: "oklch(100% 0 none)",
+                    _light: "oklch(100% 0 none)",
+                    _dark: "oklch(0% 0 none / 0.87)"
                 }
             },
             subtle: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.error} 12%, transparent)",
-                    _dark: "color-mix(in srgb, {colors.error} 16%, transparent)"
+                    base: "color-mix(in oklch, {colors.error} 12%, transparent)",
+                    _light: "color-mix(in oklch, {colors.error} 12%, transparent)",
+                    _dark: "color-mix(in oklch, {colors.error} 16%, transparent)"
                 }
             },
             subtleFg: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.error}, black 45%)",
-                    _dark: "color-mix(in srgb, {colors.error}, white 25%)"
+                    base: "color-mix(in oklch, {colors.error}, oklch(0% 0 none) 45%)",
+                    _light: "color-mix(in oklch, {colors.error}, oklch(0% 0 none) 45%)",
+                    _dark: "color-mix(in oklch, {colors.error}, oklch(100% 0 none) 25%)"
                 }
             }
         },
         info: {
             DEFAULT: {
                 value: {
+                    base: "{colors.blue.500}",
                     _light: "{colors.blue.500}",
                     _dark: "{colors.blue.400}"
                 }
             },
             fg: {
-                value: "rgba(0, 0, 0, 0.87)"
+                value: "oklch(0% 0 none / 0.87)"
             },
             subtle: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.info} 12%, transparent)",
-                    _dark: "color-mix(in srgb, {colors.info} 16%, transparent)"
+                    base: "color-mix(in oklch, {colors.info} 12%, transparent)",
+                    _light: "color-mix(in oklch, {colors.info} 12%, transparent)",
+                    _dark: "color-mix(in oklch, {colors.info} 16%, transparent)"
                 }
             },
             subtleFg: {
                 value: {
-                    _light: "color-mix(in srgb, {colors.info}, black 45%)",
-                    _dark: "color-mix(in srgb, {colors.info}, white 25%)"
+                    base: "color-mix(in oklch, {colors.info}, oklch(0% 0 none) 45%)",
+                    _light: "color-mix(in oklch, {colors.info}, oklch(0% 0 none) 45%)",
+                    _dark: "color-mix(in oklch, {colors.info}, oklch(100% 0 none) 25%)"
                 }
             }
         },
         border: {
             DEFAULT: {
                 value: {
-                    _light: '{colors.alpha.200}',
-                    _dark: '{colors.alpha.200}'
+                    base: borderLight.default,
+                    _light: borderLight.default,
+                    _dark: borderDark.default
                 }
             },
             muted: {
                 value: {
-                    _light: '{colors.alpha.50}',
-                    _dark: '{colors.alpha.50}'
+                    base: borderLight.muted,
+                    _light: borderLight.muted,
+                    _dark: borderDark.muted
                 }
             },
             hover: {
                 value: {
-                    _light: '{colors.alpha.300}',
-                    _dark: '{colors.alpha.300}'
+                    base: borderLight.hover,
+                    _light: borderLight.hover,
+                    _dark: borderDark.hover
                 }
             }
         },
         alpha: {
             50: {
                 value: {
+                    base: "{colors.blackAlpha.50}",
                     _light: "{colors.blackAlpha.50}",
                     _dark: "{colors.whiteAlpha.50}"
                 }
             },
             100: {
                 value: {
+                    base: "{colors.blackAlpha.100}",
                     _light: "{colors.blackAlpha.100}",
                     _dark: "{colors.whiteAlpha.100}"
                 }
             },
             200: {
                 value: {
+                    base: "{colors.blackAlpha.200}",
                     _light: "{colors.blackAlpha.200}",
                     _dark: "{colors.whiteAlpha.200}"
                 }
             },
             300: {
                 value: {
+                    base: "{colors.blackAlpha.300}",
                     _light: "{colors.blackAlpha.300}",
                     _dark: "{colors.whiteAlpha.300}"
                 }
             },
             400: {
                 value: {
+                    base: "{colors.blackAlpha.400}",
                     _light: "{colors.blackAlpha.400}",
                     _dark: "{colors.whiteAlpha.400}"
                 }
             },
             500: {
                 value: {
+                    base: "{colors.blackAlpha.500}",
                     _light: "{colors.blackAlpha.500}",
                     _dark: "{colors.whiteAlpha.500}"
                 }
             },
             600: {
                 value: {
+                    base: "{colors.blackAlpha.600}",
                     _light: "{colors.blackAlpha.600}",
                     _dark: "{colors.whiteAlpha.600}"
                 }
             },
             700: {
                 value: {
+                    base: "{colors.blackAlpha.700}",
                     _light: "{colors.blackAlpha.700}",
                     _dark: "{colors.whiteAlpha.700}"
                 }
             },
             800: {
                 value: {
+                    base: "{colors.blackAlpha.800}",
                     _light: "{colors.blackAlpha.800}",
                     _dark: "{colors.whiteAlpha.800}"
                 }
             },
             900: {
                 value: {
+                    base: "{colors.blackAlpha.900}",
                     _light: "{colors.blackAlpha.900}",
                     _dark: "{colors.whiteAlpha.900}"
                 }
             },
             950: {
                 value: {
+                    base: "{colors.blackAlpha.950}",
                     _light: "{colors.blackAlpha.950}",
                     _dark: "{colors.whiteAlpha.950}"
                 }
@@ -453,6 +501,7 @@ export function createColorTokens() {
         },
         inverted: {
             value: {
+                base: "{colors.bg.dark}",
                 _light: "{colors.bg.dark}",
                 _dark: "{colors.bg.light}"
             }

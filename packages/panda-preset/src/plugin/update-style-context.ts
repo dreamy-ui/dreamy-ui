@@ -1,12 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { detectJsxExtensions } from "./system";
 
-const createStyleContextSource = `"use client";
+const createStyleContextTemplate = (ext: "js" | "mjs") => `"use client";
 
 import { createContext, createElement, forwardRef, useContext } from "react";
-import { cx, sva } from "../css/index.js";
-import { dreamy } from "./factory.js";
-import { getDisplayName } from "./helper.js";
+import { cx, sva } from "../css/index.${ext}";
+import { dreamy } from "./factory.${ext}";
+import { getDisplayName, mergeDefaultProps } from "./helper.${ext}";
 
 function createSafeContext(contextName) {
     const Context = createContext(undefined);
@@ -35,11 +36,21 @@ export function createStyleContext(recipeInput, styleContextOptions = {}) {
     const forwardVariants = styleContextOptions.forwardVariants ?? [];
     const recipe = resolveSlotRecipe(recipeInput);
     const isRuntimeRecipe = typeof recipe.splitVariantProps === "function";
-    const isConfigRecipe = isRuntimeRecipe && recipe.__recipe__ !== undefined;
+    const isConfigSlotRecipe = isRuntimeRecipe && recipe.__recipe__ === false;
+    const isConfigSingleRecipe = isRuntimeRecipe && recipe.__recipe__ === true;
+    const isConfigRecipe = isConfigSlotRecipe || isConfigSingleRecipe;
     const recipeName = isRuntimeRecipe && recipe.__name__ ? recipe.__name__ : undefined;
     const contextName = recipeName ? \`createStyleContext("\${recipeName}")\` : "createStyleContext";
     const [SlotStylesContext, useSlotStylesContext] = createSafeContext(contextName);
     const slotRecipeFn = isRuntimeRecipe ? recipe : sva(recipe.config ?? recipe);
+
+    function resolveSlots(variantProps, slot) {
+        if (isConfigSingleRecipe) {
+            const cls = slotRecipeFn(variantProps);
+            return slot ? { [slot]: cls } : { root: cls };
+        }
+        return isConfigSlotRecipe ? slotRecipeFn(variantProps) : slotRecipeFn.raw(variantProps);
+    }
 
     function getForwardedVariantProps(variantProps) {
         if (!forwardVariants.length) return {};
@@ -62,10 +73,13 @@ export function createStyleContext(recipeInput, styleContextOptions = {}) {
         const WithRootProvider = (props) => {
             const [variantProps, otherProps] = slotRecipeFn.splitVariantProps(props);
             const forwardedVariantProps = getForwardedVariantProps(variantProps);
-            const resolvedSlots = isConfigRecipe ? slotRecipeFn(variantProps) : slotRecipeFn.raw(variantProps);
+            const resolvedSlots = resolveSlots(variantProps);
             const mergedProps = options?.defaultProps
-                ? { ...options.defaultProps, ...otherProps, ...forwardedVariantProps }
+                ? { ...mergeDefaultProps(options.defaultProps, otherProps), ...forwardedVariantProps }
                 : { ...otherProps, ...forwardedVariantProps };
+            if (options?.defaultProps?.className && otherProps.className) {
+                mergedProps.className = cx(options.defaultProps.className, otherProps.className);
+            }
             return createElement(SlotStylesContext.Provider, {
                 value: resolvedSlots,
                 children: createElement(Component, mergedProps)
@@ -81,12 +95,12 @@ export function createStyleContext(recipeInput, styleContextOptions = {}) {
         const WithProvider = forwardRef(function WithProvider(props, ref) {
             const [variantProps, restProps] = slotRecipeFn.splitVariantProps(props);
             const forwardedVariantProps = getForwardedVariantProps(variantProps);
-            const resolvedSlots = isConfigRecipe ? slotRecipeFn(variantProps) : slotRecipeFn.raw(variantProps);
-            if (restProps.className == null && options?.defaultProps?.className) {
-                restProps.className = options.defaultProps.className;
-            }
+            const resolvedSlots = resolveSlots(variantProps, slot);
             const resolvedProps = resolveProps(
-                { ...restProps, ...forwardedVariantProps },
+                {
+                    ...restProps,
+                    ...forwardedVariantProps
+                },
                 resolvedSlots[slot]
             );
             options?.forwardProps?.forEach((key) => {
@@ -111,11 +125,7 @@ export function createStyleContext(recipeInput, styleContextOptions = {}) {
         const componentName = getDisplayName(Component);
         const WithContext = forwardRef(function WithContext(props, ref) {
             const resolvedSlots = useSlotStylesContext(componentName, slot);
-            const nextProps =
-                props.className == null && options?.defaultProps?.className
-                    ? { ...props, className: options.defaultProps.className }
-                    : props;
-            const resolvedProps = resolveProps(nextProps, resolvedSlots[slot]);
+            const resolvedProps = resolveProps(props, resolvedSlots[slot]);
             return createElement(StyledComponent, {
                 ...resolvedProps,
                 "data-slot": slot,
@@ -135,7 +145,15 @@ export function createStyleContext(recipeInput, styleContextOptions = {}) {
 `;
 
 export async function writeDreamyStyleContext(jsxFolder: string) {
-    await fs.writeFile(path.join(jsxFolder, "create-style-context.js"), createStyleContextSource);
+    const exts = await detectJsxExtensions(jsxFolder);
+    await Promise.all(
+        exts.map((ext) =>
+            fs.writeFile(
+                path.join(jsxFolder, `create-style-context.${ext}`),
+                createStyleContextTemplate(ext)
+            )
+        )
+    );
 }
 
 export async function updateStyleContextTypes(jsxFolder: string) {
@@ -158,25 +176,38 @@ export async function updateStyleContextTypes(jsxFolder: string) {
     content = content.replace(/SlotRecipeContextInput/g, "StyleContextInput");
     content = content.replace(/SlotRecipeContext/g, "StyleContext");
 
+    if (!/\bRecipeRuntimeFn\b/.test(content.split("\n")[0] ?? "")) {
+        const nextImport = content.replace(
+            /import type \{([^}]+)\} from '\.\.\/types\/recipe';/,
+            (match, imports: string) =>
+                /\bRecipeRuntimeFn\b/.test(imports)
+                    ? match
+                    : `import type { RecipeRuntimeFn, ${imports.trim()} } from '../types/recipe';`
+        );
+        if (nextImport === content) {
+            throw new Error("Could not patch RecipeRuntimeFn import in create-style-context.d.ts");
+        }
+        content = nextImport;
+    }
+
     if (!content.includes("| RecipeRuntimeFn<")) {
-        content = content.replace(
-            "import type { RecipeSelection",
-            "import type { RecipeRuntimeFn, RecipeSelection"
+        const nextInput = content.replace(
+            /type StyleContextInput = SlotRecipeRuntimeFn<string, any, any(?:, any)?> \| RuntimeSlotRecipeFn \| AnySlotRecipeDefinition/,
+            "$& | RecipeRuntimeFn<any, any>"
         );
-        content = content.replace(
-            "type StyleContextInput = SlotRecipeRuntimeFn<string, any, any> | RuntimeSlotRecipeFn | AnySlotRecipeDefinition",
-            "type StyleContextInput = SlotRecipeRuntimeFn<string, any, any> | RuntimeSlotRecipeFn | AnySlotRecipeDefinition | RecipeRuntimeFn<any, any>"
+        if (nextInput === content) {
+            throw new Error("Could not patch StyleContextInput in create-style-context.d.ts");
+        }
+        content = nextInput;
+
+        const nextProps = content.replace(
+            /(: R extends SlotRecipeRuntimeFn<any, infer P, any(?:, any)?>\s*\?\s*P)/,
+            "$1 : R extends RecipeRuntimeFn<infer P, any> ? P"
         );
-        content = content.replace(
-            `: R extends SlotRecipeRuntimeFn<any, infer P, any>
-    ? P
-    : R extends SlotRecipeDefinition<any, infer T>`,
-            `: R extends SlotRecipeRuntimeFn<any, infer P, any>
-    ? P
-    : R extends RecipeRuntimeFn<infer P, any>
-      ? P
-    : R extends SlotRecipeDefinition<any, infer T>`
-        );
+        if (nextProps === content) {
+            throw new Error("Could not patch SlotRecipePropsOf in create-style-context.d.ts");
+        }
+        content = nextProps;
     }
 
     if (!content.includes("interface StyleContextOptions")) {
@@ -194,6 +225,18 @@ export interface StyleContext<R extends StyleContextInput>`
         /export declare function createStyleContext<R extends StyleContextInput>\(\s*(?:recipe|recipeInput):\s*R\s*\): StyleContext<R>;?/,
         "export declare function createStyleContext<R extends StyleContextInput>(recipeInput: R, options?: StyleContextOptions | undefined): StyleContext<R>;"
     );
+
+    if (!content.includes("ComponentAsProps")) {
+        content = content.replace(
+            /import type \{([^}]+)\} from '\.\.\/types\/jsx';/,
+            (match, imports: string) =>
+                `import type {${imports.replace(/\bAsProps\b/, "ComponentAsProps")}} from '../types/jsx';`
+        );
+        content = content.replace(
+            /ComponentProps<T> & UnstyledProps & AsProps/g,
+            "ComponentProps<T> & UnstyledProps & ComponentAsProps<T>"
+        );
+    }
 
     await fs.writeFile(dtsPath, content);
 }

@@ -95,6 +95,34 @@ export function Disabled() {
     );
 }
 
+export function ReadOnly() {
+    return (
+        <PinInput.Root
+            aria-label="Read-only pin"
+            defaultValue="123"
+            readOnly
+        >
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+        </PinInput.Root>
+    );
+}
+
+export function CustomPlaceholder() {
+    return (
+        <PinInput.Root
+            aria-label="Custom placeholder pin"
+            placeholder="•"
+        >
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+        </PinInput.Root>
+    );
+}
+
 export function Mask() {
     return (
         <PinInput.Root

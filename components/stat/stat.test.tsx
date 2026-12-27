@@ -109,6 +109,7 @@ describe("Stat", () => {
             expect(node).not.toHaveAttribute("tabindex");
             expect(node).not.toHaveAttribute("role", "button");
         }
+        expect(up).toHaveAttribute("role", "img");
     });
 
     it("keeps trend meaning available beyond color via adjacent text", () => {

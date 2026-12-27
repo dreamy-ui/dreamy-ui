@@ -165,6 +165,31 @@ export const CONTROL_PREVIEWS: Record<string, () => ReactNode> = {
             })}
         </PreviewSvg>
     ),
+    calendar: () => (
+        <PreviewSvg>
+            <rect x="52" y="18" width="136" height="96" rx="10" fill={C.surface} stroke={C.border} strokeWidth="1.5" />
+            <rect x="92" y="29" width="56" height="6" rx="3" fill={C.lineStrong} />
+            <path d="M68 29L65 32L68 35M172 29L175 32L172 35" stroke={C.fgMedium} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="52" y1="45" x2="188" y2="45" stroke={C.borderMuted} strokeWidth="1.25" />
+            {[0, 1, 2].map((row) =>
+                [0, 1, 2, 3, 4, 5].map((col) => {
+                    const selected = row === 1 && col === 3;
+                    return (
+                        <rect
+                            key={`${row}-${col}`}
+                            x={64 + col * 19}
+                            y={54 + row * 17}
+                            width="13"
+                            height="12"
+                            rx="6"
+                            fill={selected ? C.primary : C.muted}
+                            opacity={selected ? 1 : 0.75}
+                        />
+                    );
+                })
+            )}
+        </PreviewSvg>
+    ),
     "date-picker": () => (
         <PreviewSvg>
             <rect x="52" y="18" width="136" height="96" rx="10" fill={C.panel} stroke={C.border} strokeWidth="1.5" />

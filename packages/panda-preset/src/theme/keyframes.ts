@@ -28,16 +28,19 @@ export const keyframes = defineKeyframes({
 	},
 	"progress-spin": {
 		"0%": {
-			strokeDasharray: "40px, 100px",
+			strokeDasharray:
+				"calc(var(--circumference, 100px) * 0.01), var(--circumference, 100px)",
 			strokeDashoffset: "0px"
 		},
 		"50%": {
-			strokeDasharray: "100px, 200px",
-			strokeDashoffset: "-15px"
+			strokeDasharray:
+				"calc(var(--circumference, 100px) * 0.7), var(--circumference, 100px)",
+			strokeDashoffset: "calc(var(--circumference, 100px) * -0.15)"
 		},
 		"100%": {
-			strokeDasharray: "40px, 100px",
-			strokeDashoffset: "-130px"
+			strokeDasharray:
+				"calc(var(--circumference, 100px) * 0.7), var(--circumference, 100px)",
+			strokeDashoffset: "calc(var(--circumference, 100px) * -1)"
 		}
 	},
 	progress: {
@@ -54,6 +57,10 @@ export const keyframes = defineKeyframes({
 	"bg-position": {
 		from: { backgroundPosition: "var(--animate-from, 1rem) 0" },
 		to: { backgroundPosition: "var(--animate-to, 0) 0" }
+	},
+	"fade-in": {
+		from: { opacity: "0" },
+		to: { opacity: "1" }
 	},
 	"otp-caret-blink": {
 		"0%, 70%, 100%": {

@@ -9,7 +9,7 @@ themeSource: /components/progress/progress.ts
 ## Installation
 
 ```bash
-bunx dreamy add progress
+bunx @dreamy-ui/cli add progress
 ```
 
 ## Composition
@@ -210,7 +210,11 @@ Change the indicator color with `scheme`.
 | `speed` | `string` | Indeterminate animation duration (default `"1s"`) |
 | `size` | `"sm" \| "md" \| "lg"` | Track height |
 | `scheme` | `"primary" \| "secondary" \| "info" \| "success" \| "warning" \| "error" \| "none"` | Color scheme |
+| `aria-label` | `string` | Accessible name when `label` is not rendered |
+| `aria-valuetext` | `string` | Static accessible value text fallback when `getValueLabel` is not set |
 | `debug` | `boolean` | Logs state transitions in development |
+
+Named exports: `Progress`, `ProgressLabel`, `ProgressValue`. Re-exported types: `GaugeLabelDetails`, `NumberFormat`, `ProgressValueState`.
 
 ## Accessibility
 

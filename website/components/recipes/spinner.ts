@@ -43,7 +43,10 @@ export const spinner = defineRecipe({
             borderTopColor: "transparent",
             borderRightColor: "transparent",
             borderLeftColor: "transparent",
-            animation: "spinner-spin var(--spinner-speed, 0.8s) ease infinite"
+            animation: "spinner-spin var(--spinner-speed, 0.8s) ease infinite",
+            "@media (prefers-reduced-motion: reduce)": {
+                animationDuration: "2.4s"
+            }
         },
         circle2: {
             position: "absolute",
@@ -56,7 +59,10 @@ export const spinner = defineRecipe({
             borderTopColor: "transparent",
             borderRightColor: "transparent",
             borderLeftColor: "transparent",
-            animation: "spinner-spin var(--spinner-speed, 0.8s) linear infinite"
+            animation: "spinner-spin var(--spinner-speed, 0.8s) linear infinite",
+            "@media (prefers-reduced-motion: reduce)": {
+                animationDuration: "2.4s"
+            }
         },
         label: { fontSize: "sm", color: "currentColor", fontWeight: "semibold" }
     }),

@@ -9,7 +9,7 @@ themeSource: /components/modal/modal.ts
 ## Installation
 
 ```bash
-bunx dreamy add modal
+bunx @dreamy-ui/cli add modal
 ```
 
 ## Usage
@@ -81,7 +81,8 @@ export function SizeModals() {
         "5xl",
         "6xl",
         "7xl",
-        "8xl"
+        "8xl",
+        "full"
     ] as const;
 
     const ModalSize = useCallback(({ size }: { size: (typeof sizes)[number] }) => {
@@ -507,7 +508,7 @@ Every part supports `render` (an element to merge props onto, or `(props, state)
 
 | Prop / Part | Type | Description |
 | --- | --- | --- |
-| `Modal.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `dismissible`, `onDismissAttempt`, `modal`, `closeOnOutsidePress`, `persistentElements`, `pendingAnnouncement`, `presentation`, `controller`, `container`, `size`, `placement`, `scrollBehavior`, `reduceMotion`, `debug` | Root dialog controller and Dreamy recipe variants |
+| `Modal.Root` | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `onPayloadChange`, `dismissible`, `onDismissAttempt`, `modal` (`true`), `closeOnOutsidePress`, `persistentElements`, `pendingAnnouncement`, `presentation`, `controller`, `container`, `size` (`"md"`), `placement` (`"center"`), `scrollBehavior` (`"inside"`), `reduceMotion`, `debug` | Root dialog controller and Dreamy recipe variants |
 | `Modal.Trigger` | `controller`, `payload`, `shortcut`, `disabled`, `focusableWhenDisabled`, `render`, `children` | Trigger button (can sit outside `Modal.Root` with `controller`) |
 | `Modal.Content<Payload>` | `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container`, `render`, `children` | Dialog surface with generic payload state function |
 | `Modal.Overlay` | `render`, `children` | Backdrop scrim behind the dialog |

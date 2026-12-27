@@ -116,7 +116,7 @@ export function pick<T extends Record<string, any>, K extends keyof T>(object: T
 		[P in K]: T[P];
 	};
 	for (const key of keysToPick) {
-		if (key in object) {
+		if (Object.prototype.hasOwnProperty.call(object, key)) {
 			result[key] = object[key];
 		}
 	}
@@ -133,6 +133,7 @@ export function splitProps<T extends Record<string, any>, K extends Array<keyof 
 	const keySet = new Set(keys);
 
 	for (const key in props) {
+		if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
 		if (keySet.has(key as K[number])) {
 			picked[key as K[number]] = props[key];
 		} else {

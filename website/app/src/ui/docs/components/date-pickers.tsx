@@ -126,7 +126,7 @@ export function MonthYearSelectDatePicker() {
             maxDate={new Date(2026, 9, 16)}
             minDate={new Date(1920, 0, 1)}
         >
-            <DatePicker.Input placeholder="Select birthday" />
+            <DatePicker.Input />
             <DatePicker.Content>
                 <DatePicker.Header>
                     <DatePicker.Previous aria-label="Previous month" />

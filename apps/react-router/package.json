@@ -12,25 +12,25 @@
 	"dependencies": {
 		"@dreamy-ui/panda-preset": "workspace:*",
 		"@dreamy-ui/react": "workspace:*",
-		"@react-router/node": "8.0.0",
-		"@react-router/serve": "8.0.0",
+		"@react-router/node": "^8.5.5",
+		"@react-router/serve": "^8.5.5",
 		"isbot": "^5.1.36",
 		"motion": "^15.0.3",
-		"react": "^19.2.7",
-		"react-dom": "^19.2.7",
-		"react-router": "undefined"
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"react-router": "^8.5.5"
 	},
 	"devDependencies": {
 		"@dreamy-ui/cli": "workspace:*",
-		"@pandacss/dev": "^2.7.0",
-		"@pandacss/postcss": "^2.7.0",
-		"@react-router/dev": "8.0.0",
+		"@pandacss/dev": "^2.8.0",
+		"@pandacss/postcss": "^2.8.0",
+		"@react-router/dev": "^8.5.5",
 		"@tailwindcss/vite": "^4.2.2",
 		"@types/node": "^22",
-		"@types/react": "^19.2.14",
-		"@types/react-dom": "^19.2.3",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
 		"tailwindcss": "^4.2.2",
-		"typescript": "^5.9.3",
+		"typescript": "^7.1.2",
 		"vite": "^8.0.3"
 	}
 }

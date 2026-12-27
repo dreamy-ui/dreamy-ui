@@ -37,6 +37,14 @@ export interface ColorPickerUiContextValue {
     controller: ColorPickerController;
     /** Sets color via the UI SDK controller. */
     setColorValue: (nextValue: string) => void;
+    /** Fires commit callback and dispatches native input/change events when custom wheel editing ends. */
+    commitColorValue: (nextValue: string, reason: "drag" | "step-key", event?: Event) => void;
+    /** Optional Field id propagated from Dreamy Field context. */
+    fieldId?: string;
+    /** Optional aria-describedby propagated from Dreamy Field context. */
+    ariaDescribedBy?: string;
+    /** Whether the picker is invalid. */
+    invalid?: boolean;
     /** Whether popup animations should be reduced. */
     reduceMotion: boolean;
     /** Motion lifecycle controller for popup Content. */

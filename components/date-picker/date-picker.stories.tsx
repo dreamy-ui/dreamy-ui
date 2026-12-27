@@ -344,3 +344,128 @@ export function Locales() {
         </VStack>
     );
 }
+
+export function WithFooter() {
+    const [status, setStatus] = useState("Pending");
+
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+        >
+            <Text fontSize="sm">Status: {status}</Text>
+            <DatePicker.Root
+                onApply={() => setStatus("Applied")}
+                onCancel={() => setStatus("Cancelled")}
+            >
+                <DatePicker.Input clearable />
+                <DatePicker.Content>
+                    <DatePicker.Header />
+                    <DatePicker.Control>
+                        <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+                    </DatePicker.Control>
+                    <DatePicker.Calendar />
+                    <DatePicker.Footer>
+                        <DatePicker.CancelButton>Cancel</DatePicker.CancelButton>
+                        <DatePicker.ApplyButton>Apply</DatePicker.ApplyButton>
+                    </DatePicker.Footer>
+                </DatePicker.Content>
+            </DatePicker.Root>
+        </VStack>
+    );
+}
+
+export function Dismissible() {
+    const [date, setDate] = useState<Date | null>(null);
+    const [warning, setWarning] = useState(false);
+
+    return (
+        <DatePicker.Root
+            defaultMonth="2026-10"
+            dismissible={date !== null}
+            onDismissAttempt={() => setWarning(true)}
+            onOpenChange={(open) => open && setWarning(false)}
+            onValueChange={(next) => {
+                setDate(next);
+                setWarning(false);
+            }}
+            value={date}
+        >
+            <DatePicker.Input />
+            <DatePicker.Content>
+                <DatePicker.Header />
+                <DatePicker.Calendar />
+                {warning ? (
+                    <Text
+                        color="error"
+                        fontSize="xs"
+                        pb={3}
+                        px={4}
+                        role="alert"
+                    >
+                        Select a date before closing.
+                    </Text>
+                ) : null}
+            </DatePicker.Content>
+        </DatePicker.Root>
+    );
+}
+
+export function Forms() {
+    const [submitted, setSubmitted] = useState<string | null>(null);
+
+    return (
+        <form
+            onReset={() => setSubmitted(null)}
+            onSubmit={(event) => {
+                event.preventDefault();
+                setSubmitted(String(new FormData(event.currentTarget).get("due")));
+            }}
+        >
+            <VStack
+                alignItems="flex-start"
+                gap={3}
+            >
+                <Field.Root required>
+                    <Field.Label>Due date</Field.Label>
+                    <DatePicker.Root
+                        defaultValue={new Date(2026, 9, 16)}
+                        name="due"
+                    >
+                        <DatePicker.Input clearable />
+                        <DatePicker.Content />
+                    </DatePicker.Root>
+                    <Field.Hint>Submits an ISO date string (YYYY-MM-DD).</Field.Hint>
+                </Field.Root>
+                <HStack gap={2}>
+                    <Button
+                        size="sm"
+                        type="submit"
+                        variant="primary"
+                    >
+                        Submit
+                    </Button>
+                    <Button
+                        size="sm"
+                        type="reset"
+                        variant="outline"
+                    >
+                        Reset
+                    </Button>
+                </HStack>
+                {submitted !== null ? (
+                    <Text fontSize="sm">Submitted: {submitted || "(empty)"}</Text>
+                ) : null}
+            </VStack>
+        </form>
+    );
+}
+
+export function AIO() {
+    return (
+        <DatePicker.AIO
+            clearable
+            defaultValue={new Date(2026, 9, 16)}
+        />
+    );
+}

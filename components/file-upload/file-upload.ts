@@ -3,7 +3,7 @@ import { defineSlotRecipe } from "@pandacss/dev";
 export const fileUpload = defineSlotRecipe({
     className: "file-upload",
     description:
-        "A drag-and-drop file upload zone with a file list showing previews and remove actions. Dropzone uses a dashed border that turns solid primary when dragging, with soft hover and focus rings — no variant options beyond size.",
+        "A drag-and-drop file upload zone with a file list showing previews and remove actions. Dropzone uses a dashed border that turns solid primary when dragging, with soft hover and focus rings — no variant options.",
     slots: [
         "root",
         "label",
@@ -16,6 +16,7 @@ export const fileUpload = defineSlotRecipe({
         "itemContent",
         "itemSizeText",
         "itemDeleteTrigger",
+        "clearTrigger",
         "itemPreview",
         "itemPreviewImage",
         "fileText"
@@ -34,7 +35,11 @@ export const fileUpload = defineSlotRecipe({
         "FileUpload.ItemDeleteTrigger",
         "FileUpload.ItemPreview",
         "FileUpload.ItemPreviewImage",
-        "FileUpload.FileText"
+        "FileUpload.FileText",
+        "FileUpload.ClearTrigger",
+        "FileUpload.Context",
+        "FileUpload.Items",
+        "FileUpload.List"
     ],
     base: {
         root: {
@@ -49,7 +54,6 @@ export const fileUpload = defineSlotRecipe({
             fontSize: "sm"
         },
         dropzone: {
-            // background: "bg",
             borderRadius: "l3",
             borderWidth: "2px",
             borderStyle: "dashed",
@@ -153,9 +157,11 @@ export const fileUpload = defineSlotRecipe({
             alignItems: "center",
             justifyContent: "center",
             alignSelf: "flex-start",
-            width: "5",
-            height: "5",
-            p: "2px",
+            width: "6",
+            height: "6",
+            minW: "6",
+            minH: "6",
+            p: "1",
             color: "fg.medium",
             cursor: "pointer",
             borderRadius: "l1",
@@ -165,6 +171,34 @@ export const fileUpload = defineSlotRecipe({
             _hover: {
                 color: "fg",
                 bg: "{colors.alpha.100}"
+            },
+            _disabled: {
+                opacity: 0.4,
+                cursor: "not-allowed"
+            }
+        },
+        clearTrigger: {
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minW: "6",
+            minH: "6",
+            px: "2",
+            py: "1",
+            color: "fg.medium",
+            fontSize: "sm",
+            cursor: "pointer",
+            borderRadius: "l1",
+            transitionDuration: "normal",
+            transitionTimingFunction: "default",
+            transitionProperty: "color, background",
+            _hover: {
+                color: "fg",
+                bg: "{colors.alpha.100}"
+            },
+            _disabled: {
+                opacity: 0.4,
+                cursor: "not-allowed"
             }
         },
         itemPreview: {

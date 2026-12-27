@@ -1,5 +1,6 @@
 "use client";
 
+import { dataAttr } from "@dreamy-ui/react";
 import {
     Progress as UiSdkProgress,
     ProgressLabel as UiSdkProgressLabel,
@@ -7,24 +8,46 @@ import {
     type GaugeLabelDetails,
     type NumberFormat
 } from "@ui-sdk/react/progress";
-
-export type { GaugeLabelDetails, NumberFormat };
-import { dataAttr } from "@dreamy-ui/react";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type ProgressCircularVariantProps, progressCircular } from "styled-system/recipes";
 
+export type { GaugeLabelDetails, NumberFormat };
+
 interface ProgressCircularOptions {
+    /**
+     * Current progress value between `min` and `max`. Omit or pass `null` for indeterminate state.
+     */
     value?: number | null;
+    /**
+     * Visible label rendered below the ring via `ProgressLabel`.
+     */
     label?: string;
+    /**
+     * Shows formatted `ProgressValue` inside the center of the ring.
+     */
     showValueLabel?: boolean;
+    /**
+     * Overrides the visible value text inside the ring.
+     */
     valueLabel?: string;
+    /**
+     * The lowest value.
+     * @default 0
+     */
     min?: number;
+    /**
+     * The highest value.
+     * @default 100
+     */
     max?: number;
     /**
      * Forces the indeterminate animation. Otherwise a `null` or missing
      * `value` is indeterminate.
      */
     isIndeterminate?: boolean;
+    /**
+     * Marks the indicator as disabled.
+     */
     disabled?: boolean;
     /**
      * Speed of the indeterminate animation.
@@ -77,6 +100,16 @@ const CIRCLE_STYLE = {
     strokeWidth: "var(--thickness)"
 } as React.CSSProperties;
 
+/**
+ * ProgressCircular component — circular SVG progress indicator.
+ *
+ * @see Docs https://dreamy-ui.com/docs/components/progress-circular
+ *
+ * @example
+ * ```tsx
+ * <ProgressCircular value={60} showValueLabel aria-label="Loading" />
+ * ```
+ */
 export function ProgressCircular(props: ProgressCircularProps) {
     const {
         label,
@@ -100,12 +133,18 @@ export function ProgressCircular(props: ProgressCircularProps) {
     } = props;
 
     const isIndeterminate = isIndeterminateProp ?? value == null;
-    const progressValue = isIndeterminate ? null : value;
-    const range = max - min;
+    const safeMin = Number.isFinite(min) ? min : 0;
+    const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : 100);
+    const progressValue = isIndeterminate ? null : Number.isFinite(value) ? value! : safeMin;
+    const range = safeMax - safeMin;
     const percent =
-        progressValue == null || range === 0
+        progressValue == null
             ? 0
-            : Math.min(100, Math.max(0, ((progressValue - min) / range) * 100));
+            : range <= 0
+              ? progressValue >= safeMax
+                  ? 100
+                  : 0
+              : Math.min(100, Math.max(0, ((progressValue - safeMin) / range) * 100));
 
     return (
         <StyledProgressCircular
@@ -167,7 +206,7 @@ export function ProgressCircular(props: ProgressCircularProps) {
                                     : "var(--circumference)",
                                 transformOrigin: "center",
                                 transform: "rotate(-90deg)",
-                                opacity: progressValue === 0 ? 0 : undefined
+                                opacity: !isIndeterminate && percent === 0 ? 0 : undefined
                             } as React.CSSProperties
                         }
                     />

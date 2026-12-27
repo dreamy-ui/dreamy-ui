@@ -41,7 +41,9 @@ export const command = defineSlotRecipe({
         "Command.Separator",
         "Command.Footer",
         "Command.Hint",
-        "Command.Dialog"
+        "Command.Dialog",
+        "Command.DialogTrigger",
+        "Command.DialogShortcut"
     ],
     staticCss: ["*"],
     base: {

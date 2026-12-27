@@ -27,6 +27,8 @@ describe("Divider", () => {
 
         expect(divider.tagName).toBe("HR");
         expect(divider).toHaveClass("custom-divider");
+        expect(divider).toHaveAttribute("aria-orientation", "vertical");
+        expect(divider.className.split(/\s+/).length).toBeGreaterThan(1);
         expect(screen.getByRole("separator")).toBe(divider);
     });
 

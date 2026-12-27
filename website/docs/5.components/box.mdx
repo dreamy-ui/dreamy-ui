@@ -34,12 +34,13 @@ Box is the most fundamental layout component that provides basic styling capabil
 	>This is a box</Box>
 </Wrapper>
 
-```jsx
+```tsx
 <Box
   bg="bg.subtle"
   border="1px solid"
   borderColor="border"
   color="fg"
+  fontSize="sm"
   fontWeight={500}
   h="100px"
   p={3}
@@ -51,5 +52,39 @@ Box is the most fundamental layout component that provides basic styling capabil
   w="250px"
 >
   This is a box
+</Box>
+```
+
+### Polymorphism
+
+Use `render` (or `asChild`) to render a semantic HTML element such as `section`, `article`, or `main` instead of the default `div`.
+
+<Wrapper>
+	<Box
+		aria-label="Summary section"
+		render={<section />}
+		bg="bg.subtle"
+		border="1px solid"
+		borderColor="border"
+		fontSize="sm"
+		p={4}
+		rounded="l2"
+	>
+		Rendered as a semantic section element
+	</Box>
+</Wrapper>
+
+```tsx
+<Box
+  aria-label="Summary section"
+  render={<section />}
+  bg="bg.subtle"
+  border="1px solid"
+  borderColor="border"
+  fontSize="sm"
+  p={4}
+  rounded="l2"
+>
+  Rendered as a semantic section element
 </Box>
 ```

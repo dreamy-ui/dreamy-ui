@@ -26,9 +26,13 @@ export const drawer = defineSlotRecipe({
         "Drawer.Body",
         "Drawer.Header",
         "Drawer.Footer",
+        "Drawer.Close",
         "Drawer.CloseButton",
         "Drawer.Grabber",
         "Drawer.GrabberIndicator",
+        "Drawer.Handle",
+        "Drawer.Outlet",
+        "Drawer.Shortcut",
         "Drawer.Trigger",
         "Drawer.Title",
         "Drawer.Description",
@@ -185,6 +189,24 @@ export const drawer = defineSlotRecipe({
             left: {
                 container: {
                     justifyContent: "flex-start",
+                    alignItems: "stretch"
+                },
+                content: {
+                    width: "100%"
+                }
+            },
+            start: {
+                container: {
+                    justifyContent: "flex-start",
+                    alignItems: "stretch"
+                },
+                content: {
+                    width: "100%"
+                }
+            },
+            end: {
+                container: {
+                    justifyContent: "flex-end",
                     alignItems: "stretch"
                 },
                 content: {

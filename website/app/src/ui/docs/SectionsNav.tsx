@@ -1,11 +1,12 @@
-import { Badge } from "@/ui";
-import { Button } from "@/ui";
-import { Flex } from "@/ui";
-import { Icon } from "@/ui";
-import { Collapse } from "@/ui";
-import { useSafeLayoutEffect } from "@dreamy-ui/react";
-import { AnimatePresence } from "motion/react";
-import { memo, useRef, useState } from "react";
+import { Badge, Box, Button, Collapse, Flex, Icon, MotionBox } from "@/ui";
+import {
+    TRANSITION_EASINGS,
+    useDefaultTransition,
+    useReducedMotion,
+    useSafeLayoutEffect
+} from "@dreamy-ui/react";
+import { AnimatePresence, LayoutGroup } from "motion/react";
+import { memo, useMemo, useRef, useState } from "react";
 import { BiChevronRight } from "react-icons/bi";
 import { useLocation } from "react-router";
 import type { ISection } from "~/src/.server/docs";
@@ -34,7 +35,7 @@ export default function SectionsNav() {
             _hover={{
                 overflowY: "auto"
             }}
-            as={"aside"}
+            render={<aside />}
             col
             display={{
                 base: "none",
@@ -62,12 +63,14 @@ export default function SectionsNav() {
                 md: "225px"
             }}
         >
-            {sections.map((section) => (
-                <Section
-                    key={"section-" + section.title}
-                    section={section}
-                />
-            ))}
+            <LayoutGroup id="desktop-sections-nav">
+                {sections.map((section) => (
+                    <Section
+                        key={"section-" + section.title}
+                        section={section}
+                    />
+                ))}
+            </LayoutGroup>
         </Flex>
     );
 }
@@ -104,7 +107,7 @@ export const Section = memo(function Section({ section }: SectionProps) {
                 >
                     {formatDocsLabel(section.title)}
                     <Icon
-                        as={BiChevronRight}
+                        render={<BiChevronRight />}
                         boxSize={"5"}
                         rotate={isOpen ? "90deg" : "0deg"}
                         transition={"rotate 0.2s ease-in-out"}
@@ -118,7 +121,7 @@ export const Section = memo(function Section({ section }: SectionProps) {
                     open={isOpen}
                 >
                     <Flex
-                        gap={2}
+                        // gap={2}
                         mb={2}
                         ml={2}
                         row
@@ -127,7 +130,7 @@ export const Section = memo(function Section({ section }: SectionProps) {
                             flex={1}
                             relative
                             translate={"auto"}
-                            x={"1px"}
+                        // x={"1px"}
                         >
                             <Flex
                                 bg={"alpha.300"}
@@ -147,7 +150,6 @@ export const Section = memo(function Section({ section }: SectionProps) {
                         <Flex
                             col
                             full
-                            gap={2}
                         >
                             {section.slugified === "components" && (
                                 <SectionButton
@@ -172,6 +174,47 @@ export const Section = memo(function Section({ section }: SectionProps) {
     );
 });
 
+function SectionActiveIndicator() {
+    const reduceMotion = useReducedMotion();
+    const transition = useDefaultTransition();
+
+    const indicatorTransition = useMemo(
+        () =>
+            reduceMotion
+                ? { duration: 0 }
+                : {
+                      ...transition,
+                      layout:
+                          transition && "type" in transition && transition.type === "spring"
+                              ? transition
+                              : {
+                                    duration:
+                                        ((transition as { duration?: number } | undefined)
+                                            ?.duration ?? 0.2) * 1.5,
+                                    ease: TRANSITION_EASINGS.easeInOut
+                                }
+                  },
+        [reduceMotion, transition]
+    );
+
+    return (
+        <MotionBox
+            aria-hidden="true"
+            bg="primary"
+            h="100%"
+            initial={false}
+            layout={!reduceMotion}
+            layoutId="sections-nav-indicator"
+            left="-2px"
+            pointerEvents="none"
+            pos="absolute"
+            top={0}
+            transition={indicatorTransition}
+            w="2px"
+        />
+    );
+}
+
 function SectionButton({
     file
 }: {
@@ -183,35 +226,40 @@ function SectionButton({
         file.slug === "/docs/components" ? undefined : getComponentStatusBadge(file.name);
 
     return (
-        <Button
-            _hover={{
-                color: isCurrent ? "white" : "fg"
-            }}
-            as={
-                <ReactRouterLink
-                    prefetch="intent"
-                    to={file.slug}
-                />
-            }
-            full
+        <Box
             id={isCurrent ? "current-doc" : undefined}
-            justifyContent={"space-between"}
-            key={"doc-" + file.name}
-            size={"sm"}
-            truncate
-            variant={isCurrent ? "primary" : "ghost"}
+            pos="relative"
+            w="full"
         >
-            {formatDocsLabel(file.name)}
-            {statusBadge && (
-                <Badge
-                    css={{
-                        "--badge-color": isCurrent ? "{colors.bg.light}" : undefined
-                    }}
-                    scheme={isCurrent ? "none" : "primary"}
-                >
-                    {statusBadge}
-                </Badge>
-            )}
-        </Button>
+            {isCurrent && <SectionActiveIndicator />}
+            <Button
+                render={
+                    <ReactRouterLink
+                        prefetch="intent"
+                        to={file.slug}
+                    />
+                }
+                borderLeftRadius={"none"}
+                full
+                justifyContent={"space-between"}
+                key={"doc-" + file.name}
+                scheme={isCurrent ? "primary" : "none"}
+                size={"sm"}
+                truncate
+                variant={isCurrent ? "solid" : "ghost"}
+            >
+                {formatDocsLabel(file.name)}
+                {statusBadge && (
+                    <Badge
+                        css={{
+                            "--badge-color": isCurrent ? "{colors.bg.light}" : undefined
+                        }}
+                        scheme={isCurrent ? "none" : "primary"}
+                    >
+                        {statusBadge}
+                    </Badge>
+                )}
+            </Button>
+        </Box>
     );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSafeLayoutEffect } from "./use-safe-layout-effect";
 
 export interface UseAnimationStateProps {
     /**
@@ -15,6 +16,11 @@ export function useAnimationState(props: UseAnimationStateProps) {
     const { isOpen } = props;
 
     const [mounted, setMounted] = useState(isOpen);
+    const isOpenRef = useRef(isOpen);
+
+    useSafeLayoutEffect(() => {
+        isOpenRef.current = isOpen;
+    }, [isOpen]);
 
     useEffect(() => {
         if (isOpen) {
@@ -27,7 +33,7 @@ export function useAnimationState(props: UseAnimationStateProps) {
     return {
         present: !hidden,
         onComplete() {
-            setMounted(isOpen);
+            setMounted(isOpenRef.current);
         }
     };
 }

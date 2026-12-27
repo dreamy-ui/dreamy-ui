@@ -58,6 +58,9 @@ export const alert = defineRecipe({
                     "color-mix(in srgb, {colors.info} var(--original-color), {colors.inverted})",
                 "--alert-description-color":
                     "color-mix(in srgb, {colors.info} var(--description-color), {colors.inverted})"
+            },
+            "&[data-has-icon] [data-part='description']": {
+                ml: 7
             }
         },
         title: {
@@ -68,7 +71,6 @@ export const alert = defineRecipe({
             textWrap: "wrap"
         },
         description: {
-            ml: 7,
             color: "var(--alert-description-color)"
         },
         icon: {

@@ -6,13 +6,15 @@ import type React from "react";
 import { useCallback, useRef } from "react";
 
 export interface ColorWheelControlProps
-    extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+    extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "color"> {
     /** Active color used to place the wheel thumb and preserve brightness/alpha. */
     color: Color;
     /** CSS color string applied to `--color-picker-color` on the wheel. */
     cssColor: string;
     /** Called with the new CSS color string as the user drags or uses arrow keys. */
     onColorChange: (nextColor: string) => void;
+    /** Called once when a drag or keyboard interaction commits a new color. */
+    onColorCommit?: (nextColor: string, reason: "drag" | "step-key", event?: Event) => void;
     /** Whether the wheel is disabled. */
     disabled?: boolean;
     /** Whether the wheel is read-only. */
@@ -60,6 +62,7 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
         color,
         cssColor,
         onColorChange,
+        onColorCommit,
         disabled = false,
         readOnly = false,
         renderThumb,
@@ -69,11 +72,15 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
         onPointerUp,
         onPointerCancel,
         onKeyDown,
+        onKeyUp,
         "aria-label": ariaLabel = "Color wheel",
         ...rest
     } = props;
 
     const draggingRef = useRef(false);
+    const startColorRef = useRef<string | null>(null);
+    const lastEmittedColorRef = useRef<string | null>(null);
+    const pendingKeyCommitRef = useRef(false);
 
     const hsv = convertColor(color, "hsv");
     const hue = normalizeHue(hsv.coords[0] ?? 0);
@@ -92,9 +99,10 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
                 coords: [normalizeHue(nextHue), clamp(nextSat, 0, 100), effectiveValue],
                 alpha: color.alpha
             };
-            onColorChange(
-                formatColor(nextColor, color.alpha < 1 ? "hsl" : "hex")
-            );
+            const formatted = formatColor(nextColor, color.alpha < 1 ? "hsl" : "hex");
+            lastEmittedColorRef.current = formatted;
+            onColorChange(formatted);
+            return formatted;
         },
         [color.alpha, disabled, onColorChange, readOnly, value]
     );
@@ -118,6 +126,8 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
                 return;
             }
             draggingRef.current = true;
+            startColorRef.current = cssColor;
+            lastEmittedColorRef.current = null;
             try {
                 event.currentTarget.setPointerCapture(event.pointerId);
             } catch {
@@ -126,7 +136,7 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
             event.currentTarget.focus();
             updateFromPointer(event);
         },
-        [disabled, onPointerDown, readOnly, updateFromPointer]
+        [cssColor, disabled, onPointerDown, readOnly, updateFromPointer]
     );
 
     const handlePointerMove = useCallback(
@@ -140,19 +150,29 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
         [disabled, onPointerMove, readOnly, updateFromPointer]
     );
 
-    const stopDragging = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-        if (!draggingRef.current) {
-            return;
-        }
-        draggingRef.current = false;
-        try {
-            if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-                event.currentTarget.releasePointerCapture(event.pointerId);
+    const stopDragging = useCallback(
+        (event: React.PointerEvent<HTMLDivElement>) => {
+            if (!draggingRef.current) {
+                return;
             }
-        } catch {
-            // jsdom safe
-        }
-    }, []);
+            draggingRef.current = false;
+            try {
+                if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+                    event.currentTarget.releasePointerCapture(event.pointerId);
+                }
+            } catch {
+                // jsdom safe
+            }
+            const committed = lastEmittedColorRef.current;
+            const started = startColorRef.current;
+            startColorRef.current = null;
+            lastEmittedColorRef.current = null;
+            if (committed && committed !== started) {
+                onColorCommit?.(committed, "drag", event.nativeEvent);
+            }
+        },
+        [onColorCommit]
+    );
 
     const handlePointerUp = useCallback(
         (event: React.PointerEvent<HTMLDivElement>) => {
@@ -202,9 +222,32 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
             }
             if (handled) {
                 event.preventDefault();
+                pendingKeyCommitRef.current = true;
+                if (lastEmittedColorRef.current && lastEmittedColorRef.current !== cssColor) {
+                    const committed = lastEmittedColorRef.current;
+                    lastEmittedColorRef.current = null;
+                    pendingKeyCommitRef.current = false;
+                    onColorCommit?.(committed, "step-key", event.nativeEvent);
+                }
             }
         },
-        [disabled, emitFromHueSat, hue, onKeyDown, readOnly, saturation]
+        [cssColor, disabled, emitFromHueSat, hue, onColorCommit, onKeyDown, readOnly, saturation]
+    );
+
+    const handleKeyUp = useCallback(
+        (event: React.KeyboardEvent<HTMLDivElement>) => {
+            onKeyUp?.(event);
+            if (!pendingKeyCommitRef.current) {
+                return;
+            }
+            pendingKeyCommitRef.current = false;
+            const committed = lastEmittedColorRef.current;
+            lastEmittedColorRef.current = null;
+            if (committed) {
+                onColorCommit?.(committed, "step-key", event.nativeEvent);
+            }
+        },
+        [onColorCommit, onKeyUp]
     );
 
     const rad = (hue * Math.PI) / 180;
@@ -227,6 +270,7 @@ export function ColorWheelControl(props: ColorWheelControlProps) {
             data-readonly={dataAttr(readOnly)}
             data-slot="color-picker-wheel"
             onKeyDown={handleKeyDown}
+            onKeyUp={handleKeyUp}
             onPointerCancel={handlePointerCancel}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}

@@ -8,9 +8,9 @@ export const accordion = defineSlotRecipe({
     jsx: [
         "Accordion.Root",
         "Accordion.Item",
+        "Accordion.Header",
         "Accordion.Trigger",
-        "Accordion.Content",
-        "Accordion.Icon"
+        "Accordion.Content"
     ],
     base: {
         root: {

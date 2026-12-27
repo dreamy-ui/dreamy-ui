@@ -57,12 +57,6 @@ const PinInputUiContext = createContext<PinInputUiContextValue>({
     invalid: false
 });
 
-const placeholderClass = css({
-    color: "fg.disabled",
-    pointerEvents: "none",
-    userSelect: "none"
-});
-
 function assignFieldIndices(
     nodes: ReactNode,
     counter: { current: number }
@@ -78,7 +72,7 @@ function assignFieldIndices(
         }
 
         const props = child.props as { children?: ReactNode };
-        if (props.children !== undefined) {
+        if (props.children !== undefined && typeof props.children !== "function") {
             return cloneElement(child as ReactElement<{ children?: ReactNode }>, {
                 children: assignFieldIndices(props.children, counter)
             });
@@ -155,8 +149,17 @@ export function Root(props: PinInputProps) {
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledBy,
         "aria-describedby": ariaDescribedByProp,
+        "aria-invalid": ariaInvalidProp,
         ...rest
     } = props;
+
+    const explicitInvalid =
+        invalid ??
+        (ariaInvalidProp === true || ariaInvalidProp === "true"
+            ? true
+            : ariaInvalidProp === false || ariaInvalidProp === "false"
+              ? false
+              : undefined);
 
     const {
         isDisabled: isDisabledField = false,
@@ -168,14 +171,15 @@ export function Root(props: PinInputProps) {
     } = useFieldProps({
         isDisabled: disabled,
         isRequired: required,
-        isInvalid: invalid,
+        isInvalid: explicitInvalid,
         isReadOnly: readOnly,
-        id
+        id,
+        "aria-describedby": ariaDescribedByProp
     });
 
     const resolvedDisabled = disabled ?? isDisabledField;
     const resolvedRequired = required ?? isRequiredField;
-    const resolvedInvalid = invalid ?? isInvalidField;
+    const resolvedInvalid = Boolean(explicitInvalid ?? isInvalidField);
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
 
     const [cssProps, domProps] = splitCssProps(rest);
@@ -314,7 +318,6 @@ export function Field(props: PinInputFieldProps) {
                   return (
                       <span
                           aria-hidden="true"
-                          className={placeholderClass}
                           data-slot="otp-input-placeholder"
                       >
                           {ui.placeholder}

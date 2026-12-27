@@ -3,6 +3,7 @@ title: Transitions
 description: Transitions allow for easy way to animate stuff.
 isServerComponent: false
 source: /components/transitions/index.tsx
+themeSource: /components/transitions/collapse.ts
 ---
 
 ## Installation
@@ -180,7 +181,7 @@ export function Collapsed() {
 
 ### Animate Opacity
 
-You can disable the opacity animation by setting the `animateOpacity` prop to `false`. This option works for both the Collapse and Scale components.
+You can disable the opacity animation on `Collapse` by setting `animateOpacity` to `false`.
 
 <Wrapper>
     <Collapsed animateOpacity={false} />
@@ -260,7 +261,7 @@ export function Collapsed() {
 
 ### Initial scale
 
-You can set the initial scale of the content by setting the `initialScale` prop. This option works for only for Scale component.
+You can set the initial scale of the content by setting the `initialScale` prop. This option works only for the `Scale` component.
 
 <Wrapper>
     <Scaled initialScale={0} />
@@ -297,3 +298,33 @@ export function Scaled() {
     );
 }
 ```
+
+### Reverse
+
+By default (`reverse={true}`), `Scale` transitions back to `initialScale` on exit. Set `reverse={false}` to fade out without scaling back down.
+
+<Wrapper>
+    <Scaled reverse={false} />
+</Wrapper>
+
+```tsx
+<Scale open={isOpen} reverse={false}>
+    <Box bg="fg" color="bg" p={4} rounded="md" w="full">
+        Hello
+    </Box>
+</Scale>
+```
+
+## API Reference
+
+| Component | Prop | Type | Description |
+| --- | --- | --- | --- |
+| `Collapse`, `Scale` | `open` | `boolean` | Controls expanded/visible state |
+| `Collapse`, `Scale` | `unmountOnExit` | `boolean` | Unmounts content when closed |
+| `Collapse`, `Scale` | `transition`, `transitionEnd`, `delay` | `WithTransitionConfig` | Custom enter/exit Motion transition config |
+| `Collapse`, `Scale` | `animatePresenceProps` | `AnimatePresenceProps` | Props forwarded to `AnimatePresence` |
+| `Collapse` | `animateOpacity` | `boolean` | Animates opacity alongside height (default `true`) |
+| `Collapse` | `startingHeight` | `number \| string` | Collapsed height (default `0`) |
+| `Collapse` | `endingHeight` | `number \| string` | Expanded height (default `"auto"`) |
+| `Scale` | `initialScale` | `number` | Scale value when hidden (default `0.95`) |
+| `Scale` | `reverse` | `boolean` | Scales back to `initialScale` on exit (default `true`) |

@@ -18,11 +18,14 @@ import {
 } from "@ui-sdk/react/checkbox";
 import type { SVGMotionProps } from "motion/react";
 import {
+    type FocusEvent,
+    type KeyboardEvent,
     type PointerEvent,
     type ReactElement,
     type ReactNode,
     cloneElement,
     createContext,
+    isValidElement,
     useCallback,
     useContext,
     useMemo,
@@ -148,7 +151,12 @@ export function Root(props: CheckboxCardRootProps) {
         id: idProp,
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
+        "aria-describedby": ariaDescribedbyProp,
         className,
+        onKeyDown,
+        onKeyUp,
+        onBlur,
+        onPointerCancel,
         onPointerDown,
         onPointerUp,
         onPointerLeave,
@@ -160,14 +168,15 @@ export function Root(props: CheckboxCardRootProps) {
         isInvalid: invalidProp,
         isReadOnly: readOnlyProp,
         isRequired: requiredProp,
-        id: idProp as string | undefined
+        id: idProp as string | undefined,
+        "aria-describedby": ariaDescribedbyProp as string | undefined
     });
     const field = groupContext ? undefined : rawField;
 
-    const isDisabled = disabledProp ?? field?.isDisabled ?? groupContext?.isDisabled;
-    const isReadOnly = readOnlyProp ?? field?.isReadOnly ?? groupContext?.isReadOnly;
+    const isDisabled = disabledProp ?? field?.isDisabled ?? groupContext?.disabled;
+    const isReadOnly = readOnlyProp ?? field?.isReadOnly ?? groupContext?.readOnly;
     const isRequired = requiredProp ?? field?.isRequired;
-    const isInvalid = invalidProp ?? groupContext?.isInvalid ?? field?.isInvalid;
+    const isInvalid = invalidProp ?? groupContext?.invalid ?? field?.isInvalid;
     const reduceMotion =
         reduceMotionProp ?? groupContext?.reduceMotion ?? reduceMotionGlobal ?? false;
     const isInteractionDisabled = isDisabled || isReadOnly;
@@ -203,39 +212,108 @@ export function Root(props: CheckboxCardRootProps) {
                 form={form}
                 id={(idProp ?? field?.id) as string | undefined}
                 name={name}
-                onBlur={field?.onBlur}
+                onBlur={(event: FocusEvent<HTMLButtonElement>) => {
+                    field?.onBlur?.(event as unknown as FocusEvent<HTMLDivElement>);
+                    (onBlur as ((e: FocusEvent<HTMLDivElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLDivElement>
+                    );
+                    setIsActive(false);
+                }}
                 onCheckedChange={onCheckedChange}
                 onFocus={field?.onFocus}
                 parent={parent}
                 readOnly={isReadOnly}
-                render={
-                    <StyledRoot
-                        {...rest}
-                        className={cx("group", className as string | undefined)}
-                        onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
-                            (
-                                onPointerDown as ((e: PointerEvent<HTMLDivElement>) => void) | undefined
-                            )?.(event);
-                            if (!isInteractionDisabled) {
-                                setIsActive(true);
-                            }
-                        }}
-                        onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
-                            (
-                                onPointerLeave as
-                                    | ((e: PointerEvent<HTMLDivElement>) => void)
-                                    | undefined
-                            )?.(event);
-                            setIsActive(false);
-                        }}
-                        onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
-                            (
-                                onPointerUp as ((e: PointerEvent<HTMLDivElement>) => void) | undefined
-                            )?.(event);
-                            setIsActive(false);
-                        }}
-                    />
-                }
+                render={(partProps) => {
+                    const { type: _type, ...safePartProps } = partProps as Record<string, unknown>;
+                    return (
+                        <StyledRoot
+                            {...safePartProps}
+                            {...rest}
+                            className={cx(
+                                "group",
+                                safePartProps.className as string | undefined,
+                                className as string | undefined
+                            )}
+                            onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+                                (
+                                    safePartProps.onKeyDown as
+                                        | ((e: KeyboardEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                (
+                                    onKeyDown as
+                                        | ((e: KeyboardEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                if (event.key === " " && !isInteractionDisabled) {
+                                    setIsActive(true);
+                                }
+                            }}
+                            onKeyUp={(event: KeyboardEvent<HTMLDivElement>) => {
+                                (
+                                    safePartProps.onKeyUp as
+                                        | ((e: KeyboardEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                (
+                                    onKeyUp as
+                                        | ((e: KeyboardEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                if (event.key === " ") {
+                                    setIsActive(false);
+                                }
+                            }}
+                            onPointerCancel={(event: PointerEvent<HTMLDivElement>) => {
+                                (
+                                    onPointerCancel as
+                                        | ((e: PointerEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                setIsActive(false);
+                            }}
+                            onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
+                                (
+                                    safePartProps.onPointerDown as
+                                        | ((e: PointerEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                (
+                                    onPointerDown as
+                                        | ((e: PointerEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                if (
+                                    !isInteractionDisabled &&
+                                    (event.button == null || event.button === 0)
+                                ) {
+                                    setIsActive(true);
+                                }
+                            }}
+                            onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
+                                (
+                                    onPointerLeave as
+                                        | ((e: PointerEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                setIsActive(false);
+                            }}
+                            onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
+                                (
+                                    safePartProps.onPointerUp as
+                                        | ((e: PointerEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                (
+                                    onPointerUp as
+                                        | ((e: PointerEvent<HTMLDivElement>) => void)
+                                        | undefined
+                                )?.(event);
+                                setIsActive(false);
+                            }}
+                        />
+                    );
+                }}
                 required={isRequired}
                 value={value}
             >
@@ -294,6 +372,9 @@ export function Checkbox(props: CheckboxCardCheckboxProps) {
 
     const renderIcon = useCallback(
         (state: { checked: boolean; indeterminate: boolean }) => {
+            if (icon === null || icon === false || icon === undefined) {
+                return null;
+            }
             const iconProps = {
                 isChecked: state.checked,
                 isIndeterminate: state.indeterminate,
@@ -304,9 +385,10 @@ export function Checkbox(props: CheckboxCardCheckboxProps) {
                 "data-part": "icon"
             };
 
-            return typeof icon === "function"
-                ? icon(iconProps)
-                : cloneElement(icon as ReactElement, iconProps);
+            if (typeof icon === "function") {
+                return icon(iconProps);
+            }
+            return isValidElement(icon) ? cloneElement(icon as ReactElement, iconProps) : icon;
         },
         [active, animationTime, icon, pathProps, reduceMotion]
     );

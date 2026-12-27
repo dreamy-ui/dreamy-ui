@@ -125,29 +125,11 @@ function getTopLevelEntries(objectBody: string): Array<{ key: string; valueStart
 			continue;
 		}
 
-		if (char === '"' || char === "'" || char === "`") {
-			inString = char;
-			i++;
-			continue;
-		}
-
-		if (char === "{" || char === "[" || char === "(") {
-			depth++;
-			i++;
-			continue;
-		}
-
-		if (char === "}" || char === "]" || char === ")") {
-			depth--;
-			i++;
-			continue;
-		}
-
-		if (depth === 0) {
-			const keyMatch = objectBody.slice(i).match(/^([A-Za-z_$][\w$]*)\s*:/);
+		if (depth === 0 && !inString) {
+			const keyMatch = objectBody.slice(i).match(/^(?:["']([^"']+)["']|([A-Za-z_$][\w$]*))\s*:/);
 
 			if (keyMatch) {
-				const key = keyMatch[1];
+				const key = keyMatch[1] ?? keyMatch[2];
 				const valueStart = i + keyMatch[0].length;
 				let valueEnd = valueStart;
 				let valueDepth = 0;
@@ -191,6 +173,24 @@ function getTopLevelEntries(objectBody: string): Array<{ key: string; valueStart
 			}
 		}
 
+		if (char === '"' || char === "'" || char === "`") {
+			inString = char;
+			i++;
+			continue;
+		}
+
+		if (char === "{" || char === "[" || char === "(") {
+			depth++;
+			i++;
+			continue;
+		}
+
+		if (char === "}" || char === "]" || char === ")") {
+			depth--;
+			i++;
+			continue;
+		}
+
 		i++;
 	}
 
@@ -215,7 +215,7 @@ function parseDefaultVariants(source: string): Record<string, string> {
 	return defaults;
 }
 
-function parseVariants(source: string): ParsedRecipeVariants {
+function parseVariants(source: string, defaultVariants: Record<string, string>): ParsedRecipeVariants {
 	const block = findObjectProperty(source, "variants");
 
 	if (!block) {
@@ -224,12 +224,14 @@ function parseVariants(source: string): ParsedRecipeVariants {
 
 	const variants: ParsedRecipeVariants = {};
 	const entries = getTopLevelEntries(block);
+	const hasColorSchemeHelper = /getColorSchemes\s*\(/.test(source);
+	const COLOR_SCHEMES = ["primary", "secondary", "success", "warning", "error", "info"];
 
 	for (const entry of entries) {
 		const value = block.slice(entry.valueStart, entry.valueEnd).trim();
 
 		if (/^getColorSchemes\s*\(/.test(value)) {
-			variants[entry.key] = ["primary", "secondary", "success", "warning", "error", "info"];
+			variants[entry.key] = COLOR_SCHEMES;
 			continue;
 		}
 
@@ -247,6 +249,17 @@ function parseVariants(source: string): ParsedRecipeVariants {
 			if (values.length > 0) {
 				variants[entry.key] = values;
 			}
+			continue;
+		}
+
+		// Handle variable-backed or mapped color scheme expressions (e.g. `scheme: schemeVariants` or `Object.fromEntries(...)`)
+		if (
+			hasColorSchemeHelper &&
+			(entry.key === "scheme" ||
+				entry.key in defaultVariants && /scheme/i.test(entry.key) ||
+				/scheme/i.test(value))
+		) {
+			variants[entry.key] = COLOR_SCHEMES;
 		}
 	}
 
@@ -283,7 +296,8 @@ function parseDescription(source: string): string | undefined {
 }
 
 export function parseRecipe(id: string, source: string): ParsedRecipe {
-	const variants = parseVariants(source);
+	const defaultVariants = parseDefaultVariants(source);
+	const variants = parseVariants(source, defaultVariants);
 	const slotsFromParts = parseDefinePartsSlots(source);
 	const slotsFromRecipe = extractStringArrayLiteral(source, "slots");
 
@@ -291,7 +305,7 @@ export function parseRecipe(id: string, source: string): ParsedRecipe {
 		id,
 		description: parseDescription(source),
 		slots: slotsFromParts.length > 0 ? slotsFromParts : slotsFromRecipe,
-		defaultVariants: parseDefaultVariants(source),
+		defaultVariants,
 		variants,
 		hasColorScheme: Boolean(variants.scheme) || /getColorSchemes\s*\(/.test(source),
 		jsx: extractStringArrayLiteral(source, "jsx")

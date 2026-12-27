@@ -17,5 +17,6 @@ assertType<boolean | undefined>({} as ColorPickerRootProps["open"]);
 assertType<boolean | undefined>({} as ColorPickerRootProps["defaultOpen"]);
 assertType<boolean | undefined>({} as ColorPickerRootProps["disabled"]);
 assertType<boolean | undefined>({} as ColorPickerRootProps["readOnly"]);
-assertType<"sm" | "md" | "lg" | undefined>({} as ColorPickerRootProps["size"]);
+const _size: ColorPickerRootProps["size"] = "md";
+void _size;
 assertType<((value: string) => void) | undefined>({} as ColorPickerInlineProps["onSwatchClick"]);

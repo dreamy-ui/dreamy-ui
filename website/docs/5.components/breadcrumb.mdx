@@ -439,3 +439,19 @@ import { Link } from "react-router";
     </Breadcrumb.List>
 </Breadcrumb.Root>
 ```
+
+## API Reference
+
+| Part / Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Breadcrumb.Root` | `size?` (`"sm" \| "md" \| "lg"`), `variant?` (`"plain" \| "underline"`), `aria-label?` | `size="md"`, `variant="underline"`, `aria-label="Breadcrumb"` | Navigation landmark wrapping the trail |
+| `Breadcrumb.List` | `HTMLDreamyProps<"ol">` | — | Ordered list of crumbs |
+| `Breadcrumb.Item` | `HTMLDreamyProps<"li">` | — | Individual crumb item |
+| `Breadcrumb.Link` | `HTMLDreamyProps<"a">` | — | Ancestor page link (supports `asChild`) |
+| `Breadcrumb.CurrentLink` | `HTMLDreamyProps<"span">` | `aria-current="page"` | Current page label |
+| `Breadcrumb.Separator` | `HTMLDreamyProps<"li">` | `"/"` | Decorative separator (`role="presentation"`, `aria-hidden="true"`) |
+| `Breadcrumb.Ellipsis` | `HTMLDreamyProps<"li">` | `"..."` | Collapsed crumb indicator (`role="presentation"`, `aria-hidden="true"`) |
+
+## Accessibility
+
+Follows the [WAI-ARIA Breadcrumb Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/): renders `<nav aria-label="Breadcrumb">` containing an `<ol>`, sets `aria-current="page"` on `Breadcrumb.CurrentLink`, and hides separators and ellipses from assistive technology.

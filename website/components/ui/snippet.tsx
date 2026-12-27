@@ -18,26 +18,23 @@ const { withProvider, withContext } = createStyleContext(snippet);
 
 const HeaderInner = withContext(dreamy.div, "headerInner");
 const HeaderContent = withContext(dreamy.div, "headerContent");
-const CopyTrigger = withContext(function SnippetCopyTrigger(props: Partial<IconButtonProps>) {
+const CopyTrigger = withContext(function SnippetCopyTrigger({
+    "aria-label": ariaLabel = "Copy code",
+    ...props
+}: Partial<IconButtonProps>) {
     return (
         <IconButton
+            aria-label={ariaLabel}
             disableRipple
-            variant="link"
             size="sm"
-            aria-label="Copy to clipboard"
+            variant="link"
             {...props}
         />
     );
 }, "copy");
 const Pre = withContext(dreamy.pre, "pre");
 
-const HeaderIcon = withContext(function SnippetHeaderIcon({
-    as: AsComponent,
-    ...props
-}: HTMLDreamyProps<"svg"> & { as?: React.ElementType }) {
-    const IconComponent = AsComponent ?? TerminalIcon;
-    return <IconComponent {...props} />;
-}, "headerIcon");
+const HeaderIcon = withContext(dreamy.svg, "headerIcon");
 
 function TerminalIcon(props: SVGProps<SVGSVGElement>) {
     return (
@@ -82,7 +79,7 @@ export const Root = withProvider(function SnippetRoot(props: SnippetRootProps) {
     return (
         <SnippetProvider value={context}>
             <dreamy.div {...getRootProps(rest)}>
-                <DarkTheme full>{children}</DarkTheme>
+                <DarkTheme>{children}</DarkTheme>
             </dreamy.div>
         </SnippetProvider>
     );
@@ -130,7 +127,7 @@ export const Header = withContext(function SnippetHeader(props: SnippetHeaderPro
     return (
         <dreamy.div {...getHeaderProps(rest)}>
             <HeaderInner>
-                <HeaderIcon as={IconComponent} />
+                <HeaderIcon render={<IconComponent />} />
                 <HeaderContent>{children}</HeaderContent>
             </HeaderInner>
 

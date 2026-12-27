@@ -1,0 +1,146 @@
+---
+title: Icon Button
+description: IconButton is a compact button specialized for icon-only actions.
+isServerComponent: false
+source: /components/icon-button/index.tsx
+themeSource: /components/button/button.ts
+---
+
+## Installation
+
+```bash
+bunx @dreamy-ui/cli add icon-button
+```
+
+## Usage
+
+`IconButton` wraps [`Button`](./button) with square padding and requires `aria-label` so icon-only controls remain accessible. Pass the icon via the `icon` prop or as `children`.
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<IconButton aria-label="Settings" icon={<LuSettings />} />
+		<IconButton aria-label="Add" icon={<LuPlus />} variant="primary" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped gap={2}>
+	<IconButton aria-label="Settings" icon={<LuSettings />} />
+	<IconButton aria-label="Add" icon={<LuPlus />} variant="primary" />
+</Flex>
+```
+
+### Variants
+
+All [`Button`](./button) variants are supported.
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<IconButton aria-label="Primary" icon={<LuSettings />} variant="primary" />
+		<IconButton aria-label="Secondary" icon={<LuSettings />} variant="secondary" />
+		<IconButton aria-label="Danger" icon={<LuTrash />} variant="danger" />
+		<IconButton aria-label="Danger subtle" icon={<LuTrash />} variant="dangerSubtle" />
+		<IconButton aria-label="Solid" icon={<LuSettings />} variant="solid" />
+		<IconButton aria-label="Outline" icon={<LuSettings />} variant="outline" />
+		<IconButton aria-label="Filled outline" icon={<LuSettings />} variant="filledOutline" />
+		<IconButton aria-label="Ghost" icon={<LuSettings />} variant="ghost" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped gap={2}>
+	<IconButton aria-label="Primary" icon={<LuSettings />} variant="primary" />
+	<IconButton aria-label="Secondary" icon={<LuSettings />} variant="secondary" />
+	<IconButton aria-label="Danger" icon={<LuTrash />} variant="danger" />
+	<IconButton aria-label="Danger subtle" icon={<LuTrash />} variant="dangerSubtle" />
+	<IconButton aria-label="Solid" icon={<LuSettings />} variant="solid" />
+	<IconButton aria-label="Outline" icon={<LuSettings />} variant="outline" />
+	<IconButton aria-label="Filled outline" icon={<LuSettings />} variant="filledOutline" />
+	<IconButton aria-label="Ghost" icon={<LuSettings />} variant="ghost" />
+</Flex>
+```
+
+### Sizes
+
+All [`Button`](./button) sizes (`xs`–`2xl`) are supported and automatically scale `--icon-button-icon-size`.
+
+<Wrapper>
+	<Flex wrapped align="center" gap={2}>
+		<IconButton aria-label="Settings xs" icon={<LuSettings />} size="xs" />
+		<IconButton aria-label="Settings sm" icon={<LuSettings />} size="sm" />
+		<IconButton aria-label="Settings md" icon={<LuSettings />} size="md" />
+		<IconButton aria-label="Settings lg" icon={<LuSettings />} size="lg" />
+		<IconButton aria-label="Settings xl" icon={<LuSettings />} size="xl" />
+		<IconButton aria-label="Settings 2xl" icon={<LuSettings />} size="2xl" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped align="center" gap={2}>
+	<IconButton aria-label="Settings xs" icon={<LuSettings />} size="xs" />
+	<IconButton aria-label="Settings sm" icon={<LuSettings />} size="sm" />
+	<IconButton aria-label="Settings md" icon={<LuSettings />} size="md" />
+	<IconButton aria-label="Settings lg" icon={<LuSettings />} size="lg" />
+	<IconButton aria-label="Settings xl" icon={<LuSettings />} size="xl" />
+	<IconButton aria-label="Settings 2xl" icon={<LuSettings />} size="2xl" />
+</Flex>
+```
+
+### Color Schemes
+
+Use `scheme` with `solid`, `outline`, `filledOutline`, or `ghost` variants.
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<IconButton aria-label="Like" icon={<LuHeart />} scheme="error" variant="solid" />
+		<IconButton aria-label="Delete" icon={<LuTrash />} scheme="error" variant="outline" />
+		<IconButton aria-label="Confirm" icon={<LuCheck />} scheme="success" variant="ghost" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped gap={2}>
+	<IconButton aria-label="Like" icon={<LuHeart />} scheme="error" variant="solid" />
+	<IconButton aria-label="Delete" icon={<LuTrash />} scheme="error" variant="outline" />
+	<IconButton aria-label="Confirm" icon={<LuCheck />} scheme="success" variant="ghost" />
+</Flex>
+```
+
+### States
+
+`IconButton` supports `disabled`, `focusableWhenDisabled`, `isLoading`, `isSuccess`, and `isError` from `Button`.
+
+<Wrapper>
+	<Flex wrapped gap={2}>
+		<IconButton aria-label="Disabled" icon={<LuSettings />} disabled />
+		<IconButton aria-label="Focusable disabled" icon={<LuSettings />} disabled focusableWhenDisabled />
+		<IconButton aria-label="Loading" icon={<LuSettings />} isLoading variant="primary" />
+		<IconButton aria-label="Copied" icon={<LuCopy />} isSuccess variant="outline" />
+		<IconButton aria-label="Failed" icon={<LuTrash />} isError variant="outline" />
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex wrapped gap={2}>
+	<IconButton aria-label="Disabled" icon={<LuSettings />} disabled />
+	<IconButton aria-label="Focusable disabled" icon={<LuSettings />} disabled focusableWhenDisabled />
+	<IconButton aria-label="Loading" icon={<LuSettings />} isLoading variant="primary" />
+	<IconButton aria-label="Copied" icon={<LuCopy />} isSuccess variant="outline" />
+	<IconButton aria-label="Failed" icon={<LuTrash />} isError variant="outline" />
+</Flex>
+```
+
+## API Reference
+
+`IconButton` extends `ButtonProps`:
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | Yes | Action-oriented accessible name (e.g. `"Delete message"`) |
+| `icon` | `ReactNode` | No | Icon element to render (falls back to `children`) |
+| `variant`, `size`, `scheme` | `ButtonVariantProps` | No | Inherited from `Button` (`solid`, `md` defaults) |
+| `disabled`, `focusableWhenDisabled`, `isLoading`, `isSuccess`, `isError` | `boolean` | No | Inherited interactive and status states from `Button` |
+
+## Accessibility
+
+`aria-label` is required in TypeScript. Describe the action rather than the glyph (for example, `"Edit profile"` instead of `"Pencil icon"`), and avoid placing a conflicting `aria-label` or `role="img"` on the inner SVG.

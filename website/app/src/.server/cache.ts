@@ -19,7 +19,7 @@ export class CacheHeaders {
         const headers = new Headers(headersInit);
 
         if (!skipVary) {
-            headers.append("Vary", "Cookie, Accept-Encoding");
+            headers.append("Vary", "Cookie, Accept-Encoding, Accept");
         }
 
         if (process.env.NODE_ENV === "production")

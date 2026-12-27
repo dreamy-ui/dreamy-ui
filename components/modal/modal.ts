@@ -7,20 +7,30 @@ export const modal = defineSlotRecipe({
     slots: ["overlay", "container", "content", "body", "header", "footer", "close"],
     jsx: [
         "Modal.Root",
+        "Modal.Trigger",
         "Modal.Overlay",
         "Modal.Content",
         "Modal.Body",
         "Modal.Header",
+        "Modal.Title",
+        "Modal.Description",
         "Modal.Footer",
+        "Modal.Close",
         "Modal.CloseButton",
+        "Modal.Shortcut",
         "AlertDialog.Root",
+        "AlertDialog.Trigger",
         "AlertDialog.Overlay",
         "AlertDialog.Content",
         "AlertDialog.Body",
         "AlertDialog.Header",
+        "AlertDialog.Title",
+        "AlertDialog.Description",
         "AlertDialog.Footer",
         "AlertDialog.Cancel",
-        "AlertDialog.Action"
+        "AlertDialog.Action",
+        "AlertDialog.Close",
+        "AlertDialog.Shortcut"
     ],
     base: {
         overlay: {

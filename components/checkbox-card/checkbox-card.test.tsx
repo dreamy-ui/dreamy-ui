@@ -168,6 +168,24 @@ describe("CheckboxCard", () => {
         expect(screen.getByRole("checkbox", { name: /analytics/i })).toBeInTheDocument();
     });
 
+    it("omits type=button on div root, preserves consumer aria-describedby, and handles icon={null}", () => {
+        render(
+            <CheckboxCard.Root
+                aria-describedby="card-extra-desc"
+                icon={null}
+            >
+                <CheckboxCard.Header>
+                    <CheckboxCard.Title>Plain</CheckboxCard.Title>
+                    <CheckboxCard.Checkbox />
+                </CheckboxCard.Header>
+            </CheckboxCard.Root>
+        );
+
+        const card = screen.getByRole("checkbox");
+        expect(card).not.toHaveAttribute("type");
+        expect(card.getAttribute("aria-describedby")).toContain("card-extra-desc");
+    });
+
     it("supports indeterminate, readOnly, and controllers", async () => {
         const user = userEvent.setup();
         const cardCtrl = CheckboxCard.createCheckboxController();

@@ -5,8 +5,10 @@ import {
     Icon,
     IconButton,
     Kbd,
+    Skeleton,
     Spinner,
-    Text
+    Text,
+    VisuallyHidden
 } from "@/ui";
 import {
     getActionKeyCode,
@@ -15,8 +17,9 @@ import {
     useEventListener,
     useUpdateEffect
 } from "@dreamy-ui/react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BiSearch } from "react-icons/bi";
+import { LuSearch } from "react-icons/lu";
 import { MdNavigateNext } from "react-icons/md";
 import { Link as ReactRouterLink, useFetcher } from "react-router";
 import type { DocSearchResult } from "~/src/.server/docs";
@@ -51,29 +54,53 @@ export default function Search() {
     const { isOpen, onOpen, onClose, onToggle } = useControllable();
 
     const [query, setQuery] = useState("");
-    const [debouncedQuery, setDebouncedQuery] = useState("");
+    const [lastLoadedQuery, setLastLoadedQuery] = useState("");
+    const [searchResults, setSearchResults] = useState<DocSearchResult[]>([]);
+    const [searchError, setSearchError] = useState(false);
     const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+    const pendingQueryRef = useRef("");
 
     const fetcher = useFetcher<SearchActionData>();
 
     useDebounce(
         function submitSearch() {
             const trimmed = query.trim();
-            setDebouncedQuery(trimmed);
+            if (trimmed.length === 0) return;
 
-            if (trimmed.length > 0) {
-                fetcher.submit(
-                    { query: trimmed },
-                    {
-                        method: "POST",
-                        action: "/api/docs/search"
-                    }
-                );
-            }
+            pendingQueryRef.current = trimmed;
+            fetcher.submit(
+                { query: trimmed },
+                {
+                    method: "POST",
+                    action: "/api/docs/search"
+                }
+            );
         },
         [query],
         100
     );
+
+    useEffect(() => {
+        if (fetcher.state !== "idle" || !fetcher.data) return;
+        const settledQuery = pendingQueryRef.current;
+        if (!settledQuery || settledQuery !== query.trim()) return;
+
+        setLastLoadedQuery(settledQuery);
+        if ("error" in fetcher.data && fetcher.data.error) {
+            setSearchError(true);
+            setSearchResults([]);
+        } else {
+            setSearchError(false);
+            setSearchResults(fetcher.data.docs ?? []);
+        }
+    }, [fetcher.state, fetcher.data, query]);
+
+    const resetSearch = useCallback(() => {
+        pendingQueryRef.current = "";
+        setLastLoadedQuery("");
+        setSearchResults([]);
+        setSearchError(false);
+    }, []);
 
     useEventListener("keydown", (e) => {
         if (e.key.toLowerCase() === "k" && e[getActionKeyCode()]) {
@@ -124,9 +151,9 @@ export default function Search() {
             addRecentSearch(doc);
             onClose();
             setQuery("");
-            setDebouncedQuery("");
+            resetSearch();
         },
-        [addRecentSearch, onClose]
+        [addRecentSearch, onClose, resetSearch]
     );
 
     const handleOpenChange = useCallback(
@@ -143,23 +170,12 @@ export default function Search() {
     const trimmedQuery = query.trim();
     const isSearching =
         trimmedQuery.length > 0 &&
-        (fetcher.state !== "idle" || trimmedQuery !== debouncedQuery);
-    const hasSearchError = Boolean(
-        debouncedQuery.length > 0 &&
-            trimmedQuery.length > 0 &&
-            fetcher.data &&
-            "error" in fetcher.data &&
-            fetcher.data.error
-    );
-    const searchResults =
-        debouncedQuery.length > 0 &&
-        trimmedQuery.length > 0 &&
-        fetcher.data &&
-        "docs" in fetcher.data &&
-        fetcher.data.docs
-            ? fetcher.data.docs
-            : [];
-    const showingSearchResults = debouncedQuery.length > 0 && trimmedQuery.length > 0;
+        (fetcher.state !== "idle" || trimmedQuery !== lastLoadedQuery);
+    const hasSearchError =
+        trimmedQuery.length > 0 && lastLoadedQuery === trimmedQuery && searchError;
+    const showingSearchResults = trimmedQuery.length > 0 && lastLoadedQuery.length > 0;
+    const hasSearchResults = searchResults.length > 0;
+    const showSkeleton = isSearching && (!showingSearchResults || !hasSearchResults);
 
     const { isMac } = useRoot();
     const actionKey = useActionKey(isMac ? "⌘" : "Ctrl");
@@ -183,7 +199,7 @@ export default function Search() {
                 leftIcon={
                     <span style={{ display: "inline-flex", alignItems: "center" }}>
                         <Icon
-                            as={BiSearch}
+                            render={<BiSearch />}
                             boxSize="5"
                             color="fg.medium"
                         />
@@ -209,7 +225,7 @@ export default function Search() {
                 }}
                 icon={
                     <Icon
-                        as={BiSearch}
+                        render={<BiSearch />}
                         boxSize="5"
                         color="fg"
                     />
@@ -230,7 +246,7 @@ export default function Search() {
                     onQueryChange={(nextQuery) => {
                         setQuery(nextQuery);
                         if (nextQuery.trim().length === 0) {
-                            setDebouncedQuery("");
+                            resetSearch();
                         }
                     }}
                     query={query}
@@ -248,40 +264,57 @@ export default function Search() {
                                 Esc
                             </Kbd>
                         }
+                        icon={
+                            <Flex
+                                align="center"
+                                boxSize="5"
+                                justify="center"
+                            >
+                                {isSearching ? (
+                                    <Spinner
+                                        color="primary"
+                                        size="sm"
+                                        speed="0.7s"
+                                    />
+                                ) : (
+                                    <Icon
+                                        render={<LuSearch />}
+                                        boxSize="1.05em"
+                                    />
+                                )}
+                            </Flex>
+                        }
                         maxLength={100}
                         placeholder="Search docs…"
                         spellCheck={false}
                     />
-                    <Command.Loading>
-                        <Spinner
-                            color="primary"
-                            size="sm"
-                        />
-                        <span>Searching docs…</span>
-                    </Command.Loading>
-                    <Command.Empty>
-                        {(state) => {
-                            if (state.loading) {
-                                return null;
-                            }
-                            if (hasSearchError) {
-                                return "Something went wrong while searching.";
-                            }
-                            if (showingSearchResults) {
-                                return "No results found.";
-                            }
-                            return "No recent searches.";
-                        }}
-                    </Command.Empty>
-                    <Command.List>
-                        {showingSearchResults ? (
-                            searchResults.length > 0 && (
+                    <VisuallyHidden
+                        aria-atomic="true"
+                        aria-live="polite"
+                        role="status"
+                    >
+                        {isSearching ? "Searching docs…" : ""}
+                    </VisuallyHidden>
+                    {!isSearching && (
+                        <Command.Empty>
+                            {hasSearchError
+                                ? "Something went wrong while searching."
+                                : showingSearchResults
+                                  ? "No results found."
+                                  : "No recent searches."}
+                        </Command.Empty>
+                    )}
+                    <Command.List style={{ transition: "opacity 150ms ease" }}>
+                        {showSkeleton ? (
+                            <SearchResultsSkeleton />
+                        ) : showingSearchResults ? (
+                            hasSearchResults && (
                                 <Command.Group>
                                     <Command.GroupLabel>Results</Command.GroupLabel>
                                     {searchResults.map((doc) => (
                                         <SearchDoc
                                             doc={doc}
-                                            key={`doc-${doc.path}-${debouncedQuery}`}
+                                            key={`doc-${doc.path}-${lastLoadedQuery}`}
                                             onSelect={() => handleSelect(doc)}
                                         />
                                     ))}
@@ -307,6 +340,63 @@ export default function Search() {
                 </Command.Root>
             </Command.Dialog>
         </>
+    );
+}
+
+const SKELETON_ROWS = [
+    { title: "36%", subtitle: "68%" },
+    { title: "28%", subtitle: "52%" },
+    { title: "42%", subtitle: "60%" }
+] as const;
+
+function SearchResultsSkeleton() {
+    return (
+        <Flex
+            aria-hidden="true"
+            col
+            gap={0.5}
+        >
+            <Flex
+                pb={1}
+                pt={2.5}
+                px={3}
+            >
+                <Skeleton
+                    h="3"
+                    rounded="l1"
+                    w="14"
+                />
+            </Flex>
+            {SKELETON_ROWS.map((row, index) => (
+                <Flex
+                    align="center"
+                    gap={2.5}
+                    key={index}
+                    minH="11"
+                    px={3}
+                    py={2.5}
+                    rounded="l2"
+                >
+                    <Flex
+                        col
+                        flex={1}
+                        gap={1.5}
+                        minW={0}
+                    >
+                        <Skeleton
+                            h="3.5"
+                            rounded="l1"
+                            style={{ width: row.title }}
+                        />
+                        <Skeleton
+                            h="3"
+                            rounded="l1"
+                            style={{ width: row.subtitle }}
+                        />
+                    </Flex>
+                </Flex>
+            ))}
+        </Flex>
     );
 }
 
@@ -366,7 +456,7 @@ function SearchDoc({ doc, isRecent, onSelect }: SearchDocProps) {
             </Flex>
 
             <Icon
-                as={MdNavigateNext}
+                render={<MdNavigateNext />}
                 boxSize="5"
                 color="fg.medium"
                 flexShrink={0}

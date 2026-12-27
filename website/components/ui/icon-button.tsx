@@ -8,7 +8,7 @@ interface Props {
      * aria-label is required for accessibility
      */
     "aria-label": string;
-    /*
+    /**
      * The icon to display
      */
     icon?: React.ReactNode;

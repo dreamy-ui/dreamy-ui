@@ -87,7 +87,7 @@ export type {
     SheetPhysics,
     SnapPoint
 };
-export type DrawerPlacement = "right" | "left" | "top" | "bottom";
+export type DrawerPlacement = "right" | "left" | "top" | "bottom" | "start" | "end";
 export type DrawerScrollBehavior = "inside" | "outside";
 
 interface DrawerUiContextValue {
@@ -125,11 +125,16 @@ function resolvePlacementFromSide(
     placement?: DrawerPlacement
 ): DrawerPlacement | undefined {
     if (placement) return placement;
-    if (side === "top" || side === "bottom" || side === "left" || side === "right") {
+    if (
+        side === "top" ||
+        side === "bottom" ||
+        side === "left" ||
+        side === "right" ||
+        side === "start" ||
+        side === "end"
+    ) {
         return side;
     }
-    if (side === "start") return "left";
-    if (side === "end") return "right";
     return undefined;
 }
 
@@ -303,7 +308,7 @@ export const Header = withContext(function DrawerHeader(props: DrawerHeaderProps
         >
             {typeof children === "string" ? (
                 <Heading
-                    as="span"
+                    render={<span />}
                     size="lg"
                     variant="heading"
                 >
@@ -518,7 +523,7 @@ export const Title = withContext(function DrawerTitle(props: DrawerTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        as="h2"
+                        render={<h2 />}
                         size="lg"
                         variant="heading"
                     />
@@ -549,7 +554,7 @@ export const Description = withContext(function DrawerDescription(props: DrawerD
         <UiSdkDrawerDescription
             {...(domProps as unknown as UiSdkDrawerDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text as="p" />}
+            render={render ?? <Text render={<p />} />}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -595,7 +600,7 @@ export interface DrawerShortcutProps
             UiSdkDrawerShortcutComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkDrawerShortcutComponentProps["children"];
     className?: UiSdkDrawerShortcutComponentProps["className"];
     style?: UiSdkDrawerShortcutComponentProps["style"];

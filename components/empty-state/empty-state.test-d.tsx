@@ -45,7 +45,7 @@ assertType<EmptyStateRootProps>({
 });
 
 assertType<EmptyStateTitleProps>({
-    as: "h2",
+    render: <h2 />,
     children: "No results"
 });
 

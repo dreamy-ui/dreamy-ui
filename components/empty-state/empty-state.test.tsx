@@ -24,7 +24,7 @@ describe("EmptyState", () => {
         render(
             <EmptyState.Root>
                 <EmptyState.Content>
-                    <EmptyState.Title as="h2">Empty inbox</EmptyState.Title>
+                    <EmptyState.Title render={<h2 />}>Empty inbox</EmptyState.Title>
                 </EmptyState.Content>
             </EmptyState.Root>
         );

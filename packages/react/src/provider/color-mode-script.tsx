@@ -21,10 +21,8 @@ export function useColorModeScript({
 
     useSafeLayoutEffect(() => {
         if (ssrColorMode) return;
-        if (!initial.current) {
-            initial.current = false;
-            return;
-        }
+        if (!initial.current) return;
+        initial.current = false;
 
         const userPreference = window.matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
@@ -32,9 +30,7 @@ export function useColorModeScript({
         const initialColorMode = useUserPreferenceColorMode ? userPreference : defaultColorMode;
 
         if (initialColorMode) {
-            // Use SSR-data attribute to determine current mode
-            const current = ssrColorMode ?? defaultColorMode;
-            if (current === initialColorMode) {
+            if (defaultColorMode === initialColorMode) {
                 setColorModeCookie(initialColorMode);
             } else {
                 setColorMode(initialColorMode);

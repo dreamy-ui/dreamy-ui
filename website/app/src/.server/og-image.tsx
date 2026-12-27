@@ -885,7 +885,7 @@ function DocsOgTemplate(options: DocsOgImageOptions) {
                             $
                         </span>
                         <span style={{ color: TEXT_PRIMARY, fontSize: 14, fontWeight: 500 }}>
-                            bunx dreamy add {options.page}
+                            bunx @dreamy-ui/cli add {options.page}
                         </span>
                     </div>
                 ) : (

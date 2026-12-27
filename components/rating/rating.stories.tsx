@@ -1,4 +1,4 @@
-import { Button, Field, Flex, HStack, Rating, Text, VStack, createRatingController } from "@/ui";
+import { Button, Field, Flex, HStack, Rating, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 import { LuHeart, LuStar } from "react-icons/lu";
@@ -133,7 +133,7 @@ export function Disabled() {
 }
 
 export function Controlled() {
-    const [controller] = useState(() => createRatingController());
+    const [controller] = useState(() => Rating.createRatingController());
     const [value, setValue] = useState<number | null>(4);
 
     return (
@@ -200,20 +200,84 @@ export function CustomIcon() {
 }
 
 export function WithField() {
+    const [submitted, setSubmitted] = useState<string>("");
+
     return (
         <form
             onSubmit={(event) => {
                 event.preventDefault();
+                const value = new FormData(event.currentTarget).get("stay");
+                setSubmitted(String(value ?? "none"));
             }}
         >
-            <Field.Root required>
-                <Field.Label>Rate your stay</Field.Label>
-                <Rating.Root
-                    defaultValue={4}
-                    name="stay"
-                />
-                <Field.Hint>Select between 1 and 5 stars.</Field.Hint>
-            </Field.Root>
+            <VStack
+                align="start"
+                gap={3}
+            >
+                <Field.Root required>
+                    <Field.Label>Rate your stay</Field.Label>
+                    <Rating.Root
+                        defaultValue={4}
+                        name="stay"
+                    />
+                    <Field.Hint>Select between 1 and 5 stars.</Field.Hint>
+                </Field.Root>
+                <HStack gap={2}>
+                    <Button
+                        size="sm"
+                        type="submit"
+                    >
+                        Send Review
+                    </Button>
+                    <Button
+                        size="sm"
+                        type="reset"
+                        variant="outline"
+                    >
+                        Reset
+                    </Button>
+                </HStack>
+                {submitted ? <Text fontSize="sm">Submitted: {submitted}</Text> : null}
+            </VStack>
         </form>
+    );
+}
+
+export function MaxLoopAndValueLabel() {
+    return (
+        <Rating.Root
+            aria-label="Difficulty"
+            defaultValue={7}
+            getValueLabel={(val, max) => `${val} of ${max}`}
+            loop
+            max={10}
+        />
+    );
+}
+
+export function NoPreviewOnHover() {
+    return (
+        <Rating.Root
+            aria-label="Rating without hover preview"
+            defaultValue={3}
+            previewOnHover={false}
+        />
+    );
+}
+
+export function ExplicitIconComposition() {
+    return (
+        <Rating.Root
+            aria-label="Composed rating"
+            defaultValue={3.5}
+            scheme="info"
+            step={0.5}
+        >
+            <Rating.Item>
+                <Rating.Icon>
+                    <LuHeart aria-hidden="true" />
+                </Rating.Icon>
+            </Rating.Item>
+        </Rating.Root>
     );
 }

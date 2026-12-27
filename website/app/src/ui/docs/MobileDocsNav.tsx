@@ -4,17 +4,23 @@ import { Flex } from "@/ui";
 import { Icon } from "@/ui";
 import { MotionFlex } from "@/ui";
 import { TRANSITION_EASINGS, useReducedMotion, useSafeLayoutEffect } from "@dreamy-ui/react";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, LayoutGroup } from "motion/react";
 import { useState } from "react";
 import { BiChevronDown } from "react-icons/bi";
 import { useLocation } from "react-router";
+import { useMobileHeaderHidden } from "~/src/hooks/useMobileHeaderHidden";
 import { useSections } from "~/src/hooks/useSections";
 import { OnThisPageHeadings } from "~/src/ui/docs/OnThisPage";
 import { Section } from "~/src/ui/docs/SectionsNav";
 
 export default function MobileDocsNav() {
+    const isHeaderHidden = useMobileHeaderHidden();
+
     return (
         <Flex
+            _motionReduce={{
+                transition: "none"
+            }}
             backdropBlur={"sm"}
             backdropFilter="auto"
             backgroundColor="color-mix(in srgb, {colors.bg} 70%, {colors.alpha.100} 10%)"
@@ -27,6 +33,9 @@ export default function MobileDocsNav() {
             position={"fixed"}
             right={0}
             top={"64px"}
+            transform={isHeaderHidden ? "translate3d(0, -64px, 0)" : "translate3d(0, 0, 0)"}
+            transition={"transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)"}
+            willChange={"transform"}
             zIndex={10}
         >
             <DocsNav />
@@ -60,7 +69,7 @@ function DocsNav() {
                 justifyContent={"flex-start"}
                 leftIcon={
                     <Icon
-                        as={BiChevronDown}
+                        render={<BiChevronDown />}
                         boxSize={"5"}
                         rotate={isOpen ? "180deg" : "0deg"}
                         transformOrigin="center"
@@ -94,12 +103,14 @@ function DocsNav() {
                     }}
                 >
                     <Box p={4}>
-                        {sections.map((section) => (
-                            <Section
-                                key={section.title}
-                                section={section}
-                            />
-                        ))}
+                        <LayoutGroup id="mobile-sections-nav">
+                            {sections.map((section) => (
+                                <Section
+                                    key={section.title}
+                                    section={section}
+                                />
+                            ))}
+                        </LayoutGroup>
                     </Box>
                 </MotionFlex>
             </AnimatePresence>
@@ -134,7 +145,7 @@ function OnThisPageNav() {
                 justifyContent={"flex-start"}
                 leftIcon={
                     <Icon
-                        as={BiChevronDown}
+                        render={<BiChevronDown />}
                         boxSize={"5"}
                         rotate={isOpen ? "180deg" : "0deg"}
                         transformOrigin="center"

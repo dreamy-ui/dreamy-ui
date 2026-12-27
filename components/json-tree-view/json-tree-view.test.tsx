@@ -310,4 +310,57 @@ describe("JsonTreeView", () => {
         expect(result).not.toContain("[Circular]");
         expect(JSON.parse(result)).toEqual({ first: { ok: true }, second: { ok: true } });
     });
+
+    it("formatValueForCopy handles circular Map and Set references without overflowing", () => {
+        const map = new Map<string, unknown>();
+        map.set("self", map);
+        expect(JSON.parse(JsonTreeView.formatValueForCopy(map))).toEqual({
+            self: "[Circular]"
+        });
+
+        const set = new Set<unknown>();
+        set.add(set);
+        expect(JSON.parse(JsonTreeView.formatValueForCopy(set))).toEqual(["[Circular]"]);
+
+        const root: Record<string, unknown> = { name: "ok" };
+        root.m = new Map([["back", root]]);
+        expect(JSON.parse(JsonTreeView.formatValueForCopy(root))).toEqual({
+            name: "ok",
+            m: { back: "[Circular]" }
+        });
+
+        const root2: Record<string, unknown> = { name: "ok" };
+        root2.s = new Set([root2]);
+        expect(JSON.parse(JsonTreeView.formatValueForCopy(root2))).toEqual({
+            name: "ok",
+            s: ["[Circular]"]
+        });
+    });
+
+    it("keeps CopyButton keyboard-focusable and does not mark copied when clipboard rejects", async () => {
+        const user = userEvent.setup();
+        const onCopy = vi.fn();
+        const writeSpy = vi
+            .spyOn(navigator.clipboard, "writeText")
+            .mockRejectedValueOnce(new Error("denied"));
+
+        render(
+            <JsonTreeView.Root
+                aria-label="Clipboard error JSON"
+                data={{ key: "val" }}
+                defaultExpandedDepth={2}
+                onCopy={onCopy}
+            />
+        );
+
+        const copyBtn = screen.getByRole("button", { name: "Copy value for key" });
+        expect(copyBtn).not.toHaveAttribute("tabindex", "-1");
+
+        await user.click(copyBtn);
+        expect(writeSpy).toHaveBeenCalledWith("val");
+        expect(onCopy).not.toHaveBeenCalled();
+        expect(copyBtn).not.toHaveAttribute("data-copied");
+
+        writeSpy.mockRestore();
+    });
 });

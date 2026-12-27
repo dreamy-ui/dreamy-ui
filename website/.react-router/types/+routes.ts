@@ -29,8 +29,25 @@ type Pages = {
   "/api/docs/search": {
     params: {};
   };
+  "/transform-test": {
+    params: {};
+  };
+  "/sitemap.xml": {
+    params: {};
+  };
   "/theme-builder": {
     params: {};
+  };
+  "/robots.txt": {
+    params: {};
+  };
+  "/blog": {
+    params: {};
+  };
+  "/blog/:slug": {
+    params: {
+      "slug": string;
+    };
   };
   "/llms.txt": {
     params: {};
@@ -78,7 +95,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/theme-builder/og-image" | "/api/fake-select-data" | "/install-prompt.txt" | "/api/docs/prefetch" | "/api/docs/search" | "/theme-builder" | "/llms.txt" | "/playground" | "/og-image" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/components" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
+    page: "/" | "/theme-builder/og-image" | "/api/fake-select-data" | "/install-prompt.txt" | "/api/docs/prefetch" | "/api/docs/search" | "/transform-test" | "/sitemap.xml" | "/theme-builder" | "/robots.txt" | "/blog" | "/blog/:slug" | "/llms.txt" | "/playground" | "/og-image" | "/testing" | "/docs" | "/docs/:section/:page.mdx" | "/docs/components" | "/docs/:section/:page" | "/docs/:section/:page/og-image" | "/*";
   };
   "routes/theme-builder_.og-image.tsx": {
     id: "routes/theme-builder_.og-image";
@@ -100,9 +117,29 @@ type RouteFiles = {
     id: "routes/api.docs.search";
     page: "/api/docs/search";
   };
+  "routes/transform-test.tsx": {
+    id: "routes/transform-test";
+    page: "/transform-test";
+  };
+  "routes/sitemap[.xml].ts": {
+    id: "routes/sitemap[.xml]";
+    page: "/sitemap.xml";
+  };
   "routes/theme-builder.tsx": {
     id: "routes/theme-builder";
     page: "/theme-builder";
+  };
+  "routes/robots[.txt].ts": {
+    id: "routes/robots[.txt]";
+    page: "/robots.txt";
+  };
+  "routes/blog._index.tsx": {
+    id: "routes/blog._index";
+    page: "/blog";
+  };
+  "routes/blog.$slug.tsx": {
+    id: "routes/blog.$slug";
+    page: "/blog/:slug";
   };
   "routes/llms[.txt].ts": {
     id: "routes/llms[.txt]";
@@ -161,7 +198,12 @@ type RouteModules = {
   "routes/install-prompt[.txt]": typeof import("./app/routes/install-prompt[.txt].ts");
   "routes/api.docs.prefetch": typeof import("./app/routes/api.docs.prefetch.ts");
   "routes/api.docs.search": typeof import("./app/routes/api.docs.search.tsx");
+  "routes/transform-test": typeof import("./app/routes/transform-test.tsx");
+  "routes/sitemap[.xml]": typeof import("./app/routes/sitemap[.xml].ts");
   "routes/theme-builder": typeof import("./app/routes/theme-builder.tsx");
+  "routes/robots[.txt]": typeof import("./app/routes/robots[.txt].ts");
+  "routes/blog._index": typeof import("./app/routes/blog._index.tsx");
+  "routes/blog.$slug": typeof import("./app/routes/blog.$slug.tsx");
   "routes/llms[.txt]": typeof import("./app/routes/llms[.txt].ts");
   "routes/playground": typeof import("./app/routes/playground.tsx");
   "routes/og-image": typeof import("./app/routes/og-image.tsx");

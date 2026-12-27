@@ -9,7 +9,7 @@ themeSource: /components/checkbox/checkbox.ts
 ## Installation
 
 ```bash
-bunx dreamy add checkbox
+bunx @dreamy-ui/cli add checkbox
 ```
 
 ## Usage
@@ -78,12 +78,16 @@ Change the appearance variant of the checkbox.
 
 <Wrapper>
 	<Checkbox variant={"outline"}>Outline</Checkbox>
+	<Checkbox variant={"outline"} defaultChecked>Outline (checked)</Checkbox>
 	<Checkbox variant={"solid"}>Solid</Checkbox>
+	<Checkbox variant={"solid"} defaultChecked>Solid (checked)</Checkbox>
 </Wrapper>
 
 ```tsx
 <Checkbox variant={"outline"}>Outline</Checkbox>
+<Checkbox variant={"outline"} defaultChecked>Outline (checked)</Checkbox>
 <Checkbox variant={"solid"}>Solid</Checkbox>
+<Checkbox variant={"solid"} defaultChecked>Solid (checked)</Checkbox>
 ```
 
 ### Size
@@ -114,6 +118,18 @@ Change the checkbox size.
 ```tsx
 <Checkbox defaultChecked disabled>Security alerts (disabled)</Checkbox>
 <Checkbox name="two-factor" defaultChecked readOnly />
+```
+
+### Invalid
+
+Pass `invalid` on `Checkbox` or `CheckboxGroup` (or wrap in `<Field.Root invalid>`) to mark the control as invalid with error border styling and `aria-invalid="true"`.
+
+<Wrapper>
+	<Checkbox invalid>Accept terms and conditions</Checkbox>
+</Wrapper>
+
+```tsx
+<Checkbox invalid>Accept terms and conditions</Checkbox>
 ```
 
 ### Indeterminate
@@ -340,7 +356,7 @@ Both `Checkbox` and `CheckboxGroup` accept `render` (a custom element or `(props
   - `data-disabled`: Present when disabled.
   - `data-readonly`: Present when read-only.
   - `data-required`: Present when required.
-  - `data-invalid`: Present when `isInvalid` or inside an invalid `Field.Root`.
+  - `data-invalid`: Present when `invalid` or inside an invalid `Field.Root`.
 - `[data-slot="checkbox-group"]`:
   - `data-disabled`: Present when the group is disabled.
   - `data-required`: Present when at least one checkbox is required.
@@ -353,7 +369,7 @@ Both `Checkbox` and `CheckboxGroup` accept `render` (a custom element or `(props
 | `Checkbox` | `onCheckedChange` | `(checked: CheckedState, details) => void` | Runs on toggle, reset, or controller write |
 | `Checkbox` | `parent` | `boolean` | Makes this checkbox control all items in its `CheckboxGroup` |
 | `Checkbox` | `controller` | `CheckboxController` | Imperative controller from `createCheckboxController()` |
-| `Checkbox` | `disabled`, `readOnly`, `required`, `isInvalid` | `boolean` | Interactive and validation states |
+| `Checkbox` | `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive and validation states |
 | `Checkbox` | `name`, `value`, `form` | `string` | Native form participation |
 | `Checkbox` | `icon` | `ReactNode \| ((props) => ReactNode)` | Custom indicator icon |
 | `Checkbox` | `reduceMotion`, `animationTime`, `pathProps` | Motion options | Controls check/indeterminate SVG animation |
@@ -361,6 +377,7 @@ Both `Checkbox` and `CheckboxGroup` accept `render` (a custom element or `(props
 | `Checkbox` | `render` | `RenderProp<CheckboxState>` | Custom element or render function |
 | `CheckboxGroup` | `value`, `defaultValue` | `string[]` | Controlled or initial checked values |
 | `CheckboxGroup` | `onValueChange` | `(value: string[], details) => void` | Runs when group selection changes |
+| `CheckboxGroup` | `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Propagates interactive and validation states to child checkboxes |
 | `CheckboxGroup` | `allValues` | `string[]` | Complete list of values for `parent` checkbox state |
 | `CheckboxGroup` | `controller` | `CheckboxGroupController` | Imperative controller from `createCheckboxGroupController()` |
 | `CheckboxGroup` | `render` | `RenderProp<CheckboxGroupState>` | Custom element or render function |

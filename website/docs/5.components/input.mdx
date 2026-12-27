@@ -9,12 +9,12 @@ themeSource: /components/input/input-group.ts
 ## Installation
 
 ```bash
-bunx dreamy add input
+bunx @dreamy-ui/cli add input
 ```
 
 ## Usage
 
-`Input` is powered by [UI SDK Input](https://ui-sdk.dev/docs/react/components/input) and supports controlled or uncontrolled values (`value`, `defaultValue`, `onValueChange`), `Input.Group` with `Input.Clear`, change cancellation, imperative controllers, and `Field.Root` integration.
+`Input` is powered by [UI SDK Input](https://ui-sdk.dev/docs/react/components/input) and supports controlled or uncontrolled values (`value`, `defaultValue`, `onValueChange`), `Input.Group` with `Input.Clear`, change cancellation, imperative controllers, and `Field.Root` integration. Its core recipe lives in `/components/input/input.ts` and the group slot recipe in `/components/input/input-group.ts`.
 
 <Wrapper>
 	<Input placeholder="Enter your username" />
@@ -100,12 +100,12 @@ Combine `Input` with `Input.Group` to attach prefix/suffix segments, place icons
 - `Input.StartAddon` / `Input.EndAddon` — content positioned inside the field (e.g. search icon)
 - `Input.Clear` — clear button shown while the input has text
 
-Due to specificity of the `Input` component, space for `Input.StartAddon` and `Input.EndAddon` should be added with padding on the inline start (`ps`) or end (`pe`) side of the `Input`.
+The `input` recipe automatically reserves inline padding for `Input.StartAddon`, `Input.EndAddon`, and `Input.Clear`; you can still override with `ps` or `pe` on `Input` for wider addons.
 
 <Wrapper>
 	<Input.Group>
 		<Input.StartAddon>
-			<Icon as={<BiSearch />} boxSize="5" color="fg.medium" />
+			<Icon render={<BiSearch />} boxSize="5" color="fg.medium" />
 		</Input.StartAddon>
 		<Input ps="10" placeholder="Search for..." />
 	</Input.Group>	
@@ -125,7 +125,7 @@ Due to specificity of the `Input` component, space for `Input.StartAddon` and `I
 ```tsx
 <Input.Group>
 	<Input.StartAddon>
-		<Icon as={<BiSearch />} boxSize="5" color="fg.medium" />
+		<Icon render={<BiSearch />} boxSize="5" color="fg.medium" />
 	</Input.StartAddon>
 	<Input ps="10" placeholder="Search for..." />
 </Input.Group>	
@@ -528,6 +528,18 @@ Combine `Input` with `Field` to wire accessible labels, hints, and error states 
 | `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Visual input variant |
 | `render` | `RenderProp<InputState>` | Custom element or render function |
 | `debug` | `boolean` | Logs state transitions in development |
+
+### Input.Group
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | Propagates input size to child `Input` |
+| `variant` | `"outline" \| "filled" \| "flushed" \| "filledOutline"` | Propagates variant to child `Input` |
+| `disabled`, `invalid`, `readOnly`, `required` | `boolean` | Propagates field state to child `Input` |
+| `render` | `RenderProp<InputGroupState>` | Custom element or render function |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Parts: `Input`, `Input.Group`, `Input.Prefix`, `Input.Suffix`, `Input.StartAddon`, `Input.EndAddon`, `Input.Clear`.
 
 Controller methods: `getValue()`, `setValue(value, options?)`, `clear(options?)`, `focus()`.
 Change `details.reason` values: `input-change`, `clear-press`, `reset`, `imperative`.

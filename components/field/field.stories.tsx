@@ -42,6 +42,15 @@ export function Disabled() {
     );
 }
 
+export function ReadOnly() {
+    return (
+        <Field.Root readOnly>
+            <Field.Label optionalIndicator=" (read-only)">Username</Field.Label>
+            <Input defaultValue="ada" />
+        </Field.Root>
+    );
+}
+
 export function FieldError() {
     return (
         <Field.Root invalid>

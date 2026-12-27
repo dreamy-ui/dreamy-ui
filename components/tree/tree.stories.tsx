@@ -232,3 +232,93 @@ export function ControlledWithController() {
         </VStack>
     );
 }
+
+export function Schemes() {
+    const schemes = [
+        "primary",
+        "secondary",
+        "success",
+        "warning",
+        "error",
+        "info",
+        "none"
+    ] as const;
+
+    return (
+        <Flex
+            flexWrap="wrap"
+            gap={6}
+        >
+            {schemes.map((scheme) => (
+                <Box
+                    key={scheme}
+                    w="220px"
+                >
+                    <Tree.Root
+                        aria-label={`${scheme} tree`}
+                        defaultExpanded={["app"]}
+                        defaultValue="app/page.tsx"
+                        items={projectFiles}
+                        scheme={scheme}
+                    >
+                        <RenderNodes items={projectFiles} />
+                    </Tree.Root>
+                </Box>
+            ))}
+        </Flex>
+    );
+}
+
+export function Disabled() {
+    return (
+        <Flex
+            flexWrap="wrap"
+            gap={8}
+        >
+            <Box w="260px">
+                <Tree.Root
+                    aria-label="Disabled items tree"
+                    defaultExpanded={["components"]}
+                    focusableWhenDisabled={false}
+                    items={projectFiles}
+                >
+                    <RenderNodes items={projectFiles} />
+                </Tree.Root>
+            </Box>
+            <Box w="260px">
+                <Tree.Root
+                    aria-label="Disabled root tree"
+                    defaultExpanded={["app"]}
+                    disabled
+                    items={projectFiles}
+                >
+                    <RenderNodes items={projectFiles} />
+                </Tree.Root>
+            </Box>
+        </Flex>
+    );
+}
+
+export function FromPaths() {
+    const paths = [
+        "src/index.ts",
+        "src/components/button.tsx",
+        "src/components/tree.tsx",
+        "tests/",
+        "package.json"
+    ];
+    const items = Tree.treeFromPaths(paths);
+
+    return (
+        <Box maxW="sm">
+            <Tree.Root
+                aria-label="Project paths"
+                defaultExpanded={["src"]}
+                paths={paths}
+                showLines
+            >
+                <RenderNodes items={items} />
+            </Tree.Root>
+        </Box>
+    );
+}

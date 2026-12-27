@@ -31,7 +31,7 @@ assertType<((value: number, details: never) => void) | undefined>(
 assertType<boolean | undefined>({} as SliderRootProps["disabled"]);
 assertType<boolean | undefined>({} as SliderRootProps["readOnly"]);
 assertType<boolean | undefined>({} as SliderRootProps["required"]);
-assertType<boolean | undefined>({} as SliderRootProps["isInvalid"]);
+assertType<boolean | undefined>({} as SliderRootProps["invalid"]);
 assertType<boolean | undefined>({} as SliderRootProps["hideThumb"]);
 assertType<number | undefined>({} as SliderRootProps["thumbSize"]);
 assertType<boolean | undefined>({} as SliderRootProps["isReversed"]);

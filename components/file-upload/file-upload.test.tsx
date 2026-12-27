@@ -286,4 +286,37 @@ describe("FileUpload", () => {
             expect(screen.getByText("cover.pdf")).toBeInTheDocument();
         });
     });
+
+    it("links Label htmlFor to Trigger outside Field and respects ClearTrigger defaultPrevented (FRM-30, FRM-49)", async () => {
+        const user = userEvent.setup();
+        const controller = FileUpload.createFileInputController();
+        const file = new File(["hello"], "Select file(s)", { type: "text/plain" });
+
+        render(
+            <FileUpload.Root controller={controller}>
+                <FileUpload.Label>Attachment</FileUpload.Label>
+                <FileUpload.Trigger>Browse</FileUpload.Trigger>
+                <FileUpload.FileText fallback="Select file(s)" />
+                <FileUpload.ClearTrigger
+                    onClick={(event) => {
+                        event.preventDefault();
+                    }}
+                >
+                    Clear
+                </FileUpload.ClearTrigger>
+            </FileUpload.Root>
+        );
+
+        const label = screen.getByText("Attachment");
+        const trigger = screen.getByRole("button", { name: "Attachment" });
+        expect(label).toHaveAttribute("for", trigger.id);
+
+        act(() => {
+            controller.setValue([file]);
+        });
+        expect(screen.getByText("Select file(s)")).not.toHaveAttribute("data-placeholder");
+
+        await user.click(screen.getByRole("button", { name: "Clear all files" }));
+        expect(controller.getValue()).toHaveLength(1);
+    });
 });

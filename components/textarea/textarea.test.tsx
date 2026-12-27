@@ -193,4 +193,25 @@ describe("Textarea", () => {
         await user.keyboard("{Enter}");
         expect(onSubmit).toHaveBeenCalledWith("Ready", expect.anything());
     });
+
+    it("inherits disabled, invalid, readOnly, and required from Input.Group", async () => {
+        const { Input } = await import("../input");
+
+        render(
+            <Input.Group
+                disabled
+                invalid
+                readOnly
+                required
+            >
+                <Textarea aria-label="Grouped notes" />
+            </Input.Group>
+        );
+
+        const textarea = screen.getByRole("textbox", { name: "Grouped notes" });
+        expect(textarea).toBeDisabled();
+        expect(textarea).toHaveAttribute("aria-invalid", "true");
+        expect(textarea).toHaveAttribute("readonly");
+        expect(textarea).toBeRequired();
+    });
 });

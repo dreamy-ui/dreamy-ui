@@ -9,7 +9,7 @@ themeSource: /components/select/select.ts
 ## Installation
 
 ```bash
-bunx dreamy add select
+bunx @dreamy-ui/cli add select
 ```
 
 ## Usage
@@ -754,7 +754,7 @@ const manyItems = Array.from({ length: 250 }, (_, index) => ({
 
 #### Props
 
-- `estimatedItemHeight` - Estimated height of each item in pixels. For different select sizes: `xs`: `26`, `sm`: `28`, `md`: `32`, `lg`: `40`. Default: `32`
+- `estimatedItemHeight` - Estimated height of each item in pixels. For different select sizes: `xs`: `26`, `sm`: `28`, `md`: `32`, `lg`: `40`, `xl`: `44`, `2xl`: `48`. Default: `32`
 - `overscan` - Number of items to render outside the visible area. Default: `5`
 - `maxHeight` - Maximum height of the virtualized list container in pixels. Default: `300`
 
@@ -884,9 +884,12 @@ You can disable the animation of the Select by setting the `reduceMotion` prop t
 | Prop (`Select.Root`) | Type | Description |
 | --- | --- | --- |
 | `items`, `emptyItems` | `Item[]`, `ListData` | Data items and optional empty-query items (supports `keywords?: string[]`) |
+| `renderItem` | `(item: Item) => ReactNode` | Custom item renderer for `items`-driven selects |
 | `value`, `defaultValue`, `onValueChange` | `string \| null` or `string[]` | Single or multiple selection state and change callback |
 | `multiple` | `boolean` | Enables multi-select (keeps menu open on item press) |
 | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete` | `boolean` / callbacks | Popup open state and lifecycle hooks |
+| `onHighlight` | `(value, details) => void` | Fires when the highlighted option changes |
+| `positioning` | `PositioningProps` | Placement options (`side`, `align`, `sideOffset`, etc.) |
 | `query`, `defaultQuery`, `onQueryChange`, `filter` | `string` / `ListFilter` | Controlled or uncontrolled search query and filtering mode (`false` for async) |
 | `status`, `onLoadMore`, `announcement` | `AsyncOptionsStatus` / callbacks | Async loading status, infinite scroll trigger, and SR announcements |
 | `itemToValue`, `itemToLabel`, `isItemEqualToValue` | functions | Object value identification, label mapping, and equality |
@@ -895,8 +898,10 @@ You can disable the animation of the Select by setting the `reduceMotion` prop t
 | `disabled`, `readOnly`, `required`, `invalid` | `boolean` | Interactive and form validation states |
 | `name`, `form`, `autoComplete` | `string` | Native form participation and autofill |
 | `controller` | `SelectController` | Imperative controller from `Select.createSelectController()` |
-| `selectedStrategy`, `clearable`, `reduceMotion` | Dreamy options | Selection indicator mode, clear button, reduced motion |
-| `size`, `variant`, `triggerVariant`, `selectedItemVariant`, `selectedItemBackgroundScheme` | Recipe variants | Visual size, menu layout, trigger style, selected item style (`"solid" \| "subtle"`), and highlight scheme |
+| `selectedStrategy`, `clearable`, `reduceMotion`, `debug` | Dreamy / debug options | Selection indicator mode, clear button, reduced motion, dev state logging |
+| `size`, `variant`, `triggerVariant`, `selectedItemVariant`, `selectedItemBackgroundScheme` | Recipe variants | Visual size (`xs`–`2xl`), menu layout (`plain \| stretched`), trigger style (`outline \| solid \| filledOutline`), selected item style (`"solid" \| "subtle"`), and highlight scheme |
+
+Sub-component props: `Select.Trigger` (`icon`, `placeholder`, `multipleSelectedText`), `Select.Value` (`placeholder`, `maxLabels`, `getMoreLabel`), `Select.Clear` (`keepMounted`), `Select.ItemIcon` (`mirror`), `Select.Content` (`showItems`, `side`, `align`, `sideOffset`, `container`, `keepMounted`), `Select.VirtualContent` (`estimatedItemHeight`, `overscan`, `maxHeight`).
 
 Parts: `Select.Root`, `Select.Label`, `Select.Trigger`, `Select.Value`, `Select.ValueIcon`, `Select.Clear`, `Select.Content`, `Select.VirtualContent`, `Select.Input`, `Select.List`, `Select.Group`, `Select.GroupLabel`, `Select.Separator`, `Select.Item`, `Select.ItemText`, `Select.ItemIcon`, `Select.ItemIndicator`, `Select.SelectAll`, `Select.Empty`, `Select.Status`, `Select.Arrow`.
 

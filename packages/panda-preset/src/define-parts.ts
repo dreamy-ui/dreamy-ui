@@ -10,7 +10,13 @@ export function defineParts<T extends Record<string, { selector: string }>>(part
         for (const key of Object.keys(config) as Array<keyof T>) {
             const value = config[key];
             if (value !== undefined) {
-                styles[parts[key].selector] = value;
+                const part = parts[key];
+                if (!part) {
+                    throw new Error(
+                        `Unknown part "${String(key)}" passed to defineParts. Valid parts: ${Object.keys(parts).join(", ")}`
+                    );
+                }
+                styles[part.selector] = value;
             }
         }
         return styles as SystemStyleObject;

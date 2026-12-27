@@ -31,12 +31,22 @@ function getFramework(files: string[], cwd: string) {
 
     if (files.find((file) => file.startsWith("vite.config"))) {
         const [viteConfigPath] = globbySync(
-            ["vite.config.ts", "vite.config.js", "vite.config.mjs", "vite.config.mts"],
+            [
+                "vite.config.ts",
+                "vite.config.js",
+                "vite.config.mjs",
+                "vite.config.mts",
+                "vite.config.cts",
+                "vite.config.cjs"
+            ],
             {
                 cwd
             }
         );
-        const viteConfig = readFileSync(viteConfigPath, "utf-8");
+        if (!viteConfigPath) {
+            return "vite";
+        }
+        const viteConfig = readFileSync(join(cwd, viteConfigPath), "utf-8");
         if (
             viteConfig?.includes("tanstackStart") ||
             viteConfig?.includes("@tanstack/react-start")

@@ -1,3 +1,6 @@
+import { useCallback } from "react";
+import { isHTMLElement } from "../utils/is-element";
+import { isFocusable } from "../utils/tabbable";
 import { useEventListener } from "./use-event-listener";
 
 export interface UseFocusOnMouseDownProps {
@@ -14,11 +17,11 @@ export interface UseFocusOnMouseDownProps {
 	/**
 	 * Additional elements that should not steal focus when pressed.
 	 */
-	elements?: Array<React.RefObject<HTMLElement | null> | HTMLElement>;
+	elements?: Array<React.RefObject<HTMLElement | null> | HTMLElement | null | undefined>;
 }
 
-function isRefObject(val: any): val is { current: any } {
-	return "current" in val;
+function isRefObject(val: unknown): val is { current: HTMLElement | null } {
+	return val != null && typeof val === "object" && "current" in val;
 }
 
 const isDom = () => typeof window !== "undefined";
@@ -43,19 +46,19 @@ const isSafari = () => isApple() && vn(/apple/i);
 export function useFocusOnPointerDown(props: UseFocusOnMouseDownProps) {
 	const { ref, elements, enabled } = props;
 
-	const doc = () => ref.current?.ownerDocument ?? document;
+	const doc = useCallback(() => ref.current?.ownerDocument ?? document, [ref]);
 
 	useEventListener(
 		"pointerdown",
 		(event) => {
 			if (!isSafari() || !enabled) return;
-			const target = event.target as HTMLElement;
+			const target = event.target;
+			if (!isHTMLElement(target) || !isFocusable(target)) return;
 
 			const els = elements ?? [ref];
 			const isValidTarget = els.some((elementOrRef) => {
-				const el = isRefObject(elementOrRef)
-					? elementOrRef.current
-					: elementOrRef;
+				if (!elementOrRef) return false;
+				const el = isRefObject(elementOrRef) ? elementOrRef.current : elementOrRef;
 				return el?.contains(target) || el === target;
 			});
 

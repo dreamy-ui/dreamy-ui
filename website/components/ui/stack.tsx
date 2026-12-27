@@ -19,11 +19,15 @@ interface WithSeparator {
 }
 
 function renderSeparator(separator: React.ReactNode, children: React.ReactNode) {
-    return React.Children.map(children, (child, index) => (
-        <>
+    if (!separator) return children;
+
+    const childArray = React.Children.toArray(children);
+
+    return childArray.map((child, index) => (
+        <React.Fragment key={React.isValidElement(child) && child.key != null ? child.key : index}>
             {child}
-            {separator && index < React.Children.toArray(children).length - 1 && separator}
-        </>
+            {index < childArray.length - 1 ? separator : null}
+        </React.Fragment>
     ));
 }
 

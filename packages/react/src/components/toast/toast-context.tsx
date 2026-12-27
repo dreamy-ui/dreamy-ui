@@ -148,11 +148,15 @@ export interface ToastContextType {
      */
     removeToast(id?: string): void;
     /**
-     * Pauses auto-dismiss for a toast (e.g. while hovered).
+     * Pauses auto-dismiss for a toast.
+     * Note: UI SDK `ToastRegion` automatically pauses timers on hover, focus, and blur;
+     * this method is retained as a no-op for API compatibility.
      */
     pauseToast(id: string): void;
     /**
      * Resumes auto-dismiss for a toast.
+     * Note: UI SDK `ToastRegion` automatically resumes timers when pointer/focus leaves;
+     * this method is retained as a no-op for API compatibility.
      */
     resumeToast(id: string): void;
     /**
@@ -161,7 +165,20 @@ export interface ToastContextType {
     toasts: IToast[];
 }
 
+export type ToastActionsContextType = Omit<ToastContextType, "toasts">;
+
+export const ToastActionsContext = createContext<ToastActionsContextType | null>(null);
+
 export const ToastContext = createContext<ToastContextType | null>(null);
+
+/**
+ * Returns stable imperative toast actions without subscribing to the reactive `toasts` array.
+ */
+export function useToastActions() {
+    const context = useContext(ToastActionsContext);
+    if (!context) throw new Error("useToastActions must be used within a ToastProvider");
+    return context;
+}
 
 export function useToast() {
     const context = useContext(ToastContext);

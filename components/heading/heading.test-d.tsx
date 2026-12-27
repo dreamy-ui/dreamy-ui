@@ -36,7 +36,7 @@ const _styleProps: _HasStyleProps = true;
 void (_patternProps && _styleProps && _size && _variant);
 
 assertType<HeadingProps>({
-    as: "h1",
+    render: <h1 />,
     size: "2xl",
     children: "Page title",
     className: "custom-heading",

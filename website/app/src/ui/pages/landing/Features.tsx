@@ -126,7 +126,7 @@ export default function Features() {
                                 shrink={0}
                             >
                                 <Icon
-                                    as={item.icon}
+                                    render={<item.icon />}
                                     boxSize={"4"}
                                     color={PANDA_YELLOW_TEXT}
                                 />
@@ -138,7 +138,7 @@ export default function Features() {
                             >
                                 {item.text}{" "}
                                 <Box
-                                    as={"span"}
+                                    render={<span />}
                                     color={"fg.medium"}
                                     fontWeight={"normal"}
                                 >

@@ -3,7 +3,7 @@ title: Group
 description: Group is helpful for grouping elements, like buttons together.
 isServerComponent: true
 source: /components/group/index.tsx
-theme: /packages/panda-preset/src/recipes/group.ts
+themeSource: /components/group/group.ts
 ---
 
 ## Installation
@@ -34,7 +34,7 @@ Group is a wrapper component that provides a way to group elements together.
 
 ### Attached
 
-The `attached` prop is used to attach the contents of the group to themselfs.
+The `attached` prop is used to attach the contents of the group to themselves, merging adjacent borders and corner radii.
 
 <Wrapper>
 	<Group attached>
@@ -93,3 +93,66 @@ The `grow` prop is used to make the group grow to fill the container.
 	<Button variant="outline">Button 3</Button>
 </Group>
 ```
+
+### Vertical Attached
+
+Combine `orientation="vertical"` and `attached` to stack controls with merged top and bottom borders.
+
+<Wrapper>
+	<Group attached orientation="vertical">
+		<Button variant="outline">Top</Button>
+		<Button variant="outline">Middle</Button>
+		<Button variant="outline">Bottom</Button>
+	</Group>
+</Wrapper>
+
+```tsx
+<Group attached orientation="vertical">
+	<Button variant="outline">Top</Button>
+	<Button variant="outline">Middle</Button>
+	<Button variant="outline">Bottom</Button>
+</Group>
+```
+
+### Stacking
+
+Use `stacking` (`"first-on-top"` or `"last-on-top"`) to control the `z-index` order of grouped items when borders overlap. Focused, focus-visible, and hovered items always lift above siblings.
+
+<Wrapper>
+	<Group attached stacking="first-on-top">
+		<Button variant="outline">First</Button>
+		<Button variant="outline">Second</Button>
+		<Button variant="outline">Third</Button>
+	</Group>
+</Wrapper>
+
+```tsx
+<Group attached stacking="first-on-top">
+	<Button variant="outline">First</Button>
+	<Button variant="outline">Second</Button>
+	<Button variant="outline">Third</Button>
+</Group>
+```
+
+### Skipping Children
+
+Pass a `skip` predicate to exclude specific child elements from receiving `data-group-item`, `data-first`, `data-between`, and `data-last` metadata.
+
+```tsx
+<Group attached skip={(child) => child.type === "span"}>
+	<Button variant="outline">One</Button>
+	<span>Skipped</span>
+	<Button variant="outline">Two</Button>
+</Group>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of grouped items |
+| `attached` | `boolean` | `false` | Merges adjacent borders and radii with zero gap |
+| `grow` | `boolean` | `false` | Switches to `display: flex` and sets `flex: 1` on direct children |
+| `stacking` | `"first-on-top" \| "last-on-top"` | — | Controls `z-index` layering order for overlapping items |
+| `skip` | `(child: ReactElement) => boolean` | — | Skips matching children from group item data attributes |
+| `align`, `justify`, `direction`, `wrap`, `basis`, `shrink` | `FlexProperties` | — | Inherited flexbox layout props (`grow` is handled by the `group` recipe) |

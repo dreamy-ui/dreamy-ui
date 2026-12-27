@@ -56,6 +56,7 @@ export interface BuildJsonTreeOptions {
     rootName?: string;
     showRoot?: boolean;
     maxStringLength?: number;
+    maxDepth?: number;
 }
 
 const IDENTIFIER_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -99,11 +100,12 @@ function buildNode(
     path: string,
     depth: number,
     ancestors: Set<object>,
-    options: { maxStringLength?: number; isRoot?: boolean; isIndex?: boolean }
+    options: { maxStringLength?: number; maxDepth: number; isRoot?: boolean; isIndex?: boolean }
 ): JsonTreeNode {
     const isRoot = options.isRoot ?? false;
     const isIndex = options.isIndex ?? false;
     const maxStringLength = options.maxStringLength;
+    const maxDepth = options.maxDepth;
 
     const base: JsonTreeNode = {
         id: path,
@@ -183,6 +185,21 @@ function buildNode(
         return { ...base, kind: "circular", displayValue: "[Circular]" };
     }
 
+    if (depth >= maxDepth) {
+        return {
+            ...base,
+            kind: Array.isArray(value)
+                ? "array"
+                : value instanceof Map
+                  ? "map"
+                  : value instanceof Set
+                    ? "set"
+                    : "object",
+            displayValue: "[Max Depth]",
+            preview: "[Max Depth]"
+        };
+    }
+
     ancestors.add(obj);
     try {
         if (Array.isArray(value)) {
@@ -190,6 +207,7 @@ function buildNode(
             const children = value.map((item, idx) =>
                 buildNode(item, String(idx), appendKeyPath(path, String(idx), true), depth + 1, ancestors, {
                     maxStringLength,
+                    maxDepth,
                     isIndex: true
                 })
             );
@@ -212,7 +230,8 @@ function buildNode(
                 const label = formatMapKey(entryKey);
                 const childPath = `${path}.get(${JSON.stringify(`${label}:${idx}`)})`;
                 return buildNode(entryValue, label, childPath, depth + 1, ancestors, {
-                    maxStringLength
+                    maxStringLength,
+                    maxDepth
                 });
             });
             return {
@@ -233,6 +252,7 @@ function buildNode(
             const children = entries.map((item, idx) =>
                 buildNode(item, String(idx), appendKeyPath(path, String(idx), true), depth + 1, ancestors, {
                     maxStringLength,
+                    maxDepth,
                     isIndex: true
                 })
             );
@@ -265,7 +285,8 @@ function buildNode(
                 childValue = "[Throws]";
             }
             return buildNode(childValue, key, appendKeyPath(path, key, false), depth + 1, ancestors, {
-                maxStringLength
+                maxStringLength,
+                maxDepth
             });
         });
 
@@ -284,13 +305,21 @@ function buildNode(
     }
 }
 
+const DEFAULT_MAX_DEPTH = 64;
+
 /**
  * Converts any runtime JavaScript/JSON value into a safe, cycle-aware tree structure.
  */
 export function buildJsonTree(data: unknown, options: BuildJsonTreeOptions = {}): JsonTreeNode[] {
-    const { rootName = "root", showRoot = true, maxStringLength } = options;
+    const {
+        rootName = "root",
+        showRoot = true,
+        maxStringLength,
+        maxDepth = DEFAULT_MAX_DEPTH
+    } = options;
     const rootNode = buildNode(data, rootName, "$", 0, new Set<object>(), {
         maxStringLength,
+        maxDepth,
         isRoot: true
     });
 
@@ -349,9 +378,90 @@ export function getDefaultExpandedIds(nodes: JsonTreeNode[], maxDepth: number): 
 export function toTreeItemData(nodes: JsonTreeNode[]): TreeItemData[] {
     return nodes.map((node) => ({
         value: node.id,
-        label: node.isRoot ? node.keyName : node.keyName,
+        label: node.keyName,
         children: node.isBranch ? toTreeItemData(node.children) : undefined
     }));
+}
+
+function serializeForCopy(value: unknown, ancestors: Set<object>, depth: number): unknown {
+    if (value === null || typeof value === "boolean") {
+        return value;
+    }
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : String(value);
+    }
+    if (typeof value === "string") {
+        return value;
+    }
+    if (typeof value === "bigint") {
+        return `${value.toString()}n`;
+    }
+    if (typeof value === "symbol") {
+        return value.toString();
+    }
+    if (typeof value === "function") {
+        return `[Function: ${value.name || "anonymous"}]`;
+    }
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? "Invalid Date" : value.toISOString();
+    }
+    if (value instanceof RegExp) {
+        return value.toString();
+    }
+    if (typeof value !== "object") {
+        return String(value);
+    }
+    if (ancestors.has(value)) {
+        return "[Circular]";
+    }
+    if (depth >= DEFAULT_MAX_DEPTH) {
+        return "[Max Depth]";
+    }
+
+    ancestors.add(value);
+    try {
+        if (Array.isArray(value)) {
+            return value.map((item) =>
+                item === undefined ? null : serializeForCopy(item, ancestors, depth + 1)
+            );
+        }
+        if (value instanceof Map) {
+            const entries: Record<string, unknown> = Object.create(null);
+            for (const [k, v] of value.entries()) {
+                entries[formatMapKey(k)] = serializeForCopy(v, ancestors, depth + 1);
+            }
+            return entries;
+        }
+        if (value instanceof Set) {
+            return Array.from(value.values(), (item) =>
+                item === undefined ? null : serializeForCopy(item, ancestors, depth + 1)
+            );
+        }
+        const out: Record<string, unknown> = {};
+        let keys: string[] = [];
+        try {
+            keys = Object.keys(value);
+        } catch {
+            return "[Unreadable Object]";
+        }
+        const record = value as Record<string, unknown>;
+        for (const key of keys) {
+            let propVal: unknown;
+            try {
+                propVal = record[key];
+            } catch {
+                out[key] = "[Throws]";
+                continue;
+            }
+            if (propVal === undefined) {
+                continue;
+            }
+            out[key] = serializeForCopy(propVal, ancestors, depth + 1);
+        }
+        return out;
+    } finally {
+        ancestors.delete(value);
+    }
 }
 
 /**
@@ -380,49 +490,8 @@ export function formatValueForCopy(value: unknown): string {
         return value.toString();
     }
 
-    const stack: object[] = [];
     try {
-        return (
-            JSON.stringify(
-                value,
-                function replacer(this: unknown, _key, current) {
-                    if (typeof current === "bigint") {
-                        return `${current.toString()}n`;
-                    }
-                    if (current instanceof Map) {
-                        return Object.fromEntries(current.entries());
-                    }
-                    if (current instanceof Set) {
-                        return Array.from(current.values());
-                    }
-                    if (current instanceof Date) {
-                        return Number.isNaN(current.getTime())
-                            ? "Invalid Date"
-                            : current.toISOString();
-                    }
-                    if (current instanceof RegExp) {
-                        return current.toString();
-                    }
-                    if (typeof current === "symbol") {
-                        return current.toString();
-                    }
-                    if (typeof current === "function") {
-                        return `[Function: ${current.name || "anonymous"}]`;
-                    }
-                    if (current !== null && typeof current === "object") {
-                        while (stack.length > 0 && stack[stack.length - 1] !== this) {
-                            stack.pop();
-                        }
-                        if (stack.includes(current)) {
-                            return "[Circular]";
-                        }
-                        stack.push(current);
-                    }
-                    return current;
-                },
-                2
-            ) ?? String(value)
-        );
+        return JSON.stringify(serializeForCopy(value, new Set<object>(), 0), null, 2) ?? String(value);
     } catch {
         return String(value);
     }

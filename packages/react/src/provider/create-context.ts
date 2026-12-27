@@ -34,7 +34,7 @@ export function createContext<T>(options: CreateContextOptions<T> = {}) {
     function useContext() {
         const context = useReactContext(Context);
 
-        if (!context && strict) {
+        if (context === undefined && strict) {
             const error = new Error(errorMessage ?? getErrorMessage(hookName, providerName));
             error.name = "ContextError";
             throw error;

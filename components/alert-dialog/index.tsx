@@ -25,16 +25,13 @@ import {
     type AlertDialogCloseActionDetails,
     type AlertDialogCloseProps,
     type AlertDialogCloseState,
-    type AlertDialogContentProps,
     type AlertDialogContentState,
     type AlertDialogController,
     type AlertDialogOpenChangeReason,
     type AlertDialogOptions,
     type AlertDialogPayloadChangeReason,
     type AlertDialogPrimitive,
-    type AlertDialogShortcutProps,
     type AlertDialogShortcutState,
-    type AlertDialogTriggerProps,
     type AlertDialogTriggerState,
     type ConfirmEntry,
     type ConfirmOptions,
@@ -72,16 +69,13 @@ export type {
     AlertDialogCloseActionDetails,
     AlertDialogCloseProps,
     AlertDialogCloseState,
-    AlertDialogContentProps,
     AlertDialogContentState,
     AlertDialogController,
     AlertDialogOpenChangeReason,
     AlertDialogOptions,
     AlertDialogPayloadChangeReason,
     AlertDialogPrimitive,
-    AlertDialogShortcutProps,
     AlertDialogShortcutState,
-    AlertDialogTriggerProps,
     AlertDialogTriggerState,
     ConfirmEntry,
     ConfirmOptions
@@ -414,7 +408,7 @@ export const Content = withContext(
                 render={resolvedRender}
                 style={style as CSSProperties | undefined}
             >
-                {children}
+                {children as UiSdkAlertDialogContentComponentProps<Payload>["children"]}
             </UiSdkAlertDialogContent>
         );
     },
@@ -444,7 +438,7 @@ export const Header = withContext(function AlertDialogHeader(props: AlertDialogH
         >
             {typeof children === "string" ? (
                 <Heading
-                    as="span"
+                    render={<span />}
                     size="lg"
                     variant="heading"
                 >
@@ -478,7 +472,7 @@ export function Title(props: AlertDialogTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        as="h2"
+                        render={<h2 />}
                         size="lg"
                         variant="heading"
                     />
@@ -543,7 +537,7 @@ export function Description(props: AlertDialogDescriptionProps) {
         <UiSdkAlertDialogDescription
             {...(domProps as unknown as UiSdkAlertDialogDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text as="p" />}
+            render={render ?? <Text render={<p />} />}
             style={style as CSSProperties | undefined}
         >
             {children}
@@ -767,7 +761,7 @@ export interface AlertDialogShortcutProps
             UiSdkAlertDialogShortcutComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkAlertDialogShortcutComponentProps["children"];
     className?: UiSdkAlertDialogShortcutComponentProps["className"];
     style?: UiSdkAlertDialogShortcutComponentProps["style"];

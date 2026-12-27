@@ -177,17 +177,22 @@ export function genForegroundTokens(
 ): ForegroundTokens {
     const bg = new Color(bgHex).to("oklch");
     const { fgChroma, fgHue } = getFgChroma(bg, chromaScale);
-    const isDark = bg.oklch.l < 0.5;
+    const white = new Color("oklch", [1, 0, Number.NaN]);
+    const black = new Color("oklch", [0, 0, Number.NaN]);
+    const isDark = contrastRatio(bg, white) >= contrastRatio(bg, black);
 
     // Medium and disabled need more chroma since lower lightness = less color perception
-    // Apply progressive multipliers to maintain visible color at lower lightness
-    const mediumChroma = Math.min(fgChroma * 1.5, 0.05); // 50% more chroma, capped at 0.05
-    const disabledChroma = Math.min(fgChroma * 1.3, 0.045); // 30% more chroma, capped at 0.045
+    // Apply progressive multipliers to maintain visible color at lower lightness,
+    // without capping below fgChroma when chromaScale > 1.
+    const mediumChromaCap = Math.min(0.4, Math.max(0.05, fgChroma));
+    const disabledChromaCap = Math.min(0.4, Math.max(0.045, fgChroma));
+    const mediumChroma = Math.min(fgChroma * 1.5, mediumChromaCap);
+    const disabledChroma = Math.min(fgChroma * 1.3, disabledChromaCap);
 
-    const max = new Color("oklch", [clampL(isDark ? 1 : 0, offsets.max), fgChroma, fgHue]);
-    const normal = new Color("oklch", [clampL(isDark ? 0.95 : 0.2, offsets.normal), fgChroma, fgHue]);
-    const medium = new Color("oklch", [clampL(isDark ? 0.7 : 0.35, offsets.medium), mediumChroma, fgHue]);
-    const disabled = new Color("oklch", [clampL(isDark ? 0.6 : 0.4, offsets.disabled), disabledChroma, fgHue]);
+    const max = makeOklch(clampL(isDark ? 1 : 0, offsets.max), fgChroma, fgHue);
+    const normal = makeOklch(clampL(isDark ? 0.95 : 0.2, offsets.normal), fgChroma, fgHue);
+    const medium = makeOklch(clampL(isDark ? 0.7 : 0.35, offsets.medium), mediumChroma, fgHue);
+    const disabled = makeOklch(clampL(isDark ? 0.6 : 0.4, offsets.disabled), disabledChroma, fgHue);
 
     adjustContrastIfNeeded(max, bg, 7, isDark);
     adjustContrastIfNeeded(normal, bg, 4.5, isDark);
@@ -202,6 +207,28 @@ export function genForegroundTokens(
     };
 }
 
+/**
+ * Relative OKLCH lightness deltas applied from the background base lightness
+ * (`bg.oklch.l` in light mode, `max(bg.oklch.l, DARK_SURFACE_MIN_L)` in dark mode).
+ * Keeps borders consistently visible above `bg`, `bg.surface`, and `bg.muted`
+ * across arbitrary themes (including `#000000` and mid-dark palettes like `#0f172a`).
+ */
+const LIGHT_BORDER_DELTAS = {
+    default: -0.095,
+    muted: -0.035,
+    hover: -0.14
+} as const;
+
+const DARK_BORDER_DELTAS = {
+    default: 0.115,
+    muted: 0.045,
+    hover: 0.165
+} as const;
+
+function makeOklch(l: number, c: number, h: number): Color {
+    return new Color("oklch", [l, c, c <= 0 ? Number.NaN : h]);
+}
+
 export function genBorderTokens(
     bgHex: string,
     chromaScale = 1,
@@ -210,13 +237,27 @@ export function genBorderTokens(
     const bg = new Color(bgHex).to("oklch");
     const { borderChroma, borderHue } = getBorderChroma(bg, chromaScale);
     const isDark = bg.oklch.l < 0.5;
+    const baseL = isDark ? Math.max(bg.oklch.l, DARK_SURFACE_MIN_L) : bg.oklch.l;
+    const deltas = isDark ? DARK_BORDER_DELTAS : LIGHT_BORDER_DELTAS;
 
     const mutedChroma = Math.min(borderChroma * 1.2, 0.05);
     const hoverChroma = borderChroma;
 
-    const defaultBorder = new Color("oklch", [clampL(isDark ? 0.25 : 0.9, offsets.default), borderChroma, borderHue]);
-    const mutedBorder = new Color("oklch", [clampL(isDark ? 0.2 : 0.95, offsets.muted), mutedChroma, borderHue]);
-    const hoverBorder = new Color("oklch", [clampL(isDark ? 0.3 : 0.85, offsets.hover), hoverChroma, borderHue]);
+    const defaultBorder = makeOklch(
+        clampL(baseL + deltas.default, offsets.default),
+        borderChroma,
+        borderHue
+    );
+    const mutedBorder = makeOklch(
+        clampL(baseL + deltas.muted, offsets.muted),
+        mutedChroma,
+        borderHue
+    );
+    const hoverBorder = makeOklch(
+        clampL(baseL + deltas.hover, offsets.hover),
+        hoverChroma,
+        borderHue
+    );
 
     return {
         default: defaultBorder.toString({ format: "oklch" }),
@@ -226,7 +267,7 @@ export function genBorderTokens(
 }
 
 export function alpha(color: string, amount: number): string {
-    const normal = new Color(color);
+    const normal = new Color(color).to("oklch");
 
     normal.alpha = amount;
 
@@ -292,7 +333,7 @@ export function genBackgroundSurfaceTokens(
 
     return {
         light: {
-            panel: alpha("#ffffff", PANEL_ALPHA),
+            panel: alpha("oklch(100% 0 none)", PANEL_ALPHA),
             surface: lightBg,
             subtle: mixBlack(lightBg, 1.5),
             muted: mixBlack(lightBg, 3)
@@ -335,7 +376,9 @@ export function resolveModeNumber(
 }
 
 function genNeutralAlpha(variant: "black" | "white", opacity: number): string {
-    return variant === "black" ? `rgba(0, 0, 0, ${opacity})` : `rgba(255, 255, 255, ${opacity})`;
+    return variant === "black"
+        ? `oklch(0% 0 none / ${opacity})`
+        : `oklch(100% 0 none / ${opacity})`;
 }
 
 /**

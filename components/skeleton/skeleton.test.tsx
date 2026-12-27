@@ -88,4 +88,33 @@ describe("Skeleton", () => {
         expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "false");
         expect(screen.getByText("Ready")).toBeInTheDocument();
     });
+
+    it("does not duplicate id, data-testid, or children across SkeletonText lines", () => {
+        const { container, rerender } = render(
+            <SkeletonText
+                data-testid="sk-text"
+                id="sk-id"
+                lines={3}
+            >
+                Loaded text
+            </SkeletonText>
+        );
+
+        expect(container.querySelectorAll("#sk-id")).toHaveLength(1);
+        expect(screen.getAllByTestId("sk-text")).toHaveLength(1);
+        expect(container.querySelectorAll("[data-skeleton-text]")).toHaveLength(3);
+
+        rerender(
+            <SkeletonText
+                data-testid="sk-text"
+                id="sk-id"
+                isLoaded
+                lines={3}
+            >
+                Loaded text
+            </SkeletonText>
+        );
+
+        expect(screen.getAllByText("Loaded text")).toHaveLength(1);
+    });
 });

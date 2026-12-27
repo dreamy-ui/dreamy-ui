@@ -22,13 +22,27 @@ export const editable = defineSlotRecipe({
         },
         preview: {
             cursor: "text",
-            display: "inline-block"
+            display: "inline-block",
+            "&[data-disabled], &[aria-disabled='true']": {
+                cursor: "not-allowed",
+                opacity: 0.4
+            },
+            "&[data-invalid], &[aria-invalid='true']": {
+                color: "{colors.error}"
+            }
         },
         input: {
             outline: 0,
             rounded: "l05",
             _focusVisible: {
                 boxShadow: "0 0 0 2px {colors.primary}"
+            },
+            _disabled: {
+                opacity: 0.4,
+                cursor: "not-allowed"
+            },
+            "&[data-invalid], &[aria-invalid='true']": {
+                boxShadow: "0 0 0 1px {colors.error}"
             }
         },
         cancelButton: {
@@ -43,6 +57,11 @@ export const editable = defineSlotRecipe({
             _hover: {
                 color: "fg",
                 bg: "alpha.50"
+            },
+            _disabled: {
+                opacity: 0.4,
+                cursor: "not-allowed",
+                pointerEvents: "none"
             }
         },
         submitButton: {
@@ -57,6 +76,11 @@ export const editable = defineSlotRecipe({
             _hover: {
                 color: "fg",
                 bg: "alpha.50"
+            },
+            _disabled: {
+                opacity: 0.4,
+                cursor: "not-allowed",
+                pointerEvents: "none"
             }
         },
         editButton: {
@@ -71,6 +95,11 @@ export const editable = defineSlotRecipe({
             _hover: {
                 color: "fg",
                 bg: "alpha.50"
+            },
+            _disabled: {
+                opacity: 0.4,
+                cursor: "not-allowed",
+                pointerEvents: "none"
             }
         }
     },

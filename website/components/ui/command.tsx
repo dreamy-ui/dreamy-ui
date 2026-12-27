@@ -120,26 +120,28 @@ export interface CommandProps
     style?: UiSdkCommandComponentProps["style"];
 }
 
-const CommandRootInner = withContext(function CommandRootInner(
-    props: Omit<CommandProps, keyof CommandVariantProps>
-) {
-    const { className, style, children, "data-slot": _dataSlot, ...rest } = props;
-    const [cssProps, domProps] = splitCssProps(rest);
-    const resolvedClassName =
-        typeof className === "function"
-            ? (state: CommandState) => cx(className(state), css(cssProps))
-            : cx(className as string | undefined, css(cssProps));
+const CommandRootInner = withContext(
+    function CommandRootInner(props: Omit<CommandProps, keyof CommandVariantProps>) {
+        const { className, style, children, "data-slot": _dataSlot, ...rest } = props;
+        const [cssProps, domProps] = splitCssProps(rest);
+        const resolvedClassName =
+            typeof className === "function"
+                ? (state: CommandState) => cx(className(state), css(cssProps))
+                : cx(className as string | undefined, css(cssProps));
 
-    return (
-        <UiSdkCommand
-            {...(domProps as unknown as UiSdkCommandComponentProps)}
-            className={resolvedClassName}
-            style={style as CSSProperties | undefined}
-        >
-            {children}
-        </UiSdkCommand>
-    );
-}, "root");
+        return (
+            <UiSdkCommand
+                {...(domProps as unknown as UiSdkCommandComponentProps)}
+                className={resolvedClassName}
+                style={style as CSSProperties | undefined}
+            >
+                {children}
+            </UiSdkCommand>
+        );
+    },
+    "root",
+    { forwardProps: ["items", "filter"] }
+);
 
 const CommandStyledProvider = withRootProvider(function CommandStyledProvider(
     props: Omit<CommandProps, keyof CommandVariantProps>

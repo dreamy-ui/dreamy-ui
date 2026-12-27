@@ -32,12 +32,13 @@ describe("Grid", () => {
 
         expect(root.tagName).toBe("DIV");
         expect(root).toHaveClass("custom-grid");
+        expect(root).toHaveClass("d_grid");
         expect(root).not.toHaveAttribute("role");
     });
 });
 
 describe("GridItem", () => {
-    it("forwards props and renders children", () => {
+    it("forwards props and merges className with pattern classes", () => {
         render(
             <GridItem
                 data-testid="grid-item"
@@ -52,6 +53,7 @@ describe("GridItem", () => {
 
         expect(item.tagName).toBe("DIV");
         expect(item).toHaveClass("custom-item");
+        expect(item).toHaveClass("grid-c_span_2");
         expect(screen.getByText("Item content")).toBeInTheDocument();
     });
 });

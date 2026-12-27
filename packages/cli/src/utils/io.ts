@@ -1,8 +1,5 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync } from "node:fs";
 
 export function ensureDir(dirPath: string): void {
-	if (existsSync(dirPath)) return;
-	ensureDir(dirname(dirPath));
-	mkdirSync(dirPath);
+	mkdirSync(dirPath, { recursive: true });
 }

@@ -31,7 +31,8 @@ export const stepper = defineSlotRecipe({
         "Stepper.Content",
         "Stepper.CompletedContent",
         "Stepper.NextTrigger",
-        "Stepper.PrevTrigger"
+        "Stepper.PrevTrigger",
+        "Stepper.Context"
     ],
     base: {
         root: {

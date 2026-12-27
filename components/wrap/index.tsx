@@ -1,7 +1,8 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
-import { type WrapProperties, wrap } from "styled-system/patterns/wrap";
+import { type WrapProperties, wrap } from "styled-system/patterns";
 
 export interface WrapProps
     extends Omit<HTMLDreamyProps<"div">, keyof WrapProperties>,
@@ -21,7 +22,7 @@ export interface WrapProps
  * ```
  */
 export function Wrap(props: WrapProps) {
-    const [patternProps, restProps] = splitProps(props, [
+    const [patternProps, { className, ...restProps }] = splitProps(props, [
         "gap",
         "rowGap",
         "columnGap",
@@ -31,7 +32,7 @@ export function Wrap(props: WrapProps) {
 
     return (
         <dreamy.div
-            className={wrap(patternProps)}
+            className={cx(wrap(patternProps), className as string | undefined)}
             {...restProps}
         />
     );

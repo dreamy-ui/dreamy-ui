@@ -5,6 +5,7 @@ import {
     type DreamyHostProps,
     dataAttr,
     useControllableState,
+    useFieldContext,
     useFieldProps
 } from "@dreamy-ui/react";
 import type { ChangeDetails } from "@ui-sdk/core";
@@ -125,6 +126,8 @@ interface TimeInputUiContextValue {
     controller: TimeInputController;
     debug?: boolean;
     explicitId?: string;
+    fieldId?: string;
+    ariaLabelledBy?: string;
     ariaDescribedBy?: string;
 }
 
@@ -206,19 +209,27 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
 
     const [cssProps, domProps] = splitCssProps(rest);
 
+    const fieldContext = useFieldContext();
     const {
         isDisabled: isDisabledField = false,
         isRequired: isRequiredField = false,
         isInvalid: isInvalidField = false,
         isReadOnly: isReadOnlyField = false,
+        id: fieldId,
         "aria-describedby": ariaDescribedBy
     } = useFieldProps({
         isDisabled: disabled,
         isInvalid: invalid,
         isRequired: required,
         isReadOnly: readOnly,
-        id
+        id,
+        "aria-describedby": (rest as { "aria-describedby"?: string })["aria-describedby"]
     });
+    const ariaLabelledBy =
+        (rest as { "aria-labelledby"?: string })["aria-labelledby"] ??
+        (!(rest as { "aria-label"?: string })["aria-label"] && fieldContext
+            ? fieldContext.labelId
+            : undefined);
 
     const resolvedDisabled = disabled ?? isDisabledField;
     const resolvedRequired = required ?? isRequiredField;
@@ -269,14 +280,19 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
             controller: compositeController,
             debug,
             explicitId: id,
+            fieldId: fieldContext?.id ?? fieldId,
+            ariaLabelledBy,
             ariaDescribedBy
         }),
         [
             ariaDescribedBy,
+            ariaLabelledBy,
             clearable,
             compositeController,
             debug,
             defaultValue,
+            fieldContext?.id,
+            fieldId,
             form,
             granularity,
             handleValueChange,
@@ -328,7 +344,7 @@ export const Root = withProvider(function TimeInputRoot(props: TimeInputProps) {
             </TimeInputUiContext.Provider>
         </dreamy.div>
     );
-}, "root");
+}, "root", { forwardProps: ["debug"] } as never);
 
 export type TimeInputDreamySegmentProps = React.ComponentProps<typeof UiSdkTimeInputSegment>;
 
@@ -345,7 +361,9 @@ export const Segment = withContext(function TimeInputSegmentSlot(
 }, "segment");
 
 export interface TimeInputSeparatorProps extends Omit<HTMLDreamyProps<"span">, "children"> {
+    /** Segment metadata when rendered inside a UI SDK `children` render function. */
     segment?: TimeInputSegmentData;
+    /** Custom literal separator text (defaults to `":"` when `segment` is omitted). */
     children?: ReactNode;
 }
 
@@ -394,17 +412,20 @@ export interface TimeInputIndicatorProps extends HTMLDreamyProps<"span"> {}
 export const Indicator = withContext(dreamy.span, "indicator");
 
 export interface TimeInputClearProps extends Omit<HTMLDreamyProps<"button">, "children"> {
+    /** Custom clear icon or content (defaults to an X icon). */
     children?: ReactNode;
+    /** Internal flag indicating whether any segment currently holds a partial value. */
+    hasInput?: boolean;
 }
 
 /**
  * Time Input Clear — clears all time segments and focuses the first segment.
  */
 export function Clear(props: TimeInputClearProps) {
-    const { onClick, disabled, children, className, style, ...rest } = props;
+    const { onClick, disabled, children, className, style, hasInput = false, ...rest } = props;
     const ui = useTimeInputUi();
     const [cssProps, domProps] = splitCssProps(rest);
-    const isEmpty = ui.value === null;
+    const isEmpty = ui.value === null && !hasInput;
     const isDisabled = disabled ?? Boolean(ui.disabled || ui.readOnly);
 
     return (
@@ -430,8 +451,11 @@ export function Clear(props: TimeInputClearProps) {
 }
 
 export interface TimeInputTriggerProps extends Omit<HTMLDreamyProps<"div">, "children"> {
+    /** Custom trailing icon, or `null` to hide the clock icon. */
     icon?: ReactNode | null;
+    /** Whether to render an inline clear button when a value is set. */
     clearable?: boolean;
+    /** Custom segment nodes or render function receiving `TimeInputState`. */
     children?: ReactNode | ((state: TimeInputState) => ReactNode);
 }
 
@@ -455,11 +479,20 @@ export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTri
     const resolvedClearable = clearableProp ?? ui.clearable;
     const resolvedIcon = iconProp !== undefined ? iconProp : ui.icon;
 
+    const mergedAriaDescribedBy =
+        [ui.ariaDescribedBy, (domProps as { "aria-describedby"?: string })["aria-describedby"]]
+            .filter(Boolean)
+            .join(" ") || undefined;
+    const resolvedAriaLabelledBy =
+        (domProps as { "aria-labelledby"?: string })["aria-labelledby"] ??
+        ((domProps as { "aria-label"?: string })["aria-label"] ? undefined : ui.ariaLabelledBy);
+
     return (
         <UiSdkTimeInput
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkTimeInput>)}
-            aria-describedby={ui.ariaDescribedBy}
+            aria-describedby={mergedAriaDescribedBy}
             aria-invalid={ui.invalid || undefined}
+            aria-labelledby={resolvedAriaLabelledBy}
             className={mergedClassName}
             controller={ui.controller}
             data-invalid={dataAttr(ui.invalid)}
@@ -469,7 +502,7 @@ export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTri
             form={ui.form}
             granularity={ui.granularity}
             hourCycle={ui.hourCycle}
-            id={ui.explicitId}
+            id={(domProps as { id?: string }).id ?? ui.explicitId ?? ui.fieldId}
             locale={ui.locale}
             max={ui.max}
             min={ui.min}
@@ -498,7 +531,13 @@ export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTri
                                       />
                                   )
                               )}
-                              {resolvedClearable ? <Clear /> : null}
+                              {resolvedClearable ? (
+                                  <Clear
+                                      hasInput={state.segments.some(
+                                          (s) => s.editable && !s.empty
+                                      )}
+                                  />
+                              ) : null}
                               {resolvedIcon !== null ? (
                                   <Indicator aria-hidden="true">
                                       {resolvedIcon ?? <ClockIcon />}
@@ -512,6 +551,7 @@ export const Trigger = withContext(function TimeInputTrigger(props: TimeInputTri
 }, "trigger");
 
 export interface TimeInputAIOProps extends TimeInputProps {
+    /** Props forwarded to `TimeInput.Trigger`. */
     triggerProps?: TimeInputTriggerProps;
 }
 

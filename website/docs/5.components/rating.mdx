@@ -9,7 +9,7 @@ themeSource: /components/rating/rating.ts
 ## Installation
 
 ```bash
-bunx dreamy add rating
+bunx @dreamy-ui/cli add rating
 ```
 
 ## Usage
@@ -47,6 +47,7 @@ Use `scheme` to theme the filled stars with any Dreamy UI semantic color scheme.
 </Wrapper>
 
 ```tsx
+// scheme: "primary" | "secondary" | "success" | "warning" (default) | "error" | "info" | "none"
 <Rating.Root aria-label="Warning rating" defaultValue={4} scheme="warning" />
 <Rating.Root aria-label="Primary rating" defaultValue={4} scheme="primary" />
 <Rating.Root aria-label="Error rating" defaultValue={4} scheme="error" />
@@ -100,6 +101,53 @@ Pass `icon` on `Rating.Root` to reuse the built-in dual-layer clipped-fill stack
     )}
   </Rating.Item>
 </Rating.Root>
+```
+
+You can also compose `Rating.Icon` explicitly inside `Rating.Item` to reuse the dual-layer clipped-fill stack for a custom icon:
+
+```tsx
+<Rating.Root aria-label="Heart rating" defaultValue={3.5} scheme="error" step={0.5}>
+  <Rating.Item>
+    <Rating.Icon>
+      <LuHeart aria-hidden="true" />
+    </Rating.Icon>
+  </Rating.Item>
+</Rating.Root>
+```
+
+### Max, Loop, Labels & Hover Preview
+
+Use `max` to change the star count, `loop` to wrap arrow keys at the ends, `getValueLabel` to customize accessible names, and `previewOnHover={false}` to disable pointer hover previews.
+
+<Wrapper>
+  <Rating.Root
+    aria-label="Difficulty"
+    defaultValue={7}
+    getValueLabel={(value, max) => `${value} of ${max}`}
+    loop
+    max={10}
+  />
+  <Rating.Root
+    aria-label="No hover preview"
+    defaultValue={3}
+    previewOnHover={false}
+  />
+</Wrapper>
+
+```tsx
+<Rating.Root
+  aria-label="Difficulty"
+  defaultValue={7}
+  getValueLabel={(value, max) => `${value} of ${max}`}
+  loop
+  max={10}
+/>
+
+<Rating.Root
+  aria-label="No hover preview"
+  defaultValue={3}
+  previewOnHover={false}
+/>
 ```
 
 ### Read-Only
@@ -175,7 +223,15 @@ Pass `name` and `required` to participate in native forms and reset behavior, or
 </form>
 ```
 
+## Styling & Data Attributes
+
+- **CSS variable**: `--rating-fill` on `[data-slot="rating-item"]` (`0` to `1`).
+- **Data attributes on `[data-slot="rating"]`**: `data-disabled`, `data-readonly`, `data-required`.
+- **Data attributes on `[data-slot="rating-item"]`**: `data-filled`, `data-partial`, `data-checked`, `data-highlighted`, `data-disabled`, `data-readonly`.
+
 ## API Reference
+
+### Rating.Root
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -192,8 +248,31 @@ Pass `name` and `required` to participate in native forms and reset behavior, or
 | `form` | `string` | — | External form ID. |
 | `loop` | `boolean` | `false` | Wraps arrow-key navigation from end to start. |
 | `previewOnHover` | `boolean` | `true` | Shows hovered score preview on non-touch pointers. |
-| `getValueLabel` | `(value: number, max: number) => string` | — | Labels each radio and read-only image. |
+| `getValueLabel` | `(value: number, max: number) => string` | `"1 star"` / `"N stars"` | Labels each radio and read-only image. |
 | `controller` | `RatingController` | — | Imperative controller from `createRatingController()`. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Star size and spacing. |
-| `scheme` | `ColorScheme` | `"warning"` | Semantic color scheme for filled stars. |
+| `scheme` | `"primary" \| "secondary" \| "success" \| "warning" \| "error" \| "info" \| "none"` | `"warning"` | Semantic color scheme for filled stars. |
 | `icon` | `ReactNode` | Star SVG | Custom icon rendered in both empty and clipped-fill layers. |
+| `render` | `RenderProp<RatingState>` | — | Custom element or render function for the root element. |
+| `debug` | `boolean` | `false` | Logs state transitions in development builds. |
+
+### Sub-component Props
+
+- `Rating.Item`: `render` (`RenderProp<RatingItemState>`), `children` (`ReactNode \| ((state: RatingItemState) => ReactNode)`).
+- `Rating.Icon`: `children` (`ReactNode`, defaults to `Rating.Root`'s `icon` or the built-in star SVG).
+
+### Controller & Reasons
+
+`Rating.createRatingController()` returns `{ getValue(), setValue(value, details?), focus() }`.
+Change `details.reason` values: `item-press`, `list-navigation`, `reset`, `restore`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) when interactive, with hidden native radios for form integration. When `readOnly`, it exposes `role="img"` named by `getValueLabel` with no focusable descendants.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move onto the checked star (or first star) and leave the group |
+| `Arrow keys` | Move by `step` and select (wraps when `loop` is enabled) |
+| `Space` | Check focused star, or clear when checked and `deselectable` |
+| `Enter` | Submit enclosing form |

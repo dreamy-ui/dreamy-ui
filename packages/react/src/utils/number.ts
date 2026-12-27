@@ -1,5 +1,10 @@
-export const isNumeric = (value?: string | number) =>
-    value != null && parseInt(value.toString(), 10) > 0;
+export const isNumeric = (value?: string | number) => {
+    if (value == null) return false;
+    if (typeof value === "number") return Number.isFinite(value);
+    const trimmed = value.trim();
+    if (trimmed === "") return false;
+    return Number.isFinite(Number(trimmed));
+};
 
 function toNumber(value: any) {
     const num = Number.parseFloat(value);
@@ -18,7 +23,7 @@ export function toPrecision(value: number, precision?: number) {
     let nextValue: string | number = toNumber(value);
     const scaleFactor = 10 ** (precision ?? 10);
     nextValue = Math.round(nextValue * scaleFactor) / scaleFactor;
-    return precision ? nextValue.toFixed(precision) : nextValue.toString();
+    return precision !== undefined ? nextValue.toFixed(precision) : nextValue.toString();
 }
 
 /**
@@ -31,7 +36,11 @@ export function countDecimalPlaces(value: number) {
 
     let e = 1;
     let p = 0;
-    while (Math.round(value * e) / e !== value) {
+    while (
+        Number.isFinite(e) &&
+        Number.isFinite(value * e) &&
+        Math.round(value * e) / e !== value
+    ) {
         e *= 10;
         p += 1;
     }
@@ -46,6 +55,7 @@ export function countDecimalPlaces(value: number) {
  * @param max the maximum value
  */
 export function valueToPercent(value: number, min: number, max: number) {
+    if (max === min) return 0;
     return ((value - min) * 100) / (max - min);
 }
 
@@ -68,6 +78,9 @@ export function percentToValue(percent: number, min: number, max: number) {
  * @param step the specified step
  */
 export function roundValueToStep(value: number, from: number, step: number) {
+    if (!Number.isFinite(step) || step === 0) {
+        return toPrecision(value);
+    }
     const nextValue = Math.round((value - from) / step) * step + from;
     const precision = countDecimalPlaces(step);
     return toPrecision(nextValue, precision);
@@ -83,8 +96,13 @@ export function roundValueToStep(value: number, from: number, step: number) {
 export function clampValue(value: number, min: number, max: number) {
     if (value == null) return value;
 
+    if (Number.isNaN(value)) {
+        return min;
+    }
+
     if (max < min) {
         console.warn("clamp: max cannot be less than min");
+        return Math.min(Math.max(value, max), min);
     }
 
     return Math.min(Math.max(value, min), max);

@@ -9,7 +9,7 @@ themeSource: /components/command/command.ts
 ## Installation
 
 ```bash
-bunx dreamy add command
+bunx @dreamy-ui/cli add command
 ```
 
 ## Usage
@@ -145,13 +145,76 @@ Pass `status="loading"` for async results and render `Command.Loading` (or `Comm
 </Command.Root>
 ```
 
+### Variants
+
+Command supports `inline` (default, with `bg.surface` card border and shadow) and `plain` (transparent, used automatically inside `Command.Dialog`).
+
+```tsx
+<Command.Root variant="inline">...</Command.Root>
+<Command.Root variant="plain">...</Command.Root>
+```
+
+### Items as Data
+
+Pass `items` (and optional `emptyItems` for empty-query suggestions) using `CommandData` arrays. Data items with nested `items` automatically open sub-pages.
+
+```tsx
+const items: Command.CommandData = [
+    {
+        type: "group",
+        label: "Navigation",
+        items: [
+            { value: "home", label: "Go home", keywords: ["start"] },
+            { value: "inbox", label: "Open inbox", shortcut: "mod+i" }
+        ]
+    },
+    { type: "separator" },
+    {
+        type: "group",
+        label: "Preferences",
+        items: [
+            {
+                value: "theme",
+                label: "Change theme…",
+                items: [
+                    { value: "light", label: "Light" },
+                    { value: "dark", label: "Dark" }
+                ]
+            }
+        ]
+    }
+];
+
+<Command.Root items={items} emptyItems={[{ type: "group", label: "Recent", items: ["inbox"] }]}>
+    <Command.Input placeholder="Type a command…" />
+    <Command.Empty>No results found.</Command.Empty>
+    <Command.List />
+</Command.Root>
+```
+
+### Filtering & Keywords
+
+By default `filter="fuzzy"` matches letters in order. Switch to `"contains"`, `"startsWith"`, a custom scoring function, or `false` (for server-filtered async results). Add `keywords` on items for synonyms.
+
+```tsx
+<Command.Root filter="contains">
+    <Command.Input placeholder="Search commands…" />
+    <Command.List>
+        <Command.Item value="delete" keywords={["remove", "trash"]}>
+            Delete
+        </Command.Item>
+    </Command.List>
+</Command.Root>
+```
+
 ## API Reference
 
 | Prop / Part | Type | Description |
 | --- | --- | --- |
-| `Command.Root` | `value`, `defaultValue`, `onValueChange`, `query`, `defaultQuery`, `onQueryChange`, `pages`, `defaultPages`, `onPagesChange`, `onAction`, `items`, `emptyItems`, `filter`, `autoHighlight`, `loop`, `status`, `onLoadMore`, `announcement`, `controller`, `variant` (`"inline" \| "plain"`), `size` (`"sm" \| "md" \| "lg"`) | Root command state and recipe variants |
+| `Command.Root` | `value`, `defaultValue`, `onValueChange`, `query`, `defaultQuery`, `onQueryChange`, `pages`, `defaultPages`, `onPagesChange`, `onAction`, `pendingAnnouncement`, `items`, `emptyItems`, `filter`, `autoHighlight`, `loop`, `status`, `onLoadMore`, `announcement`, `controller`, `variant` (`"inline" \| "plain"`), `size` (`"sm" \| "md" \| "lg"`) | Root command state and recipe variants |
 | `Command.Input` | `icon`, `endElement`, `wrapperClassName`, `placeholder`, `aria-label` | Search input header with leading magnifier icon |
 | `Command.List` | `children` | Scrollable listbox container |
+| `Command.Items` | `items` | Data-driven `CommandData` renderer |
 | `Command.Empty` | `children` | Shown and announced when no command matches |
 | `Command.Status` | `children` | Live region for async status and result counts |
 | `Command.Loading` | `children` | Convenience loading bar visible while `status="loading"` |
@@ -165,6 +228,7 @@ Pass `status="loading"` for async results and render `Command.Loading` (or `Comm
 | `Command.Separator` | — | Divider between groups; auto-hides while filtering |
 | `Command.Footer`, `Command.Hint` | `children` | Bottom keyboard navigation hint bar |
 | `Command.Dialog` | `open`, `defaultOpen`, `onOpenChange`, `title`, `size`, `placement`, `initialFocus`, `finalFocus`, `keepMounted`, `inline`, `container` | Floating command palette shell reusing Dreamy `Modal` |
+| `Command.DialogTrigger`, `Command.DialogShortcut` | `Modal.Trigger` / `Modal.Shortcut` props | Re-exported modal trigger and shortcut helpers for command dialogs |
 
 ## Accessibility & Keyboard
 

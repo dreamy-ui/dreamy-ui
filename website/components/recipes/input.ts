@@ -52,7 +52,11 @@ export const input = defineRecipe({
         },
         "[data-input-group]:has([data-part='clear']) > &, [data-input-group]:has([data-slot='input-clear']) > &": {
             paddingInlineEnd: "9!"
-        }
+        },
+        "[data-input-group]:has([data-part='end-addon']):has([data-part='clear']) > &, [data-input-group]:has([data-part='end-addon']):has([data-slot='input-clear']) > &":
+            {
+                paddingInlineEnd: "16!"
+            }
     },
     defaultVariants: {
         size: "md",
@@ -137,7 +141,7 @@ export const input = defineRecipe({
                     }
                 }
             },
-            // name a variant that has border and is filled at once
+            // Variant combining a visible border with a filled background
             filledOutline: {
                 borderWidth: "2px",
                 borderStyle: "solid",
@@ -180,7 +184,11 @@ export const input = defineRecipe({
                 textAlign: "center",
                 "&[data-active]": {
                     boxShadow: "0 0 0 1.5px {colors.primary}",
-                    borderColor: "{colors.primary}"
+                    borderColor: "{colors.primary}",
+                    "&:user-invalid, &[data-invalid], &[aria-invalid='true']": {
+                        boxShadow: "0 0 0 1.5px {colors.error} !important",
+                        borderColor: "{colors.error} !important"
+                    }
                 },
                 "&[data-fake-caret]::after": {
                     content: '""',
@@ -193,6 +201,11 @@ export const input = defineRecipe({
                     "@media (prefers-reduced-motion: reduce)": {
                         animation: "none"
                     }
+                },
+                "& [data-slot='otp-input-placeholder']": {
+                    color: "fg.disabled",
+                    pointerEvents: "none",
+                    userSelect: "none"
                 }
             },
             default: {}

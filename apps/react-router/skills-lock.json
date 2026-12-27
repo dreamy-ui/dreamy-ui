@@ -1,23 +1,37 @@
 {
-  "version": 1,
   "skills": {
     "dreamy-ui": {
-      "source": "dreamy-ui/dreamy-ui",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/dreamy-ui/SKILL.md",
-      "computedHash": "7888b06f9a9e413bdecec395062200cfa8f44bf00105825993f663daf0dd220c"
+      "source": "dreamy-ui/dreamy-ui",
+      "sourceType": "github"
     },
     "dreamy-ui-frontend": {
-      "source": "dreamy-ui/dreamy-ui",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/dreamy-ui-frontend/SKILL.md",
-      "computedHash": "128e09421e88e3f01e956544a96e37b720ec0b6cf0fd45f576e0f92ad6b21e37"
+      "source": "dreamy-ui/dreamy-ui",
+      "sourceType": "github"
     },
     "dreamy-ui-theming": {
-      "source": "dreamy-ui/dreamy-ui",
-      "sourceType": "github",
+      "computedHash": "524723c64d0e59a1a0714513d2cde5db412fb79ca1ee9ec34392e437a07a9f05",
       "skillPath": "skills/dreamy-ui-theming/SKILL.md",
-      "computedHash": "62d20666af09cc2750f444cdc28da59b686701bedeed808a215511b8196bac14"
+      "source": "dreamy-ui/dreamy-ui",
+      "sourceType": "github"
+    },
+    "panda-css": {
+      "commit": "b851cad254f533661188942f59abf88b6a7206c9",
+      "computedHash": "051f93085c5593fe82da0c20cbb41b35e667d16008beb56698cf145eee49970e",
+      "skillPath": "skills/panda-css/SKILL.md",
+      "source": "chakra-ui/panda",
+      "sourceType": "github"
+    },
+    "panda-css-theming": {
+      "commit": "b851cad254f533661188942f59abf88b6a7206c9",
+      "computedHash": "793675c6f46633bbe9d7affeba4966855ea1d0ee64978706895da01335c1f9f1",
+      "skillPath": "skills/panda-css-theming/SKILL.md",
+      "source": "chakra-ui/panda",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

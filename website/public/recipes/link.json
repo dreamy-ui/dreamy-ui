@@ -1,0 +1,8 @@
+{
+  "type": "recipe",
+  "id": "link",
+  "file": {
+    "name": "link.ts",
+    "content": "import { defineRecipe } from \"@pandacss/dev\";\n\nexport const link = defineRecipe({\n    className: \"link\",\n    description:\n        \"A styled anchor link for navigation with typographic size scales and hover color transitions.\",\n    jsx: [\"Link\"],\n    base: {},\n    variants: {\n        variant: {\n            link: {\n                fontWeight: \"semibold\",\n                transition: \"colors\",\n                _hover: {\n                    color: \"fg.max\"\n                }\n            },\n            heading: {\n                textStyle: \"xl\",\n                fontWeight: \"bold\",\n                fontFamily: \"heading\"\n            }\n        },\n        size: {\n            xs: { textStyle: \"xs\" },\n            sm: { textStyle: \"sm\" },\n            md: { textStyle: \"md\" },\n            lg: { textStyle: \"lg\" },\n            xl: { textStyle: \"xl\" },\n            \"2xl\": { textStyle: \"2xl\" },\n            \"3xl\": { textStyle: \"3xl\" },\n            \"4xl\": { textStyle: \"4xl\" },\n            \"5xl\": { textStyle: \"5xl\" },\n            \"6xl\": { textStyle: \"6xl\" },\n            \"7xl\": { textStyle: \"7xl\" }\n        }\n    },\n    defaultVariants: {\n        variant: \"link\"\n    }\n});\n"
+  }
+}

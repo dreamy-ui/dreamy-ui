@@ -1,6 +1,7 @@
 "use client";
 
 import {
+    type ActionBarController,
     type ActionBarOpenChangeReason,
     type ActionBarOptions,
     ActionBarPrimitiveParts,
@@ -24,7 +25,7 @@ import { MotionBox, type MotionBoxProps } from "../motion";
 const { withProvider, withContext } = createStyleContext(actionBar);
 
 export { createActionBarController };
-export type { ActionBarOpenChangeReason };
+export type { ActionBarController, ActionBarOpenChangeReason };
 
 export interface ActionBarRootProps
     extends ActionBarOptions,
@@ -92,7 +93,8 @@ function ActionBarRoot(props: ActionBarRootProps) {
  */
 export const Root: (props: ActionBarRootProps) => React.JSX.Element = withProvider(
     ActionBarRoot,
-    "root"
+    "root",
+    { forwardProps: ["debug"] } as never
 ) as (props: ActionBarRootProps) => React.JSX.Element;
 
 export interface ActionBarContentProps
@@ -105,6 +107,9 @@ export interface ActionBarContentProps
 
 const StyledContent = withContext(MotionBox, "content");
 
+/**
+ * ActionBar Content — floating toolbar surface containing selection info and bulk actions.
+ */
 export function Content(props: ActionBarContentProps) {
     const { children, loop, className, style, ...rest } = props;
     const { open } = ActionBarPrimitiveParts.useState();
@@ -141,6 +146,9 @@ export interface ActionBarSelectionTriggerProps extends Omit<HTMLDreamyProps<"sp
     children?: ReactNode;
 }
 
+/**
+ * ActionBar SelectionTrigger — displays the current selection count or summary text.
+ */
 export const SelectionTrigger = withContext(function ActionBarSelectionTrigger(
     props: ActionBarSelectionTriggerProps
 ) {
@@ -162,6 +170,9 @@ export interface ActionBarSeparatorProps extends Omit<HTMLDreamyProps<"div">, "c
     children?: ReactNode;
 }
 
+/**
+ * ActionBar Separator — vertical divider between action groups inside the bar.
+ */
 export const Separator = withContext(function ActionBarSeparator(props: ActionBarSeparatorProps) {
     const { className, style, children, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -177,14 +188,27 @@ export const Separator = withContext(function ActionBarSeparator(props: ActionBa
     );
 }, "separator");
 
-export interface ActionBarCloseTriggerProps extends CloseButtonProps {
+export interface ActionBarCloseTriggerProps extends Omit<CloseButtonProps, "children"> {
     "aria-label"?: string;
+    children?: ReactNode;
 }
 
+/**
+ * ActionBar CloseTrigger — dismisses the action bar (defaults `aria-label` to `"Close action bar"`).
+ */
 export const CloseTrigger = withContext(function ActionBarCloseTrigger(
     props: ActionBarCloseTriggerProps
 ) {
-    const { children: _children, ...rest } = props;
+    const { children, icon, ...rest } = props;
 
-    return <ActionBarPrimitiveParts.CloseTrigger render={<CloseButton {...rest} />} />;
+    return (
+        <ActionBarPrimitiveParts.CloseTrigger
+            render={
+                <CloseButton
+                    {...rest}
+                    icon={icon ?? children}
+                />
+            }
+        />
+    );
 }, "closeTrigger");

@@ -17,11 +17,37 @@ bunx @dreamy-ui/cli add icon
 Since Dream does not provide any icons, you will want to use other icon libraries like `react-icons`, `lucide-react` or `@heroicons/react`.
 
 <Wrapper>
-	<Icon as={<FiCoffee />} />
+	<Icon render={<FiCoffee />} />
 </Wrapper>
 
 ```tsx
-<Icon as={FiCoffee} />
+<Icon render={<FiCoffee />} />
+```
+
+### Sizes
+
+Use `size` (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`) to set consistent icon width and height. Default is `md`.
+
+<Wrapper>
+	<HStack gap={4}>
+		<Icon render={<FiCoffee />} size="xs" />
+		<Icon render={<FiCoffee />} size="sm" />
+		<Icon render={<FiCoffee />} size="md" />
+		<Icon render={<FiCoffee />} size="lg" />
+		<Icon render={<FiCoffee />} size="xl" />
+		<Icon render={<FiCoffee />} size="2xl" />
+	</HStack>
+</Wrapper>
+
+```tsx
+<HStack gap={4}>
+  <Icon render={<FiCoffee />} size="xs" />
+  <Icon render={<FiCoffee />} size="sm" />
+  <Icon render={<FiCoffee />} size="md" />
+  <Icon render={<FiCoffee />} size="lg" />
+  <Icon render={<FiCoffee />} size="xl" />
+  <Icon render={<FiCoffee />} size="2xl" />
+</HStack>
 ```
 
 ### Color
@@ -29,27 +55,27 @@ Since Dream does not provide any icons, you will want to use other icon librarie
 Use `color` prop to set the color of the icon. You may also want to use `fill` or `stroke` prop to set the other icon values.
 
 <Wrapper>
-	<Icon color="fg.medium" as={FiCoffee} />
+	<Icon color="fg.medium" render={<FiCoffee />} />
 </Wrapper>
 
 ```tsx
-<Icon color="fg.medium" as={FiCoffee} />
+<Icon color="fg.medium" render={<FiCoffee />} />
 ```
 
 ### Polymorphism
 
-with `asChild` prop Dream will merge child component with Icon, or with `asComp` prop Dream will merge component with Icon.
+Use `asChild` to merge `Icon` props onto its child element, or pass an element to `render` (for example `render={<FiCoffee />}`).
 
 <Wrapper>
 	<Icon asChild>
 		<FiCoffee />
 	</Icon>
-	<Icon as={<FiCoffee />} />
+	<Icon render={<FiCoffee />} />
 </Wrapper>
 
 ```tsx
 <Icon asChild>
   <FiCoffee />
 </Icon>
-<Icon as={<FiCoffee />} />
+<Icon render={<FiCoffee />} />
 ```

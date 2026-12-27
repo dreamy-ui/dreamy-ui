@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { resolve, sep } from "node:path";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch from "node-fetch";
 import { isRemoteRegistry } from "./config";
-import { normalizeCompositionId } from "./normalize-composition-id";
+import { isValidRegistryId, normalizeCompositionId } from "./normalize-composition-id";
 import {
     type CompositionFile,
     type Compositions,
@@ -34,18 +34,38 @@ export interface RegistryClient {
 }
 
 function getProxyAgent() {
-    const proxy = process.env.HTTPS_PROXY || undefined;
+    const proxy =
+        process.env.HTTPS_PROXY ||
+        process.env.https_proxy ||
+        process.env.HTTP_PROXY ||
+        process.env.http_proxy ||
+        undefined;
     return proxy ? new HttpsProxyAgent(proxy) : undefined;
 }
+
+class HttpStatusError extends Error {
+    readonly status: number;
+
+    constructor(status: number, url: string) {
+        super(`HTTP ${status} fetching ${url}`);
+        this.name = "HttpStatusError";
+        this.status = status;
+    }
+}
+
+const DEFAULT_FETCH_TIMEOUT_MS = 15_000;
 
 async function fetchRemoteJson(url: string, retries = 3): Promise<unknown> {
     const agent = getProxyAgent();
     let lastError: unknown;
     for (let attempt = 0; attempt < retries; attempt++) {
         try {
-            const res = await fetch(url, { agent });
+            const res = await fetch(url, {
+                agent,
+                signal: AbortSignal.timeout(DEFAULT_FETCH_TIMEOUT_MS)
+            });
             if (!res.ok) {
-                throw new Error(`HTTP ${res.status} fetching ${url}`);
+                throw new HttpStatusError(res.status, url);
             }
             const text = await res.text();
             if (!text.trim()) {
@@ -54,6 +74,16 @@ async function fetchRemoteJson(url: string, retries = 3): Promise<unknown> {
             return JSON.parse(text);
         } catch (error) {
             lastError = error;
+            // Do not retry non-transient 4xx responses (except timeout/rate-limit)
+            if (
+                error instanceof HttpStatusError &&
+                error.status >= 400 &&
+                error.status < 500 &&
+                error.status !== 408 &&
+                error.status !== 429
+            ) {
+                break;
+            }
             if (attempt < retries - 1) {
                 await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
             }
@@ -63,7 +93,11 @@ async function fetchRemoteJson(url: string, retries = 3): Promise<unknown> {
 }
 
 async function readLocalJson(baseDir: string, relativePath: string): Promise<unknown> {
-    const filePath = join(baseDir, ...relativePath.split("/"));
+    const resolvedBase = resolve(baseDir);
+    const filePath = resolve(resolvedBase, ...relativePath.split("/"));
+    if (filePath !== resolvedBase && !filePath.startsWith(resolvedBase + sep)) {
+        throw new Error(`Invalid registry path "${relativePath}": escapes registry root`);
+    }
     const text = await readFile(filePath, "utf-8");
     if (!text.trim()) {
         throw new SyntaxError(`Empty JSON file at ${filePath}`);
@@ -113,11 +147,15 @@ export function createRegistryClient(source: string): RegistryClient {
     async function fetchComposition(id: string): Promise<CompositionFile> {
         try {
             const compositionId = normalizeCompositionId(id);
+            if (!isValidRegistryId(compositionId)) {
+                throw new Error(`Invalid composition id "${id}"`);
+            }
             const json = await readJson(`components/${compositionId}.json`);
             return compositionFileSchema.parse(json);
-        } catch {
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
             throw new Error(
-                `Failed to fetch composition "${id}" from ${normalizedSource}. Make sure the id is correct or run "dreamy list" to see available components.`
+                `Failed to fetch composition "${id}" from ${normalizedSource} (${reason}). Make sure the id is correct or run "dreamy list" to see available components.`
             );
         }
     }
@@ -143,6 +181,10 @@ export function createRegistryClient(source: string): RegistryClient {
     }
 
     async function fetchRecipe(id: string): Promise<RecipeFile | null> {
+        if (!isValidRegistryId(id)) {
+            console.warn(`Invalid recipe id "${id}"`);
+            return null;
+        }
         try {
             const json = await readJson(`recipes/${id}.json`);
             return recipeFileSchema.parse(json);
@@ -153,6 +195,10 @@ export function createRegistryClient(source: string): RegistryClient {
     }
 
     async function fetchPattern(id: string): Promise<PatternFile | null> {
+        if (!isValidRegistryId(id)) {
+            console.warn(`Invalid pattern id "${id}"`);
+            return null;
+        }
         try {
             const json = await readJson(`patterns/${id}.json`);
             return patternFileSchema.parse(json);

@@ -11,3 +11,4 @@ website/dump.rdb
 .idea
 .env
 panda
+apps/*-init-test

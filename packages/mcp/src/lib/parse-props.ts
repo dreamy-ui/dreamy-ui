@@ -94,15 +94,49 @@ function extractInterfaceBody(source: string, startIndex: number): string | null
 
 	let depth = 0;
 	let inString: string | null = null;
+	let inLineComment = false;
+	let inBlockComment = false;
 
 	for (let i = braceStart; i < source.length; i++) {
 		const char = source[i];
+		const next = source[i + 1];
 		const prev = source[i - 1];
 
+		if (inLineComment) {
+			if (char === "\n") {
+				inLineComment = false;
+			}
+			continue;
+		}
+
+		if (inBlockComment) {
+			if (char === "*" && next === "/") {
+				inBlockComment = false;
+				i++;
+			}
+			continue;
+		}
+
 		if (inString) {
+			if (char === "\\" && next !== undefined) {
+				i++;
+				continue;
+			}
 			if (char === inString && prev !== "\\") {
 				inString = null;
 			}
+			continue;
+		}
+
+		if (char === "/" && next === "/") {
+			inLineComment = true;
+			i++;
+			continue;
+		}
+
+		if (char === "/" && next === "*") {
+			inBlockComment = true;
+			i++;
 			continue;
 		}
 
@@ -122,6 +156,53 @@ function extractInterfaceBody(source: string, startIndex: number): string | null
 	}
 
 	return null;
+}
+
+function splitTopLevelGenericList(input: string): string[] {
+	const parts: string[] = [];
+	let current = "";
+	let angleDepth = 0;
+	let parenDepth = 0;
+	let braceDepth = 0;
+	let inString: string | null = null;
+
+	for (let i = 0; i < input.length; i++) {
+		const char = input[i];
+		const prev = input[i - 1];
+
+		if (inString) {
+			current += char;
+			if (char === inString && prev !== "\\") {
+				inString = null;
+			}
+			continue;
+		}
+
+		if (char === '"' || char === "'" || char === "`") {
+			inString = char;
+			current += char;
+			continue;
+		}
+
+		if (char === "<") angleDepth++;
+		else if (char === ">" && angleDepth > 0) angleDepth--;
+		else if (char === "(") parenDepth++;
+		else if (char === ")" && parenDepth > 0) parenDepth--;
+		else if (char === "{") braceDepth++;
+		else if (char === "}" && braceDepth > 0) braceDepth--;
+		else if (char === "," && angleDepth === 0 && parenDepth === 0 && braceDepth === 0) {
+			const trimmed = current.trim();
+			if (trimmed) parts.push(trimmed);
+			current = "";
+			continue;
+		}
+
+		current += char;
+	}
+
+	const trimmed = current.trim();
+	if (trimmed) parts.push(trimmed);
+	return parts;
 }
 
 function parsePropLine(line: string): Omit<ParsedProp, "description" | "defaultValue"> | null {
@@ -144,35 +225,88 @@ function parsePropLine(line: string): Omit<ParsedProp, "description" | "defaultV
 	};
 }
 
+function countStructuralDelta(line: string): number {
+	let delta = 0;
+	let inString: string | null = null;
+	for (let i = 0; i < line.length; i++) {
+		const char = line[i];
+		const next = line[i + 1];
+		const prev = line[i - 1];
+
+		if (inString) {
+			if (char === inString && prev !== "\\") {
+				inString = null;
+			}
+			continue;
+		}
+		if (char === "/" && next === "/") {
+			break;
+		}
+		if (char === '"' || char === "'" || char === "`") {
+			inString = char;
+			continue;
+		}
+		if (char === "{" || char === "(" || char === "[") {
+			delta++;
+		} else if (char === "}" || char === ")" || char === "]") {
+			delta--;
+		}
+	}
+	return delta;
+}
+
 function parseInterfaceProps(body: string): ParsedProp[] {
 	const props: ParsedProp[] = [];
 	const lines = body.split(/\r?\n/);
 	let jsDocBuffer: string[] = [];
 	let collectingJsDoc = false;
+	let nestingDepth = 0;
+	let inBlockComment = false;
 
 	for (const line of lines) {
 		const trimmed = line.trim();
 
-		if (trimmed.includes("/**")) {
-			collectingJsDoc = true;
-			jsDocBuffer = [trimmed];
+		if (nestingDepth === 0) {
+			if (trimmed.includes("/**")) {
+				collectingJsDoc = true;
+				jsDocBuffer = [trimmed];
 
-			if (trimmed.includes("*/")) {
-				collectingJsDoc = false;
+				if (trimmed.includes("*/")) {
+					collectingJsDoc = false;
+				}
+				continue;
 			}
-			continue;
+
+			if (collectingJsDoc) {
+				jsDocBuffer.push(trimmed);
+
+				if (trimmed.includes("*/")) {
+					collectingJsDoc = false;
+				}
+				continue;
+			}
+
+			if (trimmed.startsWith("/*") && !trimmed.includes("*/")) {
+				inBlockComment = true;
+				continue;
+			}
+			if (inBlockComment) {
+				if (trimmed.includes("*/")) {
+					inBlockComment = false;
+				}
+				continue;
+			}
 		}
 
-		if (collectingJsDoc) {
-			jsDocBuffer.push(trimmed);
+		const delta = countStructuralDelta(line);
 
-			if (trimmed.includes("*/")) {
-				collectingJsDoc = false;
-			}
+		if (nestingDepth > 0) {
+			nestingDepth = Math.max(0, nestingDepth + delta);
 			continue;
 		}
 
 		const prop = parsePropLine(line);
+		nestingDepth = Math.max(0, nestingDepth + delta);
 
 		if (!prop) {
 			continue;
@@ -229,16 +363,11 @@ export function parseComponentProps(source: string, options?: { exportedOnly?: b
 
 		const body = extractInterfaceBody(source, match.index);
 
-		if (!body) {
+		if (body === null) {
 			continue;
 		}
 
-		const extendsTypes = (match[3] ?? "")
-			.split(",")
-			.map(function (part) {
-				return part.trim();
-			})
-			.filter(Boolean);
+		const extendsTypes = match[3] ? splitTopLevelGenericList(match[3]) : [];
 
 		interfaces.push({
 			name,
@@ -351,7 +480,11 @@ export function selectPrimaryInterfaces(
 		return selected;
 	}
 
-	return interfaces.filter(function (item) {
-		return item.name.endsWith("Props") && item.props.length > 0;
+	const allPropsInterfaces = interfaces.filter(function (item) {
+		return item.name.endsWith("Props");
 	});
+	const nonEmpty = allPropsInterfaces.filter(function (item) {
+		return item.props.length > 0;
+	});
+	return nonEmpty.length > 0 ? nonEmpty : allPropsInterfaces;
 }

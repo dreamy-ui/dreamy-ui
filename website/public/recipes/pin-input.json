@@ -1,0 +1,8 @@
+{
+  "type": "recipe",
+  "id": "pin-input",
+  "file": {
+    "name": "pin-input.ts",
+    "content": "import { defineSlotRecipe } from \"@pandacss/dev\";\n\n/**\n * Empty metadata slot recipe so Panda's build-time source transform (`transform: true`)\n * rewrites style props on `PinInput.*` subcomponents into static `className` strings.\n * PinInput reuses the `input` recipe at runtime for visual styling.\n */\nexport const pinInput = defineSlotRecipe({\n    className: \"pinInput\",\n    description:\n        \"Metadata-only slot recipe enabling Panda CSS build-time JSX style prop transforms for PinInput subcomponents without emitting extra CSS.\",\n    slots: [\"root\"],\n    jsx: [\"PinInput\", \"PinInput.Root\", \"PinInput.Group\", \"PinInput.Separator\", \"PinInput.Field\"],\n    base: {}\n});\n"
+  }
+}

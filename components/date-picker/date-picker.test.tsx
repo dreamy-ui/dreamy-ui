@@ -77,7 +77,10 @@ describe("DatePicker", () => {
             expect(month).toHaveValue("11");
             expect(day).toHaveValue("04");
             expect(year).toHaveValue("2026");
-            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 10, 4), expect.anything());
+            expect(onValueChange).toHaveBeenCalledWith(
+                new Date(2026, 10, 4),
+                expect.objectContaining({ reason: "input-change", event: expect.anything() })
+            );
         });
 
         onValueChange.mockClear();
@@ -89,7 +92,10 @@ describe("DatePicker", () => {
             expect(month).toHaveValue("05");
             expect(day).toHaveValue("04");
             expect(year).toHaveValue("2026");
-            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 4, 4), expect.anything());
+            expect(onValueChange).toHaveBeenCalledWith(
+                new Date(2026, 4, 4),
+                expect.objectContaining({ reason: "input-change", event: expect.anything() })
+            );
         });
 
         onValueChange.mockClear();
@@ -101,7 +107,10 @@ describe("DatePicker", () => {
             expect(day).toHaveValue("");
             expect(month).toHaveValue("05");
             expect(year).toHaveValue("2026");
-            expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+            expect(onValueChange).toHaveBeenCalledWith(
+                null,
+                expect.objectContaining({ reason: "input-change", event: expect.anything() })
+            );
         });
 
         onValueChange.mockClear();
@@ -622,5 +631,114 @@ describe("DatePicker", () => {
         });
         expect(nov15).toHaveAttribute("data-value", "2026-11-15");
         expect(nov15).not.toBe(oct15);
+    });
+
+    it("date-adapters validates overflowing dates, preserves years 0001-0099, pads years, and avoids wide range hangs", async () => {
+        const {
+            isoDateToJsDate,
+            jsDateToIsoDate,
+            isPresetRangeAllowed
+        } = await import("./date-adapters");
+
+        expect(isoDateToJsDate("0050-01-01")?.getFullYear()).toBe(50);
+        expect(isoDateToJsDate("2025-02-31")).toBeNull();
+        expect(isoDateToJsDate("2026-02-29")).toBeNull();
+        expect(isoDateToJsDate("2024-02-29")?.getDate()).toBe(29);
+
+        const year500 = new Date(0);
+        year500.setFullYear(500, 0, 1);
+        expect(jsDateToIsoDate(year500)).toBe("0500-01-01");
+
+        expect(
+            isPresetRangeAllowed(
+                { start: new Date(1900, 0, 1), end: new Date(2100, 11, 31) },
+                { unavailable: { weekday: [0, 6] } }
+            )
+        ).toBe(false);
+        expect(
+            isPresetRangeAllowed(
+                { start: new Date(2026, 0, 5), end: new Date(2026, 0, 9) },
+                { unavailable: { weekday: [0, 6] } }
+            )
+        ).toBe(true);
+    });
+
+    it("keeps controlled value on form reset instead of reverting to mount-time value", async () => {
+        const { rerender } = render(
+            <form data-testid="controlled-reset-form">
+                <DatePicker.Root
+                    name="due"
+                    value={new Date(2026, 0, 10)}
+                >
+                    <DatePicker.Input aria-label="Due date" />
+                    <DatePicker.Content />
+                </DatePicker.Root>
+            </form>
+        );
+
+        rerender(
+            <form data-testid="controlled-reset-form">
+                <DatePicker.Root
+                    name="due"
+                    value={new Date(2026, 4, 20)}
+                >
+                    <DatePicker.Input aria-label="Due date" />
+                    <DatePicker.Content />
+                </DatePicker.Root>
+            </form>
+        );
+
+        const form = screen.getByTestId("controlled-reset-form") as HTMLFormElement;
+        act(() => {
+            form.reset();
+        });
+
+        await waitFor(() => {
+            expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveValue("05");
+            expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveValue("20");
+            expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveValue("2026");
+        });
+    });
+
+    it("enforces string min/max bounds on DateInput and TodayButton and chains Preset onClick", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const onPresetClick = vi.fn();
+
+        render(
+            <DatePicker.Root
+                defaultMonth="2026-10"
+                max="2026-10-20"
+                min="2026-10-10"
+                onValueChange={onValueChange}
+                open
+                today="2026-10-25"
+            >
+                <DatePicker.DateInput aria-label="Native date" />
+                <DatePicker.TodayButton>Today</DatePicker.TodayButton>
+                <DatePicker.Content>
+                    <DatePicker.Preset
+                        onClick={onPresetClick}
+                        value={new Date(2026, 9, 15)}
+                    >
+                        Mid Oct
+                    </DatePicker.Preset>
+                    <DatePicker.Calendar />
+                </DatePicker.Content>
+            </DatePicker.Root>
+        );
+
+        expect(screen.getByRole("button", { name: "Today" })).toBeDisabled();
+
+        const nativeInput = screen.getByLabelText("Native date") as HTMLInputElement;
+        await user.type(nativeInput, "2026-10-05");
+        await user.keyboard("{Enter}");
+        expect(onValueChange).not.toHaveBeenCalled();
+
+        await user.click(await screen.findByRole("button", { name: "Mid Oct" }));
+        expect(onPresetClick).toHaveBeenCalledTimes(1);
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 9, 15), expect.anything());
+        });
     });
 });

@@ -54,13 +54,26 @@ function RenderNodes({ items }) {
 </Tree.Root>
 ```
 
-### Variants & Sizes
+### Variants, Sizes & Schemes
 
-Use `variant` (`subtle` or `solid`), `size` (`sm`, `md`, `lg`), `scheme`, and `showLines` to customize visual appearance.
+Use `variant` (`"subtle"` or `"solid"`), `size` (`"sm"`, `"md"`, `"lg"`), `scheme` (`"primary"`, `"secondary"`, `"success"`, `"warning"`, `"error"`, `"info"`, `"none"`), and `showLines` to customize visual appearance.
 
 ```tsx
-<Tree.Root aria-label="Files" variant="solid" size="sm" showLines>
+<Tree.Root aria-label="Files" variant="solid" size="sm" scheme="secondary" showLines>
     ...
+</Tree.Root>
+```
+
+### File Paths
+
+Pass `paths` to construct a tree from path strings (folders sort before files; trailing `/` creates an empty folder). Use `Tree.treeFromPaths(paths)` to render custom rows from the same hierarchy.
+
+```tsx
+const paths = ["src/index.ts", "src/components/button.tsx", "tests/", "package.json"];
+const items = Tree.treeFromPaths(paths);
+
+<Tree.Root aria-label="Project paths" paths={paths} defaultExpanded={["src"]} showLines>
+    <RenderNodes items={items} />
 </Tree.Root>
 ```
 
@@ -120,6 +133,53 @@ const [controller] = useState(() => Tree.createTreeController());
 </Button>
 ```
 
+### Disabled & Navigation Links
+
+Disable the entire tree with `disabled` on `Tree.Root` or individual nodes with `disabled` on `Tree.Item`. Disabled items remain focusable for screen readers unless `focusableWhenDisabled={false}`. For navigation trees, set `mode="none"`, pass `current` for `aria-current="page"`, and render `Tree.ItemLabel` with `render={<a href="..." />}`.
+
+### Lazy Loading & Virtualization
+
+Mark unloaded branches with `branch` on `Tree.Item` and provide `loadChildren(value, { signal })` on `Tree.Root`. Rejections mark the item with `data-failed` so retrying works on the next expand. For large datasets, pass `items` and flatten open rows with `Tree.visibleTreeRows(items, expanded)`.
+
+## Styling & Data Attributes
+
+- `Tree.Item` / `Tree.ItemLabel` expose `data-level`, `data-branch`, `data-expanded`, `data-selected`, `data-current`, `data-disabled`, `data-loading`, `data-failed`, `data-pending` (plus `--tree-level`).
+- `Tree.ItemIndicator` exposes `data-level`, `data-branch`, `data-expanded`, `data-loading`, `data-failed`, `data-pending`.
+- `Tree.ItemCheckbox` exposes `data-checked`, `data-unchecked`, `data-indeterminate`.
+- `Tree.Group` exposes `data-open`, `data-closed`, and `--tree-group-height`.
+
+## API Reference
+
+| Prop (`Tree.Root`) | Type | Description |
+| --- | --- | --- |
+| `items` | `TreeItemData[]` | Full hierarchy data for keyboard navigation, counts, and controllers |
+| `paths` | `readonly string[]` | Builds hierarchy from file paths |
+| `mode` | `"single" \| "multiple" \| "none"` | Selection mode (default `"single"`) |
+| `value`, `defaultValue` | `TreeValue<Mode>` | Controlled or initial selection |
+| `onValueChange` | `(value, details) => void` | Called on selection changes |
+| `activation` | `"automatic" \| "manual"` | Whether arrow navigation selects in single mode |
+| `expanded`, `defaultExpanded` | `string[]` | Controlled or initial expanded branch values |
+| `onExpandedChange` | `(expanded, details) => void` | Called when branches expand/collapse |
+| `expandOnPress` | `boolean` | Whether pressing a branch row toggles expansion |
+| `checkable` | `boolean` | Enables tri-state checkboxes separate from selection |
+| `checked`, `defaultChecked` | `string[]` | Controlled or initial checked values |
+| `onCheckedChange` | `(checked, details) => void` | Called when checkboxes change |
+| `checkStrategy` | `"leaf" \| "trunk" \| "branch" \| "independent"` | Controls reported checked values (default `"leaf"`) |
+| `onAction` | `(value, details) => unknown` | Runs on press/Enter; returning a Promise sets `data-pending` |
+| `loadChildren` | `(value, { signal }) => void \| Promise<unknown>` | Lazy-loads children when an empty branch expands |
+| `current` | `string \| null` | Marks the current page with `aria-current="page"` and expands ancestors |
+| `onHighlight` | `(value, details) => void` | Called on keyboard focus movement with visible row index |
+| `disabled`, `focusableWhenDisabled` | `boolean` | Disables the tree / controls whether disabled items take focus |
+| `keepMounted`, `hiddenUntilFound` | `boolean` | Keeps collapsed groups mounted (optionally findable in page) |
+| `announcement`, `pendingAnnouncement` | function / `string` | Customizes screen reader announcements |
+| `controller` | `TreeController` | Imperative controller from `Tree.createTreeController()` |
+| `variant` | `"subtle" \| "solid"` | Selected row visual style (default `"subtle"`) |
+| `size` | `"sm" \| "md" \| "lg"` | Row height, spacing, and typography scale (default `"md"`) |
+| `scheme` | `"primary" \| "secondary" \| "success" \| "warning" \| "error" \| "info" \| "none"` | Accent color scheme (default `"primary"`) |
+| `showLines` | `boolean` | Displays vertical indentation guide lines (default `false`) |
+
+Re-exported helpers: `createTreeController`, `treeFromPaths`, `visibleTreeRows`, `toggleTreeChecked`, `treeCheckedStates`.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -132,3 +192,6 @@ const [controller] = useState(() => Tree.createTreeController());
 | `*` | Expand all sibling branches |
 | `Space` | Toggle checkbox when `checkable`, otherwise select |
 | `Enter` | Select and run `onAction` |
+| `Shift+ArrowDown` / `Shift+ArrowUp` | Extend selection in `multiple` mode |
+| `Cmd+A` / `Ctrl+A` | Select all visible items in `multiple` mode |
+| Typing | Typeahead focus to the next matching label |

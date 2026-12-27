@@ -1,8 +1,9 @@
 import { Flex, HStack, Icon, IconButton } from "@/ui";
 import { useEventListener } from "@dreamy-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
 import { useLocation } from "react-router";
+import { showMobileHeader, useMobileHeaderHidden } from "~/src/hooks/useMobileHeaderHidden";
 import { Link } from "~/src/ui/global/Link";
 import Search from "~/src/ui/global/Search";
 import GithubButton from "./GithubButton";
@@ -46,6 +47,12 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
     const [hasScrolled, setHasScrolled] = useState(false);
     const { pathname } = useLocation();
     const isThemeBuilder = pathname === "/theme-builder";
+    const isHeaderHidden = useMobileHeaderHidden();
+    const isHidden = isHeaderHidden && !isMenuOpen;
+
+    useEffect(() => {
+        showMobileHeader();
+    }, [pathname, isMenuOpen]);
 
     useEventListener(
         "scroll",
@@ -62,7 +69,13 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
 
     return (
         <Flex
-            as={"header"}
+            _focusWithin={{
+                transform: "translate3d(0, 0, 0)"
+            }}
+            _motionReduce={{
+                transition: "none"
+            }}
+            render={<header />}
             backdropBlur={hasScrolled ? "sm" : "none"}
             backdropFilter={"auto"}
             bg={
@@ -73,14 +86,24 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
             borderBottomWidth={"1px"}
             borderColor={hasScrolled || isThemeBuilder ? "border" : "transparent"}
             contentBetween
+            data-hidden={isHidden ? "true" : undefined}
             full
             h={16}
             itemsCenter
             pos={"sticky"}
             row
             top={0}
-            transition={"all 0.15s"}
-            transitionTimingFunction={"ease-out"}
+            transform={{
+                base: isHidden ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
+                md: "translate3d(0, 0, 0)"
+            }}
+            transition={
+                "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease-out, border-color 0.2s ease-out, backdrop-filter 0.2s ease-out"
+            }
+            willChange={{
+                base: "transform",
+                md: "auto"
+            }}
             zIndex={"sticky"}
         >
             <Flex
@@ -100,7 +123,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
                 >
                     <HStack
                         aria-label="Primary navigation"
-                        as={"nav"}
+                        render={<nav />}
                         display={{
                             base: "none",
                             md: "flex"
@@ -132,7 +155,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
                                 >
                                     {item.icon && (
                                         <Icon
-                                            as={item.icon}
+                                            render={<item.icon />}
                                             boxSize={4}
                                             flexShrink={0}
                                         />

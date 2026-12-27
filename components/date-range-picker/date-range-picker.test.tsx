@@ -78,7 +78,7 @@ describe("DateRangePicker", () => {
                     start: new Date(2026, 9, 16),
                     end: new Date(2026, 9, 20)
                 },
-                expect.anything()
+                expect.objectContaining({ reason: "input-change", event: expect.anything() })
             );
         });
     });
@@ -160,7 +160,9 @@ describe("DateRangePicker", () => {
 
         expect(await screen.findByRole("button", { name: "This week" })).toBeInTheDocument();
         expect(await screen.findByRole("button", { name: "Cancel" })).toBeInTheDocument();
-        expect(await screen.findByRole("button", { name: "Apply" })).toBeInTheDocument();
+        const applyBtn = await screen.findByRole("button", { name: "Apply" });
+        expect(applyBtn).toBeInTheDocument();
+        expect(applyBtn.className).toContain("button--variant_primary");
     });
 
     it("renders two months side by side with Content alias and pageBy='page'", async () => {
@@ -541,5 +543,121 @@ describe("DateRangePicker", () => {
             expect(day16).toHaveAttribute("data-preview");
             expect(day16).not.toHaveAttribute("data-range-start");
         });
+    });
+
+    it("preserves end input and invalid state when editing start past end or backspacing start", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <DateRangePicker.Root
+                defaultValue={{
+                    start: new Date(2026, 9, 10),
+                    end: new Date(2026, 9, 20)
+                }}
+            >
+                <DateRangePicker.Input />
+                <DateRangePicker.Content />
+            </DateRangePicker.Root>
+        );
+
+        const months = screen.getAllByRole("spinbutton", { name: /month/i });
+        const days = screen.getAllByRole("spinbutton", { name: /day/i });
+        const years = screen.getAllByRole("spinbutton", { name: /year/i });
+
+        // Backspacing start day leaves the end date completely intact
+        await user.click(days[0]);
+        await user.keyboard("{Backspace}");
+        await waitFor(() => {
+            expect(days[0]).toHaveValue("");
+            expect(months[1]).toHaveValue("10");
+            expect(days[1]).toHaveValue("20");
+            expect(years[1]).toHaveValue("2026");
+        });
+
+        // Typing start day 25 (> end 20) keeps BOTH inputs and marks invalid
+        await user.keyboard("25");
+        await waitFor(() => {
+            expect(days[0]).toHaveValue("25");
+            expect(days[1]).toHaveValue("20");
+            expect(months[0]).toHaveAttribute("aria-invalid", "true");
+            expect(months[1]).toHaveAttribute("aria-invalid", "true");
+        });
+    });
+
+    it("chains Footer cancel/apply and RangePresetButton onClick handlers and skips empty Footer effect", async () => {
+        const user = userEvent.setup();
+        const onApply = vi.fn();
+        const onCancel = vi.fn();
+        const onApplyClick = vi.fn();
+        const onCancelClick = vi.fn();
+        const onPresetClick = vi.fn();
+        const onValueChange = vi.fn();
+
+        const { unmount } = render(
+            <DateRangePicker.Root
+                defaultMonth="2026-10"
+                onApply={onApply}
+                onCancel={onCancel}
+                onValueChange={onValueChange}
+                open
+                presets={{
+                    a: { label: "Same", value: { start: new Date(2026, 9, 10), end: new Date(2026, 9, 12) } },
+                    b: { label: "Same", value: { start: new Date(2026, 9, 14), end: new Date(2026, 9, 16) } }
+                }}
+                showFooter
+            >
+                <DateRangePicker.Input />
+                <DateRangePicker.Content>
+                    <DateRangePicker.RangePreset />
+                    <DateRangePicker.RangePresetButton
+                        onClick={onPresetClick}
+                        value={{ start: new Date(2026, 9, 18), end: new Date(2026, 9, 20) }}
+                    >
+                        Custom preset
+                    </DateRangePicker.RangePresetButton>
+                    <DateRangePicker.Calendar />
+                    <DateRangePicker.Footer
+                        cancelButtonProps={{ onClick: onCancelClick }}
+                        submitButtonProps={{ onClick: onApplyClick }}
+                    />
+                </DateRangePicker.Content>
+            </DateRangePicker.Root>
+        );
+
+        await user.click(await screen.findByRole("button", { name: "Custom preset" }));
+        expect(onPresetClick).toHaveBeenCalledTimes(1);
+        await waitFor(() => {
+            expect(onValueChange).toHaveBeenCalledWith(
+                { start: new Date(2026, 9, 18), end: new Date(2026, 9, 20) },
+                expect.anything()
+            );
+        });
+
+        await user.click(screen.getByRole("button", { name: "Apply" }));
+        expect(onApplyClick).toHaveBeenCalledTimes(1);
+        expect(onApply).toHaveBeenCalledTimes(1);
+
+        await user.click(screen.getByRole("button", { name: /Choose dates/i }));
+        await user.click(await screen.findByRole("button", { name: "Cancel" }));
+        expect(onCancelClick).toHaveBeenCalledTimes(1);
+        expect(onCancel).toHaveBeenCalledTimes(1);
+        unmount();
+
+        // Empty Footer with showFooter={false} must not mark calendar as having a footer
+        render(
+            <DateRangePicker.Root
+                defaultMonth="2026-10"
+                open
+                showFooter={false}
+            >
+                <DateRangePicker.Input />
+                <DateRangePicker.Content>
+                    <DateRangePicker.Calendar />
+                    <DateRangePicker.Footer />
+                </DateRangePicker.Content>
+            </DateRangePicker.Root>
+        );
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog.querySelector('[data-slot="calendar"]')).toHaveAttribute("data-no-footer");
     });
 });

@@ -301,9 +301,9 @@ export function WithIcon() {
                             gap={2}
                         >
                             <Icon
-                                as={<SiReactrouter />}
                                 boxSize="5"
                                 color="fg.medium"
+                                render={<SiReactrouter />}
                             />
                             <Text>React Router</Text>
                         </Flex>
@@ -319,9 +319,9 @@ export function WithIcon() {
                             gap={2}
                         >
                             <Icon
-                                as={<RiNextjsLine />}
                                 boxSize="5"
                                 color="fg.medium"
+                                render={<RiNextjsLine />}
                             />
                             <Text>Next.js</Text>
                         </Flex>
@@ -337,9 +337,9 @@ export function WithIcon() {
                             gap={2}
                         >
                             <Icon
-                                as={<FaVuejs />}
                                 boxSize="5"
                                 color="fg.medium"
+                                render={<FaVuejs />}
                             />
                             <Text>Vue.js</Text>
                         </Flex>
@@ -372,9 +372,9 @@ export function HideRadio() {
                             row
                         >
                             <Icon
-                                as={<FaPaypal />}
                                 boxSize="5"
                                 color="fg.medium"
+                                render={<FaPaypal />}
                             />
                             <Text>Paypal</Text>
                         </Flex>
@@ -392,9 +392,9 @@ export function HideRadio() {
                             row
                         >
                             <Icon
-                                as={<FiCreditCard />}
                                 boxSize="5"
                                 color="fg.medium"
+                                render={<FiCreditCard />}
                             />
                             <Text>Credit Card</Text>
                         </Flex>
@@ -412,9 +412,9 @@ export function HideRadio() {
                             row
                         >
                             <Icon
-                                as={<SiApple />}
                                 boxSize="5"
                                 color="fg.medium"
+                                render={<SiApple />}
                             />
                             <Text>Apple</Text>
                         </Flex>
@@ -448,6 +448,43 @@ export function DisabledAndReadOnly() {
                     full
                     title="Team"
                     value="team"
+                />
+                <RadioCardOption
+                    description="Disabled option"
+                    disabled
+                    full
+                    title="Enterprise"
+                    value="enterprise"
+                />
+            </Group>
+        </RadioGroup>
+    );
+}
+
+export function Invalid() {
+    return (
+        <RadioGroup
+            defaultValue="starter"
+            full
+            invalid
+        >
+            <Group
+                full
+                wrapped
+            >
+                <RadioCardOption
+                    description="Invalid outline card"
+                    full
+                    title="Outline"
+                    value="starter"
+                    variant="outline"
+                />
+                <RadioCardOption
+                    description="Invalid subtle card"
+                    full
+                    title="Subtle"
+                    value="pro"
+                    variant="subtle"
                 />
             </Group>
         </RadioGroup>

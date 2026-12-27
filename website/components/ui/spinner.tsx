@@ -1,10 +1,12 @@
+import type { CSSProperties } from "react";
 import { dreamy } from "styled-system/jsx";
 import { type SpinnerVariantProps, spinner } from "styled-system/recipes";
 import { Box, type BoxProps } from "./box";
 
 export interface SpinnerProps extends BoxProps, SpinnerVariantProps {
     /**
-     * Speed of the spinner animation
+     * Speed of the spinner animation.
+     * @default "0.8s"
      */
     speed?: `${number}s` | `${number}ms`;
     /**
@@ -42,17 +44,21 @@ const StyledSpinner = dreamy("div", spinner);
  * ```
  */
 export function Spinner(props: SpinnerProps) {
-    const { label, labelProps, speed, style, ...rest } = props;
+    const { label, labelProps, speed, style, role, ...rest } = props;
+    const isHidden =
+        rest["aria-hidden"] === true || rest["aria-hidden"] === "true";
 
     return (
         <StyledSpinner
             {...rest}
             data-part="root"
-            style={{
-                // @ts-expect-error
-                "--spinner-speed": speed,
-                ...style
-            }}
+            role={role ?? (isHidden ? undefined : "status")}
+            style={
+                {
+                    "--spinner-speed": speed,
+                    ...style
+                } as CSSProperties
+            }
         >
             <div data-part="wrapper">
                 <i data-part="circle1" />
@@ -60,7 +66,7 @@ export function Spinner(props: SpinnerProps) {
             </div>
             {label && (
                 <Box
-                    as={"span"}
+                    render={<span />}
                     {...labelProps}
                     data-part="label"
                 >

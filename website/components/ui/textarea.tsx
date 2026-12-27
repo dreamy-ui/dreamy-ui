@@ -13,6 +13,7 @@ import {
 import type { ComponentProps, CSSProperties } from "react";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type TextareaVariantProps, textarea } from "styled-system/recipes";
+import { useInputGroup } from "./input";
 
 export { createInputController };
 export type {
@@ -29,8 +30,8 @@ const StyledTextarea = dreamy(UiSdkTextarea, textarea);
 
 function rowsToStyle(minRows?: number, maxRows?: number): CSSProperties {
     return {
-        minHeight: minRows ? `${minRows * 1.5}em` : undefined,
-        maxHeight: maxRows ? `${maxRows * 1.5}em` : undefined
+        minHeight: minRows ? `calc(${minRows * 1.5}em + var(--textarea-py, 0px))` : undefined,
+        maxHeight: maxRows ? `calc(${maxRows * 1.5}em + var(--textarea-py, 0px))` : undefined
     };
 }
 
@@ -78,7 +79,16 @@ export interface TextareaProps
  */
 export function Textarea(props: TextareaProps) {
     const { minRows, maxRows, autoResize = true, style, ...restProps } = props;
-    const field = useField(restProps as UseFieldProps<HTMLTextAreaElement>);
+    const groupContext = useInputGroup();
+    const field = useField({
+        size: groupContext?.size,
+        variant: groupContext?.variant,
+        isDisabled: groupContext?.disabled,
+        isInvalid: groupContext?.invalid,
+        isReadOnly: groupContext?.readOnly,
+        isRequired: groupContext?.required,
+        ...restProps
+    } as UseFieldProps<HTMLTextAreaElement>);
 
     return (
         <StyledTextarea
@@ -124,7 +134,16 @@ export interface TextareaNoAutoSizeProps
  */
 export function TextareaNoAutoSize(props: TextareaNoAutoSizeProps) {
     const { style, ...restProps } = props;
-    const field = useField(restProps as UseFieldProps<HTMLTextAreaElement>);
+    const groupContext = useInputGroup();
+    const field = useField({
+        size: groupContext?.size,
+        variant: groupContext?.variant,
+        isDisabled: groupContext?.disabled,
+        isInvalid: groupContext?.invalid,
+        isReadOnly: groupContext?.readOnly,
+        isRequired: groupContext?.required,
+        ...restProps
+    } as UseFieldProps<HTMLTextAreaElement>);
 
     return (
         <StyledTextarea

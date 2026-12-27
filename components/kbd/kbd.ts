@@ -4,7 +4,7 @@ export const kbd = defineRecipe({
     className: "kbd",
     description:
         "Inline keyboard key styling that visually represents shortcuts or key presses. The subtle variant has a soft tinted background with rounded corners, the plain variant has no background and muted text. Size changes padding, font size, and border radius.",
-    jsx: ["Kbd", "Menu", "MenuButton", "MenuItem"],
+    jsx: ["Kbd"],
     staticCss: ["*"],
     base: {
         display: "inline-flex",

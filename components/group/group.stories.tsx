@@ -47,3 +47,42 @@ export function Grow() {
         </Group>
     );
 }
+
+export function AttachedVertical() {
+    return (
+        <Group
+            attached
+            orientation="vertical"
+        >
+            <Button variant="outline">Top</Button>
+            <Button variant="outline">Middle</Button>
+            <Button variant="outline">Bottom</Button>
+        </Group>
+    );
+}
+
+export function Stacking() {
+    return (
+        <Group
+            attached
+            stacking="first-on-top"
+        >
+            <Button variant="outline">First</Button>
+            <Button variant="outline">Second</Button>
+            <Button variant="outline">Third</Button>
+        </Group>
+    );
+}
+
+export function SkipChildren() {
+    return (
+        <Group
+            attached
+            skip={(child) => child.type === "span"}
+        >
+            <Button variant="outline">One</Button>
+            <span style={{ paddingInline: 8 }}>Skipped</span>
+            <Button variant="outline">Two</Button>
+        </Group>
+    );
+}

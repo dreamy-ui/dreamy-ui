@@ -10,6 +10,7 @@ export function componentIdSchema(componentIds: string[]) {
 	return z
 		.string()
 		.min(1)
+		.regex(/^[a-z0-9][a-z0-9-]*$/i, "Component id must contain only letters, numbers, and hyphens")
 		.describe(
 			"The Dreamy UI component id in kebab-case (e.g. switch, date-picker). Component list is currently unavailable."
 		);

@@ -161,7 +161,7 @@ export function CodeBlockFrame({ title, language = "", children }: CodeBlockFram
                         minW={0}
                     >
                         <Icon
-                            as={isShell ? LuTerminal : LuFileCode2}
+                            render={isShell ? <LuTerminal /> : <LuFileCode2 />}
                             boxSize={"3.5"}
                             color={"fg.medium"}
                             flexShrink={0}
@@ -195,7 +195,7 @@ export function CodeBlockFrame({ title, language = "", children }: CodeBlockFram
                         disableRipple
                         icon={
                             <Icon
-                                as={copied ? LuCheck : LuCopy}
+                                render={copied ? <LuCheck /> : <LuCopy />}
                                 boxSize={"3.5"}
                             />
                         }
@@ -292,7 +292,7 @@ export function Callout({ status = "info", title, children }: CalloutProps) {
         >
             <HStack gap={2}>
                 <Icon
-                    as={config.icon}
+                    render={<config.icon />}
                     boxSize={"4"}
                     flexShrink={0}
                     style={{ color: colorToken }}
@@ -488,7 +488,7 @@ function StepItem({
                 pb={isLast ? 0 : 7}
             >
                 <Heading
-                    as="h3"
+                    render={<h3 />}
                     fontWeight={"semibold"}
                     mt={0.5}
                     size={"md"}
@@ -631,7 +631,7 @@ export function DocCard({
     href,
     badge,
     scheme = "primary",
-    icon
+    icon: IconComponent
 }: DocCardProps) {
     const colorVar = `var(--colors-${scheme})`;
 
@@ -661,7 +661,7 @@ export function DocCard({
                 w={"full"}
             >
                 <HStack gap={2.5}>
-                    {icon && (
+                    {IconComponent && (
                         <Flex
                             boxSize={"8"}
                             center
@@ -671,7 +671,7 @@ export function DocCard({
                             }}
                         >
                             <Icon
-                                as={icon}
+                                render={<IconComponent />}
                                 boxSize={"4"}
                                 style={{ color: colorVar }}
                             />
@@ -696,7 +696,7 @@ export function DocCard({
                     </Badge>
                 ) : href ? (
                     <Icon
-                        as={href.startsWith("http") ? LuArrowUpRight : LuChevronRight}
+                        render={href.startsWith("http") ? <LuArrowUpRight /> : <LuChevronRight />}
                         boxSize={"4"}
                         color={"fg.medium"}
                     />

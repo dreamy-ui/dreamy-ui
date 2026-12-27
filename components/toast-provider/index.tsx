@@ -3,10 +3,13 @@
 import {
     type IToast,
     type Position,
+    ToastActionsContext,
     ToastContext,
+    type ToastDismissDetails,
     type ToastPromiseMessages,
     type ToastWithRender,
     type ToastWithoutRender,
+    getId,
     useReducedMotion
 } from "@dreamy-ui/react";
 import {
@@ -128,6 +131,8 @@ export function ToastProvider({
     const [toasters] = useState<ToasterMap>(createToasterMap);
     const [toasts, setToasts] = useState<IToast[]>([]);
     const toastsByIdRef = useRef<Map<string, IToast>>(new Map());
+    const toastTokensRef = useRef<Map<string, object>>(new Map());
+    const migratingIdsRef = useRef<Set<string>>(new Set());
     const toastElementsRef = useRef<Map<string, HTMLElement>>(new Map());
     const toastExitGatesRef = useRef<Map<string, Animation>>(new Map());
     const reduceMotion = useReducedMotion() ?? false;
@@ -202,12 +207,40 @@ export function ToastProvider({
                 }
             }
             toastExitGatesRef.current.clear();
+            toastElementsRef.current.clear();
+            toastsByIdRef.current.clear();
+            toastTokensRef.current.clear();
+            migratingIdsRef.current.clear();
         };
     }, [toasters]);
+
+    const createDismissHandler = useCallback(
+        (
+            id: string,
+            instanceToken: object,
+            userOnDismiss?: (details: ToastDismissDetails) => void
+        ) => {
+            return (details: ToastDismissDetails) => {
+                // Ignore dismissals triggered while migrating this toast across positions.
+                if (migratingIdsRef.current.has(id)) return;
+                // Ignore stale dismissals from an earlier instance that reused this id.
+                if (toastTokensRef.current.get(id) !== instanceToken) return;
+                userOnDismiss?.(details);
+                if (details.canceled) return;
+                armExitGate(id);
+                toastTokensRef.current.delete(id);
+                toastsByIdRef.current.delete(id);
+                setToasts((prev) => prev.filter((item) => item.id !== id));
+            };
+        },
+        [armExitGate]
+    );
 
     const removeToast = useCallback(
         (id?: string) => {
             if (!id) {
+                migratingIdsRef.current.clear();
+                toastTokensRef.current.clear();
                 toastsByIdRef.current.clear();
                 setToasts([]);
                 for (const { position } of POSITION_CONFIG) {
@@ -259,7 +292,11 @@ export function ToastProvider({
                 | ((toast: ToastWithoutRender) => React.ReactNode)
                 | undefined;
 
-            const id = input.id ?? crypto.randomUUID();
+            const id =
+                input.id ??
+                (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+                    ? crypto.randomUUID()
+                    : getId());
             const base = {
                 ...input,
                 id,
@@ -286,13 +323,27 @@ export function ToastProvider({
                           render: undefined
                       } as ToastWithoutRender);
 
-            const exists = toastsByIdRef.current.has(id);
+            const previous = toastsByIdRef.current.get(id);
+            const exists = Boolean(previous);
+            const isMovingPosition = previous !== undefined && previous.position !== position;
+            const instanceToken = {};
+
+            toastTokensRef.current.set(id, instanceToken);
             toastsByIdRef.current.set(id, nextToast);
             setToasts((prev) =>
                 exists
                     ? prev.map((item) => (item.id === id ? nextToast : item))
                     : [...prev, nextToast]
             );
+
+            if (isMovingPosition && previous) {
+                migratingIdsRef.current.add(id);
+                try {
+                    toasters[previous.position].dismiss(id);
+                } finally {
+                    migratingIdsRef.current.delete(id);
+                }
+            }
 
             toasters[position]({
                 id,
@@ -305,18 +356,12 @@ export function ToastProvider({
                 cancel: cancel as never,
                 dismissible,
                 data: nextToast,
-                onDismiss: (details) => {
-                    onDismiss?.(details);
-                    if (details.canceled) return;
-                    armExitGate(id);
-                    toastsByIdRef.current.delete(id);
-                    setToasts((prev) => prev.filter((item) => item.id !== id));
-                }
+                onDismiss: createDismissHandler(id, instanceToken, onDismiss)
             });
 
             return id;
         },
-        [armExitGate, defaultToastProps, toasters]
+        [createDismissHandler, defaultToastProps, toasters]
     );
 
     const updateToast = useCallback(
@@ -325,24 +370,56 @@ export function ToastProvider({
             if (!current) return false;
 
             const nextToast = { ...current, ...patch } as IToast;
+            const isMovingPosition = nextToast.position !== current.position;
+            const priority =
+                nextToast.priority ?? (nextToast.status === "error" ? "assertive" : "polite");
+
             toastsByIdRef.current.set(id, nextToast);
             setToasts((prev) => prev.map((item) => (item.id === id ? nextToast : item)));
+
+            if (isMovingPosition) {
+                const instanceToken = {};
+                toastTokensRef.current.set(id, instanceToken);
+                migratingIdsRef.current.add(id);
+                try {
+                    toasters[current.position].dismiss(id);
+                } finally {
+                    migratingIdsRef.current.delete(id);
+                }
+
+                toasters[nextToast.position]({
+                    id,
+                    title: nextToast.title ?? "",
+                    description: nextToast.description,
+                    type: mapStatusToType(nextToast.status),
+                    duration: nextToast.duration,
+                    priority,
+                    action: nextToast.action as never,
+                    cancel: nextToast.cancel as never,
+                    dismissible: nextToast.dismissible,
+                    data: nextToast,
+                    onDismiss: createDismissHandler(id, instanceToken, nextToast.onDismiss)
+                });
+                return true;
+            }
+
+            const currentToken = toastTokensRef.current.get(id) ?? {};
+            toastTokensRef.current.set(id, currentToken);
 
             return toasters[current.position].update(id, {
                 title: nextToast.title ?? "",
                 description: nextToast.description,
                 type: mapStatusToType(nextToast.status),
                 duration: nextToast.duration,
-                priority:
-                    nextToast.priority ??
-                    (nextToast.status === "error" ? "assertive" : "polite"),
+                priority,
                 action: nextToast.action as never,
                 cancel: nextToast.cancel as never,
                 dismissible: nextToast.dismissible,
-                data: nextToast
+                data: nextToast,
+                onDismiss: createDismissHandler(id, currentToken, nextToast.onDismiss)
             });
         },
-        [toasters]
+        [createDismissHandler, toasters]
     );
 
     const promise = useCallback(
@@ -351,10 +428,14 @@ export function ToastProvider({
             messages: ToastPromiseMessages<Value>,
             options?: Partial<IToast>
         ): string => {
+            const toErrorFallback = (err: unknown): Partial<IToast> => ({
+                title: err instanceof Error ? err.message : "Something went wrong"
+            });
+
             const resolveMsg = <T,>(
                 msg: string | Partial<IToast> | ((v: T) => string | Partial<IToast>),
                 val?: T
-            ) => {
+            ): Partial<IToast> => {
                 const resolved =
                     typeof msg === "function"
                         ? (msg as (v: T) => string | Partial<IToast>)(val as T)
@@ -362,7 +443,19 @@ export function ToastProvider({
                 return typeof resolved === "string" ? { title: resolved } : resolved;
             };
 
-            const loadingPatch = resolveMsg(messages.loading);
+            const safeResolveMsg = <T,>(
+                msg: string | Partial<IToast> | ((v: T) => string | Partial<IToast>),
+                val?: T
+            ): { patch: Partial<IToast>; failed: boolean } => {
+                try {
+                    return { patch: resolveMsg(msg, val), failed: false };
+                } catch (resolverErr) {
+                    return { patch: toErrorFallback(resolverErr), failed: true };
+                }
+            };
+
+            const settledDuration = options?.duration ?? defaultToastProps.duration ?? 5000;
+            const loadingPatch = safeResolveMsg(messages.loading).patch;
             const id = toast({
                 ...options,
                 ...loadingPatch,
@@ -370,8 +463,25 @@ export function ToastProvider({
                 duration: Number.POSITIVE_INFINITY
             });
 
-            const settledDuration = options?.duration ?? defaultToastProps.duration ?? 5000;
-            const p = typeof promiseInput === "function" ? promiseInput() : promiseInput;
+            const transitionToError = (err: unknown) => {
+                const resolved =
+                    messages.error !== undefined
+                        ? safeResolveMsg(messages.error, err).patch
+                        : toErrorFallback(err);
+                updateToast(id, {
+                    duration: settledDuration,
+                    ...resolved,
+                    status: "error"
+                });
+            };
+
+            let p: Promise<Value>;
+            try {
+                p = typeof promiseInput === "function" ? promiseInput() : promiseInput;
+            } catch (syncErr) {
+                transitionToError(syncErr);
+                return id;
+            }
 
             p.then(
                 (value) => {
@@ -379,11 +489,11 @@ export function ToastProvider({
                         removeToast(id);
                         return;
                     }
-                    const successPatch = resolveMsg(messages.success, value);
+                    const { patch: successPatch, failed } = safeResolveMsg(messages.success, value);
                     updateToast(id, {
                         duration: settledDuration,
                         ...successPatch,
-                        status: "success"
+                        status: failed ? "error" : "success"
                     });
                 },
                 (err) => {
@@ -391,12 +501,7 @@ export function ToastProvider({
                         removeToast(id);
                         return;
                     }
-                    const errorPatch = resolveMsg(messages.error, err);
-                    updateToast(id, {
-                        duration: settledDuration,
-                        ...errorPatch,
-                        status: "error"
-                    });
+                    transitionToError(err);
                 }
             );
 
@@ -405,17 +510,24 @@ export function ToastProvider({
         [defaultToastProps.duration, removeToast, toast, updateToast]
     );
 
-    const contextValue = useMemo(
+    const actionsValue = useMemo(
         () => ({
             toast,
             promise,
             updateToast,
             removeToast,
             pauseToast,
-            resumeToast,
+            resumeToast
+        }),
+        [pauseToast, promise, removeToast, resumeToast, toast, updateToast]
+    );
+
+    const contextValue = useMemo(
+        () => ({
+            ...actionsValue,
             toasts
         }),
-        [pauseToast, promise, removeToast, resumeToast, toast, toasts, updateToast]
+        [actionsValue, toasts]
     );
 
     const providerValue = useMemo(
@@ -425,17 +537,19 @@ export function ToastProvider({
 
     return (
         <ToasterMapContext.Provider value={providerValue}>
-            <ToastContext.Provider value={contextValue}>
-                {children}
-                <ToastManager
-                    aria-label={ariaLabel}
-                    debug={debug}
-                    expanded={expanded}
-                    maxVisible={maxVisible}
-                    pendingAnnouncement={pendingAnnouncement}
-                    shortcut={shortcut}
-                />
-            </ToastContext.Provider>
+            <ToastActionsContext.Provider value={actionsValue}>
+                <ToastContext.Provider value={contextValue}>
+                    {children}
+                    <ToastManager
+                        aria-label={ariaLabel}
+                        debug={debug}
+                        expanded={expanded}
+                        maxVisible={maxVisible}
+                        pendingAnnouncement={pendingAnnouncement}
+                        shortcut={shortcut}
+                    />
+                </ToastContext.Provider>
+            </ToastActionsContext.Provider>
         </ToasterMapContext.Provider>
     );
 }

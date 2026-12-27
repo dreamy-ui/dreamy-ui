@@ -137,4 +137,38 @@ describe("ProgressCircular", () => {
         expect(circleContainer?.querySelector("[data-part='circle']")).toBeTruthy();
         expect(circleContainer?.querySelector("[data-part='valueText']")).toHaveTextContent("75%");
     });
+
+    it("sets data-disabled when disabled is true", () => {
+        render(
+            <ProgressCircular
+                aria-label="Paused"
+                disabled
+                value={45}
+            />
+        );
+
+        expect(screen.getByRole("progressbar", { name: "Paused" })).toHaveAttribute("data-disabled");
+    });
+
+    it("guards NaN values and uses percent===0 (not raw value===0) for arc opacity", () => {
+        const { container } = render(
+            <>
+                <ProgressCircular
+                    aria-label="NaN value"
+                    value={Number.NaN}
+                />
+                <ProgressCircular
+                    aria-label="Zero midpoint"
+                    max={50}
+                    min={-50}
+                    value={0}
+                />
+            </>
+        );
+
+        const ranges = container.querySelectorAll('[data-part="circleRange"]');
+        expect(ranges[0]).toHaveStyle({ "--percent": "0", opacity: "0" });
+        expect(ranges[1]).toHaveStyle({ "--percent": "50" });
+        expect((ranges[1] as HTMLElement).style.opacity).not.toBe("0");
+    });
 });

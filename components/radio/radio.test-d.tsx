@@ -21,6 +21,8 @@ assertType<((checked: boolean, details: never) => void) | undefined>(
 assertType<boolean | undefined>({} as RadioProps["disabled"]);
 assertType<boolean | undefined>({} as RadioProps["readOnly"]);
 assertType<boolean | undefined>({} as RadioProps["required"]);
+assertType<boolean | undefined>({} as RadioProps["invalid"]);
+assertType<boolean | undefined>({} as RadioGroupProps["invalid"]);
 assertType<string | undefined>({} as RadioProps["name"]);
 
 const _scheme: RadioProps["scheme"] = "primary";
@@ -77,6 +79,7 @@ assertType<RadioProps>({
     disabled: false,
     readOnly: false,
     required: false,
+    invalid: false,
     name: "choice",
     variant: "solid",
     size: "md",
@@ -90,6 +93,7 @@ assertType<RadioGroupProps>({
     disabled: false,
     readOnly: false,
     required: false,
+    invalid: false,
     name: "choice",
     form: "my-form",
     loop: true,
@@ -97,6 +101,19 @@ assertType<RadioGroupProps>({
     size: "sm",
     scheme: "primary"
 });
+
+type KnownKeys<T> = keyof {
+    [K in keyof T as string extends K ? never : number extends K ? never : K]: K;
+};
+type _HasNoLegacyProps = ExpectTrue<
+    "isInvalid" extends KnownKeys<RadioProps>
+        ? false
+        : "isInvalid" extends KnownKeys<RadioGroupProps>
+          ? false
+          : true
+>;
+const _noLegacyProps: _HasNoLegacyProps = true;
+void _noLegacyProps;
 
 const _controller = createRadioGroupController<"a" | "b">();
 assertType<RadioGroupController<"a" | "b">>(_controller);

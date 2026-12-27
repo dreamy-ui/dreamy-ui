@@ -9,7 +9,7 @@ themeSource: /components/file-upload/file-upload.ts
 ## Installation
 
 ```bash
-bunx dreamy add file-upload
+bunx @dreamy-ui/cli add file-upload
 ```
 
 ## Usage
@@ -310,6 +310,44 @@ const [controller] = useState(FileUpload.createFileInputController);
 </FileUpload.Root>
 ```
 
+### Disabled, Required & Invalid
+
+Pass `disabled`, `required`, or `invalid` to `FileUpload.Root` (or inherit them from `Field.Root`).
+
+<Wrapper>
+    <VStack align="start" gap={4} maxW="sm">
+        <FileUpload.Root disabled>
+            <FileUpload.Trigger render={<Button variant="outline" />}>
+                Disabled
+            </FileUpload.Trigger>
+        </FileUpload.Root>
+        <FileUpload.Root invalid>
+            <FileUpload.Dropzone>
+                <FileUpload.DropzoneContent>
+                    <Text>Invalid file upload</Text>
+                </FileUpload.DropzoneContent>
+                <FileUpload.Trigger render={<Button variant="outline" />}>
+                    Replace file
+                </FileUpload.Trigger>
+            </FileUpload.Dropzone>
+        </FileUpload.Root>
+    </VStack>
+</Wrapper>
+
+```tsx
+<FileUpload.Root disabled>
+    <FileUpload.Trigger render={<Button variant="outline" />}>Disabled</FileUpload.Trigger>
+</FileUpload.Root>
+<FileUpload.Root invalid>
+    <FileUpload.Dropzone>
+        <FileUpload.DropzoneContent>
+            <Text>Invalid file upload</Text>
+        </FileUpload.DropzoneContent>
+        <FileUpload.Trigger render={<Button variant="outline" />}>Replace file</FileUpload.Trigger>
+    </FileUpload.Dropzone>
+</FileUpload.Root>
+```
+
 ### Forms & Field Validation
 
 Wrap `FileUpload.Root` inside `Field.Root` with `name`, `form`, and `required` to participate in native `FormData` submission, constraint validation with `Field.Error`, and form reset.
@@ -355,6 +393,9 @@ Wrap `FileUpload.Root` inside `Field.Root` with `name`, `form`, and `required` t
 | `name`, `form`, `required`, `disabled`, `invalid` | native / boolean | Form participation and validation states |
 | `controller` | `FileInputController` | Imperative controller from `FileUpload.createFileInputController()` |
 | `render`, `children` | `RenderProp` / `ReactNode \| ((state) => ReactNode)` | Custom element or state-function children |
+| `debug` | `boolean` | Logs state transitions in development |
+
+Parts: `FileUpload.Root`, `FileUpload.Label`, `FileUpload.Dropzone`, `FileUpload.DropzoneContent`, `FileUpload.Trigger`, `FileUpload.List`, `FileUpload.Items`, `FileUpload.ItemGroup`, `FileUpload.Item`, `FileUpload.ItemPreview`, `FileUpload.ItemPreviewImage`, `FileUpload.ItemContent`, `FileUpload.ItemName`, `FileUpload.ItemSizeText`, `FileUpload.ItemDeleteTrigger`, `FileUpload.ClearTrigger`, `FileUpload.FileText`, `FileUpload.Context`.
 
 Controller methods: `getValue()`, `setValue(files, options?)`, `addFiles(files, options?)`, `removeFile(file, options?)`, `clear(options?)`, `open()`, `focus()`, `isDragging()`.
 Helpers exported from `file-upload`: `createFileInputController`, `formatFileSize`, `relativePath`.

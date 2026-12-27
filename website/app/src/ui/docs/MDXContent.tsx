@@ -10,6 +10,7 @@ import {
     Box,
     Breadcrumb,
     Button,
+    Calendar,
     Card,
     Checkbox,
     CheckboxCard,
@@ -17,6 +18,7 @@ import {
     CloseButton,
     ColorPicker,
     Command,
+    ContextMenu,
     DarkTheme,
     DatePicker,
     DateRangePicker,
@@ -37,6 +39,7 @@ import {
     type HeadingProps,
     HoverCard,
     Icon,
+    IconButton,
     Image,
     ImageCropper,
     Input,
@@ -107,16 +110,20 @@ import {
     LuBell,
     LuBot,
     LuChartBar,
+    LuCheck,
     LuCherry,
     LuChevronDown,
     LuChevronRight,
     LuCitrus,
+    LuCopy,
     LuDollarSign,
     LuFileWarning,
+    LuHeart,
     LuHouse,
     LuLamp,
     LuLayoutDashboard,
     LuMessageSquare,
+    LuPlus,
     LuSearch,
     LuSettings,
     LuShield,
@@ -1202,6 +1209,33 @@ const FileUploadFormField = wrapLazy(
 );
 
 // Batch 4 demos
+const ControlledCalendar = wrapLazy(
+    lazy(() => import("./components/calendars").then((m) => ({ default: m.ControlledCalendar })))
+);
+const RangeCalendarDemo = wrapLazy(
+    lazy(() => import("./components/calendars").then((m) => ({ default: m.RangeCalendarDemo })))
+);
+const MultipleCalendarDemo = wrapLazy(
+    lazy(() => import("./components/calendars").then((m) => ({ default: m.MultipleCalendarDemo })))
+);
+const MonthYearSelectCalendar = wrapLazy(
+    lazy(() =>
+        import("./components/calendars").then((m) => ({ default: m.MonthYearSelectCalendar }))
+    )
+);
+const UnavailableCalendarDemo = wrapLazy(
+    lazy(() =>
+        import("./components/calendars").then((m) => ({ default: m.UnavailableCalendarDemo }))
+    )
+);
+const CustomDaysCalendar = wrapLazy(
+    lazy(() => import("./components/calendars").then((m) => ({ default: m.CustomDaysCalendar })))
+);
+const CalendarControllerDemo = wrapLazy(
+    lazy(() =>
+        import("./components/calendars").then((m) => ({ default: m.CalendarControllerDemo }))
+    )
+);
 const UnavailableDatesPicker = wrapLazy(
     lazy(() =>
         import("./components/date-pickers").then((m) => ({ default: m.UnavailableDatesPicker }))
@@ -1489,6 +1523,44 @@ const DataMenuDemo = wrapLazy(
     lazy(() => import("./components/menus").then((m) => ({ default: m.DataMenuDemo })))
 );
 
+const BaseContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({ default: m.BaseContextMenuDemo }))
+    )
+);
+const VariantsContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({ default: m.VariantsContextMenuDemo }))
+    )
+);
+const SizesContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({ default: m.SizesContextMenuDemo }))
+    )
+);
+const RichContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({ default: m.RichContextMenuDemo }))
+    )
+);
+const DisabledContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({ default: m.DisabledContextMenuDemo }))
+    )
+);
+const SharedControllerContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({
+            default: m.SharedControllerContextMenuDemo
+        }))
+    )
+);
+const DataContextMenuDemo = wrapLazy(
+    lazy(() =>
+        import("./components/context-menus").then((m) => ({ default: m.DataContextMenuDemo }))
+    )
+);
+
 // Batch 6 demos
 const DisabledAccordion = wrapLazy(
     lazy(() => import("./components/accordions").then((m) => ({ default: m.DisabledAccordion })))
@@ -1685,6 +1757,7 @@ const DreamComponents = {
     Textarea,
     Image,
     CloseButton,
+    IconButton,
     Field,
     RadioCard,
     List,
@@ -1790,6 +1863,7 @@ const DreamComponents = {
     ValidationSwitch,
     AsyncSaveSwitch,
     CustomThumbSwitch,
+    ContextMenu,
     Menu,
     ProgressCircular,
     RemixLink,
@@ -1831,6 +1905,14 @@ const DreamComponents = {
     LineChartExample,
     PieChartExample,
     EmptyState,
+    Calendar,
+    ControlledCalendar,
+    RangeCalendarDemo,
+    MultipleCalendarDemo,
+    MonthYearSelectCalendar,
+    UnavailableCalendarDemo,
+    CustomDaysCalendar,
+    CalendarControllerDemo,
     DatePicker,
     DateRangePicker,
     ControlledDatePicker,
@@ -2037,6 +2119,13 @@ const DreamComponents = {
     SheetPresentationMenu,
     SharedControllerMenu,
     DataMenuDemo,
+    BaseContextMenuDemo,
+    VariantsContextMenuDemo,
+    SizesContextMenuDemo,
+    RichContextMenuDemo,
+    DisabledContextMenuDemo,
+    SharedControllerContextMenuDemo,
+    DataContextMenuDemo,
     DisabledAccordion,
     CollapsibleAccordion,
     KeepMountedAccordion,
@@ -2200,16 +2289,20 @@ const icons = {
     LuBell,
     LuBot,
     LuChartBar,
+    LuCheck,
     LuCherry,
     LuChevronDown,
     LuChevronRight,
     LuCitrus,
+    LuCopy,
     LuDollarSign,
     LuFileWarning,
+    LuHeart,
     LuHouse,
     LuLamp,
     LuLayoutDashboard,
     LuMessageSquare,
+    LuPlus,
     LuSearch,
     LuSettings,
     LuShield,
@@ -2231,7 +2324,7 @@ const components: any = {
     ),
     h1: (props: any) => (
         <DefaultHeading
-            as="h2"
+            render={<h2 />}
             mb={3}
             mt={10}
             size={"3xl"}
@@ -2240,7 +2333,7 @@ const components: any = {
     ),
     h2: (props: any) => (
         <DefaultHeading
-            as="h2"
+            render={<h2 />}
             mb={2}
             mt={8}
             size={"2xl"}
@@ -2249,7 +2342,7 @@ const components: any = {
     ),
     h3: (props: any) => (
         <DefaultHeading
-            as="h3"
+            render={<h3 />}
             fontWeight={600}
             mb={1}
             mt={5}
@@ -2259,7 +2352,7 @@ const components: any = {
     ),
     h4: (props: any) => (
         <DefaultHeading
-            as="h4"
+            render={<h4 />}
             fontWeight={600}
             mb={1}
             mt={4}
@@ -2295,7 +2388,7 @@ const components: any = {
                     {children}{" "}
                     {isExternal && (
                         <Icon
-                            as={HiExternalLink}
+                            render={<HiExternalLink />}
                             display={"inline-block"}
                         />
                     )}
@@ -2317,7 +2410,7 @@ const components: any = {
                 {children}{" "}
                 {isExternal && (
                     <Icon
-                        as={HiExternalLink}
+                        render={<HiExternalLink />}
                         display={"inline-block"}
                     />
                 )}
@@ -2326,7 +2419,7 @@ const components: any = {
     },
     em: (props: any) => (
         <Text
-            as="em"
+            render={<em />}
             // color={"fg.medium"}
             fontStyle="italic"
             {...props}
@@ -2339,7 +2432,7 @@ const components: any = {
         return (
             <Flex
                 alignItems={"center"}
-                as={"span"}
+                render={<span />}
                 col
                 display={"inline-flex"}
                 maxW={isFullWidth ? "3xl" : "lg"}
@@ -2354,7 +2447,7 @@ const components: any = {
                 {alt && (
                     <Text
                         aria-hidden="true"
-                        as={"span"}
+                        render={<span />}
                         bottom={1}
                         color={"fg.disabled"}
                         fontSize={"sm"}
@@ -2394,7 +2487,7 @@ const components: any = {
     ),
     strong: (props: any) => (
         <Text
-            as="strong"
+            render={<strong />}
             color={"fg.medium"}
             fontWeight={600}
             {...props}

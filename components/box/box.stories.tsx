@@ -20,3 +20,19 @@ export function Base() {
         </Box>
     );
 }
+
+export function Polymorphic() {
+    return (
+        <Box
+            aria-label="Summary section"
+            bg="bg.subtle"
+            border="1px solid"
+            borderColor="border"
+            p={4}
+            render={<section />}
+            rounded="l2"
+        >
+            Rendered as a semantic section element
+        </Box>
+    );
+}

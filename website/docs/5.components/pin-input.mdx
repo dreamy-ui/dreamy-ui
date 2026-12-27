@@ -8,7 +8,7 @@ source: /components/pin-input/index.tsx
 ## Installation
 
 ```bash
-bunx dreamy add pin-input
+bunx @dreamy-ui/cli add pin-input
 ```
 
 ## Usage
@@ -82,6 +82,18 @@ Use `size` on `PinInput.Root` (`sm`, `md`, `lg`, `xl`, or `2xl`) to adjust the d
             <PinInput.Field />
             <PinInput.Field />
         </PinInput.Root>
+
+        <PinInput.Root aria-label="Extra large pin" size="xl">
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+        </PinInput.Root>
+
+        <PinInput.Root aria-label="2XL pin" size="2xl">
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+        </PinInput.Root>
     </VStack>
 </Wrapper>
 
@@ -98,6 +110,16 @@ Use `size` on `PinInput.Root` (`sm`, `md`, `lg`, `xl`, or `2xl`) to adjust the d
         <PinInput.Field />
     </PinInput.Root>
     <PinInput.Root aria-label="Large pin" size="lg">
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+    </PinInput.Root>
+    <PinInput.Root aria-label="Extra large pin" size="xl">
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+    </PinInput.Root>
+    <PinInput.Root aria-label="2XL pin" size="2xl">
         <PinInput.Field />
         <PinInput.Field />
         <PinInput.Field />
@@ -179,6 +201,12 @@ Pass `invalid`, `disabled`, or `readOnly` to `PinInput.Root` (or inherit them fr
             <PinInput.Field />
             <PinInput.Field />
         </PinInput.Root>
+
+        <PinInput.Root aria-label="Read-only pin" defaultValue="123" readOnly>
+            <PinInput.Field />
+            <PinInput.Field />
+            <PinInput.Field />
+        </PinInput.Root>
     </VStack>
 </Wrapper>
 
@@ -194,12 +222,17 @@ Pass `invalid`, `disabled`, or `readOnly` to `PinInput.Root` (or inherit them fr
         <PinInput.Field />
         <PinInput.Field />
     </PinInput.Root>
+    <PinInput.Root aria-label="Read-only pin" defaultValue="123" readOnly>
+        <PinInput.Field />
+        <PinInput.Field />
+        <PinInput.Field />
+    </PinInput.Root>
 </VStack>
 ```
 
-### Mask & Pattern
+### Mask, Placeholder & Pattern
 
-Use `mask` to hide characters visually, and `pattern` (`"digits"`, `"letters"`, `"alphanumeric"`, or a `RegExp`) to control accepted characters.
+Use `mask` to hide characters visually, `placeholder` to customize empty slot indicators (defaults to `"○"`), and `pattern` (`"digits"`, `"letters"`, `"alphanumeric"`, or a `RegExp`) to control accepted characters.
 
 <Wrapper>
     <VStack w="full">

@@ -1,4 +1,4 @@
-import { Divider, Text } from "@/ui";
+import { Divider, HStack, Text } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 
 export default {
@@ -26,5 +26,36 @@ export function Orientation() {
                 orientation="vertical"
             />
         </>
+    );
+}
+
+export function ThicknessAndColor() {
+    return (
+        <>
+            <Divider thickness="2px" />
+            <Divider
+                color="primary"
+                mt={4}
+                thickness="3px"
+            />
+        </>
+    );
+}
+
+export function WithLabel() {
+    return (
+        <HStack
+            align="center"
+            w="full"
+        >
+            <Divider />
+            <Text
+                color="fg.medium"
+                semibold
+            >
+                OR
+            </Text>
+            <Divider />
+        </HStack>
     );
 }

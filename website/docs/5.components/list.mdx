@@ -34,7 +34,7 @@ List displays a collection of items in an organized format. Use it to present re
 
 ### Ordered List
 
-Simply pass the `ordered` prop to the `List` component to create an ordered list. It will render `ol` tag, instead of `ul`.
+Pass the `ordered` prop to `List.Root` to create an ordered list. It renders an `<ol>` tag with decimal markers instead of `<ul>`. (Unordered is the default; passing `unordered` explicitly keeps disc markers, and passing both logs a warning.)
 
 <Wrapper>
 	<List.Root ordered>
@@ -49,5 +49,37 @@ Simply pass the `ordered` prop to the `List` component to create an ordered list
 	<List.Item>i5-10400f</List.Item>
 	<List.Item>RTX 4060ti</List.Item>
 	<List.Item>32GB RAM</List.Item>
+</List.Root>
+```
+
+### Nested Lists
+
+Nest `List.Root` inside a `List.Item` to represent hierarchical items.
+
+<Wrapper>
+	<List.Root>
+		<List.Item>
+			CPU
+			<List.Root>
+				<List.Item>i5-10400f</List.Item>
+				<List.Item>Ryzen 5 5600</List.Item>
+			</List.Root>
+		</List.Item>
+		<List.Item>GPU</List.Item>
+		<List.Item>Memory</List.Item>
+	</List.Root>
+</Wrapper>
+
+```tsx
+<List.Root>
+	<List.Item>
+		CPU
+		<List.Root>
+			<List.Item>i5-10400f</List.Item>
+			<List.Item>Ryzen 5 5600</List.Item>
+		</List.Root>
+	</List.Item>
+	<List.Item>GPU</List.Item>
+	<List.Item>Memory</List.Item>
 </List.Root>
 ```

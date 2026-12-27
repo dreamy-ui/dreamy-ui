@@ -62,27 +62,45 @@ Heading renders semantic HTML heading elements (h1-h6) with consistent styling. 
 </VStack>
 ```
 
-### Tags
+### Variants
 
-You can use `as` prop to change the HTML tag of the heading. The default tag is `h3` for all sizes.
+`variant` switches between `"heading"` (default: `xl` textStyle, bold, heading font family) and `"link"` (semibold, color transition with hover color `fg.max`).
 
 <Wrapper>
 	<VStack w="full" align="start">
-    <Heading as="h1">This is a Heading component with h1 tag.</Heading>
-    <Heading as="h2">This is a Heading component with h2 tag.</Heading>
-    <Heading as="h3">This is a Heading component with h3 tag.</Heading>
+		<Heading variant="heading">Heading variant (default)</Heading>
+		<Heading variant="link">Link variant (hover me)</Heading>
 	</VStack>
 </Wrapper>
 
 ```tsx
 <VStack w="full" align="start">
-  <Heading as="h1">
+  <Heading variant="heading">Heading variant (default)</Heading>
+  <Heading variant="link">Link variant (hover me)</Heading>
+</VStack>
+```
+
+### Tags
+
+You can use the `render` prop to change the HTML tag of the heading. The default tag is `h3` for all sizes.
+
+<Wrapper>
+	<VStack w="full" align="start">
+    <Heading render={<h1 />}>This is a Heading component with h1 tag.</Heading>
+    <Heading render={<h2 />}>This is a Heading component with h2 tag.</Heading>
+    <Heading render={<h3 />}>This is a Heading component with h3 tag.</Heading>
+	</VStack>
+</Wrapper>
+
+```tsx
+<VStack w="full" align="start">
+  <Heading render={<h1 />}>
     This is a Heading component with h1 tag.
   </Heading>
-  <Heading as="h2">
+  <Heading render={<h2 />}>
     This is a Heading component with h2 tag.
   </Heading>
-  <Heading as="h3">
+  <Heading render={<h3 />}>
     This is a Heading component with h3 tag.
   </Heading>
 </VStack>

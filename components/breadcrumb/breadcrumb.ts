@@ -18,8 +18,7 @@ export const breadcrumb = defineSlotRecipe({
         root: {
             display: "flex",
             alignItems: "center",
-            width: "100%",
-            "aria-label": "Breadcrumb"
+            width: "100%"
         },
         list: {
             display: "flex",
@@ -28,13 +27,11 @@ export const breadcrumb = defineSlotRecipe({
             listStyle: "none",
             padding: "0",
             margin: "0",
-            gap: "var(--breadcrumb-separator-gap)",
-            role: "list"
+            gap: "var(--breadcrumb-separator-gap)"
         },
         item: {
             display: "flex",
-            alignItems: "center",
-            role: "listitem"
+            alignItems: "center"
         },
         link: {
             textDecoration: "none",

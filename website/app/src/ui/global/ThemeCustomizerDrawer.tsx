@@ -147,7 +147,7 @@ export default function ThemeCustomizerDrawer() {
                     px={5}
                 >
                     <Heading
-                        as="h2"
+                        render={<h2 />}
                         size="lg"
                     >
                         Make it yours

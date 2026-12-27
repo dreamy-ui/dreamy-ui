@@ -22,6 +22,7 @@ import {
 } from "@dreamy-ui/react";
 import {
     type ComponentProps,
+    type FocusEvent,
     type KeyboardEvent,
     type PointerEvent,
     type ReactNode,
@@ -47,11 +48,10 @@ export {
 const StyledRadioItem = dreamy("label", radio);
 
 interface RadioGroupContextValue extends RadioVariantProps {
-    isInvalid?: boolean;
-    isDisabled?: boolean;
-    isReadOnly?: boolean;
-    isRequired?: boolean;
-    reduceMotion?: boolean;
+    invalid?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
     name?: string;
     fieldId?: string;
     ariaDescribedBy?: string;
@@ -123,7 +123,7 @@ export interface RadioProps
     /**
      * Marks the radio as invalid for styling purposes.
      */
-    isInvalid?: boolean;
+    invalid?: boolean;
     /**
      * Renders the radio as a custom element, or a function receiving the part's props and state.
      */
@@ -145,12 +145,17 @@ function RadioItem(props: RadioProps) {
         disabled: disabledProp,
         readOnly: readOnlyProp,
         required: requiredProp,
-        isInvalid: isInvalidProp,
+        invalid: invalidProp,
         id: idProp,
         render,
+        tabIndex,
+        autoFocus,
+        onFocus,
+        onBlur,
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedbyProp,
+        onPointerCancel,
         onPointerDown,
         onPointerUp,
         onPointerLeave,
@@ -165,7 +170,7 @@ function RadioItem(props: RadioProps) {
     );
     const field = useFieldProps({
         isDisabled: disabledProp,
-        isInvalid: isInvalidProp,
+        isInvalid: invalidProp,
         isReadOnly: readOnlyProp,
         isRequired: requiredProp,
         id: idProp as string | undefined,
@@ -174,17 +179,17 @@ function RadioItem(props: RadioProps) {
     const isDisabled =
         Boolean(disabledProp) ||
         (hasOwnField && Boolean(field.isDisabled)) ||
-        groupContext?.isDisabled === true;
+        groupContext?.disabled === true;
     const isReadOnly =
         Boolean(readOnlyProp) ||
         (hasOwnField && Boolean(field.isReadOnly)) ||
-        groupContext?.isReadOnly === true;
+        groupContext?.readOnly === true;
     const isRequired =
         Boolean(requiredProp) ||
         (hasOwnField && Boolean(field.isRequired)) ||
-        groupContext?.isRequired === true;
+        groupContext?.required === true;
     const isInvalid =
-        isInvalidProp ?? (hasOwnField ? field.isInvalid : undefined) ?? groupContext?.isInvalid;
+        invalidProp ?? (hasOwnField ? field.isInvalid : undefined) ?? groupContext?.invalid;
     const ariaDescribedBy =
         (ariaDescribedbyProp as string | undefined) ??
         (hasOwnField ? field["aria-describedby"] : groupContext?.ariaDescribedBy);
@@ -202,11 +207,29 @@ function RadioItem(props: RadioProps) {
                 aria-invalid={isInvalid ? true : undefined}
                 aria-label={ariaLabel as string | undefined}
                 aria-labelledby={ariaLabelledby as string | undefined}
+                autoFocus={autoFocus}
                 className={cx(className as string | undefined, css(cssProps))}
                 data-invalid={dataAttr(isInvalid)}
                 disabled={isDisabled}
                 id={resolvedId}
+                onBlur={(event: FocusEvent<HTMLButtonElement>) => {
+                    if (hasOwnField) {
+                        field.onBlur?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    }
+                    (onBlur as ((e: FocusEvent<HTMLLabelElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLLabelElement>
+                    );
+                }}
+                onFocus={(event: FocusEvent<HTMLButtonElement>) => {
+                    if (hasOwnField) {
+                        field.onFocus?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    }
+                    (onFocus as ((e: FocusEvent<HTMLLabelElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLLabelElement>
+                    );
+                }}
                 render={render}
+                tabIndex={tabIndex as number | undefined}
                 value={value}
             >
                 {children}
@@ -226,11 +249,17 @@ function RadioItem(props: RadioProps) {
             data-invalid={dataAttr(isInvalid)}
             data-readonly={dataAttr(isReadOnly)}
             data-required={dataAttr(isRequired)}
+            onPointerCancel={(event: PointerEvent<HTMLLabelElement>) => {
+                (
+                    onPointerCancel as ((e: PointerEvent<HTMLLabelElement>) => void) | undefined
+                )?.(event);
+                setIsActive(false);
+            }}
             onPointerDown={(event: PointerEvent<HTMLLabelElement>) => {
                 (onPointerDown as ((e: PointerEvent<HTMLLabelElement>) => void) | undefined)?.(
                     event
                 );
-                if (!isInteractionDisabled) {
+                if (!isInteractionDisabled && (event.button == null || event.button === 0)) {
                     setIsActive(true);
                 }
             }}
@@ -262,10 +291,29 @@ function RadioItem(props: RadioProps) {
                 aria-invalid={isInvalid ? true : undefined}
                 aria-label={ariaLabel as string | undefined}
                 aria-labelledby={ariaLabelledby as string | undefined}
+                autoFocus={autoFocus}
                 data-part="wrapper"
                 data-invalid={dataAttr(isInvalid)}
                 disabled={isDisabled}
                 id={resolvedId}
+                onBlur={(event: FocusEvent<HTMLButtonElement>) => {
+                    if (hasOwnField) {
+                        field.onBlur?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    }
+                    (onBlur as ((e: FocusEvent<HTMLLabelElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLLabelElement>
+                    );
+                    setIsActive(false);
+                }}
+                onFocus={(event: FocusEvent<HTMLButtonElement>) => {
+                    if (hasOwnField) {
+                        field.onFocus?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    }
+                    (onFocus as ((e: FocusEvent<HTMLLabelElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLLabelElement>
+                    );
+                }}
+                tabIndex={tabIndex as number | undefined}
                 value={value}
             >
                 <UiSdkRadioIndicator
@@ -357,8 +405,7 @@ export interface RadioGroupProps
     extends RadioVariantProps,
         UiSdkRadioGroupPickedProps,
         DreamyHostProps<FlexProps, UiSdkRadioGroupPickedProps, "onChange" | "children"> {
-    isInvalid?: boolean;
-    reduceMotion?: boolean;
+    invalid?: boolean;
     children?: ComponentProps<typeof UiSdkRadioGroup>["children"];
 }
 
@@ -368,8 +415,7 @@ export function RadioGroup(props: RadioGroupProps) {
         size,
         variant,
         children,
-        isInvalid,
-        reduceMotion,
+        invalid,
         className,
         value,
         defaultValue,
@@ -384,13 +430,16 @@ export function RadioGroup(props: RadioGroupProps) {
         debug,
         render,
         id: idProp,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedbyProp,
         ...rest
     } = props;
 
+    const fieldContext = useFieldContext();
     const field = useFieldProps({
         isDisabled: disabled,
-        isInvalid,
+        isInvalid: invalid,
         isReadOnly: readOnly,
         isRequired: required,
         id: idProp as string | undefined,
@@ -400,7 +449,7 @@ export function RadioGroup(props: RadioGroupProps) {
     const resolvedDisabled = Boolean(disabled) || Boolean(field.isDisabled);
     const resolvedReadOnly = Boolean(readOnly) || Boolean(field.isReadOnly);
     const resolvedRequired = Boolean(required) || Boolean(field.isRequired);
-    const resolvedInvalid = isInvalid ?? field.isInvalid;
+    const resolvedInvalid = invalid ?? field.isInvalid;
     const resolvedAriaDescribedBy = field["aria-describedby"];
     const resolvedId = (idProp as string | undefined) ?? field.id;
 
@@ -421,11 +470,10 @@ export function RadioGroup(props: RadioGroupProps) {
             size,
             scheme,
             variant,
-            isInvalid: resolvedInvalid,
-            isDisabled: resolvedDisabled,
-            isReadOnly: resolvedReadOnly,
-            isRequired: resolvedRequired,
-            reduceMotion,
+            invalid: resolvedInvalid,
+            disabled: resolvedDisabled,
+            readOnly: resolvedReadOnly,
+            required: resolvedRequired,
             name,
             fieldId: field.id,
             ariaDescribedBy: resolvedAriaDescribedBy
@@ -438,7 +486,6 @@ export function RadioGroup(props: RadioGroupProps) {
             resolvedDisabled,
             resolvedReadOnly,
             resolvedRequired,
-            reduceMotion,
             name,
             field.id,
             resolvedAriaDescribedBy
@@ -475,6 +522,11 @@ export function RadioGroup(props: RadioGroupProps) {
             <UiSdkRadioGroup
                 aria-describedby={resolvedAriaDescribedBy}
                 aria-invalid={resolvedInvalid ? true : undefined}
+                aria-label={ariaLabel as string | undefined}
+                aria-labelledby={
+                    (ariaLabelledby as string | undefined) ??
+                    (ariaLabel || !fieldContext?.id ? undefined : `${fieldContext.id}-label`)
+                }
                 controller={activeController}
                 data-invalid={dataAttr(resolvedInvalid)}
                 debug={debug}

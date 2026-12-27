@@ -4,18 +4,20 @@ import {
     isHTMLElement,
     isHiddenElement
 } from "./is-element";
+import { getOwnerDocument, getOwnerWindow } from "./owner";
 
 export const hasDisplayNone = (element: HTMLElement) =>
-    window.getComputedStyle(element).display === "none";
+    getOwnerWindow(element).getComputedStyle(element).display === "none";
 
 export const hasTabIndex = (element: HTMLElement) => element.hasAttribute("tabindex");
 
 export const hasNegativeTabIndex = (element: HTMLElement) =>
-    hasTabIndex(element) && element.tabIndex === -1;
+    hasTabIndex(element) && element.tabIndex < 0;
 
 export function hasFocusWithin(element: HTMLElement) {
-    if (!document.activeElement) return false;
-    return element.contains(document.activeElement);
+    const activeElement = getOwnerDocument(element).activeElement;
+    if (!activeElement) return false;
+    return element.contains(activeElement);
 }
 
 export function isFocusable(element: HTMLElement) {
@@ -24,6 +26,9 @@ export function isFocusable(element: HTMLElement) {
     }
 
     const { localName } = element;
+    if (localName === "input" && (element as HTMLInputElement).type === "hidden") {
+        return false;
+    }
     const focusableTags = ["input", "select", "textarea", "button"];
     if (focusableTags.indexOf(localName) >= 0) return true;
 

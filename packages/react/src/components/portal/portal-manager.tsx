@@ -1,27 +1,39 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useSafeLayoutEffect } from "@/hooks/use-safe-layout-effect";
+import { createContext } from "@/provider/create-context";
+import { useMemo } from "react";
 
 export interface PortalManagerConfig {
     zIndex?: string | number;
 }
 
-let portalManagerConfig: PortalManagerConfig | null = null;
+const [PortalManagerContextProvider, usePortalManagerContext] =
+    createContext<PortalManagerConfig | null>({
+        strict: false,
+        name: "PortalManagerContext",
+        defaultValue: null
+    });
+
+// Client-only stack for legacy non-React callers of `getPortalManager()`.
+// Never mutated during render or on the server to prevent SSR cross-request leaks.
+const portalManagerStack: PortalManagerConfig[] = [];
 
 /**
- * Returns the active portal manager config set by `PortalManager`.
- * Lives outside React so reading it never triggers context re-renders.
+ * Returns the active portal manager config for non-React callers on the client.
+ * Inside React components, prefer `usePortalManager()`.
  */
 export function getPortalManager(): PortalManagerConfig | null {
-    return portalManagerConfig;
+    if (typeof document === "undefined") return null;
+    return portalManagerStack.at(-1) ?? null;
 }
 
 /**
- * Reads the active portal manager config without subscribing to updates.
- * Prefer `getPortalManager` outside React components.
+ * Reads the active portal manager config from React Context so Portals remain
+ * SSR-safe, concurrent-safe, and reactive to `zIndex` updates.
  */
 export function usePortalManager(): PortalManagerConfig | null {
-    return portalManagerConfig;
+    return usePortalManagerContext() ?? getPortalManager();
 }
 
 export interface PortalManagerProps {
@@ -34,28 +46,31 @@ export interface PortalManagerProps {
 }
 
 /**
- * Sets a default base z-index for Portals without React context.
- *
- * Renders children as-is (no provider wrapper), so it cannot cause context-driven
- * re-renders of your app tree. Place once near the root of your app.
+ * Sets a default base z-index for Portals within this subtree.
+ * Place once near the root of your app.
  */
 export function PortalManager(props: PortalManagerProps) {
     const { children, zIndex } = props;
 
-    // Keep module state in sync during render so Portals in this pass can read it.
-    portalManagerConfig = { zIndex };
+    const config = useMemo<PortalManagerConfig>(() => ({ zIndex }), [zIndex]);
 
-    useLayoutEffect(
-        function syncPortalManagerConfig() {
-            portalManagerConfig = { zIndex };
-            return function clearPortalManagerConfig() {
-                portalManagerConfig = null;
+    useSafeLayoutEffect(
+        function syncPortalManagerStack() {
+            if (typeof document === "undefined") return;
+            portalManagerStack.push(config);
+            return function removePortalManagerEntry() {
+                const index = portalManagerStack.lastIndexOf(config);
+                if (index !== -1) {
+                    portalManagerStack.splice(index, 1);
+                }
             };
         },
-        [zIndex]
+        [config]
     );
 
-    return children;
+    return (
+        <PortalManagerContextProvider value={config}>{children}</PortalManagerContextProvider>
+    );
 }
 
 PortalManager.displayName = "PortalManager";

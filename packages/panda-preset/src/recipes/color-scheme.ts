@@ -50,14 +50,14 @@ export function getColorSchemes<T extends string | undefined = undefined>(
         schemeNames.map((scheme) => {
             const schemeVars = {
                 [cssVar]: schemes[scheme],
-                ...schemeProps?.(scheme),
                 ...(generateFg ? { [`${cssVar}-fg`]: addFgToTheScheme(scheme) } : {}),
                 ...(generateSubtle
                     ? {
                           [`${cssVar}-subtle`]: addSubtleToTheScheme(scheme),
                           [`${cssVar}-subtle-fg`]: addSubtleFgToTheScheme(scheme)
                       }
-                    : {})
+                    : {}),
+                ...schemeProps?.(scheme)
             };
 
             const val = slot ? { [slot]: schemeVars } : schemeVars;

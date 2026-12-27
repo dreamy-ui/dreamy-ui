@@ -217,28 +217,6 @@ export const dateRangePicker = defineSlotRecipe({
                         }
                     }
                 },
-                "& [data-slot='date-picker-input']": {
-                    flex: "0 1 auto",
-                    width: "auto",
-                    minW: "9.5ch",
-                    maxW: "15ch",
-                    fieldSizing: "content",
-                    h: "full",
-                    px: "1",
-                    bg: "transparent",
-                    borderWidth: 0,
-                    outline: "none",
-                    color: "fg",
-                    fontSize: "var(--drp-font-size, {fontSizes.md})",
-                    fontVariantNumeric: "tabular-nums",
-                    textAlign: "center",
-                    _placeholder: {
-                        color: "fg.medium"
-                    },
-                    _disabled: {
-                        cursor: "not-allowed"
-                    }
-                },
                 "& [data-slot='date-input']": {
                     display: "inline-flex",
                     alignItems: "center",
@@ -339,7 +317,7 @@ export const dateRangePicker = defineSlotRecipe({
                         opacity: 0.4,
                         cursor: "not-allowed"
                     },
-                    "&[data-empty]": {
+                    "&[data-empty]:not([data-has-input])": {
                         display: "none"
                     },
                     "& svg": {
@@ -347,7 +325,7 @@ export const dateRangePicker = defineSlotRecipe({
                         height: "var(--drp-icon-size, {sizes.4})"
                     }
                 },
-                "& [data-part='clear-button']:not([data-empty]) + [data-part='trigger-button']": {
+                "& [data-part='clear-button']:not([data-empty]) + [data-part='trigger-button'], & [data-part='clear-button'][data-has-input] + [data-part='trigger-button']": {
                     ms: "0"
                 },
                 "& [data-part='trigger-button']": {
@@ -423,7 +401,7 @@ export const dateRangePicker = defineSlotRecipe({
                 overflowY: "auto",
                 paddingBottom: "env(safe-area-inset-bottom, 0px)"
             },
-            "&[data-months]": {
+            "&:not([data-presentation='sheet'])[data-months]": {
                 width: "fit-content!",
                 maxWidth: "none"
             },
@@ -713,7 +691,7 @@ export const dateRangePicker = defineSlotRecipe({
             xs: {
                 popover: {
                     width: "2xs!",
-                    "&[data-months]": {
+                    "&:not([data-presentation='sheet'])[data-months]": {
                         width: "fit-content!"
                     }
                 },
@@ -743,7 +721,7 @@ export const dateRangePicker = defineSlotRecipe({
             sm: {
                 popover: {
                     width: "2xs!",
-                    "&[data-months]": {
+                    "&:not([data-presentation='sheet'])[data-months]": {
                         width: "fit-content!"
                     }
                 },
@@ -779,7 +757,7 @@ export const dateRangePicker = defineSlotRecipe({
             md: {
                 popover: {
                     width: "xs!",
-                    "&[data-months]": {
+                    "&:not([data-presentation='sheet'])[data-months]": {
                         width: "fit-content!"
                     }
                 },
@@ -815,7 +793,7 @@ export const dateRangePicker = defineSlotRecipe({
             lg: {
                 popover: {
                     width: "sm!",
-                    "&[data-months]": {
+                    "&:not([data-presentation='sheet'])[data-months]": {
                         width: "fit-content!"
                     }
                 },
@@ -851,7 +829,7 @@ export const dateRangePicker = defineSlotRecipe({
             xl: {
                 popover: {
                     width: "sm!",
-                    "&[data-months]": {
+                    "&:not([data-presentation='sheet'])[data-months]": {
                         width: "fit-content!"
                     }
                 },
@@ -881,7 +859,7 @@ export const dateRangePicker = defineSlotRecipe({
             "2xl": {
                 popover: {
                     width: "sm!",
-                    "&[data-months]": {
+                    "&:not([data-presentation='sheet'])[data-months]": {
                         width: "fit-content!"
                     }
                 },

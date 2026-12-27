@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext } from "@dreamy-ui/react";
-import { useId } from "react";
+import { createContext, dataAttr } from "@dreamy-ui/react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { type HTMLDreamyProps, createStyleContext, dreamy } from "styled-system/jsx";
 import { fieldset } from "styled-system/recipes";
 
@@ -9,6 +9,8 @@ const { withProvider, withContext } = createStyleContext(fieldset);
 
 interface FieldsetContextValue {
     legendId: string;
+    disabled: boolean;
+    setHasLegend: (hasLegend: boolean) => void;
 }
 
 const [FieldsetProvider, useFieldsetContext] = createContext<FieldsetContextValue>({
@@ -43,18 +45,34 @@ export interface FieldsetRootProps extends HTMLDreamyProps<"fieldset"> {
  * ```
  */
 export const Root = withProvider(function FieldsetRoot(props: FieldsetRootProps) {
-    const { disabled, invalid, ...rest } = props;
+    const {
+        disabled,
+        invalid,
+        "aria-invalid": ariaInvalidProp,
+        "aria-labelledby": ariaLabelledByProp,
+        ...rest
+    } = props;
     const legendId = useId();
+    const [hasLegend, setHasLegend] = useState(false);
+
+    const contextValue = useMemo<FieldsetContextValue>(
+        () => ({
+            legendId,
+            disabled: Boolean(disabled),
+            setHasLegend
+        }),
+        [disabled, legendId]
+    );
 
     return (
-        <FieldsetProvider value={{ legendId }}>
+        <FieldsetProvider value={contextValue}>
             <dreamy.fieldset
-                {...rest}
-                aria-invalid={invalid}
-                aria-labelledby={legendId}
-                data-disabled={disabled ? "" : undefined}
-                data-invalid={invalid ? "" : undefined}
+                data-disabled={dataAttr(disabled)}
+                data-invalid={dataAttr(invalid)}
                 disabled={disabled}
+                {...rest}
+                aria-invalid={ariaInvalidProp ?? (invalid ? true : undefined)}
+                aria-labelledby={ariaLabelledByProp ?? (hasLegend ? legendId : undefined)}
             />
         </FieldsetProvider>
     );
@@ -66,12 +84,21 @@ export interface FieldsetLegendProps extends HTMLDreamyProps<"legend"> {}
  * Fieldset Legend — caption describing the grouped controls.
  */
 export const Legend = withContext(function FieldsetLegend(props: FieldsetLegendProps) {
-    const fieldset = useFieldsetContext();
+    const { id, ...rest } = props;
+    const fieldsetCtx = useFieldsetContext();
+    const setHasLegend = fieldsetCtx?.setHasLegend;
+
+    useEffect(() => {
+        if (!setHasLegend) return;
+        setHasLegend(true);
+        return () => setHasLegend(false);
+    }, [setHasLegend]);
 
     return (
         <dreamy.legend
-            {...props}
-            id={props.id ?? fieldset?.legendId}
+            data-disabled={dataAttr(fieldsetCtx?.disabled)}
+            {...rest}
+            id={id ?? fieldsetCtx?.legendId}
         />
     );
 }, "legend");

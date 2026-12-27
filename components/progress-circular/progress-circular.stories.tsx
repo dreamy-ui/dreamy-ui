@@ -69,12 +69,44 @@ export function Schemes() {
                 scheme="info"
                 value={50}
             />
+            <ProgressCircular
+                scheme="none"
+                value={65}
+            />
         </Flex>
     );
 }
 
 export function IndeterminateProgress() {
-    return <ProgressCircular isIndeterminate />;
+    return (
+        <Flex
+            align="center"
+            gap={6}
+            wrap="wrap"
+        >
+            <ProgressCircular
+                aria-label="Default indeterminate progress"
+                isIndeterminate
+            />
+            <ProgressCircular
+                aria-label="Fast indeterminate progress"
+                isIndeterminate
+                speed="0.8s"
+            />
+        </Flex>
+    );
+}
+
+export function Disabled() {
+    return (
+        <ProgressCircular
+            aria-label="Disabled progress"
+            disabled
+            label="Paused"
+            showValueLabel
+            value={45}
+        />
+    );
 }
 
 export function ShowValueLabel() {

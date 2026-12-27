@@ -66,20 +66,43 @@ export function planComponentRemoval(input: PlanRemovalInput): RemovalPlan {
 
     const removedSet = new Set(componentsToRemove);
     const remainingIds = Array.from(installedSet).filter((id) => !removedSet.has(id));
+    const remainingNonModules = remainingIds.filter((id) => !moduleIds.has(id));
 
-    // Check reverse dependencies among remaining non-module components
+    // Traverse transitive dependencies from any starting id, guarded by visited set for cycles
+    function collectTransitiveDeps(startId: string): Set<string> {
+        const visited = new Set<string>();
+        const stack = [startId];
+        while (stack.length > 0) {
+            const current = stack.pop()!;
+            const comp = compositionMap.get(current);
+            if (!comp) continue;
+            for (const dep of comp.fileDependencies) {
+                const depId = normalizeCompositionId(dep);
+                if (visited.has(depId)) continue;
+                visited.add(depId);
+                stack.push(depId);
+            }
+        }
+        return visited;
+    }
+
+    // Check direct AND transitive reverse dependencies among remaining non-module components
     const dependentMap = new Map<string, string[]>();
-    for (const remainingId of remainingIds) {
-        if (moduleIds.has(remainingId)) continue;
-        const comp = compositionMap.get(remainingId);
-        if (!comp) continue;
+    const liveModules = new Set<string>();
+    const liveReachableIds = new Set<string>(remainingNonModules);
 
-        for (const dep of comp.fileDependencies) {
-            const depId = normalizeCompositionId(dep);
+    for (const remainingId of remainingNonModules) {
+        const transitiveDeps = collectTransitiveDeps(remainingId);
+        for (const depId of transitiveDeps) {
             if (removedSet.has(depId)) {
                 const list = dependentMap.get(depId) ?? [];
                 list.push(remainingId);
                 dependentMap.set(depId, list);
+                continue;
+            }
+            liveReachableIds.add(depId);
+            if (moduleIds.has(depId)) {
+                liveModules.add(depId);
             }
         }
     }
@@ -91,37 +114,24 @@ export function planComponentRemoval(input: PlanRemovalInput): RemovalPlan {
         })
     );
 
-    // Find orphaned internal module files referenced only by removed components
+    // Find orphaned internal module files reachable from removed components but not from remaining ones
     const modulesUsedByRemoved = new Set<string>();
     for (const id of componentsToRemove) {
-        const comp = compositionMap.get(id);
-        if (!comp) continue;
-        for (const dep of comp.fileDependencies) {
-            const depId = normalizeCompositionId(dep);
+        const transitiveDeps = collectTransitiveDeps(id);
+        for (const depId of transitiveDeps) {
             if (moduleIds.has(depId) && installedSet.has(depId) && !removedSet.has(depId)) {
                 modulesUsedByRemoved.add(depId);
             }
         }
     }
 
-    const modulesUsedByRemaining = new Set<string>();
-    for (const id of remainingIds) {
-        if (moduleIds.has(id)) continue;
-        const comp = compositionMap.get(id);
-        if (!comp) continue;
-        for (const dep of comp.fileDependencies) {
-            const depId = normalizeCompositionId(dep);
-            if (moduleIds.has(depId)) {
-                modulesUsedByRemaining.add(depId);
-            }
-        }
-    }
-
     const modulesToRemove = Array.from(modulesUsedByRemoved)
-        .filter((modId) => !modulesUsedByRemaining.has(modId))
+        .filter((modId) => !liveModules.has(modId))
         .sort();
 
-    const finalRemainingIds = remainingIds.filter((id) => !modulesToRemove.includes(id));
+    const finalRemainingIds = remainingIds.filter(
+        (id) => !modulesToRemove.includes(id) && (!moduleIds.has(id) || liveModules.has(id) || liveReachableIds.has(id))
+    );
 
     // Determine unshared recipes & patterns to remove
     const recipesToRemove: string[] = [];

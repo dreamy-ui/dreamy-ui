@@ -197,4 +197,24 @@ describe("Editable", () => {
 
         expect(onValueChange).toHaveBeenCalled();
     });
+
+    it("forwards name to Editable.Input instead of the root div", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Editable.Root
+                data-testid="editable-root"
+                defaultValue="Ada"
+                name="displayName"
+            >
+                <Editable.Preview />
+                <Editable.Input />
+                <Editable.EditButton />
+            </Editable.Root>
+        );
+
+        expect(screen.getByTestId("editable-root")).not.toHaveAttribute("name");
+        await user.click(screen.getByRole("button", { name: "Edit" }));
+        expect(screen.getByDisplayValue("Ada")).toHaveAttribute("name", "displayName");
+    });
 });

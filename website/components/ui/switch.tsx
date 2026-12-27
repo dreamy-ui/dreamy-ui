@@ -50,6 +50,7 @@ export interface SwitchProps
             | "isChecked"
             | "defaultChecked"
             | "isDisabled"
+            | "isInvalid"
             | "isReadOnly"
             | "isRequired"
             | "isIndeterminate"
@@ -58,7 +59,7 @@ export interface SwitchProps
     /**
      * Marks the switch as invalid for styling purposes.
      */
-    isInvalid?: boolean;
+    invalid?: boolean;
     /**
      * Disables switch thumb motion animation.
      */
@@ -89,7 +90,10 @@ const StyledSwitch = dreamy("label", swittch);
  * ```
  */
 export function Switch(props: SwitchProps) {
-    const field = useFieldProps(props);
+    const field = useFieldProps({
+        ...props,
+        isInvalid: props.invalid
+    });
 
     const {
         children,
@@ -102,7 +106,7 @@ export function Switch(props: SwitchProps) {
         disabled: disabledProp,
         readOnly: readOnlyProp,
         required: requiredProp,
-        isInvalid: isInvalidProp,
+        invalid: invalidProp,
         name,
         value,
         form,
@@ -115,6 +119,8 @@ export function Switch(props: SwitchProps) {
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         onClick,
+        onFocus,
+        onBlur,
         onPointerCancel,
         onPointerDown,
         onPointerUp,
@@ -131,7 +137,7 @@ export function Switch(props: SwitchProps) {
     const isDisabled = disabledProp ?? field.isDisabled;
     const isReadOnly = readOnlyProp ?? field.isReadOnly;
     const isRequired = requiredProp ?? field.isRequired;
-    const isInvalid = isInvalidProp ?? field.isInvalid;
+    const isInvalid = invalidProp ?? field.isInvalid;
     const isInteractionDisabled = isDisabled || isReadOnly;
 
     const [isActive, setIsActive] = useState(false);
@@ -195,11 +201,17 @@ export function Switch(props: SwitchProps) {
                 name={name}
                 onBlur={(event: FocusEvent<HTMLButtonElement>) => {
                     field.onBlur?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    (onBlur as ((e: FocusEvent<HTMLLabelElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLLabelElement>
+                    );
                     setIsActive(false);
                 }}
                 onCheckedChange={onCheckedChange}
                 onFocus={(event: FocusEvent<HTMLButtonElement>) => {
                     field.onFocus?.(event as unknown as FocusEvent<HTMLLabelElement>);
+                    (onFocus as ((e: FocusEvent<HTMLLabelElement>) => void) | undefined)?.(
+                        event as unknown as FocusEvent<HTMLLabelElement>
+                    );
                 }}
                 onKeyDown={(event) => {
                     if (event.key === " " && !isInteractionDisabled) {

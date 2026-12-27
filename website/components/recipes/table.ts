@@ -31,12 +31,12 @@ export const table = defineSlotRecipe({
         },
         row: {
             _selected: {
-                bg: "alpha.50"
+                bg: "var(--table-tint, {colors.alpha.50})"
             }
         },
         cell: {
             textAlign: "start",
-            alignItems: "center"
+            verticalAlign: "middle"
         },
         columnHeader: {
             fontWeight: "semibold",
@@ -94,7 +94,7 @@ export const table = defineSlotRecipe({
         variant: {
             simple: {
                 columnHeader: {
-                    bg: "alpha.50",
+                    bg: "var(--table-tint, {colors.alpha.50})",
                     _first: {
                         borderStartStartRadius: "l2",
                         borderEndStartRadius: "l2"
@@ -120,14 +120,14 @@ export const table = defineSlotRecipe({
                     borderWidth: "1px",
                     borderStyle: "solid",
                     borderColor: "border",
-                    overflow: "hidden"
+                    overflowX: "auto"
                 },
                 table: {
                     borderCollapse: "separate",
                     borderSpacing: 0
                 },
                 columnHeader: {
-                    bg: "alpha.50",
+                    bg: "var(--table-tint, {colors.alpha.50})",
                     borderBottom: "1px solid",
                     borderColor: "border",
                     "&:not(:last-child)": {
@@ -215,7 +215,16 @@ export const table = defineSlotRecipe({
                 }
             }
         },
-        scheme: getColorSchemes("--table-bg", undefined, "root")
+        scheme: getColorSchemes(
+            "--table-bg",
+            (scheme) =>
+                scheme === "none"
+                    ? {}
+                    : {
+                          "--table-tint": "color-mix(in oklch, var(--table-bg) 10%, transparent)"
+                      },
+            "root"
+        )
     },
     defaultVariants: {
         variant: "simple",

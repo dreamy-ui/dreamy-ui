@@ -5,7 +5,14 @@ export const tooltip = defineSlotRecipe({
     description:
         "A compact tooltip for brief contextual hints on hover or focus. Inverted colors with dark background and light text, small shadow, and arrow — no variant options.",
     slots: ["trigger", "content", "arrow"],
-    jsx: ["Tooltip", "TooltipArrow"],
+    jsx: [
+        "Tooltip",
+        "TooltipRoot",
+        "TooltipTrigger",
+        "TooltipContent",
+        "TooltipArrow",
+        "TooltipShortcut"
+    ],
     base: {
         trigger: {
             display: "inline-block"

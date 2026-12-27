@@ -59,3 +59,13 @@ const overlayRef = useRef<HTMLDivElement>(null);
     <Portal containerRef={overlayRef}>Overlay content</Portal>
 </div>
 ```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `containerRef` | `RefObject<HTMLElement \| null>` | — | Custom DOM container ref; bypasses the shared Top Layer host. |
+| `appendToParentPortal` | `boolean` | `true` | Appends inside the nearest parent `Portal` when nested; `false` starts a fresh root scope. |
+| `zIndex` | `string \| number` | `0` | Local z-index offset added to the parent portal's resolved z-index. |
+| `isActive` | `boolean` | `true` | Moves active portals to the end of their scope for deterministic same-layer stacking. |
+| `children` | `ReactNode` | — | Content to render inside the portal. |

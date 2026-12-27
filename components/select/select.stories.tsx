@@ -1,4 +1,4 @@
-import { Box, Button, HStack, Modal, Select, Spinner, Text, VStack } from "@/ui";
+import { Box, Button, Field, HStack, Modal, Select, Spinner, Text, VStack } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { useState } from "react";
 import {
@@ -516,5 +516,136 @@ export function ControllerAndSheet() {
                 <Select.Content />
             </Select.Root>
         </VStack>
+    );
+}
+
+export function SelectedStrategy() {
+    return (
+        <HStack wrap="wrap">
+            {(["both", "checkmark", "background"] as const).map((strategy) => (
+                <VStack
+                    align="start"
+                    gap={1}
+                    key={strategy}
+                >
+                    <Text
+                        color="fg.medium"
+                        textStyle="xs"
+                    >
+                        {strategy}
+                    </Text>
+                    <Select.Root
+                        defaultValue="strawberry"
+                        items={fruits}
+                        selectedStrategy={strategy}
+                        width="xs"
+                    >
+                        <Select.Trigger placeholder="Select a favorite fruit" />
+                        <Select.Content />
+                    </Select.Root>
+                </VStack>
+            ))}
+        </HStack>
+    );
+}
+
+export function DisabledAndReadOnly() {
+    const itemsWithDisabled = [
+        { value: "strawberry", label: "Strawberry" },
+        { value: "banana", label: "Banana", disabled: true },
+        { value: "orange", label: "Orange" }
+    ];
+
+    return (
+        <HStack wrap="wrap">
+            <Select.Root
+                defaultValue="strawberry"
+                disabled
+                items={fruits}
+                width="xs"
+            >
+                <Select.Trigger placeholder="Disabled select" />
+                <Select.Content />
+            </Select.Root>
+            <Select.Root
+                defaultValue="strawberry"
+                items={fruits}
+                readOnly
+                width="xs"
+            >
+                <Select.Trigger placeholder="Read-only select" />
+                <Select.Content />
+            </Select.Root>
+            <Select.Root
+                items={itemsWithDisabled}
+                width="xs"
+            >
+                <Select.Trigger placeholder="Disabled item" />
+                <Select.Content />
+            </Select.Root>
+        </HStack>
+    );
+}
+
+export function InvalidAndForm() {
+    return (
+        <Field.Root
+            invalid
+            required
+            width="xs"
+        >
+            <Field.Label>Favorite fruit</Field.Label>
+            <Select.Root
+                items={fruits}
+                name="fruit"
+                required
+            >
+                <Select.Trigger placeholder="Select a fruit" />
+                <Select.Content />
+            </Select.Root>
+            <Field.Error>Please select a fruit.</Field.Error>
+        </Field.Root>
+    );
+}
+
+export function AsyncSearch() {
+    const [query, setQuery] = useState("");
+    const filtered = fruits.filter((item) =>
+        item.label.toLowerCase().includes(query.trim().toLowerCase())
+    );
+
+    return (
+        <Select.Root
+            filter={false}
+            items={filtered}
+            onQueryChange={setQuery}
+            query={query}
+            status="idle"
+            width="xs"
+        >
+            <Select.Trigger placeholder="Search fruit…" />
+            <Select.Content>
+                <Select.Input
+                    aria-label="Search fruit"
+                    placeholder="Type to filter…"
+                />
+                <Select.Empty>No matching fruits.</Select.Empty>
+                <Select.List />
+                <Select.Status>{(s) => `${s.count} shown`}</Select.Status>
+            </Select.Content>
+        </Select.Root>
+    );
+}
+
+export function ReduceMotion() {
+    return (
+        <Select.Root
+            items={fruits}
+            reduceMotion
+            width="xs"
+        >
+            <Select.Trigger placeholder="Select a favorite fruit" />
+            <Select.Content />
+        </Select.Root>
     );
 }

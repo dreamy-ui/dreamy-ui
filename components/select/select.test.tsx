@@ -176,9 +176,6 @@ describe("Select", () => {
     });
 
     it("supports controlled value and multiple mode", async () => {
-        const user = userEvent.setup();
-        const onMultipleChange = vi.fn();
-
         const { rerender } = render(
             <Select.Root
                 items={fruits}
@@ -692,5 +689,46 @@ describe("Select", () => {
             expect(indicator?.closest("[data-slot='select-trigger'][data-open]")).toBeNull();
             unmount();
         }
+    });
+
+    it("scopes indicator disabled/invalid styles to parent trigger and uses insetInlineEnd on itemIndicator (FRM-33)", () => {
+        const indicatorStyles = selectRecipe.base?.indicator as Record<string, unknown>;
+        expect(indicatorStyles["[data-slot='select-trigger'][data-disabled] &"]).toEqual({
+            color: "fg.disabled"
+        });
+        expect(indicatorStyles["[data-slot='select-trigger'][data-invalid] &"]).toEqual({
+            color: "error"
+        });
+        const mdItemIndicator = selectRecipe.variants?.size?.md?.itemIndicator as Record<
+            string,
+            unknown
+        >;
+        expect(mdItemIndicator.insetInlineEnd).toBe("2");
+        expect(mdItemIndicator.right).toBeUndefined();
+    });
+
+    it("prefers multipleSelectedText over renderItem when multiple values are selected and merges aria-describedby (FRM-48)", () => {
+        render(
+            <Field.Root id="fruit-field">
+                <Field.Label>Fruits</Field.Label>
+                <Select.Root
+                    items={fruits}
+                    multiple
+                    renderItem={(item) => <span>Custom {item.label}</span>}
+                    value={["apple", "banana"]}
+                >
+                    <Select.Trigger
+                        aria-describedby="extra-help"
+                        multipleSelectedText={(labels) => `${labels.length} selected`}
+                    />
+                    <Select.Content />
+                </Select.Root>
+                <Field.Hint>Pick at least two.</Field.Hint>
+            </Field.Root>
+        );
+
+        const trigger = screen.getByRole("combobox");
+        expect(trigger).toHaveTextContent("2 selected");
+        expect(trigger.getAttribute("aria-describedby")).toContain("extra-help");
     });
 });

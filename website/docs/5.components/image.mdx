@@ -136,3 +136,14 @@ You can use `zoomOptions` and `blurOptions` to modify the zoom and blur options.
   }}
 />
 ```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `fallbackSrc` | `string` | — | Backup image URL shown once if the primary `src` fails to load |
+| `zoomOnHover` | `boolean` | `false` | Scales the image inside an overflow-clipped wrapper on hover |
+| `zoomOptions` | `{ scale?: number; duration?: string }` | `{ scale: 1.1, duration: "normal" }` | Customizes hover zoom scale and transition duration |
+| `blurShadow` | `boolean` | `false` | Renders an `aria-hidden` blurred duplicate behind the image |
+| `blurOptions` | `{ scale?: number; radius?: string; opacity?: number }` | `{ scale: 1.05, radius: "blurs.lg", opacity: 0.4 }` | Customizes the blurred underlay image |
+| `wrapperProps` | `BoxProps` | — | Props forwarded to the outer wrapper when `zoomOnHover` or `blurShadow` is enabled |

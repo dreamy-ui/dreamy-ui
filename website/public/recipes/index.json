@@ -41,6 +41,11 @@
   },
   {
     "type": "recipe",
+    "id": "calendar",
+    "file": "calendar.ts"
+  },
+  {
+    "type": "recipe",
     "id": "card",
     "file": "card.ts"
   },
@@ -88,6 +93,11 @@
     "type": "recipe",
     "id": "empty-state",
     "file": "empty-state.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "field-jsx",
+    "file": "field-jsx.ts"
   },
   {
     "type": "recipe",
@@ -151,6 +161,16 @@
   },
   {
     "type": "recipe",
+    "id": "link",
+    "file": "link.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "list-jsx",
+    "file": "list-jsx.ts"
+  },
+  {
+    "type": "recipe",
     "id": "list",
     "file": "list.ts"
   },
@@ -166,6 +186,11 @@
   },
   {
     "type": "recipe",
+    "id": "motion",
+    "file": "motion.ts"
+  },
+  {
+    "type": "recipe",
     "id": "number-input",
     "file": "number-input.ts"
   },
@@ -178,6 +203,11 @@
     "type": "recipe",
     "id": "password-input",
     "file": "password-input.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "pin-input",
+    "file": "pin-input.ts"
   },
   {
     "type": "recipe",
@@ -238,6 +268,11 @@
     "type": "recipe",
     "id": "snippet",
     "file": "snippet.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "span",
+    "file": "span.ts"
   },
   {
     "type": "recipe",
@@ -303,6 +338,11 @@
     "type": "recipe",
     "id": "collapse",
     "file": "collapse.ts"
+  },
+  {
+    "type": "recipe",
+    "id": "scale",
+    "file": "scale.ts"
   },
   {
     "type": "recipe",

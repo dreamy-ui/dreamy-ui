@@ -8,22 +8,42 @@ export function assignRef<T = any>(ref: ReactRef<T> | null | undefined, value: T
     if (ref == null) return;
 
     if (typeof ref === "function") {
-        ref(value);
-        return;
+        return ref(value);
     }
 
     try {
         ref.current = value;
-    } catch (_) {
-        throw new Error(`Cannot assign value '${value}' to ref '${ref}'`);
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(`Cannot assign ref: ${message}`);
     }
+    return undefined;
 }
 
-export function mergeRefs<T>(...refs: (ReactRef<T> | null | undefined)[]) {
+export function mergeRefs<T>(...refs: (ReactRef<T> | null | undefined)[]): React.RefCallback<T> {
     return (node: T | null) => {
-        for (const ref of refs) {
-            assignRef(ref, node);
+        const entries = refs
+            .filter((ref): ref is ReactRef<T> => ref != null)
+            .map((ref) => ({
+                ref,
+                cleanup: assignRef(ref, node)
+            }));
+
+        if (entries.some((entry) => typeof entry.cleanup === "function")) {
+            return () => {
+                for (const { ref, cleanup } of entries) {
+                    if (typeof cleanup === "function") {
+                        cleanup();
+                    } else if (typeof ref === "function") {
+                        ref(null);
+                    } else {
+                        (ref as React.MutableRefObject<T | null>).current = null;
+                    }
+                }
+            };
         }
+
+        return undefined;
     };
 }
 

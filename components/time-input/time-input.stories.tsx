@@ -213,3 +213,131 @@ export function CustomSegments() {
         </TimeInput.Root>
     );
 }
+
+export function Locales() {
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+        >
+            {(["en-US", "de-DE", "fr-FR", "ja-JP"] as const).map((loc) => (
+                <TimeInput.Root
+                    defaultValue="14:30"
+                    key={loc}
+                    locale={loc}
+                />
+            ))}
+        </VStack>
+    );
+}
+
+export function CustomIcon() {
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+        >
+            <TimeInput.Root
+                defaultValue="09:30"
+                hourCycle={12}
+                icon={null}
+            />
+            <TimeInput.Root
+                defaultValue="14:30"
+                hourCycle={24}
+                icon={<Text fontSize="xs">UTC</Text>}
+            />
+        </VStack>
+    );
+}
+
+export function EventsAndCancel() {
+    const [blockChanges, setBlockChanges] = useState(false);
+    const [lastEvent, setLastEvent] = useState("None");
+
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+        >
+            <Button
+                onClick={() => setBlockChanges((prev) => !prev)}
+                size="sm"
+                variant={blockChanges ? "solid" : "outline"}
+            >
+                {blockChanges ? "Canceling Changes" : "Allowing Changes"}
+            </Button>
+            <TimeInput.Root
+                defaultValue="14:30"
+                hourCycle={24}
+                onValueChange={(next, details) => {
+                    if (blockChanges) {
+                        details.cancel();
+                        setLastEvent(`Canceled ${String(next)} (${details.reason})`);
+                        return;
+                    }
+                    setLastEvent(`Changed to ${next ?? "null"} (${details.reason})`);
+                }}
+            />
+            <Text fontSize="sm">Last event: {lastEvent}</Text>
+        </VStack>
+    );
+}
+
+export function Form() {
+    const [submitted, setSubmitted] = useState<string | null>(null);
+
+    return (
+        <form
+            onReset={() => setSubmitted(null)}
+            onSubmit={(event) => {
+                event.preventDefault();
+                setSubmitted(String(new FormData(event.currentTarget).get("meetingTime")));
+            }}
+        >
+            <VStack
+                alignItems="flex-start"
+                gap={3}
+            >
+                <Field.Root required>
+                    <Field.Label>Meeting time</Field.Label>
+                    <TimeInput.Root
+                        defaultValue="09:30"
+                        hourCycle={12}
+                        name="meetingTime"
+                    />
+                    <Field.Hint>Always submits a 24-hour ISO time string.</Field.Hint>
+                </Field.Root>
+                <HStack gap={2}>
+                    <Button
+                        size="sm"
+                        type="submit"
+                        variant="primary"
+                    >
+                        Submit
+                    </Button>
+                    <Button
+                        size="sm"
+                        type="reset"
+                        variant="outline"
+                    >
+                        Reset
+                    </Button>
+                </HStack>
+                {submitted !== null ? (
+                    <Text fontSize="sm">Submitted: {submitted || "(empty)"}</Text>
+                ) : null}
+            </VStack>
+        </form>
+    );
+}
+
+export function AIO() {
+    return (
+        <TimeInput.AIO
+            clearable
+            defaultValue="14:30"
+            hourCycle={12}
+        />
+    );
+}

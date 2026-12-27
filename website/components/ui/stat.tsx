@@ -61,6 +61,7 @@ export const UpIndicator = withContext(dreamy.span, "indicator", {
     defaultProps: {
         "data-type": "up",
         "aria-label": "increased",
+        role: "img",
         children: <ArrowUpIcon aria-hidden="true" />
     }
 });
@@ -74,6 +75,7 @@ export const DownIndicator = withContext(dreamy.span, "indicator", {
     defaultProps: {
         "data-type": "down",
         "aria-label": "decreased",
+        role: "img",
         children: <ArrowDownIcon aria-hidden="true" />
     }
 });

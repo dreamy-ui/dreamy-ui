@@ -38,6 +38,7 @@ export interface EditableRenderState {
 interface EditableFieldContextValue {
     fieldId?: string;
     ariaDescribedBy?: string;
+    name?: string;
 }
 
 const EditableFieldContext = createContext<EditableFieldContextValue>({});
@@ -49,6 +50,10 @@ export interface EditableProps
             HTMLDreamyProps<"div">,
             keyof EditableOptions | "defaultValue" | "value" | "onChange" | "onSubmit" | "children"
         > {
+    /**
+     * Form field name forwarded to `Editable.Input`.
+     */
+    name?: string;
     children?: MaybeRenderProp<EditableRenderState>;
 }
 
@@ -78,6 +83,7 @@ function EditableRoot(props: EditableProps) {
         controller,
         debug,
         id,
+        name,
         children,
         className,
         style,
@@ -98,8 +104,8 @@ function EditableRoot(props: EditableProps) {
     });
 
     const fieldValue = useMemo<EditableFieldContextValue>(
-        () => ({ fieldId, ariaDescribedBy }),
-        [ariaDescribedBy, fieldId]
+        () => ({ fieldId, ariaDescribedBy, name }),
+        [ariaDescribedBy, fieldId, name]
     );
     const [cssProps, domProps] = splitCssProps(rest);
 
@@ -174,8 +180,15 @@ export interface EditableInputProps
 }
 
 export const Input = withContext(function EditableInput(props: EditableInputProps) {
-    const { className, style, id, "aria-describedby": ariaDescribedByProp, ...rest } = props;
-    const { fieldId, ariaDescribedBy } = useContext(EditableFieldContext);
+    const {
+        className,
+        style,
+        id,
+        name,
+        "aria-describedby": ariaDescribedByProp,
+        ...rest
+    } = props;
+    const { fieldId, ariaDescribedBy, name: contextName } = useContext(EditableFieldContext);
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
@@ -184,6 +197,7 @@ export const Input = withContext(function EditableInput(props: EditableInputProp
             aria-describedby={ariaDescribedByProp ?? ariaDescribedBy}
             className={cx(className as string | undefined, css(cssProps))}
             id={id ?? fieldId}
+            name={name ?? contextName}
             style={style as CSSProperties | undefined}
         />
     );

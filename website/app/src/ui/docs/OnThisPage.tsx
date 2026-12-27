@@ -38,7 +38,7 @@ export default function OnThisPage() {
 
     return (
         <Flex
-            as={"aside"}
+            render={<aside />}
             col
             display={{
                 base: "none",
@@ -275,7 +275,7 @@ function ActionButtons() {
                         target="_blank"
                     />
                 }
-                rightIcon={<Icon as={BiEdit} />}
+                rightIcon={<Icon render={<BiEdit />} />}
                 size={"sm"}
                 variant={"link"}
                 w={"full"}
@@ -299,7 +299,7 @@ function ActionButtons() {
                         target="_blank"
                     />
                 }
-                rightIcon={<Icon as={LuFileText} />}
+                rightIcon={<Icon render={<LuFileText />} />}
                 size={"sm"}
                 variant={"link"}
                 w={"full"}
@@ -320,7 +320,7 @@ function ActionButtons() {
                 opacity={hasScrolled ? 1 : 0}
                 pointerEvents={hasScrolled ? "auto" : "none"}
                 px={0}
-                rightIcon={<Icon as={BiChevronUp} />}
+                rightIcon={<Icon render={<BiChevronUp />} />}
                 size={"sm"}
                 tabIndex={hasScrolled ? 0 : -1}
                 transition={"opacity 0.2s, color 0.2s"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { type DreamyHostProps, useFieldProps } from "@dreamy-ui/react";
+import { type DreamyHostProps, dataAttr, useFieldContext, useFieldProps } from "@dreamy-ui/react";
 import { type RenderProp } from "@ui-sdk/react/primitive";
 import {
     SegmentedControl as UiSdkSegmentedControl,
@@ -55,6 +55,10 @@ export interface SegmentedControlRootProps<T extends string = string>
             "onChange" | "size" | "children" | "render" | "defaultValue"
         > {
     /**
+     * Marks the segmented control as invalid for styling and ARIA purposes.
+     */
+    invalid?: boolean;
+    /**
      * Renders the root element as a custom element or render function.
      */
     render?: RenderProp<SegmentedControlState>;
@@ -79,6 +83,7 @@ function SegmentedControlRootImpl<T extends string = string>(
         disabled,
         readOnly,
         required,
+        invalid,
         name,
         form,
         loop,
@@ -90,12 +95,18 @@ function SegmentedControlRootImpl<T extends string = string>(
         style,
         children,
         id: idProp,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledby,
         "aria-describedby": ariaDescribedbyProp,
+        onFocus,
+        onBlur,
         ...rest
     } = props;
 
+    const fieldContext = useFieldContext();
     const field = useFieldProps({
         isDisabled: disabled,
+        isInvalid: invalid,
         isReadOnly: readOnly,
         isRequired: required,
         id: idProp as string | undefined,
@@ -105,14 +116,22 @@ function SegmentedControlRootImpl<T extends string = string>(
     const resolvedDisabled = disabled ?? field.isDisabled;
     const resolvedReadOnly = readOnly ?? field.isReadOnly;
     const resolvedRequired = required ?? field.isRequired;
+    const resolvedInvalid = invalid ?? field.isInvalid;
     const [cssProps, domProps] = splitCssProps(rest);
 
     return (
         <UiSdkSegmentedControl<T>
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkSegmentedControl<T>>)}
             aria-describedby={field["aria-describedby"]}
+            aria-invalid={resolvedInvalid ? true : undefined}
+            aria-label={ariaLabel as string | undefined}
+            aria-labelledby={
+                (ariaLabelledby as string | undefined) ??
+                (ariaLabel || !fieldContext?.id ? undefined : `${fieldContext.id}-label`)
+            }
             className={cx(className as string | undefined, css(cssProps))}
             controller={controller}
+            data-invalid={dataAttr(resolvedInvalid)}
             debug={debug}
             defaultValue={defaultValue}
             disabled={resolvedDisabled}
@@ -120,6 +139,18 @@ function SegmentedControlRootImpl<T extends string = string>(
             id={(idProp as string | undefined) ?? field.id}
             loop={loop}
             name={name}
+            onBlur={(event) => {
+                field.onBlur?.(event as unknown as React.FocusEvent<HTMLElement>);
+                (onBlur as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                    event as unknown as React.FocusEvent<HTMLDivElement>
+                );
+            }}
+            onFocus={(event) => {
+                field.onFocus?.(event as unknown as React.FocusEvent<HTMLElement>);
+                (onFocus as React.FocusEventHandler<HTMLDivElement> | undefined)?.(
+                    event as unknown as React.FocusEvent<HTMLDivElement>
+                );
+            }}
             onValueChange={onValueChange}
             orientation={orientation}
             readOnly={resolvedReadOnly}

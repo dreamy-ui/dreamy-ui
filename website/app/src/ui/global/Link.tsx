@@ -1,21 +1,45 @@
 import { Link as DreamyLink, type LinkProps as DreamyLinkProps } from "@/ui";
-import { forwardRef } from "react";
+import type { Ref } from "react";
 import { Link as ReactRouterLink, type LinkProps as ReactRouterLinkProps } from "react-router";
 
 export interface LinkProps
-    extends DreamyLinkProps,
-        Omit<ReactRouterLinkProps, keyof DreamyLinkProps> {}
+    extends Omit<DreamyLinkProps, "relative">,
+        Omit<ReactRouterLinkProps, Exclude<keyof DreamyLinkProps, "relative">> {
+    ref?: Ref<HTMLAnchorElement>;
+}
 
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
+export function Link({
+    to,
+    replace,
+    state,
+    relative,
+    reloadDocument,
+    preventScrollReset,
+    discover,
+    viewTransition,
+    prefetch,
+    ref,
+    ...props
+}: LinkProps) {
     return (
         <DreamyLink
-            as={ReactRouterLink}
-            ref={ref}
             {...props}
+            ref={ref}
+            render={
+                <ReactRouterLink
+                    discover={discover}
+                    prefetch={prefetch}
+                    preventScrollReset={preventScrollReset}
+                    relative={relative}
+                    reloadDocument={reloadDocument}
+                    replace={replace}
+                    state={state}
+                    to={to}
+                    viewTransition={viewTransition}
+                />
+            }
         />
     );
-});
-
-Link.displayName = "Link";
+}
 
 export { DreamyLink, ReactRouterLink };

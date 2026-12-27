@@ -80,4 +80,16 @@ describe("Spinner", () => {
         await user.tab();
         expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
     });
+
+    it("defaults to role=status when not aria-hidden", () => {
+        render(
+            <>
+                <Spinner data-testid="status-spinner" label="Saving" />
+                <Spinner aria-hidden="true" data-testid="hidden-spinner" />
+            </>
+        );
+
+        expect(screen.getByTestId("status-spinner")).toHaveAttribute("role", "status");
+        expect(screen.getByTestId("hidden-spinner")).not.toHaveAttribute("role");
+    });
 });

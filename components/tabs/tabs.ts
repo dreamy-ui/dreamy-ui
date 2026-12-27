@@ -4,7 +4,7 @@ export const tabs = defineSlotRecipe({
     className: "tabs",
     description:
         "A tabbed interface for switching between related content panels with an animated indicator. filled is a segmented control on a tinted rounded track; underline uses a bottom border (left border when vertical) with a primary indicator line; filled-simple highlights only the active tab with a subtle tinted background; folder uses browser-style tabs with concave outward bottom corners seamlessly joined to the panel; fitted stretches tabs to equal width; orientation flips between horizontal and vertical layouts.",
-    jsx: ["Tabs.Root", "Tabs.List", "Tabs.Tab", "Tabs.Panels", "Tabs.Panel"],
+    jsx: ["Tabs.Root", "Tabs.List", "Tabs.Tab", "Tabs.TabIcon", "Tabs.Panels", "Tabs.Panel"],
     slots: ["root", "tabList", "tab", "tabPanels", "tabPanel", "tabIndicator"],
     base: {
         root: {

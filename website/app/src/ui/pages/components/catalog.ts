@@ -31,6 +31,7 @@ export const NEW_COMPONENTS = new Set([
     "action-bar",
     "empty-state",
     "range-slider",
+    "calendar",
     "date-picker",
     "autocomplete",
     "fieldset",
@@ -325,6 +326,12 @@ const RAW_COMPONENT_ITEMS: Omit<ComponentItem, "badge">[] = [
         group: "pickers"
     },
     {
+        slug: "calendar",
+        title: "Calendar",
+        description: "Standalone inline month grid for single, multiple, or range date selection.",
+        group: "pickers"
+    },
+    {
         slug: "date-picker",
         title: "Date Picker",
         description: "Segmented date input paired with a floating calendar popover.",
@@ -511,11 +518,17 @@ const RAW_COMPONENT_ITEMS: Omit<ComponentItem, "badge">[] = [
         group: "feedback"
     },
 
-    // Overlays (7)
+    // Overlays (8)
     {
         slug: "alert-dialog",
         title: "Alert Dialog",
         description: "Focused confirmation dialog guarding sensitive or destructive actions.",
+        group: "overlays"
+    },
+    {
+        slug: "context-menu",
+        title: "Context Menu",
+        description: "Contextual action menu opened on right-click, long press, or Shift+F10.",
         group: "overlays"
     },
     {

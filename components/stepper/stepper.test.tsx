@@ -146,12 +146,12 @@ describe("Stepper", () => {
         );
     });
 
-    it("exposes separators and associates active content with tabpanel role", () => {
+    it("exposes separators and associates active content with region role", () => {
         render(<BasicStepper defaultStep={0} />);
 
         expect(screen.getAllByRole("separator").length).toBeGreaterThan(0);
 
-        const panel = screen.getByRole("tabpanel");
+        const panel = screen.getByRole("region");
         expect(panel).toHaveTextContent("Content one");
         expect(panel).toHaveAttribute("aria-labelledby");
     });

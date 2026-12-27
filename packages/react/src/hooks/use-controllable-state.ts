@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useCallbackRef } from "./use-callback-ref";
+import { useSafeLayoutEffect } from "./use-safe-layout-effect";
 
 export function useControllableProp<T>(prop: T | undefined, state: T) {
     const controlled = typeof prop !== "undefined";
@@ -46,22 +47,29 @@ export function useControllableState<T>(props: UseControllableStateProps<T>) {
     const controlled = valueProp !== undefined;
     const value = controlled ? valueProp : uncontrolledState;
 
+    const valueRef = useRef(value);
+    useSafeLayoutEffect(() => {
+        valueRef.current = value;
+    }, [value]);
+
     const setValue = useCallbackRef(
         (next: React.SetStateAction<T>) => {
+            const currentValue = valueRef.current;
             const setter = next as (prevState?: T) => T;
-            const nextValue = typeof next === "function" ? setter(value) : next;
+            const nextValue = typeof next === "function" ? setter(currentValue) : next;
 
-            if (!shouldUpdateProp(value, nextValue)) {
+            if (!shouldUpdateProp(currentValue, nextValue)) {
                 return;
             }
 
+            valueRef.current = nextValue;
             if (!controlled) {
                 setUncontrolledState(nextValue);
             }
 
             onChangeProp(nextValue);
         },
-        [controlled, onChangeProp, value, shouldUpdateProp]
+        [controlled, onChangeProp, shouldUpdateProp]
     );
 
     return [value, setValue] as [T, React.Dispatch<React.SetStateAction<T>>];

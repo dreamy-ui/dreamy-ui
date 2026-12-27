@@ -40,7 +40,6 @@
     "component": "Alert",
     "npmDependencies": [],
     "fileDependencies": [
-      "./icon",
       "./text"
     ],
     "hasRecipe": true,
@@ -169,6 +168,31 @@
   },
   {
     "type": "component",
+    "id": "calendar",
+    "file": "calendar.tsx",
+    "component": "Calendar",
+    "npmDependencies": [
+      "@ui-sdk/core",
+      "@ui-sdk/react"
+    ],
+    "fileDependencies": [
+      "./box",
+      "./button",
+      "./date-adapters",
+      "./date-picker-ui-context",
+      "./ui-sdk-calendar",
+      "./flex",
+      "./icon",
+      "./icon-button"
+    ],
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "calendar"
+    ]
+  },
+  {
+    "type": "component",
     "id": "card",
     "file": "card.tsx",
     "component": "Card",
@@ -269,6 +293,18 @@
     "recipeIds": [
       "command"
     ]
+  },
+  {
+    "type": "component",
+    "id": "context-menu",
+    "file": "context-menu.tsx",
+    "component": "ContextMenu",
+    "npmDependencies": [],
+    "fileDependencies": [
+      "./menu"
+    ],
+    "hasRecipe": false,
+    "hasPattern": false
   },
   {
     "type": "component",
@@ -400,7 +436,8 @@
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
-      "field"
+      "field",
+      "field-jsx"
     ]
   },
   {
@@ -466,12 +503,9 @@
     "npmDependencies": [],
     "fileDependencies": [],
     "hasRecipe": true,
-    "hasPattern": true,
+    "hasPattern": false,
     "recipeIds": [
       "group"
-    ],
-    "patternIds": [
-      "flex"
     ]
   },
   {
@@ -620,10 +654,10 @@
       "@ui-sdk/react"
     ],
     "fileDependencies": [],
-    "hasRecipe": false,
-    "hasPattern": true,
-    "patternIds": [
-      "text"
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "link"
     ]
   },
   {
@@ -636,7 +670,8 @@
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
-      "list"
+      "list",
+      "list-jsx"
     ]
   },
   {
@@ -685,8 +720,11 @@
     "component": "Motion",
     "npmDependencies": [],
     "fileDependencies": [],
-    "hasRecipe": false,
+    "hasRecipe": true,
     "hasPattern": true,
+    "recipeIds": [
+      "motion"
+    ],
     "patternIds": [
       "flex"
     ]
@@ -751,7 +789,8 @@
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
-      "input"
+      "input",
+      "pin-input"
     ]
   },
   {
@@ -850,9 +889,7 @@
     "npmDependencies": [
       "@ui-sdk/react"
     ],
-    "fileDependencies": [
-      "./box"
-    ],
+    "fileDependencies": [],
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
@@ -943,9 +980,7 @@
     "npmDependencies": [
       "@ui-sdk/react"
     ],
-    "fileDependencies": [
-      "./box"
-    ],
+    "fileDependencies": [],
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
@@ -975,8 +1010,11 @@
     "component": "Span",
     "npmDependencies": [],
     "fileDependencies": [],
-    "hasRecipe": false,
-    "hasPattern": false
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "span"
+    ]
   },
   {
     "type": "component",
@@ -1104,7 +1142,9 @@
     "npmDependencies": [
       "@ui-sdk/react"
     ],
-    "fileDependencies": [],
+    "fileDependencies": [
+      "./input"
+    ],
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
@@ -1223,7 +1263,8 @@
     "hasRecipe": true,
     "hasPattern": false,
     "recipeIds": [
-      "collapse"
+      "collapse",
+      "scale"
     ]
   },
   {
@@ -1310,8 +1351,11 @@
     "fileDependencies": [
       "./modal"
     ],
-    "hasRecipe": false,
-    "hasPattern": false
+    "hasRecipe": true,
+    "hasPattern": false,
+    "recipeIds": [
+      "command"
+    ]
   },
   {
     "type": "module",
@@ -1319,6 +1363,7 @@
     "file": "date-adapters.ts",
     "component": "DateAdapters",
     "npmDependencies": [
+      "@ui-sdk/core",
       "@ui-sdk/react",
       "dayjs"
     ],
@@ -1393,16 +1438,6 @@
   },
   {
     "type": "module",
-    "id": "menu-ui-context",
-    "file": "menu-ui-context.tsx",
-    "component": "MenuUiContext",
-    "npmDependencies": [],
-    "fileDependencies": [],
-    "hasRecipe": false,
-    "hasPattern": false
-  },
-  {
-    "type": "module",
     "id": "map-positioning",
     "file": "map-positioning.ts",
     "component": "MapPositioning",
@@ -1421,16 +1456,6 @@
     "npmDependencies": [
       "@ui-sdk/react"
     ],
-    "fileDependencies": [],
-    "hasRecipe": false,
-    "hasPattern": false
-  },
-  {
-    "type": "module",
-    "id": "use-floating-present",
-    "file": "use-floating-present.ts",
-    "component": "UseFloatingPresent",
-    "npmDependencies": [],
     "fileDependencies": [],
     "hasRecipe": false,
     "hasPattern": false

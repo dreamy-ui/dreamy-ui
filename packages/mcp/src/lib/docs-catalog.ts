@@ -41,7 +41,7 @@ export const DOCS_CATALOG: DocsCatalogEntry[] = [
 		section: "guide",
 		page: "styling",
 		title: "Styling & Utilities",
-		description: "Boolean style props, polymorphic rendering (render/as/asChild), layout shortcuts, and lazy Motion.",
+		description: "Boolean style props, polymorphic rendering (render/asChild), layout shortcuts, and lazy Motion.",
 		path: "/docs/guide/styling"
 	},
 	{

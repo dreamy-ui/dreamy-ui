@@ -59,13 +59,13 @@ export function scanLocalComponents(dir: string, jsx: boolean): string[] {
         return [];
     }
 
-    const pattern = jsx ? "*.jsx" : "*.tsx";
-    const files = globbySync([pattern], {
+    const patterns = jsx ? ["*.jsx", "*.js", "!index.*"] : ["*.tsx", "*.ts", "!index.*", "!*.d.ts"];
+    const files = globbySync(patterns, {
         cwd: dir,
         absolute: false
     });
 
-    return files.map((file) => file.replace(/\.(tsx|jsx)$/, ""));
+    return files.map((file) => file.replace(/\.(tsx|ts|jsx|js)$/, ""));
 }
 
 /**

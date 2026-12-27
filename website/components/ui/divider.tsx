@@ -1,5 +1,6 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type DividerProperties, divider } from "styled-system/patterns";
 
@@ -18,12 +19,19 @@ export interface DividerProps
  * ```
  */
 export function Divider(props: DividerProps) {
-    const [patternProps, restProps] = splitProps(props, ["orientation", "thickness", "color"]);
+    const [patternProps, { className, ...restProps }] = splitProps(props, [
+        "orientation",
+        "thickness",
+        "color"
+    ]);
+    const ariaOrientation =
+        patternProps.orientation === "vertical" ? "vertical" : undefined;
 
     return (
         <dreamy.hr
-            className={divider(patternProps)}
+            aria-orientation={ariaOrientation}
             {...restProps}
+            className={cx(divider(patternProps), className as string | undefined)}
         />
     );
 }

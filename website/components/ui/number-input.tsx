@@ -188,42 +188,58 @@ export const Root = withProvider(function NumberInputRoot(props: NumberInputProp
         debug,
         id,
         children,
+        "aria-describedby": ariaDescribedByProp,
+        "aria-invalid": ariaInvalidProp,
         "data-slot": _dataSlot,
         ...rest
     } = props as NumberInputProps & { "data-slot"?: string };
+
+    const explicitInvalid =
+        invalid ??
+        (ariaInvalidProp === true || ariaInvalidProp === "true"
+            ? true
+            : ariaInvalidProp === false || ariaInvalidProp === "false"
+              ? false
+              : undefined);
 
     const {
         isDisabled: isDisabledField,
         isReadOnly: isReadOnlyField,
         isRequired: isRequiredField,
         isInvalid: isInvalidField,
+        id: fieldId,
         "aria-describedby": ariaDescribedBy
     } = useFieldProps({
         isDisabled: disabled,
         isReadOnly: readOnly,
         isRequired: required,
-        isInvalid: invalid,
-        id
+        isInvalid: explicitInvalid,
+        id,
+        "aria-describedby": ariaDescribedByProp
     });
 
     const resolvedDisabled = disabled ?? isDisabledField;
     const resolvedReadOnly = readOnly ?? isReadOnlyField;
     const resolvedRequired = required ?? isRequiredField;
-    const resolvedInvalid = Boolean(invalid ?? isInvalidField);
+    const resolvedInvalid = Boolean(explicitInvalid ?? isInvalidField);
+    const resolvedControlId = id ?? fieldId;
+    const resolvedAriaDescribedBy = ariaDescribedBy ?? ariaDescribedByProp;
 
     const uiValue = useMemo<NumberInputUiContextValue>(
         () => ({
             invalid: resolvedInvalid,
-            explicitId: id,
-            ariaDescribedBy
+            explicitId: resolvedControlId,
+            ariaDescribedBy: resolvedAriaDescribedBy
         }),
-        [ariaDescribedBy, id, resolvedInvalid]
+        [resolvedAriaDescribedBy, resolvedControlId, resolvedInvalid]
     );
 
     return (
         <NumberInputUiContext.Provider value={uiValue}>
             <UiSdkNumberInput
                 {...(rest as unknown as UiSdkNumberInputProps)}
+                // @ui-sdk/core supports controlId at runtime so <input id> matches button aria-controls
+                {...({ controlId: resolvedControlId } as Partial<UiSdkNumberInputProps>)}
                 controller={controller}
                 data-invalid={dataAttr(resolvedInvalid)}
                 debug={debug}

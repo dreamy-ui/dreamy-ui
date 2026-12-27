@@ -382,7 +382,7 @@ TypeScript in `components/` resolves `styled-system/*` via `components/tsconfig.
 
 ## Related skills & rules
 
-- Consumer skills: [dreamy-ui](../../../skills/dreamy-ui/SKILL.md), [dreamy-ui-frontend](../../../skills/dreamy-ui-frontend/SKILL.md), [dreamy-ui-theming](../../../skills/dreamy-ui-theming/SKILL.md) + Dreamy UI MCP
+- Consumer skills: [dreamy-ui](../dreamy-ui/SKILL.md), [dreamy-ui-frontend](../dreamy-ui-frontend/SKILL.md), [dreamy-ui-theming](../dreamy-ui-theming/SKILL.md), [tailwind-to-dreamy](../tailwind-to-dreamy/SKILL.md), [dreamy-ui-motion](../dreamy-ui-motion/SKILL.md) + Dreamy UI MCP
 - UI SDK migration: [dreamy-ui-ui-sdk-migration](../dreamy-ui-ui-sdk-migration/SKILL.md)
 - Website routing: `.cursor/rules/react-router.mdc`
 - Frontend conventions: `.cursor/rules/dreamy-ui.mdc`

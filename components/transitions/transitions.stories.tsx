@@ -218,3 +218,34 @@ export function ScaleWithInitialScale() {
         </>
     );
 }
+
+export function ScaleReverseAndUnmount() {
+    const { isOpen, onToggle } = useControllable();
+
+    return (
+        <>
+            <Button
+                onClick={onToggle}
+                w="min-content"
+            >
+                Toggle
+            </Button>
+            <Scale
+                open={isOpen}
+                reverse={false}
+                unmountOnExit
+                w="full"
+            >
+                <Box
+                    bg="fg"
+                    color="bg"
+                    p={4}
+                    rounded="md"
+                    w="full"
+                >
+                    Hello
+                </Box>
+            </Scale>
+        </>
+    );
+}

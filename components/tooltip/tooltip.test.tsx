@@ -294,4 +294,36 @@ describe("Tooltip", () => {
         expect(secondTip).toHaveTextContent("Smooth tip");
         expect(secondTip).not.toHaveAttribute("data-reduce-motion");
     });
+
+    it("wraps non-element and fragment children without throwing", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <>
+                <Tooltip
+                    closeDelay={0}
+                    content="Numeric tip"
+                    delay={0}
+                >
+                    {42}
+                </Tooltip>
+                <Tooltip
+                    closeDelay={0}
+                    content="Fragment tip"
+                    delay={0}
+                >
+                    <>
+                        <span>Part A</span>
+                        <span>Part B</span>
+                    </>
+                </Tooltip>
+            </>
+        );
+
+        await user.hover(screen.getByText("42"));
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Numeric tip");
+
+        await user.hover(screen.getByText("Part A"));
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Fragment tip");
+    });
 });

@@ -15,9 +15,27 @@ import {
     ensurePlaceholderBarrels,
     updateViteConfig
 } from "../src/utils/init/panda";
+import {
+    PANDA_ESLINT_PLUGIN,
+    PANDA_OXLINT_PLUGIN,
+    buildEslintConfigContent,
+    detectLinter,
+    patchEslintFlatConfigContent,
+    patchOxlintConfigContent,
+    setupPandaLint
+} from "../src/utils/init/lint";
 import { patchTsConfigContent } from "../src/utils/init/tsconfig";
 import { detectExistingMcpClients } from "../src/utils/mcp-clients";
 import { parseMcpClients } from "../src/commands/add-mcp";
+import {
+    ALL_SKILL_GROUPS,
+    ALL_SKILLS,
+    DEFAULT_SKILL_GROUPS,
+    DEFAULT_SKILLS,
+    OPTIONAL_SKILL_GROUPS,
+    OPTIONAL_SKILLS,
+    buildSkillsAddArgs
+} from "../src/commands/add-skill";
 
 const tempDirs: string[] = [];
 
@@ -295,7 +313,7 @@ export default defineConfig({
 
         const updated = await Bun.file(join(root, "vite.config.ts")).text();
         expect(updated).toContain('import pandacss from "@pandacss/vite";');
-        expect(updated).toContain("pandacss()");
+        expect(updated).toContain("pandacss({ transform: true })");
         expect(updated).not.toContain("@tailwindcss/vite");
         expect(updated).not.toContain("tailwindcss()");
     });
@@ -335,5 +353,217 @@ export default defineConfig({
 
         expect(parseMcpClients("all")).toEqual(["claude", "cursor", "vscode", "windsurf", "codex"]);
         expect(parseMcpClients("cursor,claude")).toEqual(["cursor", "claude"]);
+    });
+
+    test("default and optional skill packs and buildSkillsAddArgs include all skills and flags", () => {
+        expect(DEFAULT_SKILL_GROUPS.map((group) => group.source)).toEqual([
+            "dreamy-ui/dreamy-ui",
+            "chakra-ui/panda",
+            "vercel-labs/ui"
+        ]);
+        expect(DEFAULT_SKILLS).toEqual([
+            "dreamy-ui",
+            "dreamy-ui-frontend",
+            "dreamy-ui-theming",
+            "tailwind-to-dreamy",
+            "dreamy-ui-motion",
+            "panda-css",
+            "panda-css-theming",
+            "ui-sdk"
+        ]);
+
+        expect(OPTIONAL_SKILL_GROUPS.map((group) => group.source)).toEqual([
+            "anthropics/skills",
+            "emilkowalski/skills",
+            "jakubkrehel/skills"
+        ]);
+        expect(OPTIONAL_SKILLS).toEqual([
+            "frontend-design",
+            "emil-design-eng",
+            "break-ui",
+            "better-ui"
+        ]);
+
+        expect(ALL_SKILL_GROUPS).toHaveLength(6);
+        expect(ALL_SKILLS).toEqual([...DEFAULT_SKILLS, ...OPTIONAL_SKILLS]);
+
+        const emilGroup = OPTIONAL_SKILL_GROUPS.find(
+            (group) => group.source === "emilkowalski/skills"
+        );
+        expect(emilGroup).toBeDefined();
+        expect(
+            buildSkillsAddArgs(
+                emilGroup!,
+                { yes: true, agents: ["claude-code", "cursor"], global: true },
+                true
+            )
+        ).toEqual([
+            "-y",
+            "skills",
+            "add",
+            "emilkowalski/skills",
+            "--skill",
+            "emil-design-eng",
+            "--skill",
+            "break-ui",
+            "--agent",
+            "claude-code",
+            "--agent",
+            "cursor",
+            "--global",
+            "--yes"
+        ]);
+    });
+});
+
+describe("Panda CSS lint setup (@pandacss/eslint-plugin)", () => {
+    test("detectLinter detects oxlint, eslint flat, legacy eslintrc, and null", () => {
+        const empty = createTempDir();
+        expect(detectLinter(empty)).toBeNull();
+
+        const oxlintDir = createTempDir();
+        writeFileSync(join(oxlintDir, ".oxlintrc.json"), "{}\n", "utf-8");
+        expect(detectLinter(oxlintDir)).toEqual({
+            type: "oxlint",
+            configFile: ".oxlintrc.json"
+        });
+
+        const flatDir = createTempDir();
+        writeFileSync(join(flatDir, "eslint.config.mjs"), "export default [];\n", "utf-8");
+        expect(detectLinter(flatDir)).toEqual({
+            type: "eslint",
+            configFile: "eslint.config.mjs",
+            isCommonJsConfig: false
+        });
+
+        const cjsDir = createTempDir();
+        writeFileSync(join(cjsDir, "eslint.config.cjs"), "module.exports = [];\n", "utf-8");
+        expect(detectLinter(cjsDir)).toEqual({
+            type: "eslint",
+            configFile: "eslint.config.cjs",
+            isCommonJsConfig: true
+        });
+
+        const legacyDir = createTempDir();
+        writeFileSync(join(legacyDir, ".eslintrc.json"), "{}\n", "utf-8");
+        expect(detectLinter(legacyDir)).toEqual({
+            type: "eslint",
+            configFile: ".eslintrc.json",
+            isLegacyConfig: true
+        });
+    });
+
+    test("patchOxlintConfigContent preserves comments and user overrides and is idempotent", () => {
+        const input = `{
+  // existing comment
+  "jsPlugins": ["some-other-plugin"],
+  "rules": {
+    "@pandacss/no-debug": "error"
+  }
+}
+`;
+        const first = patchOxlintConfigContent(input);
+        expect(first.changed).toBe(true);
+        expect(first.content).toContain("// existing comment");
+        expect(first.content).toContain('"some-other-plugin"');
+        expect(first.content).toContain(`"${PANDA_OXLINT_PLUGIN}"`);
+        expect(first.content).toContain('"@pandacss/no-invalid-token-paths": "error"');
+        expect(first.content).toContain('"@pandacss/no-debug": "error"');
+
+        const second = patchOxlintConfigContent(first.content);
+        expect(second.changed).toBe(false);
+    });
+
+    test("patchEslintFlatConfigContent handles array, defineConfig, and unknown shapes safely", () => {
+        const arrayInput = `import js from "@eslint/js";\n\nexport default [\n    js.configs.recommended\n];\n`;
+        const patchedArray = patchEslintFlatConfigContent(arrayInput, "./panda.config.ts");
+        expect(patchedArray.supported).toBe(true);
+        expect(patchedArray.changed).toBe(true);
+        expect(patchedArray.content).toContain(`import panda from "${PANDA_ESLINT_PLUGIN}";`);
+        expect(patchedArray.content).toContain(
+            'await panda.configs.recommended({ configPath: "./panda.config.ts" }),'
+        );
+
+        const repeat = patchEslintFlatConfigContent(patchedArray.content, "./panda.config.ts");
+        expect(repeat.changed).toBe(false);
+
+        const defineCfgInput = `import { defineConfig } from "eslint/config";\nexport default defineConfig([]);\n`;
+        const patchedDefine = patchEslintFlatConfigContent(defineCfgInput, "./panda.config.ts");
+        expect(patchedDefine.supported).toBe(true);
+        expect(patchedDefine.changed).toBe(true);
+        expect(patchedDefine.content).toContain(
+            'await panda.configs.recommended({ configPath: "./panda.config.ts" })'
+        );
+
+        const nextDefineInput = `import { defineConfig } from "eslint/config";\nconst eslintConfig = defineConfig([\n  ...nextVitals,\n]);\nexport default eslintConfig;\n`;
+        const patchedNextDefine = patchEslintFlatConfigContent(nextDefineInput, "./panda.config.ts");
+        expect(patchedNextDefine.supported).toBe(true);
+        expect(patchedNextDefine.changed).toBe(true);
+        expect(patchedNextDefine.content).toContain(
+            'await panda.configs.recommended({ configPath: "./panda.config.ts" }),'
+        );
+
+        const customInput = `const config = [];\nexport default config;\n`;
+        const unsupported = patchEslintFlatConfigContent(customInput, "./panda.config.ts");
+        expect(unsupported.supported).toBe(false);
+        expect(unsupported.changed).toBe(false);
+        expect(unsupported.content).toBe(customInput);
+    });
+
+    test("setupPandaLint configures oxlint, creates eslint.config.mjs, and skips legacy .eslintrc", async () => {
+        const oxlintDir = createTempDir();
+        await writeDreamyConfig(oxlintDir, { tsx: true });
+        writeFileSync(join(oxlintDir, ".oxlintrc.json"), "{}\n", "utf-8");
+        const oxlintConfig = await loadDreamyConfig({ cwd: oxlintDir });
+
+        const oxlintResult = await setupPandaLint(oxlintDir, oxlintConfig, {
+            skipInstall: true,
+            silent: true
+        });
+        expect(oxlintResult).toEqual({
+            linter: "oxlint",
+            configUpdated: true,
+            pluginInstalled: false
+        });
+        expect(await Bun.file(join(oxlintDir, ".oxlintrc.json")).text()).toContain(
+            PANDA_OXLINT_PLUGIN
+        );
+
+        const eslintDir = createTempDir();
+        await writeDreamyConfig(eslintDir, { tsx: true });
+        writeFileSync(
+            join(eslintDir, "package.json"),
+            JSON.stringify({ devDependencies: { eslint: "^9.20.0" } }),
+            "utf-8"
+        );
+        const eslintConfig = await loadDreamyConfig({ cwd: eslintDir });
+
+        const eslintResult = await setupPandaLint(eslintDir, eslintConfig, {
+            skipInstall: true,
+            silent: true
+        });
+        expect(eslintResult).toEqual({
+            linter: "eslint",
+            configUpdated: true,
+            pluginInstalled: false
+        });
+        expect(await Bun.file(join(eslintDir, "eslint.config.mjs")).text()).toBe(
+            buildEslintConfigContent("./panda.config.ts")
+        );
+
+        const legacyDir = createTempDir();
+        await writeDreamyConfig(legacyDir, { tsx: true });
+        writeFileSync(join(legacyDir, ".eslintrc.json"), "{}\n", "utf-8");
+        const legacyConfig = await loadDreamyConfig({ cwd: legacyDir });
+
+        const legacyResult = await setupPandaLint(legacyDir, legacyConfig, {
+            skipInstall: true,
+            silent: true
+        });
+        expect(legacyResult).toEqual({
+            linter: "eslint",
+            configUpdated: false,
+            pluginInstalled: false
+        });
     });
 });

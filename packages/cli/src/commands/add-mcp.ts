@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import * as p from "@clack/prompts";
 import { Command } from "commander";
+import { type ParseError, parse as parseJsonc } from "jsonc-parser";
 import {
 	CLIENT_NAMES,
 	detectExistingMcpClients,
@@ -128,23 +129,50 @@ export async function installDreamyMcp(
 		}
 
 		const newConfig = generateMcpConfig(clientConfig, { includePanda });
-		let finalConfig = newConfig;
+		let finalConfig: Record<string, unknown> = newConfig;
 
 		if (existsSync(configPath)) {
-			try {
-				const existingContent = readFileSync(configPath, "utf-8");
-				const existingConfig = JSON.parse(existingContent);
+			const existingContent = readFileSync(configPath, "utf-8");
+			const parseErrors: ParseError[] = [];
+			const parsed = parseJsonc(existingContent, parseErrors, { allowTrailingComma: true });
 
-				finalConfig = {
-					...existingConfig,
-					[clientConfig.configKey]: {
-						...existingConfig[clientConfig.configKey],
-						...newConfig[clientConfig.configKey]
-					}
-				};
-			} catch {
-				// If parsing fails, use new config
+			if (
+				parseErrors.length > 0 ||
+				parsed === null ||
+				typeof parsed !== "object" ||
+				Array.isArray(parsed)
+			) {
+				if (!options.silent) {
+					p.log.warn(
+						`⚠ Skipping ${clientConfig.configPath}: existing file is invalid JSON/JSONC or not an object.`
+					);
+				}
+				continue;
 			}
+
+			const existingConfig = parsed as Record<string, unknown>;
+			const existingServers = existingConfig[clientConfig.configKey];
+			if (
+				existingServers !== undefined &&
+				(existingServers === null ||
+					typeof existingServers !== "object" ||
+					Array.isArray(existingServers))
+			) {
+				if (!options.silent) {
+					p.log.warn(
+						`⚠ Skipping ${clientConfig.configPath}: "${clientConfig.configKey}" is not an object.`
+					);
+				}
+				continue;
+			}
+
+			finalConfig = {
+				...existingConfig,
+				[clientConfig.configKey]: {
+					...(existingServers as Record<string, unknown> | undefined),
+					...newConfig[clientConfig.configKey]
+				}
+			};
 		}
 
 		writeFileSync(configPath, `${JSON.stringify(finalConfig, null, 2)}\n`);
@@ -204,8 +232,9 @@ export const AddMcpCommand = new Command("add-mcp")
 		});
 
 		if (flags.json) {
-			const configuredClients =
+			const rawClients =
 				clients && clients.length > 0 ? clients : detectExistingMcpClients(cwd);
+			const configuredClients = rawClients.filter(isValidClient);
 			console.log(
 				JSON.stringify(
 					{

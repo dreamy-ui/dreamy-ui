@@ -23,7 +23,7 @@ export const progress = defineRecipe({
     className: "progress",
     description:
         "A horizontal progress bar for showing completion percentage or loading state. isIndeterminate runs a sliding 50%-width animation on the range instead of a fixed percentage width.",
-    jsx: ["Progress", "CircularProgress"],
+    jsx: ["Progress", "ProgressLabel", "ProgressValue"],
     base: parts({
         root: {
             width: "full",
@@ -68,7 +68,12 @@ export const progress = defineRecipe({
                     willChange: "left",
                     minWidth: "50%",
                     animation:
-                        "progress var(--speed) {easings.easeInOut} infinite normal none running"
+                        "progress var(--speed) {easings.easeInOut} infinite normal none running",
+                    "@media (prefers-reduced-motion: reduce)": {
+                        animation: "none",
+                        left: "0",
+                        width: "100%"
+                    }
                 }
             })
         },

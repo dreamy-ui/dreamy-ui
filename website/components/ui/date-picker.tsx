@@ -7,11 +7,11 @@ import {
     type PositioningProps,
     type UiSdkMotionController,
     UiSdkMotionSync,
-    ariaAttr,
     dataAttr,
     mergeMotionRefs,
     transformReducedMotion,
     useControllableState,
+    useFieldContext,
     useFieldProps,
     useMotionVariants,
     useReducedMotion,
@@ -50,7 +50,7 @@ import {
     DatePickerTrigger as UiSdkDatePickerTrigger,
     createDatePickerController
 } from "@ui-sdk/react/date-picker";
-import dayjs, { type Dayjs } from "dayjs";
+import dayjs from "dayjs";
 import type { Variants } from "motion/react";
 import type React from "react";
 import {
@@ -77,6 +77,8 @@ import { Input as InputComponent, type InputProps } from "./input";
 import { MotionBox } from "./motion";
 import { mapUiSdkPositioning } from "./map-positioning";
 import {
+    getTodayIso,
+    isIsoDateWithinBounds,
     isPresetDateAllowed,
     isoDateToJsDate,
     jsDateToIsoDate,
@@ -256,12 +258,6 @@ function formatDateForInput(date: Date | null): string {
     return dayjs(date).format("YYYY-MM-DD");
 }
 
-function isDateWithinBounds(date: Dayjs, minDate?: Date, maxDate?: Date): boolean {
-    if (minDate && date.isBefore(dayjs(minDate), "day")) return false;
-    if (maxDate && date.isAfter(dayjs(maxDate), "day")) return false;
-    return true;
-}
-
 type UiSdkForwardedDatePickerOptions = Pick<
     DatePickerOptions,
     | "month"
@@ -431,12 +427,19 @@ function DatePickerRoot(props: DatePickerRootProps) {
     const motion = useUiSdkMotion({ open: openProp, defaultOpen, reduceMotion });
     const handleOpenChange = motion.wrapOnOpenChange(onOpenChange);
 
+    const fieldContext = useFieldContext();
     const fieldProps = useFieldProps({
         isDisabled: disabled,
         isReadOnly: readOnly,
         isRequired: required,
-        isInvalid: invalid
+        isInvalid: invalid,
+        "aria-describedby": (rest as { "aria-describedby"?: string })["aria-describedby"]
     });
+    const ariaLabelledBy =
+        (rest as { "aria-labelledby"?: string })["aria-labelledby"] ??
+        (!(rest as { "aria-label"?: string })["aria-label"] && fieldContext
+            ? fieldContext.labelId
+            : undefined);
 
     const resolvedDisabled = Boolean(disabled ?? fieldProps.isDisabled);
     const resolvedReadOnly = Boolean(readOnly ?? fieldProps.isReadOnly);
@@ -447,6 +450,7 @@ function DatePickerRoot(props: DatePickerRootProps) {
     const [controlEl, setControlEl] = useState<HTMLElement | null>(null);
     const clearCallbacksRef = useRef(new Set<() => void>());
     const focusCallbacksRef = useRef(new Set<() => void>());
+    const lastValueChangeCanceledRef = useRef(false);
 
     const registerClearSegments = useCallback((fn: () => void) => {
         clearCallbacksRef.current.add(fn);
@@ -488,6 +492,7 @@ function DatePickerRoot(props: DatePickerRootProps) {
         (next: DatePickerValue, details: ChangeDetails<DatePickerValueChangeReason>) => {
             const nextDate = typeof next === "string" ? isoDateToJsDate(next) : null;
             onValueChange?.(nextDate, details);
+            lastValueChangeCanceledRef.current = Boolean(details.canceled);
             if (!details.canceled) {
                 setInternalValue(nextDate);
                 if (
@@ -518,15 +523,22 @@ function DatePickerRoot(props: DatePickerRootProps) {
     );
 
     const setIsoValue = useCallback(
-        (nextIso: string | null) => {
+        (nextIso: string | null, details?: { reason?: string; event?: Event }) => {
+            lastValueChangeCanceledRef.current = false;
             if (nextIso === null) {
-                return internalController.clear({
-                    reason: "imperative"
+                internalController.clear({
+                    reason:
+                        (details?.reason as DatePickerValueChangeReason | undefined) ?? "imperative",
+                    event: details?.event
                 });
+                return !lastValueChangeCanceledRef.current;
             }
-            return internalController.setValue(nextIso, {
-                reason: "input-commit"
+            internalController.setValue(nextIso, {
+                reason:
+                    (details?.reason as DatePickerValueChangeReason | undefined) ?? "input-commit",
+                event: details?.event
             });
+            return !lastValueChangeCanceledRef.current;
         },
         [internalController]
     );
@@ -569,7 +581,12 @@ function DatePickerRoot(props: DatePickerRootProps) {
             maxDate,
             min: resolvedMin,
             max: resolvedMax,
+            today,
+            timeZone,
             unavailable,
+            ariaDescribedBy: fieldProps["aria-describedby"],
+            ariaLabelledBy,
+            fieldId: fieldContext?.id ?? fieldProps.id,
             disabled: resolvedDisabled,
             readOnly: resolvedReadOnly,
             required: resolvedRequired,
@@ -595,12 +612,15 @@ function DatePickerRoot(props: DatePickerRootProps) {
             focusInput
         }),
         [
+            ariaLabelledBy,
             clearSegments,
             clearable,
             closePopover,
             compositeController,
             container,
             controlEl,
+            fieldContext?.id,
+            fieldProps,
             focusInput,
             form,
             handleApply,
@@ -628,6 +648,8 @@ function DatePickerRoot(props: DatePickerRootProps) {
             setIsoValue,
             setValueFromUi,
             size,
+            timeZone,
+            today,
             unavailable,
             value,
             variant
@@ -752,6 +774,7 @@ export interface DatePickerInputProps
     > {
     /**
      * Optional format hint label (kept for compatibility; segments display locale placeholders).
+     * @deprecated Segmented date fields render locale placeholders automatically.
      */
     placeholder?: string;
     /**
@@ -825,16 +848,25 @@ export const Input = withContext(function DatePickerInput(props: DatePickerInput
     } = clearProps ?? {};
 
     const isoValue = useMemo(() => jsDateToIsoDate(ui.value), [ui.value]);
+    const [hasPartialInput, setHasPartialInput] = useState(isoValue !== null);
 
     const handleIsoChange = useCallback(
         (nextIso: string | null, details: ChangeDetails<DateInputValueChangeReason>) => {
-            ui.setIsoValue?.(nextIso, {
+            return ui.setIsoValue?.(nextIso, {
                 reason: details.reason,
                 event: details.event
             });
         },
         [ui.setIsoValue]
     );
+
+    const mergedAriaDescribedBy =
+        [ui.ariaDescribedBy, (domProps as { "aria-describedby"?: string })["aria-describedby"]]
+            .filter(Boolean)
+            .join(" ") || undefined;
+    const resolvedAriaLabelledBy =
+        (domProps as { "aria-labelledby"?: string })["aria-labelledby"] ??
+        ((domProps as { "aria-label"?: string })["aria-label"] ? undefined : ui.ariaLabelledBy);
 
     const attachControlRef = useCallback(
         (node: HTMLDivElement | null) => {
@@ -867,6 +899,8 @@ export const Input = withContext(function DatePickerInput(props: DatePickerInput
         >
             <SegmentedDateField
                 {...(domProps as Record<string, unknown>)}
+                aria-describedby={mergedAriaDescribedBy}
+                aria-labelledby={resolvedAriaLabelledBy}
                 controller={dateInputController}
                 disabled={ui.disabled}
                 form={ui.form}
@@ -874,6 +908,7 @@ export const Input = withContext(function DatePickerInput(props: DatePickerInput
                 locale={ui.locale}
                 max={ui.max}
                 min={ui.min}
+                onHasInputChange={setHasPartialInput}
                 onIsoChange={handleIsoChange}
                 onOpenCalendar={ui.openPopover}
                 onRegisterClear={ui.registerClearSegments}
@@ -890,6 +925,7 @@ export const Input = withContext(function DatePickerInput(props: DatePickerInput
             {resolvedClearable ? (
                 <UiSdkDatePickerClear
                     aria-label="Clear date"
+                    data-has-input={dataAttr(hasPartialInput)}
                     data-part="clear-button"
                     {...restClearProps}
                     className={
@@ -900,6 +936,7 @@ export const Input = withContext(function DatePickerInput(props: DatePickerInput
                     onClick={(event) => {
                         clearOnClick?.(event);
                         if (!event.defaultPrevented) {
+                            setHasPartialInput(false);
                             ui.clearSegments?.();
                             ui.focusInput?.();
                         }
@@ -926,7 +963,7 @@ export const Input = withContext(function DatePickerInput(props: DatePickerInput
 type UiSdkDatePickerContentProps = ComponentProps<typeof UiSdkDatePickerContent>;
 
 export interface DatePickerContentProps
-    extends Omit<HTMLDreamyProps<"div">, "children" | "align" | "container">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "align" | "container" | "render">,
         Pick<
             UiSdkDatePickerContentProps,
             | "side"
@@ -1003,7 +1040,7 @@ export const Content: (props: DatePickerContentProps) => React.JSX.Element = wit
         );
     },
     "popover",
-    { forwardProps: ["container"] } as never
+    { forwardProps: ["container", "align"] } as never
 ) as (props: DatePickerContentProps) => React.JSX.Element;
 
 export interface DatePickerControlProps extends FlexProps {}
@@ -1036,16 +1073,21 @@ export function DateInput(props: DatePickerDateInputProps) {
                 setInputValue("");
                 return;
             }
-            const nextDate = dayjs(nextValue);
-            const nextIso = nextDate.isValid() ? jsDateToIsoDate(nextDate.toDate()) : null;
+            const nextDate = isoDateToJsDate(nextValue);
+            const nextIso = nextDate ? jsDateToIsoDate(nextDate) : null;
             if (
-                !nextDate.isValid() ||
-                !isDateWithinBounds(nextDate, context.minDate, context.maxDate) ||
+                !nextDate ||
+                !isIsoDateWithinBounds(nextIso, {
+                    minDate: context.minDate,
+                    maxDate: context.maxDate,
+                    min: context.min,
+                    max: context.max
+                }) ||
                 matchesDateMatchers(nextIso, context.unavailable)
             ) {
                 return;
             }
-            context.setValue(nextDate.toDate());
+            context.setValue(nextDate);
             setInputValue(nextValue);
         },
         [context]
@@ -1094,26 +1136,46 @@ export function TodayButton(props: DatePickerTodayButtonProps) {
 
     const handleSetToday = useCallback(() => {
         if (context.disabled || context.readOnly) return;
-        const today = dayjs();
-        const todayIso = jsDateToIsoDate(today.toDate());
+        const todayIso = getTodayIso(context.today, context.timeZone);
+        const todayDate = isoDateToJsDate(todayIso);
         if (
-            !isDateWithinBounds(today, context.minDate, context.maxDate) ||
+            !todayDate ||
+            !isIsoDateWithinBounds(todayIso, {
+                minDate: context.minDate,
+                maxDate: context.maxDate,
+                min: context.min,
+                max: context.max
+            }) ||
             matchesDateMatchers(todayIso, context.unavailable)
         ) {
             return;
         }
-        context.setValue(today.toDate());
+        context.setValue(todayDate);
     }, [context]);
 
     const isTodayDisabled = useMemo(() => {
-        const now = dayjs();
-        const nowIso = jsDateToIsoDate(now.toDate());
+        const nowIso = getTodayIso(context.today, context.timeZone);
         return (
             Boolean(context.disabled || context.readOnly) ||
-            !isDateWithinBounds(now, context.minDate, context.maxDate) ||
+            !isIsoDateWithinBounds(nowIso, {
+                minDate: context.minDate,
+                maxDate: context.maxDate,
+                min: context.min,
+                max: context.max
+            }) ||
             matchesDateMatchers(nowIso, context.unavailable)
         );
-    }, [context.disabled, context.maxDate, context.minDate, context.readOnly, context.unavailable]);
+    }, [
+        context.disabled,
+        context.max,
+        context.maxDate,
+        context.min,
+        context.minDate,
+        context.readOnly,
+        context.timeZone,
+        context.today,
+        context.unavailable
+    ]);
 
     const inheritedSize = size ?? getInheritedButtonSize(context.size);
 
@@ -1172,7 +1234,7 @@ export const Previous = withContext(function DatePickerPrevious(props: DatePicke
     } = props as DatePickerPreviousProps & { "data-slot"?: string };
     const ui = useDatePickerUi();
     const resolvedSize = size ?? getInheritedButtonSize(ui.size) ?? "sm";
-    const resolvedChildren = children ?? <Icon as={ChevronLeftIcon} />;
+    const resolvedChildren = children ?? <Icon render={<ChevronLeftIcon />} />;
 
     return (
         <UiSdkCalendarPrevious
@@ -1216,7 +1278,7 @@ export const Next = withContext(function DatePickerNext(props: DatePickerNextPro
     } = props as DatePickerNextProps & { "data-slot"?: string };
     const ui = useDatePickerUi();
     const resolvedSize = size ?? getInheritedButtonSize(ui.size) ?? "sm";
-    const resolvedChildren = children ?? <Icon as={ChevronRightIcon} />;
+    const resolvedChildren = children ?? <Icon render={<ChevronRightIcon />} />;
 
     return (
         <UiSdkCalendarNext
@@ -1241,7 +1303,7 @@ export const Next = withContext(function DatePickerNext(props: DatePickerNextPro
 }, "calendarNavButton");
 
 export interface DatePickerHeadingProps
-    extends Omit<HTMLDreamyProps<"h2">, "children">,
+    extends Omit<HTMLDreamyProps<"h2">, "children" | "render">,
         Pick<ComponentProps<typeof UiSdkCalendarHeading>, "children" | "render"> {}
 
 export const Heading = withContext(function DatePickerHeading(props: DatePickerHeadingProps) {
@@ -1264,8 +1326,11 @@ export const Heading = withContext(function DatePickerHeading(props: DatePickerH
     );
 }, "calendarTitle");
 
-export interface DatePickerClearProps extends Omit<ButtonProps, "children"> {
+export interface DatePickerClearProps extends Omit<ButtonProps, "children" | "onClick"> {
+    /** Custom button content (defaults to `"Clear"`). */
     children?: ComponentProps<typeof UiSdkDatePickerClear>["children"];
+    /** Click handler receiving the UI SDK button event. */
+    onClick?: ComponentProps<typeof UiSdkDatePickerClear>["onClick"];
 }
 
 export function Clear(props: DatePickerClearProps) {
@@ -1279,7 +1344,7 @@ export function Clear(props: DatePickerClearProps) {
         <UiSdkDatePickerClear
             className={cx(className as string | undefined, css(cssProps))}
             onClick={(event) => {
-                onClick?.(event as never);
+                onClick?.(event);
                 if (!event.defaultPrevented) {
                     ui.clearSegments?.();
                     ui.focusInput?.();
@@ -1301,7 +1366,7 @@ export function Clear(props: DatePickerClearProps) {
 }
 
 export interface DatePickerHintProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<ComponentProps<typeof UiSdkDatePickerHint>, "children" | "render"> {}
 
 export function Hint(props: DatePickerHintProps) {
@@ -1318,6 +1383,7 @@ export function Hint(props: DatePickerHintProps) {
 }
 
 export interface DatePickerPresetProps extends Omit<ButtonProps, "value"> {
+    /** Date selected when the preset button is pressed. */
     value: Date;
 }
 
@@ -1327,13 +1393,20 @@ export function Preset(props: DatePickerPresetProps) {
     const inheritedSize = size ?? getInheritedButtonSize(ui.size);
 
     const isoPreset = useMemo(() => jsDateToIsoDate(presetValue) ?? "", [presetValue]);
-    const isAllowed = isPresetDateAllowed(presetValue, {
-        minDate: ui.minDate,
-        maxDate: ui.maxDate,
-        unavailable: ui.unavailable
-    });
+    const isAllowed = useMemo(
+        () =>
+            isPresetDateAllowed(presetValue, {
+                minDate: ui.minDate,
+                maxDate: ui.maxDate,
+                min: ui.min,
+                max: ui.max,
+                unavailable: ui.unavailable
+            }),
+        [presetValue, ui.max, ui.maxDate, ui.min, ui.minDate, ui.unavailable]
+    );
 
     const [cssProps, domProps] = splitCssProps(rest);
+    const { onClick: userOnClick, ...restDomProps } = domProps as ButtonProps;
 
     return (
         <UiSdkDatePickerPreset
@@ -1341,11 +1414,21 @@ export function Preset(props: DatePickerPresetProps) {
             render={(presetProps, state) => (
                 <Button
                     {...(presetProps as unknown as ButtonProps)}
-                    {...domProps}
+                    {...restDomProps}
                     disabled={
                         disabled ??
                         (state.disabled || Boolean(ui.disabled || ui.readOnly) || !isAllowed)
                     }
+                    onClick={(event, details) => {
+                        userOnClick?.(event, details);
+                        if (!event.defaultPrevented) {
+                            (
+                                presetProps.onClick as
+                                    | ((e: typeof event) => void)
+                                    | undefined
+                            )?.(event);
+                        }
+                    }}
                     size={inheritedSize}
                     type="button"
                     variant={state.selected ? "solid" : "outline"}
@@ -1358,7 +1441,9 @@ export function Preset(props: DatePickerPresetProps) {
 }
 
 export interface DatePickerCalendarProps extends BoxProps {
+    /** Month offset relative to the first displayed month (for multi-month layouts). */
     offset?: number;
+    /** Custom day cell renderer receiving `CalendarDayState`. */
     renderDay?: (state: CalendarDayState) => ReactNode;
 }
 
@@ -1372,7 +1457,7 @@ export const Calendar = withContext(function DatePickerCalendar(props: DatePicke
             {...props}
         />
     );
-}, "calendar");
+}, "calendar", { forwardProps: ["offset"] } as never);
 
 export const CalendarHeader = withContext(Flex, "calendarHeader");
 export const CalendarTitle = withContext(Box, "calendarTitle");
@@ -1454,15 +1539,25 @@ export const ApplyButton = withContext(function DatePickerApplyButton(
 }, "footerButton");
 
 export interface DatePickerAIOProps extends DatePickerRootProps {
+    /** Props forwarded to `DatePicker.Input`. */
     inputProps?: DatePickerInputProps;
+    /** Props forwarded to `DatePicker.Content`. */
     contentProps?: DatePickerContentProps;
+    /** Props forwarded to `DatePicker.Header`. */
     headerProps?: DatePickerHeaderProps;
+    /** Props forwarded to `DatePicker.Calendar`. */
     calendarProps?: DatePickerCalendarProps;
+    /** Props forwarded to `DatePicker.Footer`. */
     footerProps?: DatePickerFooterProps;
+    /** Whether to render the Apply / Cancel footer. @default false */
     showFooter?: boolean;
+    /** Props forwarded to `DatePicker.CancelButton`. */
     cancelButtonProps?: DatePickerCancelButtonProps;
+    /** Props forwarded to `DatePicker.ApplyButton`. */
     applyButtonProps?: DatePickerApplyButtonProps;
+    /** Props forwarded to `DatePicker.Previous`. */
     previousButtonProps?: DatePickerPreviousProps;
+    /** Props forwarded to `DatePicker.Next`. */
     nextButtonProps?: DatePickerNextProps;
 }
 

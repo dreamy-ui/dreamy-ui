@@ -71,9 +71,48 @@ export function Scheme() {
 
 export function Variant() {
     return (
-        <VStack>
-            <Checkbox variant="outline">Outline</Checkbox>
-            <Checkbox variant="solid">Solid</Checkbox>
+        <VStack align="start">
+            <HStack gap={4}>
+                <Checkbox variant="outline">Outline</Checkbox>
+                <Checkbox
+                    defaultChecked
+                    variant="outline"
+                >
+                    Outline (checked)
+                </Checkbox>
+            </HStack>
+            <HStack gap={4}>
+                <Checkbox variant="solid">Solid</Checkbox>
+                <Checkbox
+                    defaultChecked
+                    variant="solid"
+                >
+                    Solid (checked)
+                </Checkbox>
+            </HStack>
+        </VStack>
+    );
+}
+
+export function States() {
+    return (
+        <VStack align="start">
+            <Checkbox defaultChecked="indeterminate">Indeterminate</Checkbox>
+            <Checkbox disabled>Disabled</Checkbox>
+            <Checkbox
+                defaultChecked
+                disabled
+            >
+                Disabled checked
+            </Checkbox>
+            <Checkbox
+                defaultChecked
+                readOnly
+            >
+                Read only
+            </Checkbox>
+            <Checkbox required>Required</Checkbox>
+            <Checkbox invalid>Invalid</Checkbox>
         </VStack>
     );
 }

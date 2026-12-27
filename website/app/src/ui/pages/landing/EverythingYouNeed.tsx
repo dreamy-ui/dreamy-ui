@@ -124,7 +124,7 @@ export default function EverythingYouNeed() {
                                 rounded={"lg"}
                             >
                                 <Icon
-                                    as={feature.icon}
+                                    render={<feature.icon />}
                                     boxSize={"5"}
                                     color={"primary"}
                                 />

@@ -1,5 +1,6 @@
 import { splitProps } from "@dreamy-ui/react/rsc";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import {
     type GridItemProperties,
@@ -27,7 +28,7 @@ export interface GridProps
  * ```
  */
 export function Grid(props: GridProps) {
-    const [patternProps, restProps] = splitProps(props, [
+    const [patternProps, { className, ...restProps }] = splitProps(props, [
         "gap",
         "columnGap",
         "rowGap",
@@ -37,7 +38,7 @@ export function Grid(props: GridProps) {
 
     return (
         <dreamy.div
-            className={grid(patternProps)}
+            className={cx(grid(patternProps), className as string | undefined)}
             {...restProps}
         />
     );
@@ -49,9 +50,11 @@ export interface GridItemProps
 
 /**
  * Grid Item — child cell within a grid layout.
+ *
+ * @see Docs https://dreamy-ui.com/docs/components/grid
  */
 export function GridItem(props: GridItemProps) {
-    const [patternProps, restProps] = splitProps(props, [
+    const [patternProps, { className, ...restProps }] = splitProps(props, [
         "colSpan",
         "rowSpan",
         "colStart",
@@ -62,7 +65,7 @@ export function GridItem(props: GridItemProps) {
 
     return (
         <dreamy.div
-            className={gridItem(patternProps)}
+            className={cx(gridItem(patternProps), className as string | undefined)}
             {...restProps}
         />
     );

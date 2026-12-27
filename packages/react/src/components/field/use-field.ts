@@ -5,10 +5,9 @@ import {
 	ariaAttr,
 	callAllHandlers,
 	dataAttr,
-	objectToDeps,
 	omitDreamyProps
 } from "@/utils";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 export interface UserFeedbackProps {
 	/**
@@ -70,7 +69,15 @@ export const [FieldProvider, useFieldContext] = createContext<FieldProviderConte
 });
 
 export function useFieldProvider(props: FieldContext) {
-	const { id: idProp, isRequired, isInvalid, isDisabled, isReadOnly, ...htmlProps } = props;
+	const {
+		id: idProp,
+		label: _label,
+		isRequired,
+		isInvalid,
+		isDisabled,
+		isReadOnly,
+		...htmlProps
+	} = props;
 
 	// Generate all the required ids
 	const uuid = useId();
@@ -95,23 +102,65 @@ export function useFieldProvider(props: FieldContext) {
 	// Track whether the form element (e.g, `input`) has focus.
 	const [isFocused, setFocus] = useState(false);
 
+	const htmlPropsRef = useRef(htmlProps);
+	htmlPropsRef.current = htmlProps;
+
+	const isMountedRef = useRef(true);
+	useEffect(() => {
+		isMountedRef.current = true;
+		return () => {
+			isMountedRef.current = false;
+		};
+	}, []);
+
+	const hintNodeRef = useRef<HTMLElement | null>(null);
+	const feedbackNodeRef = useRef<HTMLElement | null>(null);
+
+	const hintRefCallback = useCallback((node: HTMLElement | null) => {
+		hintNodeRef.current = node;
+		if (node) {
+			setHasHint(true);
+			return;
+		}
+		// Defer clearing so a re-created mergeRefs detach+attach in the same commit
+		// does not trigger a setHasHint(false) -> setHasHint(true) render loop.
+		queueMicrotask(() => {
+			if (isMountedRef.current && !hintNodeRef.current?.isConnected) {
+				setHasHint(false);
+			}
+		});
+	}, []);
+
+	const feedbackRefCallback = useCallback((node: HTMLElement | null) => {
+		feedbackNodeRef.current = node;
+		if (node) {
+			setHasFeedbackText(true);
+			return;
+		}
+		queueMicrotask(() => {
+			if (isMountedRef.current && !feedbackNodeRef.current?.isConnected) {
+				setHasFeedbackText(false);
+			}
+		});
+	}, []);
+
+	const onFocus = useCallback(() => setFocus(true), []);
+	const onBlur = useCallback(() => setFocus(false), []);
+
 	const getHintProps = useCallback<PropGetter>(
 		(props = {}) => {
-			const { ref, ...rest } = props;
+			const { ref, id: propsId, ...rest } = props;
 			return {
-				id: hintId,
 				...rest,
+				id: propsId !== undefined ? propsId : hintId,
 				/**
 				 * Notify the field context when the hint is rendered on screen,
 				 * so we can apply the correct `aria-describedby` to the field (e.g. input, textarea).
 				 */
-				ref: mergeRefs(ref, (node) => {
-					if (!node) return;
-					setHasHint(true);
-				})
+				ref: ref ? mergeRefs(ref, hintRefCallback) : hintRefCallback
 			};
 		},
-		[hintId]
+		[hintId, hintRefCallback]
 	);
 
 	const getLabelProps = useCallback<PropGetter>(
@@ -133,31 +182,27 @@ export function useFieldProvider(props: FieldContext) {
 
 	const getErrorMessageProps = useCallback<PropGetter>(
 		(props = {}) => {
-			const { ref, ...rest } = props;
+			const { ref, id: propsId, ...rest } = props;
 			return {
-				id: feedbackId,
 				...rest,
+				id: propsId !== undefined ? propsId : feedbackId,
 				/**
 				 * Notify the field context when the error message is rendered on screen,
 				 * so we can apply the correct `aria-describedby` to the field (e.g. input, textarea).
 				 */
-				ref: mergeRefs(ref, (node) => {
-					if (!node) return;
-					setHasFeedbackText(true);
-				}),
+				ref: ref ? mergeRefs(ref, feedbackRefCallback) : feedbackRefCallback,
 				"aria-live": "polite" as const
 			};
 		},
-		[feedbackId]
+		[feedbackId, feedbackRefCallback]
 	);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
 	const getRootProps = useCallback<PropGetter>(
 		(props = {}) => {
 			const { ref, ...rest } = props;
 			return {
 				...rest,
-				...htmlProps,
+				...htmlPropsRef.current,
 				ref,
 				role: "group",
 				"data-focus": dataAttr(isFocused),
@@ -166,7 +211,7 @@ export function useFieldProvider(props: FieldContext) {
 				"data-readonly": dataAttr(isReadOnly)
 			};
 		},
-		[isDisabled, isFocused, isInvalid, isReadOnly, ...objectToDeps(htmlProps)]
+		[isDisabled, isFocused, isInvalid, isReadOnly]
 	);
 
 	const getRequiredIndicatorProps = useCallback<PropGetter>(
@@ -183,29 +228,53 @@ export function useFieldProvider(props: FieldContext) {
 		[]
 	);
 
-	return {
-		isRequired: !!isRequired,
-		isInvalid: !!isInvalid,
-		isReadOnly: !!isReadOnly,
-		isDisabled: !!isDisabled,
-		isFocused: !!isFocused,
-		onFocus: () => setFocus(true),
-		onBlur: () => setFocus(false),
-		hasFeedbackText,
-		setHasFeedbackText,
-		hasHint,
-		setHasHint,
-		id,
-		labelId,
-		feedbackId,
-		hintId,
-		htmlProps,
-		getHintProps,
-		getErrorMessageProps,
-		getRootProps,
-		getLabelProps,
-		getRequiredIndicatorProps
-	};
+	return useMemo(
+		() => ({
+			isRequired: !!isRequired,
+			isInvalid: !!isInvalid,
+			isReadOnly: !!isReadOnly,
+			isDisabled: !!isDisabled,
+			isFocused: !!isFocused,
+			onFocus,
+			onBlur,
+			hasFeedbackText,
+			setHasFeedbackText,
+			hasHint,
+			setHasHint,
+			id,
+			labelId,
+			feedbackId,
+			hintId,
+			htmlProps,
+			getHintProps,
+			getErrorMessageProps,
+			getRootProps,
+			getLabelProps,
+			getRequiredIndicatorProps
+		}),
+		// htmlProps is intentionally omitted from deps because getRootProps reads htmlPropsRef.
+		// biome-ignore lint/correctness/useExhaustiveDependencies: htmlProps is read via ref in getRootProps
+		[
+			isRequired,
+			isInvalid,
+			isReadOnly,
+			isDisabled,
+			isFocused,
+			onFocus,
+			onBlur,
+			hasFeedbackText,
+			hasHint,
+			id,
+			labelId,
+			feedbackId,
+			hintId,
+			getHintProps,
+			getErrorMessageProps,
+			getRootProps,
+			getLabelProps,
+			getRequiredIndicatorProps
+		]
+	);
 }
 
 export interface UseFieldProps<T extends HTMLElement>
@@ -316,7 +385,7 @@ export function useFieldProps<T extends HTMLElement>(props: UseFieldProps<T>) {
 	const dataInvalid = (rest as Record<string, unknown>)["data-invalid"];
 	const hasExplicitInvalid = ariaInvalid !== undefined || dataInvalid !== undefined;
 	const invalidFromAttributes =
-		dataInvalid !== undefined ||
+		(dataInvalid !== undefined && dataInvalid !== false && dataInvalid !== "false") ||
 		(ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
 	const resolvedInvalid = hasExplicitInvalid
 		? invalidFromAttributes

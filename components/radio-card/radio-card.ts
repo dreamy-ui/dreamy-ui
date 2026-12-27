@@ -50,7 +50,7 @@ export const radioCard = defineSlotRecipe({
             _hover: {
                 borderColor: "border.hover"
             },
-            "&:hover [data-part=wrapper]": {
+            "&:not([data-disabled]):not([data-readonly]):hover [data-part=wrapper]": {
                 bg: "{colors.alpha.50}"
             },
             "&[data-checked] [data-part=wrapper]": {
@@ -62,7 +62,8 @@ export const radioCard = defineSlotRecipe({
             },
             "&:not(:has([data-slot=description])) [data-slot=header]": {
                 alignItems: "center"
-            }
+            },
+            color: "fg"
         },
         header: {
             display: "flex",
@@ -85,17 +86,10 @@ export const radioCard = defineSlotRecipe({
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "start",
-            cursor: "pointer",
+            cursor: "inherit",
             WebkitTapHighlightColor: "transparent",
             maxWidth: "fit-content",
             flexShrink: 0,
-            _disabled: {
-                cursor: "not-allowed",
-                opacity: 0.6
-            },
-            "&[data-readonly]": {
-                cursor: "default"
-            },
             "& [data-part=wrapper]": {
                 position: "relative",
                 display: "inline-flex",
@@ -107,11 +101,7 @@ export const radioCard = defineSlotRecipe({
                 borderStyle: "solid",
                 borderColor: "{colors.border}",
                 borderRadius: "full",
-                transition: "border-color 0.1s, background-color 0.1s",
-                _focusVisible: {
-                    bg: "{colors.border}",
-                    boxShadow: "0 0 0 1.5px {colors.primary}"
-                }
+                transition: "border-color 0.1s, background-color 0.1s"
             },
             "& [data-part=control]": {
                 zIndex: 10,
@@ -215,6 +205,13 @@ export const radioCard = defineSlotRecipe({
                             borderColor: "var(--radio-bg)"
                         }
                     },
+                    "&[data-invalid]": {
+                        borderColor: "{colors.error}",
+                        boxShadow: "0 0 0 0.5px {colors.error}",
+                        _hover: {
+                            borderColor: "{colors.error}"
+                        }
+                    },
                     _focusVisible: {
                         borderColor: "border.hover",
                         boxShadow: "0 0 0 1.5px {colors.primary}"
@@ -226,6 +223,9 @@ export const radioCard = defineSlotRecipe({
                     borderWidth: "0px",
                     _checked: {
                         bg: "var(--radio-bg)/18"
+                    },
+                    "&[data-invalid]": {
+                        boxShadow: "0 0 0 1px {colors.error}"
                     },
                     _focusVisible: {
                         bg: "var(--radio-bg)/18"
@@ -241,20 +241,24 @@ export const radioCard = defineSlotRecipe({
                     }
                 },
                 root: {
-                    "&[data-checked]:is(:active, [data-active]) [data-part=control]": {
-                        opacity: 1
-                    },
-                    "&:is(:active, [data-active]) [data-part=control]": {
-                        scale: 0.5,
-                        opacity: 0.5,
-                        background: "var(--radio-bg)"
-                    },
-                    "&[data-checked]:is(:active, [data-active]) [data-part=wrapper]": {
-                        borderColor: "var(--radio-bg)"
-                    },
-                    "&:is(:active, [data-active]) [data-part=wrapper]": {
-                        borderColor: "var(--radio-bg)/50"
-                    }
+                    "&[data-checked]:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=control]":
+                        {
+                            opacity: 1
+                        },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=control]":
+                        {
+                            scale: 0.5,
+                            opacity: 0.5,
+                            background: "var(--radio-bg)"
+                        },
+                    "&[data-checked]:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=wrapper]":
+                        {
+                            borderColor: "var(--radio-bg)"
+                        },
+                    "&:not([data-disabled]):not([data-readonly]):is(:active, [data-active]) [data-part=wrapper]":
+                        {
+                            borderColor: "var(--radio-bg)/50"
+                        }
                 }
             }
         },
@@ -262,16 +266,18 @@ export const radioCard = defineSlotRecipe({
             "--radio-bg",
             (scheme) => {
                 return {
-                    color:
+                    "--radio-fg":
                         scheme === "primary"
                             ? "{colors.primary.fg}"
                             : scheme === "secondary"
                               ? "{colors.secondary.fg}"
                               : scheme === "success"
                                 ? "{colors.success.fg}"
-                                : scheme === "warning" || scheme === "info"
-                                  ? "black/87"
-                                  : "white/87"
+                                : scheme === "error"
+                                  ? "{colors.error.fg}"
+                                  : scheme === "warning" || scheme === "info"
+                                    ? "black/87"
+                                    : "{colors.bg}"
                 };
             },
             "root"

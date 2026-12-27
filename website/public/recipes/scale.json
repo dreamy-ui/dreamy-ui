@@ -1,0 +1,8 @@
+{
+  "type": "recipe",
+  "id": "scale",
+  "file": {
+    "name": "scale.ts",
+    "content": "import { defineRecipe } from \"@pandacss/dev\";\n\n/**\n * Empty metadata recipe so Panda's build-time source transform (`transform: true`)\n * rewrites style props on `Scale` into static `className` strings without applying\n * `Collapse`'s `overflow: hidden` base styles.\n */\nexport const scale = defineRecipe({\n    className: \"scale\",\n    description:\n        \"Metadata-only recipe enabling Panda CSS build-time JSX style prop transforms for Scale without emitting extra CSS.\",\n    jsx: [\"Scale\"],\n    base: {}\n});\n"
+  }
+}

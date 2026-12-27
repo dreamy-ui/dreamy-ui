@@ -3,13 +3,13 @@ title: Link
 description: Link is used to provide a way to navigate to different pages or sections of the same page.
 isServerComponent: true
 source: /components/link/index.tsx
-themeSource: /components/text/text.ts
+themeSource: /components/link/link.ts
 ---
 
 ## Installation
 
 ```bash
-bunx dreamy add link
+bunx @dreamy-ui/cli add link
 ```
 
 ## Usage
@@ -26,7 +26,7 @@ Link provides navigation between pages or sections with proper accessibility sup
 
 ### Sizes
 
-Link inherits typographic `size` tokens from the `text` pattern (`xs` through `7xl`), plus any Panda style props such as `color` or `textDecoration`.
+Link inherits typographic `size` tokens from the `link` recipe (`xs` through `7xl`), plus any Panda style props such as `color` or `textDecoration`.
 
 <Wrapper>
 	<HStack gap={4}>
@@ -121,12 +121,33 @@ import { forwardRef } from "react";
 import { Link as ReactRouterLink, type LinkProps as ReactRouterLinkProps } from "react-router";
 
 export interface LinkProps
-	extends DreamyLinkProps,
+	extends Omit<DreamyLinkProps, "render">,
 		Omit<ReactRouterLinkProps, keyof DreamyLinkProps> {}
 
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
-	return <DreamyLink as={ReactRouterLink} ref={ref} {...props} />;
-});
+export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
+	(
+		{ to, replace, state, preventScrollReset, relative, reloadDocument, viewTransition, ...props },
+		ref
+	) => {
+		return (
+			<DreamyLink
+				ref={ref}
+				render={
+					<ReactRouterLink
+						preventScrollReset={preventScrollReset}
+						relative={relative}
+						reloadDocument={reloadDocument}
+						replace={replace}
+						state={state}
+						to={to}
+						viewTransition={viewTransition}
+					/>
+				}
+				{...props}
+			/>
+		);
+	}
+);
 ```
 
 ## API Reference
@@ -135,5 +156,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
 | --- | --- | --- | --- |
 | `isExternal` | `boolean` | `false` | Sets `target="_blank"` and defaults `rel="noopener noreferrer"` when `rel` is omitted |
 | `render` | `RenderProp` | — | Renders as another element or framework link component (element or render function) |
-| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl" \| ... \| "7xl"` | — | Typographic scale from the `text` pattern |
-| `as` / `asChild` | `ElementType \| boolean` | — | Polymorphic fallback supported by `dreamy.a` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl" \| ... \| "7xl"` | — | Typographic scale from the `link` recipe |
+| `variant` | `"link" \| "heading"` | `"link"` | Style variant from the `link` recipe |
+| `unstyled` | `boolean` | `false` | Opts out of the default `link` recipe styling |
+| `asChild` | `boolean` | — | Merges props onto the single child element via `dreamy.a` |

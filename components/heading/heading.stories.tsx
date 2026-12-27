@@ -30,15 +30,27 @@ export function Sizes() {
     );
 }
 
+export function Variants() {
+    return (
+        <VStack
+            align="start"
+            w="full"
+        >
+            <Heading variant="heading">Heading variant (default)</Heading>
+            <Heading variant="link">Link variant (hover me)</Heading>
+        </VStack>
+    );
+}
+
 export function Tags() {
     return (
         <VStack
             align="start"
             w="full"
         >
-            <Heading as="h1">This is a Heading component with h1 tag.</Heading>
-            <Heading as="h2">This is a Heading component with h2 tag.</Heading>
-            <Heading as="h3">This is a Heading component with h3 tag.</Heading>
+            <Heading render={<h1 />}>This is a Heading component with h1 tag.</Heading>
+            <Heading render={<h2 />}>This is a Heading component with h2 tag.</Heading>
+            <Heading render={<h3 />}>This is a Heading component with h3 tag.</Heading>
         </VStack>
     );
 }

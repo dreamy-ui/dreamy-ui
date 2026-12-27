@@ -38,10 +38,33 @@ export interface SkeletonTextProps extends SkeletonProps {
  * ```
  */
 export function SkeletonText(props: SkeletonTextProps) {
-    const { lines = 1, ...rest } = props;
+    const { lines = 1, id, "data-testid": dataTestId, children, ...rest } = props as SkeletonTextProps & {
+        "data-testid"?: string;
+    };
+
+    if (rest.isLoaded) {
+        return (
+            <div
+                data-skeleton-text-wrapper
+                data-testid={dataTestId}
+                id={id}
+            >
+                <StyledSkeleton
+                    data-skeleton-text
+                    {...rest}
+                >
+                    {children}
+                </StyledSkeleton>
+            </div>
+        );
+    }
 
     return (
-        <div data-skeleton-text-wrapper>
+        <div
+            data-skeleton-text-wrapper
+            data-testid={dataTestId}
+            id={id}
+        >
             {Array.from({ length: lines }).map((_, index) => (
                 <StyledSkeleton
                     data-skeleton-text

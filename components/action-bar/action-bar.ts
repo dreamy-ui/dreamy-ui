@@ -22,10 +22,12 @@ export const actionBar = defineSlotRecipe({
             display: "flex",
             justifyContent: "center",
             paddingX: 4,
-            paddingBottom: 4
+            paddingBottom: 4,
+            pointerEvents: "none"
         },
         content: {
             display: "flex",
+            pointerEvents: "auto",
             alignItems: "center",
             gap: 2,
             backgroundColor: "bg.panel",
@@ -57,7 +59,6 @@ export const actionBar = defineSlotRecipe({
             marginX: 1
         },
         closeTrigger: {
-            // marginLeft: "auto",
             flexShrink: 0
         }
     },

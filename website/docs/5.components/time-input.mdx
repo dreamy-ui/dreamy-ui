@@ -9,7 +9,7 @@ themeSource: /components/time-input/time-input.ts
 ## Installation
 
 ```bash
-bunx dreamy add time-input
+bunx @dreamy-ui/cli add time-input
 ```
 
 ## Usage
@@ -92,20 +92,56 @@ Pass `clearable` to show an inline clear button whenever a value is set.
 <TimeInput.Root clearable defaultValue="14:30" hourCycle={12} />
 ```
 
-### Disabled and Read Only
+### Disabled, Read Only, and Invalid
 
-`disabled` prevents focusing and editing, while `readOnly` keeps segments focusable for inspection without mutating the value.
+`disabled` prevents focusing and editing, `readOnly` keeps segments focusable for inspection without mutating the value, and `invalid` marks the control invalid for styling and accessibility.
 
 <Wrapper>
     <HStack alignItems="flex-start" wrapped>
         <TimeInput.Root defaultValue="09:00" disabled hourCycle={12} />
         <TimeInput.Root defaultValue="10:30" readOnly hourCycle={12} />
+        <TimeInput.Root invalid hourCycle={12} />
     </HStack>
 </Wrapper>
 
 ```tsx
 <TimeInput.Root defaultValue="09:00" disabled hourCycle={12} />
 <TimeInput.Root defaultValue="10:30" readOnly hourCycle={12} />
+<TimeInput.Root invalid hourCycle={12} />
+```
+
+### Custom Icon
+
+Pass a custom `icon` node to replace the clock icon, or `icon={null}` to hide it.
+
+<Wrapper>
+    <HStack alignItems="flex-start" wrapped>
+        <TimeInput.Root defaultValue="09:30" hourCycle={12} icon={null} />
+        <TimeInput.Root defaultValue="14:30" hourCycle={24} icon={<Text fontSize="xs">UTC</Text>} />
+    </HStack>
+</Wrapper>
+
+```tsx
+<TimeInput.Root defaultValue="09:30" hourCycle={12} icon={null} />
+<TimeInput.Root defaultValue="14:30" hourCycle={24} icon={<Text fontSize="xs">UTC</Text>} />
+```
+
+### Locales
+
+Pass `locale` to use the separators and clock conventions of a specific language while always submitting 24-hour ISO times.
+
+<Wrapper>
+    <VStack alignItems="flex-start" gap={3}>
+        <TimeInput.Root defaultValue="14:30" locale="en-US" />
+        <TimeInput.Root defaultValue="14:30" locale="de-DE" />
+        <TimeInput.Root defaultValue="14:30" locale="ja-JP" />
+    </VStack>
+</Wrapper>
+
+```tsx
+<TimeInput.Root defaultValue="14:30" locale="en-US" />
+<TimeInput.Root defaultValue="14:30" locale="de-DE" />
+<TimeInput.Root defaultValue="14:30" locale="ja-JP" />
 ```
 
 ### Sizes
@@ -118,6 +154,8 @@ Use the `size` prop to change the size of the control (`xs`, `sm`, `md`, `lg`, `
         <TimeInput.Root size="sm" defaultValue="09:30" hourCycle={12} />
         <TimeInput.Root size="md" defaultValue="09:30" hourCycle={12} />
         <TimeInput.Root size="lg" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root size="xl" defaultValue="09:30" hourCycle={12} />
+        <TimeInput.Root size="2xl" defaultValue="09:30" hourCycle={12} />
     </HStack>
 </Wrapper>
 
@@ -126,6 +164,8 @@ Use the `size` prop to change the size of the control (`xs`, `sm`, `md`, `lg`, `
 <TimeInput.Root size="sm" defaultValue="09:30" hourCycle={12} />
 <TimeInput.Root size="md" defaultValue="09:30" hourCycle={12} />
 <TimeInput.Root size="lg" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root size="xl" defaultValue="09:30" hourCycle={12} />
+<TimeInput.Root size="2xl" defaultValue="09:30" hourCycle={12} />
 ```
 
 ### Variants
@@ -204,11 +244,25 @@ Compose the parts yourself when you need custom layout, or pass a render functio
                         <TimeInput.Segment key={segment.key} segment={segment} />
                     )
                 )}
-                <TimeInput.Indicator />
+                <TimeInput.Indicator>
+                    <LuClock />
+                </TimeInput.Indicator>
             </>
         )}
     </TimeInput.Trigger>
 </TimeInput.Root>
+```
+
+### AIO (All-in-One)
+
+Use `TimeInput.AIO` to render the root and trigger together with `triggerProps`.
+
+<Wrapper>
+    <TimeInput.AIO clearable defaultValue="14:30" hourCycle={12} />
+</Wrapper>
+
+```tsx
+<TimeInput.AIO clearable defaultValue="14:30" hourCycle={12} />
 ```
 
 ### Forms & Field
@@ -234,7 +288,8 @@ Combine `TimeInput` with `Field` and `name`, `form`, `required` to associate lab
 | Selector | Attribute | Description |
 | --- | --- | --- |
 | `[data-slot="time-input"]` | `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty` | Root group interaction and validation states |
-| `[data-slot="time-input-segment"]` | `data-type` (`hour`, `minute`, `second`, `dayPeriod`, `literal`), `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty`, `data-focused` | Individual spinbutton segment state |
+| `[data-slot="time-input-segment"]` | `data-type` (`hour`, `minute`, `second`, `dayPeriod`, `literal`), `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-empty` | Individual spinbutton segment state |
+| `[data-slot="time-input-clear"]` | `data-empty` | Present when no time value is set |
 
 ## API Reference
 
@@ -249,11 +304,22 @@ Combine `TimeInput` with `Field` and `name`, `form`, `required` to associate lab
 | `min` / `max` | `string` | Earliest and latest valid 24-hour ISO times |
 | `locale` | `string` | BCP 47 locale tag for separators and clock |
 | `disabled` / `readOnly` / `required` / `invalid` | `boolean` | Interactive and validation states |
-| `clearable` | `boolean` | Show inline clear button when non-empty |
+| `clearable` | `boolean` | Show inline clear button when non-empty (`false` default) |
 | `icon` | `ReactNode \| null` | Custom trailing icon or `null` to hide clock icon |
 | `name` / `form` | `string` | Hidden input field name and external form id |
 | `controller` / `debug` | `TimeInputController` / `boolean` | Imperative controller and dev state logging |
-| `size` / `variant` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` / `"outline" \| "solid" \| "filledOutline"` | Control size and visual variant |
+| `size` / `variant` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` / `"outline" \| "solid" \| "filledOutline"` | Control size (`"md"` default) and variant (`"outline"` default) |
+
+### Sub-components
+
+| Component | Description |
+| --- | --- |
+| `TimeInput.Trigger` | Segmented group container accepting `icon`, `clearable`, and `children` (or render function receiving `TimeInputState`) |
+| `TimeInput.Segment` | Individual editable spinbutton segment taking `segment: TimeInputSegmentData` |
+| `TimeInput.Separator` | Literal separator between segments (defaults to `":"` when `segment` is omitted) |
+| `TimeInput.Clear` | Clear button (`aria-label="Clear time"`) that clears all segments and focuses the first one |
+| `TimeInput.Indicator` | Decorative trailing icon slot |
+| `TimeInput.AIO` | All-in-one wrapper accepting `TimeInputProps` and `triggerProps` |
 
 ### Controller & Reasons
 
@@ -271,5 +337,7 @@ Each unit renders as a `role="spinbutton"` inside a `role="group"` labelled by `
 | `PageUp` / `PageDown` | Step by larger increments |
 | `Home` / `End` | Jump to segment's minimum / maximum value |
 | `ArrowLeft` / `ArrowRight` | Move focus between segments |
+| `Tab` / `Shift+Tab` | Move through the segments, then out of the input |
 | `A` / `P` | Select AM or PM on a 12-hour clock |
-| `Backspace` | Clear the focused segment or move back |
+| `Backspace` / `Delete` | Clear digits or empty the focused segment and move back |
+| `Enter` | Submit the form with the current time |

@@ -3,6 +3,7 @@ title: Theme
 description: Theme allows to lock between dark and light mode in the children.
 isServerComponent: true
 source: /components/theme/index.tsx
+themeSource: /components/theme/theme.ts
 ---
 
 ## Installation
@@ -32,3 +33,32 @@ Theme components allow you to lock specific sections of your UI to either dark o
 	<Box p={2} rounded={"l1"} bg="bg">This is Light Theme</Box>
 </LightTheme>
 ```
+
+### Nested Themes
+
+Theme wrappers can be nested arbitrarily to switch semantic tokens back inside a scoped subtree.
+
+<Wrapper>
+	<DarkTheme p={4} rounded="l2">
+		<Box p={2} mb={3} rounded="l1" bg="bg">Outer dark theme</Box>
+		<LightTheme p={4} rounded="l2">
+			<Box p={2} rounded="l1" bg="bg">Nested light theme</Box>
+		</LightTheme>
+	</DarkTheme>
+</Wrapper>
+
+```tsx
+<DarkTheme p={4} rounded="l2">
+	<Box p={2} mb={3} rounded="l1" bg="bg">Outer dark theme</Box>
+	<LightTheme p={4} rounded="l2">
+		<Box p={2} rounded="l1" bg="bg">Nested light theme</Box>
+	</LightTheme>
+</DarkTheme>
+```
+
+## API Reference
+
+| Component | Behavior |
+| --- | --- |
+| `DarkTheme` | Renders a `div` with `data-theme="dark"` and class `"dark"`, forcing dark semantic tokens and `color-scheme: dark` for descendants |
+| `LightTheme` | Renders a `div` with `data-theme="light"` and class `"light"`, forcing light semantic tokens and `color-scheme: light` for descendants |

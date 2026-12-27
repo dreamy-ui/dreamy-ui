@@ -24,13 +24,13 @@ Contributors are welcome! If you got any questions, please view #contributing ch
 ### Build the project for development
 
 ```bash
-pnpm build:dev
+bun run build:dev
 ```
 
 ### Start the project
 
 ```bash
-pnpm dev
+bun run dev
 ```
 
 ### Editing registry components
@@ -40,7 +40,7 @@ Registry source files live in the root `components/` folder (`ui/`, `recipes/`, 
 To transform them into addable JSON files and sync them into `website/components/` (used by the website), run:
 
 ```bash
-pnpm components:watch
+bun run components:watch
 ```
 
 This watches the root `components/` folder, writes JSON to `website/public/`, and syncs generated files into `website/components/`.
@@ -48,7 +48,7 @@ This watches the root `components/` folder, writes JSON to `website/public/`, an
 ### Running Storybook
 
 ```bash
-pnpm story
+bun run story
 ```
 
 ## Credits

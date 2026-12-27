@@ -88,7 +88,7 @@ export function FieldsetLegendRadios() {
                         >
                             {period.label}{" "}
                             <Text
-                                as="span"
+                                render={<span />}
                                 color="fg.medium"
                                 fontSize="sm"
                             >
@@ -230,7 +230,7 @@ export function FormRadios() {
                         >
                             {speed.label}{" "}
                             <Text
-                                as="span"
+                                render={<span />}
                                 color="fg.medium"
                                 fontSize="sm"
                             >

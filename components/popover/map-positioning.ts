@@ -12,7 +12,8 @@ const UI_SDK_SIDES = ["top", "right", "bottom", "left"] as const;
 
 /**
  * Maps Dreamy's floating-ui style `PositioningProps` onto UI SDK popover
- * content props (`side`/`align`/offsets). `flip`, `shift`, `strategy`,
+ * content props (`side`/`align`/offsets). `offset.alignmentAxis` falls back
+ * for `alignOffset` when `crossAxis` is not set. `flip`, `shift`, `strategy`,
  * `boundary`, and `dir` have no UI SDK equivalent; the popup always flips and
  * shifts within `collisionPadding`.
  */
@@ -46,7 +47,7 @@ export function mapUiSdkPositioning(
         sideOffset = offset;
     } else if (offset) {
         if (offset.mainAxis !== undefined) sideOffset = offset.mainAxis;
-        alignOffset = offset.crossAxis;
+        alignOffset = offset.crossAxis ?? offset.alignmentAxis;
     }
 
     return {

@@ -11,6 +11,9 @@
 	],
 	"author": "imexoodeex",
 	"license": "MIT",
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
 		"build": "tsdown",
 		"build:dev": "tsdown",
@@ -25,32 +28,36 @@
 	},
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
+			"types": "./dist/index.d.mts",
 			"import": "./dist/index.mjs"
 		},
 		"./rsc": {
-			"types": "./dist/rsc.d.ts",
+			"types": "./dist/rsc.d.mts",
 			"import": "./dist/rsc.mjs"
 		}
 	},
 	"files": [
 		"/dist"
 	],
+	"peerDependencies": {
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0"
+	},
 	"devDependencies": {
-		"@types/react": "^19.2.2",
-		"@types/react-dom": "^19.2.2",
-		"tsdown": "^0.22.4",
-		"typescript": "^7.0.2",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tsdown": "^0.23.12",
+		"typescript": "^7.1.2",
 		"vite": "^6.0.3",
 		"vite-tsconfig-paths": "^5.1.4"
 	},
 	"dependencies": {
 		"@react-aria/focus": "^3.19.0",
-		"@ui-sdk/core": "0.1.0-beta.25",
-		"@ui-sdk/react": "0.1.0-beta.25",
+		"@ui-sdk/core": "0.1.0-beta.26",
+		"@ui-sdk/react": "0.1.0-beta.26",
 		"match-sorter": "^8.2.0",
-		"motion": "^15.0.3",
-		"react": "^19.2.0",
-		"react-dom": "^19.2.6"
+		"motion": "^15.0.3"
 	}
 }

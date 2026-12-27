@@ -233,7 +233,9 @@ export async function loadDreamyConfig(
             );
         }
 
-        const providerPath = parsed.paths?.provider ?? defaultPaths.provider;
+        const providerPath =
+            parsed.paths?.provider ??
+            (tsx ? "components/dreamy-provider.tsx" : "components/dreamy-provider.jsx");
         const pandaConfigPath = parsed.paths?.pandaConfig ?? (tsx ? "panda.config.ts" : "panda.config.js");
         const cssPath = parsed.paths?.css;
 
@@ -365,20 +367,8 @@ function parseSemverFloor(range: string): ParsedSemver | null {
     };
 }
 
-function isVersionCompatible(installedRange: string, requiredRange: string): boolean {
-    const trimmedInstalled = installedRange.trim();
-    if (
-        trimmedInstalled === "*" ||
-        trimmedInstalled === "latest" ||
-        trimmedInstalled.startsWith("workspace:") ||
-        trimmedInstalled.startsWith("catalog:") ||
-        trimmedInstalled.startsWith("file:") ||
-        trimmedInstalled.startsWith("link:")
-    ) {
-        return true;
-    }
-
-    const installed = parseSemverFloor(trimmedInstalled);
+function isSingleVersionCompatible(installedRange: string, requiredRange: string): boolean {
+    const installed = parseSemverFloor(installedRange);
     const required = parseSemverFloor(requiredRange);
     if (!installed || !required) {
         return true;
@@ -398,7 +388,11 @@ function isVersionCompatible(installedRange: string, requiredRange: string): boo
 
     if (trimmedRequired.startsWith("^")) {
         if (required.major === 0) {
-            return installed.major === 0 && installed.minor === required.minor && installed.patch >= required.patch;
+            return (
+                installed.major === 0 &&
+                installed.minor === required.minor &&
+                installed.patch >= required.patch
+            );
         }
         if (installed.major !== required.major) {
             return false;
@@ -417,7 +411,42 @@ function isVersionCompatible(installedRange: string, requiredRange: string): boo
         );
     }
 
-    return installed.major === required.major;
+    return (
+        installed.major === required.major &&
+        installed.minor === required.minor &&
+        installed.patch === required.patch
+    );
+}
+
+function isVersionCompatible(installedRange: string, requiredRange: string): boolean {
+    const trimmedInstalled = installedRange.trim();
+    if (
+        trimmedInstalled === "*" ||
+        trimmedInstalled === "latest" ||
+        trimmedInstalled.startsWith("workspace:") ||
+        trimmedInstalled.startsWith("catalog:") ||
+        trimmedInstalled.startsWith("file:") ||
+        trimmedInstalled.startsWith("link:")
+    ) {
+        return true;
+    }
+
+    const installedBranches = trimmedInstalled
+        .split("||")
+        .map((part) => part.trim())
+        .filter(Boolean);
+    const requiredBranches = requiredRange
+        .split("||")
+        .map((part) => part.trim())
+        .filter(Boolean);
+
+    if (installedBranches.length === 0 || requiredBranches.length === 0) {
+        return true;
+    }
+
+    return installedBranches.some((instBranch) =>
+        requiredBranches.some((reqBranch) => isSingleVersionCompatible(instBranch, reqBranch))
+    );
 }
 
 function readProjectDependencies(rootDir: string): Record<string, string> | null {
@@ -489,10 +518,13 @@ export function checkPeerRequirements(
     const hasPostcss = Boolean(installedDeps["@pandacss/postcss"]);
 
     return warnings.filter((w) => {
-        if (w.pkg === "@pandacss/postcss" && isViteFramework && hasVite) {
+        if (w.pkg === "@pandacss/postcss" && isViteFramework && !hasPostcss) {
             return false;
         }
-        if (w.pkg === "@pandacss/vite" && (!isViteFramework || hasPostcss)) {
+        if (w.pkg === "@pandacss/vite" && !isViteFramework && !hasVite) {
+            return false;
+        }
+        if (w.pkg === "@pandacss/vite" && hasPostcss) {
             return false;
         }
         return true;

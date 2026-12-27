@@ -16,7 +16,7 @@ import {
     getValidChildren,
     initials
 } from "@dreamy-ui/react";
-import { type CSSProperties, Children, cloneElement, isValidElement } from "react";
+import { type CSSProperties, Children, cloneElement, createContext, isValidElement, useContext } from "react";
 import { css, cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy, splitCssProps } from "styled-system/jsx";
 import { type AvatarVariantProps, avatar } from "styled-system/recipes";
@@ -96,6 +96,7 @@ export interface AvatarProps
 }
 
 const StyledAvatar = dreamy(UiSdkAvatar, avatar);
+const AvatarDelayContext = createContext<number | undefined>(undefined);
 
 export interface AvatarImageProps
     extends Omit<HTMLDreamyProps<"img">, "children" | "render" | "className" | "style"> {
@@ -146,6 +147,8 @@ export function AvatarFallback({
     children,
     ...rest
 }: AvatarFallbackProps) {
+    const contextDelay = useContext(AvatarDelayContext);
+    const resolvedDelay = delay ?? contextDelay;
     const [cssProps, domProps] = splitCssProps(rest);
     const extraClass = css(cssProps);
     const resolvedClassName =
@@ -158,7 +161,7 @@ export function AvatarFallback({
             data-part="name"
             {...(domProps as unknown as React.ComponentProps<typeof UiSdkAvatarFallback>)}
             className={resolvedClassName}
-            delay={delay}
+            delay={resolvedDelay}
             render={render}
             style={style as CSSProperties | undefined}
         >
@@ -167,6 +170,11 @@ export function AvatarFallback({
     );
 }
 
+/**
+ * Avatar component — displays a user's profile image with initials or icon fallback powered by UI SDK.
+ *
+ * @see Docs https://dreamy-ui.com/docs/components/avatar
+ */
 export function Avatar({
     src,
     srcSet,
@@ -178,7 +186,7 @@ export function Avatar({
     onLoadingStatusChange,
     getInitials = initials,
     icon = <GenericAvatarIcon />,
-    iconLabel = " avatar",
+    iconLabel = "avatar",
     fallback,
     delay,
     fallbackDelay,
@@ -233,37 +241,40 @@ export function Avatar({
     );
 
     return (
-        <StyledAvatar
-            {...rest}
-            data-part="root"
-            debug={debug}
-            onLoadingStatusChange={(
-                status: AvatarLoadingStatus,
-                details: ChangeDetails<AvatarLoadingStatusChangeReason>
-            ) => {
-                if (status === "error") {
-                    onError?.();
-                }
-                onLoadingStatusChange?.(status, details);
-            }}
-            render={render}
-        >
-            {typeof children === "function"
-                ? (((state: AvatarState) => (
-                      <>
-                          {renderAutoParts()}
-                          {children(state)}
-                      </>
-                  )) as unknown as React.ReactNode)
-                : hasCustomParts
-                  ? children
-                  : (
-                        <>
-                            {renderAutoParts()}
-                            {children}
-                        </>
-                    )}
-        </StyledAvatar>
+        <AvatarDelayContext.Provider value={resolvedDelay}>
+            <StyledAvatar
+                {...rest}
+                data-part="root"
+                debug={debug}
+                fallbackDelay={resolvedDelay}
+                onLoadingStatusChange={(
+                    status: AvatarLoadingStatus,
+                    details: ChangeDetails<AvatarLoadingStatusChangeReason>
+                ) => {
+                    if (status === "error") {
+                        onError?.();
+                    }
+                    onLoadingStatusChange?.(status, details);
+                }}
+                render={render}
+            >
+                {typeof children === "function"
+                    ? (((state: AvatarState) => (
+                          <>
+                              {renderAutoParts()}
+                              {children(state)}
+                          </>
+                      )) as unknown as React.ReactNode)
+                    : hasCustomParts
+                      ? children
+                      : (
+                            <>
+                                {renderAutoParts()}
+                                {children}
+                            </>
+                        )}
+            </StyledAvatar>
+        </AvatarDelayContext.Provider>
     );
 }
 
@@ -275,6 +286,9 @@ interface AvatarGroupOptions {
 
 export interface AvatarGroupProps extends AvatarGroupOptions, Omit<FlexProps, "children"> {}
 
+/**
+ * AvatarGroup — stacks multiple `Avatar` components with an optional overflow excess count.
+ */
 export function AvatarGroup(props: AvatarGroupProps) {
     const { children, maxAvatars, spacing = "-0.75rem", ...rest } = props;
     const validChildren = getValidChildren(children);
@@ -285,11 +299,20 @@ export function AvatarGroup(props: AvatarGroupProps) {
 
     const clones = reversedChildren.map((child, index) => {
         const isFirstAvatar = index === 0;
-        return cloneElement(child, compact({
-            style: { marginInlineEnd: isFirstAvatar ? 0 : spacing },
-            showBorder: true
-        }) satisfies AvatarProps);
+        const childProps = child.props as AvatarProps;
+        return cloneElement(
+            child,
+            compact({
+                style: {
+                    ...(childProps.style ?? {}),
+                    marginInlineEnd: isFirstAvatar ? 0 : spacing
+                },
+                showBorder: childProps.showBorder ?? true
+            }) satisfies AvatarProps
+        );
     });
+
+    const hasNoVisibleAvatars = childrenWithinMax.length === 0;
 
     return (
         <Flex
@@ -299,6 +322,18 @@ export function AvatarGroup(props: AvatarGroupProps) {
         >
             {excess > 0 && (
                 <Box
+                    {...(hasNoVisibleAvatars
+                        ? {
+                              alignItems: "center",
+                              backdropFilter: "blur(md)",
+                              bg: "alpha.100",
+                              boxSize: "10",
+                              display: "flex",
+                              fontWeight: "500",
+                              justifyContent: "center",
+                              rounded: "full"
+                          }
+                        : {})}
                     data-part="excess"
                     style={{ marginInlineStart: spacing }}
                 >{`+${excess}`}</Box>

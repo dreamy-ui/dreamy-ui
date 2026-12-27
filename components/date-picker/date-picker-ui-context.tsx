@@ -27,7 +27,12 @@ export interface DatePickerUiContextValue {
     maxDate?: Date;
     min?: string;
     max?: string;
+    today?: string;
+    timeZone?: string;
     unavailable?: DateMatchers;
+    ariaDescribedBy?: string;
+    ariaLabelledBy?: string;
+    fieldId?: string;
     disabled?: boolean;
     readOnly?: boolean;
     required?: boolean;

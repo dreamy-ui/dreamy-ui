@@ -72,7 +72,7 @@ describe("stepperPrimitive", () => {
         const html = checkServer(stepperPrimitive, { count: 3, defaultStep: 1 }, stepperMarkup);
         expect(html).toContain('aria-current="step"');
         expect(html).toContain('role="separator"');
-        expect(html).toContain('role="tabpanel"');
+        expect(html).toContain('role="region"');
     });
 
     it("supports imperative controller and agent actions", async () => {

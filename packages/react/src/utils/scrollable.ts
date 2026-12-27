@@ -1,5 +1,7 @@
+import { getOwnerDocument, getOwnerWindow } from "./owner";
+
 export function isScrollable(node: Element, checkForOverflow?: boolean): boolean {
-	const style = window.getComputedStyle(node);
+	const style = getOwnerWindow(node).getComputedStyle(node);
 	let isScrollable = /(auto|scroll)/.test(style.overflow + style.overflowX + style.overflowY);
 
 	if (isScrollable && checkForOverflow) {
@@ -20,5 +22,6 @@ export function getScrollParent(node: Element, checkForOverflow?: boolean): Elem
 		scrollableNode = scrollableNode.parentElement;
 	}
 
-	return scrollableNode || document.scrollingElement || document.documentElement;
+	const doc = getOwnerDocument(node);
+	return scrollableNode || doc.scrollingElement || doc.documentElement;
 }

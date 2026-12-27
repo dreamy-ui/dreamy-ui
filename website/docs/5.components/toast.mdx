@@ -9,7 +9,7 @@ themeSource: /components/toast/toast.ts
 ## Installation
 
 ```bash
-bunx dreamy add toast toast-provider
+bunx @dreamy-ui/cli add toast toast-provider
 ```
 
 ### Add ToastProvider
@@ -424,7 +424,7 @@ The `toast` slot recipe defines static slots (`region`, `root`, `container`, `ti
   - `data-side` (`"top" | "bottom"`), `data-align` (`"start" | "center" | "end"`), `data-expanded`, `data-keyboard`.
   - CSS variables: `--toast-front-height`, `--toast-stack-height`, `--toast-count`.
 - **Root** (`.toast__root` / `[data-slot="toast"]`):
-  - `data-status` & `data-type` (`"default" | "success" | "error" | "info" | "warning" | "loading"`), `data-closable`, `data-front`, `data-expanded`, `data-swiping`, `data-swipe-direction`, `data-starting-style`, `data-ending-style`.
+  - `data-status` & `data-type` (`"default" | "success" | "error" | "info" | "warning" | "loading"`), `data-closable`, `data-front`, `data-expanded`, `data-paused`, `data-swiping`, `data-starting-style`, `data-ending-style`.
   - CSS variables: `--toast-index`, `--toast-offset`, `--toast-height`, `--toast-swipe-x`, `--toast-swipe-y`.
 - **Action & Close** (`.toast__action`, `.toast__cancel`, `.toast__close`):
   - `data-pending` while an async `onAction` / `action` promise is running.

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
+import { useSafeLayoutEffect } from "./use-safe-layout-effect";
 
 export function useCallbackRef<T extends (...args: any[]) => any>(
     callback: T | undefined,
@@ -8,7 +9,7 @@ export function useCallbackRef<T extends (...args: any[]) => any>(
 ) {
     const callbackRef = useRef(callback);
 
-    useEffect(() => {
+    useSafeLayoutEffect(() => {
         callbackRef.current = callback;
     });
 

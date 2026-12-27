@@ -12,7 +12,7 @@ export const wrap = definePattern({
         const {
             columnGap,
             rowGap,
-            gap = columnGap || rowGap ? undefined : "10px",
+            gap = columnGap != null || rowGap != null ? undefined : "10px",
             align,
             justify,
             ...rest

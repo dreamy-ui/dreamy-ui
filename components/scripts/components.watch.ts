@@ -1,5 +1,5 @@
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
 import { setTimeout as setTimeoutPromise } from "node:timers/promises";
 import chokidar from "chokidar";
@@ -10,13 +10,22 @@ const REGISTRY_URL = process.env.REGISTRY_URL;
 
 interface ComponentIndexItem {
     id: string;
+    fileDependencies?: string[];
     recipeIds?: string[];
     patternIds?: string[];
 }
 
 interface RegistryChange {
-    kind: "component" | "recipe" | "pattern";
+    kind: "component" | "module" | "recipe" | "pattern";
     id: string;
+    event: "add" | "change" | "unlink";
+}
+
+function isExcludedMetaFile(fileName: string): boolean {
+    if (fileName.endsWith(".d.ts") || fileName.endsWith(".d.mts") || fileName.endsWith(".d.cts")) {
+        return true;
+    }
+    return /\.(test|test-d|stories)\.(tsx|ts)$/.test(fileName);
 }
 
 function isRecipeFile(content: string) {
@@ -53,12 +62,17 @@ function shouldIgnorePath(watchedPath: string) {
 if (REGISTRY_URL && /^https?:\/\//i.test(REGISTRY_URL)) {
     while (true) {
         try {
-            execSync(`curl -s ${REGISTRY_URL}`);
-            break;
+            const response = await fetch(REGISTRY_URL, {
+                signal: AbortSignal.timeout(5000)
+            });
+            if (response.ok) {
+                break;
+            }
+            console.log(`Waiting for ${REGISTRY_URL} (HTTP ${response.status})...`);
         } catch {
             console.log(`Waiting for ${REGISTRY_URL} to be running...`);
-            await setTimeoutPromise(1000);
         }
+        await setTimeoutPromise(1000);
     }
 }
 
@@ -103,18 +117,29 @@ async function flushPendingChanges() {
 
             const affectedSet = new Set<string>();
             let hasRecipeOrPattern = false;
+            let hasUnlink = false;
             for (const change of batch) {
-                if (change.kind !== "component") {
+                if (change.kind === "recipe" || change.kind === "pattern") {
                     hasRecipeOrPattern = true;
+                }
+                if (change.event === "unlink") {
+                    hasUnlink = true;
+                    continue;
                 }
                 for (const id of getAffectedComponents(change)) {
                     affectedSet.add(id);
                 }
             }
 
+            if (hasUnlink) {
+                console.log("ℹ️ File removed; rebuilt registry metadata");
+            }
+
             const affectedComponents = Array.from(affectedSet);
             if (!affectedComponents.length) {
-                console.log("ℹ️ No affected components detected; skipping add command");
+                if (!hasUnlink) {
+                    console.log("ℹ️ No affected components detected; skipping add command");
+                }
                 continue;
             }
 
@@ -141,11 +166,12 @@ chokidar
             pollInterval: 100
         }
     })
-    .on("change", onRegistryFileEvent)
-    .on("add", onRegistryFileEvent);
+    .on("change", (filePath) => onRegistryFileEvent(filePath, "change"))
+    .on("add", (filePath) => onRegistryFileEvent(filePath, "add"))
+    .on("unlink", (filePath) => onRegistryFileEvent(filePath, "unlink"));
 
-function onRegistryFileEvent(filePath: string) {
-    const changed = parseRegistryChange(filePath);
+function onRegistryFileEvent(filePath: string, event: RegistryChange["event"]) {
+    const changed = parseRegistryChange(filePath, event);
     if (!changed) {
         return;
     }
@@ -154,7 +180,10 @@ function onRegistryFileEvent(filePath: string) {
     scheduleFlush();
 }
 
-function parseRegistryChange(filePath: string): RegistryChange | null {
+function parseRegistryChange(
+    filePath: string,
+    event: RegistryChange["event"]
+): RegistryChange | null {
     const relativePath = relative(REGISTRY_DIR, filePath).replaceAll("\\", "/");
     const segments = relativePath.split("/");
 
@@ -167,21 +196,34 @@ function parseRegistryChange(filePath: string): RegistryChange | null {
         return null;
     }
 
+    if (isExcludedMetaFile(fileName)) {
+        return null;
+    }
+
     const ext = extname(fileName);
     const fileId = basename(fileName, ext);
 
     if (ext === ".tsx" && fileName === "index.tsx") {
-        return { kind: "component", id: folderName };
+        return { kind: "component", id: folderName, event };
     }
 
-    if (ext === ".ts") {
-        const content = readFileSync(filePath, "utf-8");
-        if (isRecipeFile(content)) {
-            return { kind: "recipe", id: fileId };
+    if (ext === ".ts" || ext === ".tsx") {
+        if (event === "unlink") {
+            return { kind: "module", id: fileId, event };
         }
-        if (isPatternFile(content)) {
-            return { kind: "pattern", id: fileId };
+        if (!existsSync(filePath) || !statSync(filePath).isFile()) {
+            return null;
         }
+        if (ext === ".ts") {
+            const content = readFileSync(filePath, "utf-8");
+            if (isRecipeFile(content)) {
+                return { kind: "recipe", id: fileId, event };
+            }
+            if (isPatternFile(content)) {
+                return { kind: "pattern", id: fileId, event };
+            }
+        }
+        return { kind: "module", id: fileId, event };
     }
 
     return null;
@@ -201,6 +243,16 @@ function getAffectedComponents(change: RegistryChange): string[] {
         readFileSync(componentIndexPath, "utf-8")
     ) as ComponentIndexItem[];
 
+    if (change.kind === "module") {
+        return componentIndex
+            .filter((item) =>
+                item.fileDependencies?.some(
+                    (dep) => dep.replace(/^\.\//, "").replace(/\.(tsx|ts|jsx|js)$/, "") === change.id
+                )
+            )
+            .map((item) => item.id);
+    }
+
     if (change.kind === "recipe") {
         return componentIndex
             .filter((item) => item.recipeIds?.includes(change.id))
@@ -217,13 +269,15 @@ function getDreamyAddEnv() {
 }
 
 function runAddComponents(componentIds: string[], changeKind: RegistryChange["kind"]) {
-    const skipCodegen = changeKind === "component" ? " --skip-codegen" : "";
-    const command = `bun run dreamy add ${componentIds.join(" ")} --force --yes --skip-install${skipCodegen}`;
-    execSync(command, { stdio: "inherit", cwd: WEBSITE_DIR, env: getDreamyAddEnv() });
+    const args = ["run", "dreamy", "add", ...componentIds, "--force", "--yes", "--skip-install"];
+    if (changeKind === "component" || changeKind === "module") {
+        args.push("--skip-codegen");
+    }
+    execFileSync("bun", args, { stdio: "inherit", cwd: WEBSITE_DIR, env: getDreamyAddEnv() });
 }
 
 function runAddAllComponents() {
-    execSync("bun run dreamy add --all --force --yes --skip-install", {
+    execFileSync("bun", ["run", "dreamy", "add", "--all", "--force", "--yes", "--skip-install"], {
         stdio: "inherit",
         cwd: WEBSITE_DIR,
         env: getDreamyAddEnv()

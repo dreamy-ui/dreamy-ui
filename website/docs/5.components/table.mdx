@@ -9,7 +9,7 @@ themeSource: /components/table/table.ts
 ## Installation
 
 ```bash
-bunx dreamy add table
+bunx @dreamy-ui/cli add table
 ```
 
 ## Usage
@@ -127,7 +127,7 @@ Use the `variant` prop on `Table.Root` to switch between `simple`, `line`, and `
 Pass `withBackground` to `Table.Root` to apply a subtle tinted container background.
 
 <Wrapper>
-  {["simple", "line"].map((variant) => (
+  {["simple", "line", "bordered"].map((variant) => (
     <Box key={variant} w="full">
       <Text size={"lg"}>{variant}</Text>
       <Table.Root w="full" variant={variant} withBackground>
@@ -155,7 +155,7 @@ Pass `withBackground` to `Table.Root` to apply a subtle tinted container backgro
 </Wrapper>
 
 ```tsx
-{["simple", "line"].map((variant) => (
+{["simple", "line", "bordered"].map((variant) => (
     <Box key={variant} w="full">
       <Text size={"lg"}>{variant}</Text>
       <Table.Root w="full" variant={variant} withBackground>
@@ -342,6 +342,87 @@ Use the `size` prop (`sm`, `md`, or `lg`) to adjust cell padding and typography.
 ))}
 ```
 
+### Show column border
+
+Pass `showColumnBorder` to add vertical dividers between columns.
+
+<Wrapper>
+  <Table.Root w="full" variant="line" showColumnBorder>
+    <Table.Table>
+      <Table.Header>
+        <Table.Row>
+          <Table.ColumnHeader>Name</Table.ColumnHeader>
+          <Table.ColumnHeader>Age</Table.ColumnHeader>
+          <Table.ColumnHeader>Gender</Table.ColumnHeader>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {[20, 22, 25].map((item, index) => (
+          <Table.Row key={index}>
+            <Table.Cell>Name {index + 1}</Table.Cell>
+            <Table.Cell>{item}</Table.Cell>
+            <Table.Cell>{item % 5 === 0 ? "Male" : "Female"}</Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table.Table>
+  </Table.Root>
+</Wrapper>
+
+```tsx
+<Table.Root w="full" variant="line" showColumnBorder>
+  ...
+</Table.Root>
+```
+
+### Caption & selected rows
+
+Use `Table.Caption` to provide an accessible table caption, and set `data-selected` on `Table.Row` to apply the selected row background.
+
+<Wrapper>
+  <Table.Root w="full" interactive>
+    <Table.Table>
+      <Table.Caption>Team roster</Table.Caption>
+      <Table.Header>
+        <Table.Row>
+          <Table.ColumnHeader>Name</Table.ColumnHeader>
+          <Table.ColumnHeader>Role</Table.ColumnHeader>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row data-selected="">
+          <Table.Cell>Ada Lovelace</Table.Cell>
+          <Table.Cell>Engineer (selected)</Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.Cell>Grace Hopper</Table.Cell>
+          <Table.Cell>Compiler Lead</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table.Table>
+  </Table.Root>
+</Wrapper>
+
+```tsx
+<Table.Root w="full" interactive>
+  <Table.Table>
+    <Table.Caption>Team roster</Table.Caption>
+    <Table.Header>
+      <Table.Row>
+        <Table.ColumnHeader>Name</Table.ColumnHeader>
+        <Table.ColumnHeader>Role</Table.ColumnHeader>
+      </Table.Row>
+    </Table.Header>
+    <Table.Body>
+      <Table.Row data-selected="">
+        <Table.Cell>Ada Lovelace</Table.Cell>
+        <Table.Cell>Engineer (selected)</Table.Cell>
+      </Table.Row>
+    </Table.Body>
+  </Table.Table>
+</Table.Root>
+```
+
 ### Table With Action Bar
 
 A common use case is integrating the action bar with table selections.
@@ -478,3 +559,27 @@ function ActionBarTable() {
 	);
 }
 ```
+
+## API Reference
+
+### `Table.Root`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"simple" \| "line" \| "bordered"` | `"simple"` | Visual border and header bar style. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Cell padding, font size, and root border radius. |
+| `interactive` | `boolean` | `false` | Highlights rows on hover. |
+| `striped` | `boolean` | `false` | Applies alternating background tint to even rows. |
+| `showColumnBorder` | `boolean` | `false` | Adds vertical dividers between columns. |
+| `withBackground` | `boolean` | `false` | Adds a tinted background and inner padding to the root container. |
+| `scheme` | `ColorScheme` | — | Recipe color scheme variant (defines `--table-bg`). |
+
+### Parts
+
+- `Table.Table` (`<table>`), `Table.Caption` (`<caption>`), `Table.Header` (`<thead>`), `Table.Body` (`<tbody>`), `Table.Row` (`<tr>`, supports `data-selected`), `Table.ColumnHeader` (`<th>`), `Table.Cell` (`<td>`).
+
+## Accessibility
+
+- Uses native HTML table semantics (`<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<caption>`).
+- Use `scope="col"` / `scope="row"` on `Table.ColumnHeader` when tables have complex headers.
+- Include `Table.Caption` (or `aria-label` on `Table.Table`) to give assistive technology context.

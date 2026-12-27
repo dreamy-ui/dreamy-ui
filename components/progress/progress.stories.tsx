@@ -183,3 +183,28 @@ export function ValueLabelAndInteractive() {
         </VStack>
     );
 }
+
+export function Bounds() {
+    return (
+        <Progress
+            label="Account setup, step 3 of 5"
+            max={5}
+            maxW="md"
+            min={1}
+            showValue
+            value={3}
+        />
+    );
+}
+
+export function Complete() {
+    return (
+        <Progress
+            label="Upload complete"
+            maxW="md"
+            scheme="success"
+            showValue
+            value={100}
+        />
+    );
+}

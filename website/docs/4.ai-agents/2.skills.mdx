@@ -1,32 +1,81 @@
 ---
 title: Agent Skills
-description: Install official Dreamy UI agent skills so coding assistants follow semantic tokens, composition rules, and Panda CSS conventions.
+description: Install the default Dreamy UI, Panda CSS, and UI SDK agent skills pack, plus an optional pack of recommended UI/UX design skills.
 ---
 
-Agent skills are portable instruction packages that teach AI coding assistants (Cursor, Claude Code, Codex, Antigravity, Windsurf) how to write idiomatic Dreamy UI code without polluting your main prompt rules.
+Agent skills are portable instruction packages that teach AI coding assistants (Cursor, Claude Code, Codex, Antigravity, Windsurf) how to write idiomatic Dreamy UI code and craft high-taste interfaces without polluting your main prompt rules.
+
+Skills are organized into two packs:
+
+- **Default pack** — Dreamy UI, Motion, Panda CSS, and UI SDK essentials.
+- **Optional UI/UX pack** — Recommended community design, engineering taste, edge-case testing, and polish skills.
 
 ## Installation
 
-Install all three official Dreamy UI skills with the CLI (pass `--yes` for non-interactive setup):
+### Default pack (Dreamy UI, Panda CSS, UI SDK)
+
+In interactive mode, `dreamy init` and `dreamy add-skill` prompt for both packs. With `--yes`, only the default pack is installed:
 
 ```bash
 bunx @dreamy-ui/cli add-skill --yes
 ```
 
-Or install directly via the `skills` CLI:
+### Default + optional UI/UX pack
+
+Pass `--optional` to `add-skill` (or `--optional-skills` to `init`) to install both packs non-interactively:
 
 ```bash
-bunx skills add dreamy-ui/dreamy-ui --skill dreamy-ui --skill dreamy-ui-frontend --skill dreamy-ui-theming --yes
+bunx @dreamy-ui/cli add-skill --optional --yes
 ```
 
-## Included Skills
+```bash
+# During initial project setup (installs both packs)
+bunx @dreamy-ui/cli init --yes --mcp --skills --optional-skills --lint --json
+```
+
+### Direct `skills` CLI
+
+Install either pack directly via `bunx skills add`:
+
+```bash
+# Default pack
+bunx skills add dreamy-ui/dreamy-ui --skill dreamy-ui --skill dreamy-ui-frontend --skill dreamy-ui-theming --skill tailwind-to-dreamy --skill dreamy-ui-motion --yes
+bunx skills add chakra-ui/panda --skill panda-css --skill panda-css-theming --yes
+bunx skills add vercel-labs/ui --skill ui-sdk --yes
+
+# Optional UI/UX pack
+bunx skills add anthropics/skills --skill frontend-design --yes
+bunx skills add emilkowalski/skills --skill emil-design-eng --skill break-ui --yes
+bunx skills add jakubkrehel/skills --skill better-ui --yes
+```
+
+## Default Pack
 
 <ApiTable
-	headers={["Skill", "Scope"]}
+	headers={["Skill", "Source", "Scope"]}
 	rows={[
-		["dreamy-ui", "When to reach for Dreamy UI, library defaults, and Dreamy UI MCP + Panda CSS MCP workflow"],
-		["dreamy-ui-frontend", "Component imports (@/ui), JSX style props, semantic tokens, fallback composition, and cva recipes"],
-		["dreamy-ui-theming", "panda.config.ts setup, createDreamyPresets(), OKLCH colorTuning, fonts, and Motion customization"]
+		["dreamy-ui", "dreamy-ui/dreamy-ui", "When to reach for Dreamy UI, library defaults, and Dreamy UI MCP + Panda CSS MCP workflow"],
+		["dreamy-ui-frontend", "dreamy-ui/dreamy-ui", "Component imports (@/ui), JSX style props, semantic tokens, fallback composition, and cva recipes"],
+		["dreamy-ui-theming", "dreamy-ui/dreamy-ui", "panda.config.ts setup, createDreamyPresets(), OKLCH colorTuning, fonts, and Motion customization"],
+		["tailwind-to-dreamy", "dreamy-ui/dreamy-ui", "Rewrite copy-paste Tailwind / shadcn components into Dreamy JSX style props, semantic tokens, keyframes, and components"],
+		["dreamy-ui-motion", "dreamy-ui/dreamy-ui", "Smooth, restrained Framer effects: entrance groups, scroll reveals, hover/press feedback, and reduced motion"],
+		["panda-css", "chakra-ui/panda", "Panda CSS styling, recipes, patterns, and generated utilities"],
+		["panda-css-theming", "chakra-ui/panda", "Panda CSS tokens, semantic tokens, and theme customization"],
+		["ui-sdk", "vercel-labs/ui", "UI SDK component composition, @ui-sdk/core behaviors, accessibility, and testing"]
+	]}
+/>
+
+## Optional UI/UX Pack
+
+Recommended skills for elevating visual direction, design-engineering taste, layout resilience, and micro-polish. Enable with `--optional` (`add-skill`) or `--optional-skills` (`init`).
+
+<ApiTable
+	headers={["Skill", "Source", "Scope"]}
+	rows={[
+		["frontend-design", "anthropics/skills", "Intentional visual direction, typography, color mood, and layout composition"],
+		["emil-design-eng", "emilkowalski/skills", "Design-engineering polish, interaction taste, and animation philosophy"],
+		["break-ui", "emilkowalski/skills", "Adversarial edge-case data testing for overflow, clipping, and layout resilience"],
+		["better-ui", "jakubkrehel/skills", "Optical alignment, concentric radii, layered shadows, icon stroke matching, and control polish"]
 	]}
 />
 

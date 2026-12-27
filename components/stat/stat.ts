@@ -11,7 +11,8 @@ export const stat = defineSlotRecipe({
         "Stat.Hint",
         "Stat.ValueUnit",
         "Stat.ValueText",
-        "Stat.Indicator"
+        "Stat.UpIndicator",
+        "Stat.DownIndicator"
     ],
     base: {
         root: {

@@ -12,7 +12,7 @@ bunx @dreamy-ui/cli init
 ```
 
 <Callout status="tip" title="What init configures for Vite">
-	Detects `vite.config.*`, registers `@pandacss/vite` (`pandacss()`), adds Panda CSS `@layer` rules to `src/index.css`, configures `@/ui` and `styled-system/*` in `tsconfig.json`, and wraps `src/main.tsx` with `DreamyProvider`.
+	Detects `vite.config.*`, registers `@pandacss/vite` (`pandacss({ transform: true })`), adds Panda CSS `@layer` rules to `src/index.css`, configures `@/ui` and `styled-system/*` in `tsconfig.json`, and wraps `src/main.tsx` with `DreamyProvider`.
 </Callout>
 
 ## Manual Installation
@@ -26,7 +26,7 @@ bunx @dreamy-ui/cli init
 	</Step>
 
 	<Step title="Configure Panda Vite Plugin">
-		Add `pandacss()` from `@pandacss/vite` to `vite.config.ts`:
+		Add `pandacss({ transform: true })` from `@pandacss/vite` to `vite.config.ts`:
 
 		```ts title="vite.config.ts"
 		import pandacss from "@pandacss/vite";
@@ -34,7 +34,7 @@ bunx @dreamy-ui/cli init
 		import { defineConfig } from "vite";
 
 		export default defineConfig({
-			plugins: [pandacss(), react()]
+			plugins: [pandacss({ transform: true }), react()]
 		});
 		```
 	</Step>

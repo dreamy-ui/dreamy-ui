@@ -22,7 +22,9 @@ Object.defineProperty(window, "matchMedia", {
     })
 });
 
-Element.prototype.scrollIntoView = function scrollIntoView() {};
+if (typeof Element.prototype.scrollIntoView !== "function") {
+    Element.prototype.scrollIntoView = function scrollIntoView() {};
+}
 
 if (typeof Element.prototype.getAnimations !== "function") {
     Element.prototype.getAnimations = function getAnimations() {
@@ -30,18 +32,94 @@ if (typeof Element.prototype.getAnimations !== "function") {
     };
 }
 
+if (typeof globalThis.KeyframeEffect === "undefined") {
+    class KeyframeEffectMock {
+        target: Element | null;
+        keyframes: Keyframe[] | PropertyIndexedKeyframes | null;
+        options?: number | KeyframeEffectOptions;
+
+        constructor(
+            target: Element | null,
+            keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+            options?: number | KeyframeEffectOptions
+        ) {
+            this.target = target;
+            this.keyframes = keyframes;
+            this.options = options;
+        }
+
+        getKeyframes(): ComputedKeyframe[] {
+            return [];
+        }
+
+        setKeyframes(keyframes: Keyframe[] | PropertyIndexedKeyframes | null) {
+            this.keyframes = keyframes;
+        }
+
+        getTiming(): EffectTiming {
+            return typeof this.options === "number" ? { duration: this.options } : this.options ?? {};
+        }
+
+        getComputedTiming(): ComputedEffectTiming {
+            return this.getTiming();
+        }
+    }
+
+    globalThis.KeyframeEffect = KeyframeEffectMock as unknown as typeof KeyframeEffect;
+}
+
+class AnimationMock {
+    effect: AnimationEffect | null;
+    timeline: AnimationTimeline | null;
+    startTime: CSSNumberish | null = null;
+    currentTime: CSSNumberish | null = 0;
+    playbackRate = 1;
+    playState: AnimationPlayState = "idle";
+    oncancel: ((this: Animation, ev: AnimationPlaybackEvent) => unknown) | null = null;
+    onfinish: ((this: Animation, ev: AnimationPlaybackEvent) => unknown) | null = null;
+    finished: Promise<Animation>;
+
+    constructor(effect: AnimationEffect | null = null, timeline: AnimationTimeline | null = null) {
+        this.effect = effect;
+        this.timeline = timeline;
+        this.finished = Promise.resolve(this as unknown as Animation);
+    }
+
+    cancel() {
+        this.playState = "idle";
+    }
+    finish() {
+        this.playState = "finished";
+    }
+    pause() {
+        this.playState = "paused";
+    }
+    play() {
+        this.playState = "running";
+    }
+    reverse() {}
+    commitStyles() {}
+    updatePlaybackRate(rate: number) {
+        this.playbackRate = rate;
+    }
+    addEventListener() {}
+    removeEventListener() {}
+    dispatchEvent() {
+        return false;
+    }
+}
+
+if (typeof globalThis.Animation === "undefined") {
+    globalThis.Animation = AnimationMock as unknown as typeof Animation;
+}
+
 if (typeof Element.prototype.animate !== "function") {
-    Element.prototype.animate = function animate() {
-        return {
-            cancel: () => {},
-            finish: () => {},
-            pause: () => {},
-            play: () => {},
-            reverse: () => {},
-            addEventListener: () => {},
-            removeEventListener: () => {},
-            finished: Promise.resolve()
-        } as unknown as Animation;
+    Element.prototype.animate = function animate(
+        keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+        options?: number | KeyframeAnimationOptions
+    ) {
+        const effect = new globalThis.KeyframeEffect(this, keyframes, options);
+        return new AnimationMock(effect) as unknown as Animation;
     };
 }
 

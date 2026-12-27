@@ -1,0 +1,90 @@
+[
+  {
+    "id": "dreamy-transform",
+    "label": "Dreamy UI (Panda transform: true)",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/dreamy-transform",
+    "jsBytes": 497624,
+    "jsGzBytes": 163161,
+    "cssBytes": 62645,
+    "cssGzBytes": 12495,
+    "totalGzBytes": 175656,
+    "buildMs": 1538
+  },
+  {
+    "id": "dreamy-runtime",
+    "label": "Dreamy UI (Panda transform: false)",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/dreamy-runtime",
+    "jsBytes": 501965,
+    "jsGzBytes": 164603,
+    "cssBytes": 62645,
+    "cssGzBytes": 12495,
+    "totalGzBytes": 177098,
+    "buildMs": 608
+  },
+  {
+    "id": "shadcn",
+    "label": "shadcn/ui v4 + Tailwind v4",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/shadcn",
+    "jsBytes": 293700,
+    "jsGzBytes": 90282,
+    "cssBytes": 57742,
+    "cssGzBytes": 9860,
+    "totalGzBytes": 100142,
+    "buildMs": 258
+  },
+  {
+    "id": "untitledui",
+    "label": "Untitled UI + React Aria + Tailwind v4",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/untitledui",
+    "jsBytes": 418951,
+    "jsGzBytes": 126173,
+    "cssBytes": 65385,
+    "cssGzBytes": 10874,
+    "totalGzBytes": 137047,
+    "buildMs": 309
+  },
+  {
+    "id": "chakra",
+    "label": "Chakra UI v3 + Emotion",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/chakra",
+    "jsBytes": 531677,
+    "jsGzBytes": 149317,
+    "cssBytes": 0,
+    "cssGzBytes": 0,
+    "totalGzBytes": 149317,
+    "buildMs": 271
+  },
+  {
+    "id": "mui",
+    "label": "MUI v9 + Emotion",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/mui",
+    "jsBytes": 474723,
+    "jsGzBytes": 147247,
+    "cssBytes": 0,
+    "cssGzBytes": 0,
+    "totalGzBytes": 147247,
+    "buildMs": 196
+  },
+  {
+    "id": "antd",
+    "label": "Ant Design v6 + cssinjs",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/antd",
+    "jsBytes": 622246,
+    "jsGzBytes": 196497,
+    "cssBytes": 0,
+    "cssGzBytes": 0,
+    "totalGzBytes": 196497,
+    "buildMs": 284
+  },
+  {
+    "id": "plain",
+    "label": "Plain HTML + CSS",
+    "outDir": "/Users/imexoodeex/Desktop/coding/dreamy-ui/benchmarks/dist-client/plain",
+    "jsBytes": 222542,
+    "jsGzBytes": 69200,
+    "cssBytes": 5359,
+    "cssGzBytes": 1369,
+    "totalGzBytes": 70569,
+    "buildMs": 97
+  }
+]

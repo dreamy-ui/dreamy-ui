@@ -13,16 +13,7 @@ export const divider = definePattern({
         thickness: "1px"
     },
     transform(props, { map }) {
-        const {
-            orientation,
-            thickness,
-            color,
-            backgroundColor,
-            background,
-            bg,
-            borderColor,
-            ...rest
-        } = props;
+        const { orientation, thickness, color, ...rest } = props;
         return {
             "--thickness": thickness,
             width: map(orientation, (v) => (v === "vertical" ? undefined : "100%")),
@@ -34,7 +25,7 @@ export const divider = definePattern({
                 v === "vertical" ? "var(--thickness)" : "0px"
             ),
             borderStyle: "solid",
-            borderColor: color ?? backgroundColor ?? background ?? bg ?? borderColor ?? "border",
+            borderColor: color ?? "border",
             ...rest
         };
     }

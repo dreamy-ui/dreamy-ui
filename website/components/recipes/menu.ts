@@ -4,7 +4,27 @@ export const menu = defineSlotRecipe({
     className: "menu",
     description:
         "A dropdown menu for action lists with items, separators, and keyboard navigation. plain pads the content and rounds each item; stretched removes inner padding so items span the full dropdown width edge to edge.",
-    jsx: ["Menu.Root", "Menu.Trigger", "Menu.TriggerItem", "Menu.Content", "Menu.Item"],
+    jsx: [
+        "Menu.Root",
+        "Menu.Trigger",
+        "Menu.ContextTrigger",
+        "Menu.TriggerItem",
+        "Menu.Content",
+        "Menu.Item",
+        "Menu.Items",
+        "Menu.CheckboxItem",
+        "Menu.RadioGroup",
+        "Menu.RadioItem",
+        "Menu.ItemIndicator",
+        "Menu.ItemIcon",
+        "Menu.Shortcut",
+        "Menu.Group",
+        "Menu.GroupLabel",
+        "Menu.Separator",
+        "Menu.Sub",
+        "Menu.SubTrigger",
+        "Menu.SubContent"
+    ],
     slots: ["root", "content", "item", "control"],
     base: {
         root: {
@@ -52,7 +72,7 @@ export const menu = defineSlotRecipe({
                     outline: "none",
                     py: "var(--menu-item-py, 0.375rem)",
                     px: "var(--menu-item-px, 0.5rem)",
-                    borderRadius: "var(--menu-item-radius, l1)",
+                    borderRadius: "var(--menu-item-radius, {radii.l1})",
                     "&[data-focused], &[data-highlighted]": {
                         bg: "alpha.50"
                     },
@@ -107,7 +127,7 @@ export const menu = defineSlotRecipe({
             "& [data-slot='menu-shortcut']": {
                 marginInlineStart: "auto",
                 fontSize: "xs",
-                color: "fg.muted",
+                color: "fg.medium",
                 letterSpacing: "wider"
             },
             "& [data-slot='menu-separator']": {
@@ -122,7 +142,7 @@ export const menu = defineSlotRecipe({
             "& [data-slot='menu-group-label']": {
                 fontSize: "xs",
                 fontWeight: "semibold",
-                color: "fg.muted",
+                color: "fg.medium",
                 px: "var(--menu-item-px, 0.5rem)",
                 py: "1",
                 userSelect: "none"
@@ -188,10 +208,6 @@ export const menu = defineSlotRecipe({
         },
         size: {
             xs: {
-                root: {
-                    "--menu-trigger-height": "sizes.7",
-                    "--menu-trigger-padding-x": "spacing.2"
-                },
                 content: {
                     textStyle: "xs",
                     "--menu-item-py": "spacing.1",
@@ -206,10 +222,6 @@ export const menu = defineSlotRecipe({
                 }
             },
             sm: {
-                root: {
-                    "--menu-trigger-height": "sizes.8",
-                    "--menu-trigger-padding-x": "spacing.2.5"
-                },
                 content: {
                     textStyle: "sm",
                     "--menu-item-py": "spacing.1",
@@ -224,10 +236,6 @@ export const menu = defineSlotRecipe({
                 }
             },
             md: {
-                root: {
-                    "--menu-trigger-height": "sizes.9",
-                    "--menu-trigger-padding-x": "spacing.3"
-                },
                 content: {
                     textStyle: "sm",
                     "--menu-item-py": "spacing.1.5",
@@ -242,10 +250,6 @@ export const menu = defineSlotRecipe({
                 }
             },
             lg: {
-                root: {
-                    "--menu-trigger-height": "sizes.10",
-                    "--menu-trigger-padding-x": "spacing.4"
-                },
                 content: {
                     textStyle: "md",
                     "--menu-item-py": "spacing.2",
@@ -260,10 +264,6 @@ export const menu = defineSlotRecipe({
                 }
             },
             xl: {
-                root: {
-                    "--menu-trigger-height": "sizes.11",
-                    "--menu-trigger-padding-x": "spacing.4"
-                },
                 content: {
                     textStyle: "md",
                     "--menu-item-py": "spacing.2",
@@ -278,10 +278,6 @@ export const menu = defineSlotRecipe({
                 }
             },
             "2xl": {
-                root: {
-                    "--menu-trigger-height": "sizes.12",
-                    "--menu-trigger-padding-x": "spacing.5"
-                },
                 content: {
                     textStyle: "lg",
                     "--menu-item-py": "spacing.2.5",

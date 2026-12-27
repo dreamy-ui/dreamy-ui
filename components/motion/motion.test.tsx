@@ -80,4 +80,21 @@ describe("MotionFlex", () => {
         expect(screen.getByText("First")).toBeInTheDocument();
         expect(screen.getByText("Second")).toBeInTheDocument();
     });
+
+    it("merges custom className with flex pattern classes", () => {
+        render(
+            <MotionFlex
+                align="center"
+                className="custom-flex"
+                data-testid="motion-flex-merged"
+                direction="column"
+            >
+                <span>Item</span>
+            </MotionFlex>
+        );
+
+        const el = screen.getByTestId("motion-flex-merged");
+        expect(el).toHaveClass("custom-flex");
+        expect(el.className.split(/\s+/).length).toBeGreaterThan(1);
+    });
 });

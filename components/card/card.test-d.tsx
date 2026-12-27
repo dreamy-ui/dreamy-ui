@@ -51,7 +51,7 @@ assertType<CardRootProps>({
 });
 
 assertType<CardTitleProps>({
-    as: "h2",
+    render: <h2 />,
     children: "Title"
 });
 

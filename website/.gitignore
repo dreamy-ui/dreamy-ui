@@ -12,6 +12,7 @@ styled-system-studio
 prisma/dev.db
 prisma/prisma/dev.db
 prisma/prisma/*
+prisma/**/dev.db*
 prisma/dev.db-journal
 
 storybook-static

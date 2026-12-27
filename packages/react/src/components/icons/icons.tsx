@@ -4,10 +4,12 @@ import type { SVGProps } from "react";
  * Boxicons chevron left (`BiChevronLeft`).
  */
 export function ChevronLeftIcon(props: SVGProps<SVGSVGElement>) {
+    const isDecorative = !props["aria-label"] && !props["aria-labelledby"];
     return (
         <svg
-            aria-hidden="true"
+            aria-hidden={isDecorative ? true : undefined}
             fill="currentColor"
+            focusable="false"
             height="1em"
             viewBox="0 0 24 24"
             width="1em"
@@ -22,10 +24,12 @@ export function ChevronLeftIcon(props: SVGProps<SVGSVGElement>) {
  * Boxicons chevron right (`BiChevronRight`).
  */
 export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
+    const isDecorative = !props["aria-label"] && !props["aria-labelledby"];
     return (
         <svg
-            aria-hidden="true"
+            aria-hidden={isDecorative ? true : undefined}
             fill="currentColor"
+            focusable="false"
             height="1em"
             viewBox="0 0 24 24"
             width="1em"
@@ -40,10 +44,12 @@ export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
  * Lucide calendar (`LuCalendar`).
  */
 export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
+    const isDecorative = !props["aria-label"] && !props["aria-labelledby"];
     return (
         <svg
-            aria-hidden="true"
+            aria-hidden={isDecorative ? true : undefined}
             fill="none"
+            focusable="false"
             height="1em"
             stroke="currentColor"
             strokeLinecap="round"
@@ -71,10 +77,12 @@ export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
  * Lucide clock (`LuClock`).
  */
 export function ClockIcon(props: SVGProps<SVGSVGElement>) {
+    const isDecorative = !props["aria-label"] && !props["aria-labelledby"];
     return (
         <svg
-            aria-hidden="true"
+            aria-hidden={isDecorative ? true : undefined}
             fill="none"
+            focusable="false"
             height="1em"
             stroke="currentColor"
             strokeLinecap="round"

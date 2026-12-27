@@ -1,9 +1,10 @@
 "use client";
 
+import { useSafeLayoutEffect } from "@/hooks/use-safe-layout-effect";
 import { createContext } from "@/provider/create-context";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { getPortalManager } from "./portal-manager";
+import { usePortalManager } from "./portal-manager";
 
 export type PortalZIndex = string | number;
 
@@ -39,10 +40,23 @@ function isZeroZIndex(value: PortalZIndex | undefined): boolean {
     return value === undefined || value === 0 || value === "0";
 }
 
+const NON_CALC_Z_INDEX_KEYWORDS = new Set([
+    "auto",
+    "inherit",
+    "initial",
+    "unset",
+    "revert",
+    "revert-layer"
+]);
+
+function isNonCalcZIndex(value: PortalZIndex | undefined): boolean {
+    return typeof value === "string" && NON_CALC_Z_INDEX_KEYWORDS.has(value.trim().toLowerCase());
+}
+
 function addZIndexes(base: PortalZIndex, local: PortalZIndex): PortalZIndex {
     if (typeof base === "number" && typeof local === "number") return base + local;
-    if (isZeroZIndex(base)) return local;
-    if (isZeroZIndex(local)) return base;
+    if (isZeroZIndex(base) || isNonCalcZIndex(base)) return local;
+    if (isZeroZIndex(local) || isNonCalcZIndex(local)) return base;
     return `calc(${base} + ${local})`;
 }
 
@@ -163,14 +177,14 @@ function DefaultPortal({
 }>) {
     const [container, setContainer] = useState<HTMLDivElement | null>(null);
     const parentPortal = usePortalContext();
-    const manager = getPortalManager();
+    const manager = usePortalManager();
     const parentContainer = parentPortal?.container;
     const localZIndex = zIndex ?? 0;
     const baseZIndex =
         (appendToParentPortal ? parentPortal?.zIndex : undefined) ?? manager?.zIndex ?? 0;
     const resolvedZIndex = addZIndexes(baseZIndex, localZIndex);
 
-    useLayoutEffect(
+    useSafeLayoutEffect(
         function mountPortalContainer() {
             if (typeof document === "undefined") return;
 
@@ -197,7 +211,7 @@ function DefaultPortal({
         [appendToParentPortal, parentContainer]
     );
 
-    useLayoutEffect(
+    useSafeLayoutEffect(
         function syncPortalLayer() {
             if (!container) return;
             applyPortalLayerStyles(container, baseZIndex, localZIndex, isActive ?? true);
@@ -205,7 +219,7 @@ function DefaultPortal({
         [container, baseZIndex, localZIndex, isActive]
     );
 
-    useLayoutEffect(
+    useSafeLayoutEffect(
         function moveActivePortalToFront() {
             if (!container || !isActive || !container.parentNode) return;
             return movePortalToFront(container);
@@ -213,12 +227,15 @@ function DefaultPortal({
         [container, isActive]
     );
 
-    if (!container) return null;
+    const contextValue = useMemo<PortalContextValue | null>(
+        function getPortalContextValue() {
+            if (!container) return null;
+            return { container, zIndex: resolvedZIndex };
+        },
+        [container, resolvedZIndex]
+    );
 
-    const contextValue: PortalContextValue = {
-        container,
-        zIndex: resolvedZIndex
-    };
+    if (!container || !contextValue) return null;
 
     return createPortal(
         <PortalContextProvider value={contextValue}>{children}</PortalContextProvider>,
@@ -244,32 +261,38 @@ function ContainerPortal({
     zIndex
 }: ContainerPortalProps) {
     const [container, setContainer] = useState<HTMLDivElement | null>(null);
+    const [hostElement, setHostElement] = useState<HTMLElement | null>(null);
     const parentPortal = usePortalContext();
-    const manager = getPortalManager();
+    const manager = usePortalManager();
     const localZIndex = zIndex ?? 0;
     const baseZIndex =
         (appendToParentPortal ? parentPortal?.zIndex : undefined) ?? manager?.zIndex ?? 0;
     const resolvedZIndex = addZIndexes(baseZIndex, localZIndex);
 
-    useLayoutEffect(
-        function mountContainerPortal() {
-            if (typeof document === "undefined") return;
+    useSafeLayoutEffect(function syncContainerRefHost() {
+        if (typeof document === "undefined") return;
+        const nextHost = containerRef.current ?? document.body;
+        setHostElement((prev) => (prev === nextHost ? prev : nextHost));
+    });
 
-            const host = containerRef.current ?? document.body;
-            const element = host.ownerDocument.createElement("div");
+    useSafeLayoutEffect(
+        function mountContainerPortal() {
+            if (!hostElement) return;
+
+            const element = hostElement.ownerDocument.createElement("div");
             element.className = PORTAL_CLASSNAME;
             element.dataset.dreamyPortal = "";
-            host.appendChild(element);
+            hostElement.appendChild(element);
             setContainer(element);
 
             return function unmountContainerPortal() {
                 element.remove();
             };
         },
-        [containerRef]
+        [hostElement]
     );
 
-    useLayoutEffect(
+    useSafeLayoutEffect(
         function syncPortalLayer() {
             if (!container) return;
             applyPortalLayerStyles(container, baseZIndex, localZIndex, isActive ?? true);
@@ -277,7 +300,7 @@ function ContainerPortal({
         [container, baseZIndex, localZIndex, isActive]
     );
 
-    useLayoutEffect(
+    useSafeLayoutEffect(
         function moveActivePortalToFront() {
             if (!container || !isActive || !container.parentNode) return;
             return movePortalToFront(container);

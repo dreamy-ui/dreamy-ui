@@ -22,7 +22,7 @@ const capabilities = [
     {
         title: "Agent Skills (dreamy add-skill)",
         description:
-            "Installs dreamy-ui, dreamy-ui-frontend, and dreamy-ui-theming skills teaching semantic tokens, JSX style props, and composition patterns.",
+            "Installs the default pack (Dreamy UI, Panda CSS, UI SDK, and Motion) plus an optional UI/UX pack (frontend-design, emil-design-eng, break-ui, better-ui).",
         href: "/docs/ai-agents/skills",
         badge: "Playbooks",
         icon: LuLayers,
@@ -42,15 +42,58 @@ const capabilities = [
 const installedSkills = [
     {
         name: "dreamy-ui",
+        pack: "Default",
         summary: "Core library rules, MCP tool flow, and component discovery order."
     },
     {
         name: "dreamy-ui-frontend",
+        pack: "Default",
         summary: "JSX style props, semantic tokens, cva recipes, and fallback composition."
     },
     {
         name: "dreamy-ui-theming",
+        pack: "Default",
         summary: "Panda config setup, createDreamyPresets, colorTuning, and motion defaults."
+    },
+    {
+        name: "tailwind-to-dreamy",
+        pack: "Default",
+        summary: "Fast Tailwind / shadcn rewrites into Dreamy components, tokens, and keyframes."
+    },
+    {
+        name: "dreamy-ui-motion",
+        pack: "Default",
+        summary: "Restrained Framer effects: entrance groups, scroll reveals, feedback, reduced motion."
+    },
+    {
+        name: "panda-css + panda-css-theming",
+        pack: "Default",
+        summary: "Official Panda CSS styling, recipes, patterns, tokens, and theme customization."
+    },
+    {
+        name: "ui-sdk",
+        pack: "Default",
+        summary: "Official UI SDK behaviors, composition, accessibility, and testing."
+    },
+    {
+        name: "frontend-design",
+        pack: "Optional",
+        summary: "Intentional visual direction, typography, color mood, and layout composition."
+    },
+    {
+        name: "emil-design-eng",
+        pack: "Optional",
+        summary: "Design-engineering polish, interaction taste, and animation philosophy."
+    },
+    {
+        name: "break-ui",
+        pack: "Optional",
+        summary: "Adversarial edge-case data testing for overflow, clipping, and layout breaks."
+    },
+    {
+        name: "better-ui",
+        pack: "Optional",
+        summary: "Optical alignment, concentric radii, layered shadows, and crisp control states."
     }
 ];
 
@@ -191,7 +234,7 @@ export default function AiFirst() {
                                                 shrink={0}
                                             >
                                                 <Icon
-                                                    as={item.icon}
+                                                    render={<item.icon />}
                                                     boxSize={"4.5"}
                                                     color={isSecondary ? "secondary" : "primary"}
                                                 />
@@ -206,7 +249,7 @@ export default function AiFirst() {
                                         </HStack>
 
                                         <Icon
-                                            as={LuArrowUpRight}
+                                            render={<LuArrowUpRight />}
                                             boxSize={"4"}
                                             color={"fg.medium"}
                                         />
@@ -274,7 +317,7 @@ export default function AiFirst() {
                             
                             <HStack gap={2}>
                                 <Icon
-                                    as={LuBot}
+                                    render={<LuBot />}
                                     boxSize={"4"}
                                     color={"primary"}
                                 />
@@ -482,7 +525,7 @@ export default function AiFirst() {
                                                 >
                                                     <HStack gap={2}>
                                                         <Icon
-                                                            as={LuTerminal}
+                                                            render={<LuTerminal />}
                                                             boxSize={"3.5"}
                                                             color={"primary"}
                                                         />
@@ -499,10 +542,10 @@ export default function AiFirst() {
                                                         px={2}
                                                         py={0.5}
                                                         rounded={"full"}
-                                                        scheme={"primary"}
+                                                        scheme={skill.pack === "Default" ? "primary" : "secondary"}
                                                         variant={"subtle"}
                                                     >
-                                                        Skill
+                                                        {skill.pack}
                                                     </Badge>
                                                 </HStack>
                                                 <Text

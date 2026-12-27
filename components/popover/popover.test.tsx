@@ -417,4 +417,36 @@ describe("Popover", () => {
             sideOffset: 20
         });
     });
+
+    it("forwards React 19 child ref in Popover.Anchor and merges rootProps.className", async () => {
+        const user = userEvent.setup();
+        let capturedNode: HTMLDivElement | null = null;
+
+        render(
+            <Popover.Root>
+                <Popover.Anchor>
+                    <div
+                        data-testid="anchor-node"
+                        ref={(el) => {
+                            capturedNode = el;
+                        }}
+                    >
+                        Anchor
+                    </div>
+                </Popover.Anchor>
+                <Popover.Trigger>
+                    <button type="button">Open anchored</button>
+                </Popover.Trigger>
+                <Popover.Content rootProps={{ className: "root-extra-class" }}>
+                    <Popover.Body>Body</Popover.Body>
+                </Popover.Content>
+            </Popover.Root>
+        );
+
+        expect(capturedNode).toBe(screen.getByTestId("anchor-node"));
+
+        await user.click(screen.getByRole("button", { name: "Open anchored" }));
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveClass("root-extra-class");
+    });
 });

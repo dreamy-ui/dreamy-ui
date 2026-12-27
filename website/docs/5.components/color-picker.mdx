@@ -9,7 +9,7 @@ themeSource: /components/color-picker/color-picker.ts
 ## Installation
 
 ```bash
-bunx dreamy add color-picker
+bunx @dreamy-ui/cli add color-picker
 ```
 
 ## Usage
@@ -100,13 +100,102 @@ const [value, setValue] = useState("#6885DA");
 />
 ```
 
-### Sizes & Disabled
+### Sizes, Disabled & Read-Only
 
-Pass `size="sm" | "md" | "lg"` to scale the picker dimensions, and `disabled` or `readOnly` to lock interaction.
+Pass `size="sm" | "md" | "lg"` to scale the picker dimensions. Use `disabled` to prevent focus and form submission, or `readOnly` to keep parts focusable while preventing edits.
 
 ```tsx
 <ColorPicker.Inline size="sm" defaultValue="#6885DA" />
 <ColorPicker.Inline size="md" defaultValue="#6885DA" />
 <ColorPicker.Inline size="lg" defaultValue="#6885DA" />
 <ColorPicker.Inline disabled defaultValue="#6885DA" />
+<ColorPicker.Inline readOnly defaultValue="#6885DA" />
 ```
+
+### Channel Inputs, Swatch & EyeDropper
+
+Compose `ColorPicker.Swatch`, `ColorPicker.ChannelInput` (for individual channels like `red`, `green`, `blue`, `hue`, `saturation`, `lightness`, `chroma`, `alpha`), and `ColorPicker.EyeDropper` (automatically hidden with `data-unsupported` where the browser EyeDropper API is unavailable).
+
+```tsx
+<ColorPicker.Inline
+    aria-label="RGB color picker"
+    space="srgb"
+    defaultFormat="hex"
+    defaultValue="#0ea5e9"
+>
+    <ColorPicker.Header />
+    <ColorPicker.Controls>
+        <ColorPicker.Swatch />
+        <ColorPicker.ChannelInput aria-label="Red" channel="red" />
+        <ColorPicker.ChannelInput aria-label="Green" channel="green" />
+        <ColorPicker.ChannelInput aria-label="Blue" channel="blue" />
+        <ColorPicker.EyeDropper aria-label="Pick from screen" />
+    </ColorPicker.Controls>
+</ColorPicker.Inline>
+```
+
+### OKLCH & Gamut
+
+In non-gradient spaces such as `oklch`, place `ColorPicker.AreaCanvas` inside `ColorPicker.Area` to paint the in-gamut region pixel by pixel. Control gamut clamping with `gamut="srgb"` (default), `"p3"`, or `false`.
+
+```tsx
+<ColorPicker.Inline
+    aria-label="OKLCH accent"
+    space="oklch"
+    gamut="p3"
+    defaultValue="oklch(0.62 0.19 259)"
+>
+    <ColorPicker.Header />
+    <ColorPicker.Area>
+        <ColorPicker.AreaCanvas />
+        <ColorPicker.AreaThumb />
+    </ColorPicker.Area>
+    <ColorPicker.HueSlider orientation="horizontal" />
+    <ColorPicker.AlphaSlider />
+</ColorPicker.Inline>
+```
+
+### Controller
+
+Use `ColorPicker.createColorPickerController()` to read, set, or focus the picker imperatively.
+
+```tsx
+const [controller] = useState(() => ColorPicker.createColorPickerController());
+
+<Button onClick={() => controller.setValue("#663399")}>Use Purple</Button>
+<ColorPicker.Inline controller={controller} defaultValue="#6885DA" />
+```
+
+## API Reference
+
+| Prop (`ColorPicker.Root` / `Inline`) | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value`, `defaultValue` | `string` | `"#6885DA"` | Controlled or initial CSS color value |
+| `onValueChange` | `(value, details) => void` | — | Fires on every drag, key, or input step (`details.cancel()` cancels) |
+| `onValueCommit` | `(value, details) => void` | — | Fires once when an interaction completes (for saving) |
+| `space` | `"hsv" \| "hsl" \| "srgb" \| "oklch"` | `"hsv"` | Editing color space for area and sliders |
+| `format`, `defaultFormat`, `onFormatChange` | `ColorFormat` | Derived from `space` | Output color format (`"hex"`, `"srgb"`, `"hsl"`, `"oklch"`) |
+| `gamut` | `false \| "srgb" \| "p3"` | `"srgb"` | Gamut boundary for clamping colors |
+| `view`, `defaultView`, `onViewChange` | `"area" \| "wheel"` | `"area"` | Switches between 2D area + hue bar and interactive color wheel |
+| `open`, `defaultOpen`, `onOpenChange` | `boolean` / callback | — | Popup open state (popup mode only) |
+| `onSwatchClick` | `(value: string) => void` | Copy to clipboard | Custom handler for `ColorPicker.SwatchButton` |
+| `disabled`, `readOnly`, `required` | `boolean` | `false` | Interactive and form states |
+| `name`, `form` | `string` | — | Native hidden input form participation |
+| `controller` | `ColorPickerController` | — | Imperative controller from `createColorPickerController()` |
+| `reduceMotion` | `boolean` | System pref | Disables popup enter/exit animations |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Picker dimensions, spacing, and slider sizing |
+
+Parts: `ColorPicker.Root`, `ColorPicker.Inline`, `ColorPicker.Trigger`, `ColorPicker.TriggerSwatch`, `ColorPicker.TriggerValue`, `ColorPicker.Content`, `ColorPicker.Panel`, `ColorPicker.Header`, `ColorPicker.SwatchButton`, `ColorPicker.FormatLabel`, `ColorPicker.ValueText`, `ColorPicker.ViewToggle`, `ColorPicker.Body`, `ColorPicker.Area`, `ColorPicker.AreaCanvas`, `ColorPicker.AreaThumb`, `ColorPicker.HueSlider`, `ColorPicker.AlphaSlider`, `ColorPicker.Slider`, `ColorPicker.SliderThumb`, `ColorPicker.Wheel`, `ColorPicker.Controls`, `ColorPicker.Input`, `ColorPicker.ChannelInput`, `ColorPicker.FormatSelect`, `ColorPicker.EyeDropper`, `ColorPicker.Swatch`, `ColorPicker.Swatches`, `ColorPicker.SwatchItem`.
+
+## Accessibility & Keyboard
+
+The area thumb, sliders, and color wheel follow the [WAI-ARIA Slider Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/); preset swatches follow the [Listbox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/).
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move the active thumb one step (area edits both axes; wheel adjusts hue/saturation) |
+| `Shift` + Arrow | Moves ten steps |
+| `PageUp` / `PageDown` | Moves a tenth of the range along a slider or up the area |
+| `Home` / `End` | Moves to the minimum or maximum value |
+| `Enter` | Parses text in `ColorPicker.Input` or picks the focused swatch |
+| `Escape` | Reverts `ColorPicker.Input` text or closes the popup |

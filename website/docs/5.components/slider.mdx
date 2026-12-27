@@ -9,7 +9,7 @@ themeSource: /components/slider/slider.ts
 ## Installation
 
 ```bash
-bunx dreamy add slider
+bunx @dreamy-ui/cli add slider
 ```
 
 ## Composition
@@ -131,6 +131,40 @@ Set `readOnly` to keep the slider focusable and included in form submissions, wh
 		</Slider.Track>
 	</Slider.Root>
 	<Field.Hint>Set by your plan.</Field.Hint>
+</Field.Root>
+```
+
+### Invalid
+
+Set `invalid` (or wrap in `Field.Root invalid`) to apply the error ring styling to the thumb.
+
+<Wrapper>
+	<Field.Root invalid maxW="xs" w="full">
+		<Slider.Root defaultValue={50} invalid>
+			<HStack justify="space-between">
+				<Field.Label>Threshold</Field.Label>
+				<Slider.Value />
+			</HStack>
+			<Slider.Track>
+				<Slider.FilledTrack />
+				<Slider.Thumb />
+			</Slider.Track>
+		</Slider.Root>
+	</Field.Root>
+</Wrapper>
+
+```tsx
+<Field.Root invalid maxW="xs" w="full">
+	<Slider.Root defaultValue={50} invalid>
+		<HStack justify="space-between">
+			<Field.Label>Threshold</Field.Label>
+			<Slider.Value />
+		</HStack>
+		<Slider.Track>
+			<Slider.FilledTrack />
+			<Slider.Thumb />
+		</Slider.Track>
+	</Slider.Root>
 </Field.Root>
 ```
 
@@ -573,7 +607,8 @@ Change the color scheme of the Slider with the `scheme` prop.
 </Wrapper>
 
 ```tsx
-<Slider.Root scheme="success">
+// scheme: "primary" (default) | "secondary" | "info" | "success" | "warning" | "error" | "none"
+<Slider.Root scheme="success" aria-label="Success">
 	<Slider.Track maxW="xs">
 		<Slider.FilledTrack />
 		<Slider.Thumb />
@@ -666,6 +701,28 @@ Use `hideThumb` for a clean bar-style slider without a visible thumb.
 </Slider.Root>
 ```
 
+### Thumb Alignment
+
+By default the thumb is centered on its value (`thumbAlignment="center"`). Pass `thumbAlignment="edge"` to keep it flush within the track bounds at `min` and `max`.
+
+<Wrapper>
+	<Slider.Root defaultValue={0} thumbAlignment="edge" aria-label="Edge-aligned thumb">
+		<Slider.Track maxW="xs">
+			<Slider.FilledTrack />
+			<Slider.Thumb />
+		</Slider.Track>
+	</Slider.Root>
+</Wrapper>
+
+```tsx
+<Slider.Root defaultValue={0} thumbAlignment="edge" aria-label="Edge-aligned thumb">
+	<Slider.Track maxW="xs">
+		<Slider.FilledTrack />
+		<Slider.Thumb />
+	</Slider.Track>
+</Slider.Root>
+```
+
 ### Marks
 
 Use `Slider.Mark` inside `Slider.Track` to place reference markers at specific values.
@@ -702,38 +759,49 @@ UI SDK sets CSS variables and state attributes on every part:
   - `--slider-indicator-start`: Indicator start position along the track in percent.
   - `--slider-indicator-size`: Indicator width/height in percent.
   - `--slider-thumb-position`: Thumb position along the track in percent.
+  - `--slider-thumb-size`: Thumb diameter set by `size` or `thumbSize`.
+  - `--slider-track-size`: Track thickness set by `size`.
 - **Data attributes**:
   - `[data-slot="slider"]`, `[data-slot="slider-value"]`, `[data-slot="slider-control"]`, `[data-slot="slider-track"]`, `[data-slot="slider-indicator"]`, `[data-slot="slider-thumb"]`:
   - `data-orientation`: `"horizontal"` or `"vertical"`.
   - `data-disabled`: Present when disabled.
   - `data-dragging`: Present while dragging (`slider-thumb` scopes to the active thumb).
-  - `data-invalid`: Present when `isInvalid` or `Field.Root invalid` is set.
+  - `data-invalid`: Present when `invalid` or `Field.Root invalid` is set.
+  - `data-required`: Present when `required` is set.
+  - `data-hide-thumb`: Present on the root when `hideThumb` is set.
 
 ## API Reference
 
 ### Slider.Root
 
-| Prop | Type | Description |
-| --- | --- | --- |
-| `value` | `number` | Controlled value |
-| `defaultValue` | `number` | Uncontrolled initial value (also used for form reset) |
-| `onValueChange` | `(value: number, details: SliderValueChangeDetails) => void` | Fires on every step while changing |
-| `onValueCommit` | `(value: number, details: SliderValueCommitDetails) => void` | Fires once when the interaction ends |
-| `min`, `max`, `step` | `number` | Bounds and step size (defaults `0`, `100`, `1`) |
-| `largeStep` | `number` | Step size for `PageUp`, `PageDown`, and `Shift` + Arrow |
-| `orientation` | `"horizontal" \| "vertical"` | Slider axis (vertical grows upward) |
-| `disabled`, `readOnly`, `required` | `boolean` | Interactive and form validation states |
-| `isInvalid` | `boolean` | Marks the slider as invalid for styling |
-| `name`, `form` | `string` | Native form field name and external form association |
-| `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | Value formatting for `Slider.Value` and screen readers |
-| `locale` | `string` | BCP 47 locale tag for number formatting |
-| `controller` | `SliderController<number>` | Imperative controller from `Slider.createSliderController()` |
-| `size` | `"sm" \| "md" \| "lg"` | Track and thumb preset size |
-| `scheme` | `"primary" \| "secondary" \| "info" \| "success" \| "warning" \| "error" \| "none"` | Color scheme |
-| `isReversed` | `boolean` | Places minimum value on the right (horizontal only) |
-| `thumbSize` | `number` | Custom thumb diameter in pixels |
-| `hideThumb` | `boolean` | Hides the thumb visually |
-| `debug` | `boolean` | Logs state transitions in development |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | — | Controlled value |
+| `defaultValue` | `number` | — | Uncontrolled initial value (also used for form reset) |
+| `onValueChange` | `(value: number, details: SliderValueChangeDetails) => void` | — | Fires on every step while changing |
+| `onValueCommit` | `(value: number, details: SliderValueCommitDetails) => void` | — | Fires once when the interaction ends |
+| `min`, `max`, `step` | `number` | `0`, `100`, `1` | Bounds and step size |
+| `largeStep` | `number` | `10 * step` | Step size for `PageUp`, `PageDown`, and `Shift` + Arrow |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Slider axis (vertical grows upward) |
+| `thumbAlignment` | `"center" \| "edge"` | `"center"` | Keeps the thumb centered on its value or flush within track bounds |
+| `disabled`, `readOnly`, `required` | `boolean` | `false` | Interactive and form validation states |
+| `invalid` | `boolean` | `false` | Marks the slider as invalid for styling |
+| `name`, `form` | `string` | — | Native form field name and external form association |
+| `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | — | Value formatting for `Slider.Value` and screen readers |
+| `locale` | `string` | Page `lang` / browser | BCP 47 locale tag for number formatting |
+| `controller` | `SliderController<number>` | — | Imperative controller from `Slider.createSliderController()` |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Track and thumb preset size |
+| `scheme` | `"primary" \| "secondary" \| "info" \| "success" \| "warning" \| "error" \| "none"` | `"primary"` | Color scheme |
+| `isReversed` | `boolean` | `false` | Places minimum value on the right (horizontal only) |
+| `thumbSize` | `number` | From `size` | Custom thumb diameter in pixels |
+| `hideThumb` | `boolean` | `false` | Hides the thumb visually |
+| `debug` | `boolean` | `false` | Logs state transitions in development |
+
+### Sub-component Props
+
+- `Slider.Thumb`: `children` (`ReactNode \| ((state: SliderThumbState) => ReactNode)`), `render` (`RenderProp<SliderThumbState>`).
+- `Slider.Value`: `children` (`ReactNode \| ((state: SliderValueState) => ReactNode)`), `render` (`RenderProp<SliderValueState>`).
+- `Slider.Mark`: `value` (`number`, required).
 
 ### Controller & Reasons
 

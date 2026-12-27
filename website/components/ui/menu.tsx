@@ -230,7 +230,7 @@ export const Root: (props: MenuProps) => React.JSX.Element = withProvider(functi
             </MenuMotionContext.Provider>
         </MenuUiContext.Provider>
     );
-}, "root") as (props: MenuProps) => React.JSX.Element;
+}, "root", { forwardProps: ["debug"] } as never) as (props: MenuProps) => React.JSX.Element;
 
 type UiSdkMenuContentComponentProps<Payload = unknown> = React.ComponentProps<
     typeof UiSdkMenuContent<Payload>
@@ -376,13 +376,13 @@ export const Content = withContext(
         );
     },
     "content",
-    { forwardProps: ["container"] } as never
+    { forwardProps: ["container", "align"] } as never
 ) as <Payload = unknown>(props: MenuContentProps<Payload>) => React.JSX.Element | null;
 
 type UiSdkMenuItemProps = React.ComponentProps<typeof UiSdkMenuItem>;
 
 export interface MenuButtonProps
-    extends Omit<HTMLDreamyProps<"div">, "children" | "onSelect">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "onSelect" | "render">,
         Pick<
             UiSdkMenuItemProps,
             | "value"
@@ -745,7 +745,7 @@ export interface MenuShortcutProps
             UiSdkMenuShortcutComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkMenuShortcutComponentProps["children"];
     className?: UiSdkMenuShortcutComponentProps["className"];
     style?: UiSdkMenuShortcutComponentProps["style"];
@@ -780,7 +780,7 @@ export interface MenuItemIconComponentProps
             UiSdkMenuItemIconComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkMenuItemIconComponentProps["children"];
     className?: UiSdkMenuItemIconComponentProps["className"];
     style?: UiSdkMenuItemIconComponentProps["style"];

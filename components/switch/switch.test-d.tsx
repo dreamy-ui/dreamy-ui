@@ -13,7 +13,7 @@ assertType<((checked: boolean, details: never) => void) | undefined>(
 assertType<boolean | undefined>({} as SwitchProps["disabled"]);
 assertType<boolean | undefined>({} as SwitchProps["readOnly"]);
 assertType<boolean | undefined>({} as SwitchProps["required"]);
-assertType<boolean | undefined>({} as SwitchProps["isInvalid"]);
+assertType<boolean | undefined>({} as SwitchProps["invalid"]);
 
 assertType<React.ReactNode | ((state: never) => React.ReactNode) | undefined>(
     {} as SwitchProps["icon"]
@@ -84,7 +84,7 @@ assertType<SwitchProps>({
     disabled: false,
     readOnly: false,
     required: false,
-    isInvalid: false,
+    invalid: false,
     icon: null,
     thumbProps: { layout: false },
     name: "notifications",

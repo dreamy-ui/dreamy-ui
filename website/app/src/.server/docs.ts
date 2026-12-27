@@ -28,7 +28,7 @@ export class Docs {
         const sections = await prisma.docSection.findMany({
             include: {
                 pages: {
-                    orderBy: { index: "asc" }
+                    orderBy: [{ index: "asc" }, { name: "asc" }]
                 }
             },
             orderBy: { index: "asc" }
@@ -38,11 +38,13 @@ export class Docs {
             index: section.index,
             slugified: section.slug,
             title: section.title,
-            sections: section.pages.map((page) => ({
-                name: page.name,
-                slug: page.slug,
-                index: page.index
-            }))
+            sections: section.pages
+                .map((page) => ({
+                    name: page.name,
+                    slug: page.slug,
+                    index: page.index
+                }))
+                .sort(compareDocPages)
         }));
     }
 
@@ -224,6 +226,22 @@ export function removeIndex(filename: string) {
 export function getIndex(filename: string) {
     const num = Number.parseInt(filename.split(".")[0]);
     return Number.isNaN(num) ? -1 : num;
+}
+
+export function compareDocPages(
+    a: { index: number; name: string },
+    b: { index: number; name: string }
+) {
+    const aIndexed = a.index !== -1;
+    const bIndexed = b.index !== -1;
+
+    if (aIndexed && bIndexed && a.index !== b.index) {
+        return a.index - b.index;
+    }
+    if (aIndexed !== bIndexed) {
+        return aIndexed ? -1 : 1;
+    }
+    return a.name.localeCompare(b.name);
 }
 
 export function minToMs(minutes: number) {

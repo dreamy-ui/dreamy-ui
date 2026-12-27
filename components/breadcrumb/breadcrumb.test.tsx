@@ -80,4 +80,18 @@ describe("Breadcrumb", () => {
         expect(root).toHaveClass("custom-breadcrumb");
         expect(root).toHaveAttribute("aria-label", "Breadcrumb");
     });
+
+    it("defaults aria-label to Breadcrumb when omitted", () => {
+        render(
+            <Breadcrumb.Root>
+                <Breadcrumb.List>
+                    <Breadcrumb.Item>
+                        <Breadcrumb.CurrentLink>Page</Breadcrumb.CurrentLink>
+                    </Breadcrumb.Item>
+                </Breadcrumb.List>
+            </Breadcrumb.Root>
+        );
+
+        expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
+    });
 });

@@ -18,27 +18,88 @@ export const TRANSITION_DEFAULTS = {
 	}
 } as const;
 
-function resetDurations(obj: any): Variants {
-	// Loop through each key in the object
-	for (const key in obj) {
-		// biome-ignore lint/suspicious/noPrototypeBuiltins: <explanation>
-		if (obj.hasOwnProperty(key)) {
-			if (key === "duration" && typeof obj[key] === "number") {
-				// Set the duration to 0 if the key is "duration"
-				obj[key] = 0;
-			} else if (typeof obj[key] === "object" && obj[key] !== null) {
-				// Recursively process nested objects
-				resetDurations(obj[key]);
-			}
+const SPRING_TRANSITION_KEYS = new Set([
+	"type",
+	"stiffness",
+	"damping",
+	"mass",
+	"bounce",
+	"velocity",
+	"restSpeed",
+	"restDelta",
+	"visualDuration"
+]);
+
+const ZERO_TIME_KEYS = new Set([
+	"duration",
+	"delay",
+	"delayChildren",
+	"staggerChildren",
+	"repeatDelay"
+]);
+
+const reducedMotionCache = new WeakMap<object, any>();
+
+function isPlainObject(value: unknown): value is Record<string, any> {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function reduceTransition(transition: Record<string, any>): Record<string, any> {
+	const result: Record<string, any> = { duration: 0 };
+	for (const key of Object.keys(transition)) {
+		if (SPRING_TRANSITION_KEYS.has(key)) continue;
+		const value = transition[key];
+		if (ZERO_TIME_KEYS.has(key) && typeof value === "number") {
+			result[key] = 0;
+		} else if (isPlainObject(value)) {
+			result[key] = reduceTransition(value);
+		} else {
+			result[key] = value;
 		}
 	}
-	return obj;
+	return result;
+}
+
+function reduceVariantTarget(target: unknown): unknown {
+	if (!isPlainObject(target)) return target;
+
+	const reduced: Record<string, any> = {};
+	for (const key of Object.keys(target)) {
+		if (key === "transition" && isPlainObject(target[key])) {
+			reduced.transition = reduceTransition(target[key]);
+		} else {
+			reduced[key] = target[key];
+		}
+	}
+
+	if (!("transition" in reduced)) {
+		reduced.transition = { duration: 0 };
+	}
+
+	return reduced;
 }
 
 export function transformReducedMotion(variants: any, shouldReduceMotion: boolean) {
-	if (shouldReduceMotion) {
-		const variantsCopy = JSON.parse(JSON.stringify(variants));
-		return resetDurations(variantsCopy);
+	if (!shouldReduceMotion || !isPlainObject(variants)) {
+		return variants;
 	}
-	return variants;
+
+	if (reducedMotionCache.has(variants)) {
+		return reducedMotionCache.get(variants);
+	}
+
+	const result: Record<string, any> = {};
+	for (const key of Object.keys(variants)) {
+		const value = variants[key];
+		if (typeof value === "function") {
+			result[key] = (...args: any[]) => reduceVariantTarget(value(...args));
+		} else if (isPlainObject(value)) {
+			result[key] = reduceVariantTarget(value);
+		} else {
+			result[key] = value;
+		}
+	}
+
+	reducedMotionCache.set(variants, result);
+	return result as Variants;
 }

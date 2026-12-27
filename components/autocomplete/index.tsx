@@ -324,7 +324,7 @@ function AutocompleteRoot<Multiple extends boolean = false>(
                 Boolean(window.matchMedia?.("(max-width: 640px) and (pointer: coarse)").matches)));
 
     const openOnFocusTrigger = useCallback(
-        (event?: FocusEvent) => {
+        () => {
             if (
                 resolvedDisabled ||
                 resolvedReadOnly ||
@@ -486,9 +486,9 @@ function AutocompleteRoot<Multiple extends boolean = false>(
  */
 export const Root: <Multiple extends boolean = false>(
     props: AutocompleteProps<Multiple>
-) => React.JSX.Element = withProvider(AutocompleteRoot, "root") as <
-    Multiple extends boolean = false
->(
+) => React.JSX.Element = withProvider(AutocompleteRoot, "root", {
+    forwardProps: ["filter", "container", "debug"]
+} as never) as <Multiple extends boolean = false>(
     props: AutocompleteProps<Multiple>
 ) => React.JSX.Element;
 
@@ -712,7 +712,7 @@ export const Input = withContext(function AutocompleteInput({
                 className={mergedClassName}
                 onFocus={(event) => {
                     if (!event.currentTarget.closest('[data-slot="combobox-header"]')) {
-                        openOnFocusTrigger(event.nativeEvent);
+                        openOnFocusTrigger();
                     }
                     onFocus?.(event as React.FocusEvent<HTMLInputElement>);
                 }}
@@ -900,6 +900,31 @@ function renderDreamyAutocompleteListData(
     });
 }
 
+function flattenDreamyAutocompleteListData(
+    data: ListData<unknown>,
+    itemByValue: Map<string, AutocompleteItem>,
+    out: AutocompleteItem[] = []
+): AutocompleteItem[] {
+    for (const entry of data) {
+        if (typeof entry === "string") {
+            out.push(itemByValue.get(entry) ?? { value: entry, label: entry });
+            continue;
+        }
+        if (entry && typeof entry === "object" && "type" in entry) {
+            if (entry.type === "separator") {
+                continue;
+            }
+            if (entry.type === "group") {
+                flattenDreamyAutocompleteListData(entry.items, itemByValue, out);
+                continue;
+            }
+        }
+        const itemEntry = entry as AutocompleteItem;
+        out.push(itemByValue.get(itemEntry.value) ?? itemEntry);
+    }
+    return out;
+}
+
 function hasListOrInputChild(children: ReactNode): boolean {
     let found = false;
     Children.forEach(children, (child) => {
@@ -993,7 +1018,7 @@ export const Content = withContext(function AutocompleteContent(props: Autocompl
             )}
         </UiSdkComboboxContent>
     );
-}, "content");
+}, "content", { forwardProps: ["container", "align"] } as never);
 
 export interface AutocompleteVirtualContentProps extends AutocompleteContentProps {
     estimatedItemHeight?: number;
@@ -1011,6 +1036,7 @@ export const VirtualContent = withContext(function AutocompleteVirtualContent(
         noResultsText = "No results found",
         noResultsContent,
         renderItem,
+        children: _children,
         className,
         style,
         side,
@@ -1061,10 +1087,9 @@ export const VirtualContent = withContext(function AutocompleteVirtualContent(
             </UiSdkComboboxEmpty>
             <UiSdkComboboxList>
                 {(state) => {
-                    const resolvedList = ((state.items as AutocompleteItem[]) ?? []).map((entry) =>
-                        typeof entry === "string"
-                            ? (itemByValue.get(entry) ?? { value: entry, label: entry })
-                            : (itemByValue.get(entry.value) ?? entry)
+                    const resolvedList = flattenDreamyAutocompleteListData(
+                        (state.items ?? []) as ListData<unknown>,
+                        itemByValue
                     );
                     return (
                         <AutocompleteVirtualizedList
@@ -1081,7 +1106,7 @@ export const VirtualContent = withContext(function AutocompleteVirtualContent(
             </UiSdkComboboxList>
         </UiSdkComboboxContent>
     );
-}, "content");
+}, "content", { forwardProps: ["container", "align", "maxHeight"] } as never);
 
 interface AutocompleteVirtualizedListProps {
     items: AutocompleteItem[];
@@ -1103,7 +1128,6 @@ function AutocompleteVirtualizedList({
     registerVirtualHighlight
 }: AutocompleteVirtualizedListProps) {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const [hasMeasured, setHasMeasured] = useState(false);
 
     const virtualizer = useVirtualizer({
         count: items.length,
@@ -1116,7 +1140,6 @@ function AutocompleteVirtualizedList({
         if (isOpen && scrollContainerRef.current) {
             requestAnimationFrame(() => {
                 virtualizer.measure();
-                setHasMeasured(true);
             });
         }
     }, [isOpen, virtualizer]);
@@ -1221,7 +1244,7 @@ function hasCustomIndicator(children: ReactNode): boolean {
 }
 
 export interface AutocompleteItemProps
-    extends Omit<HTMLDreamyProps<"div">, "value" | "children">,
+    extends Omit<HTMLDreamyProps<"div">, "value" | "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkComboboxItem>,
             "label" | "keywords" | "disabled" | "index" | "render"
@@ -1291,7 +1314,7 @@ export const Item = withContext(function AutocompleteItem({
 }, "item");
 
 export interface AutocompleteGroupProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxGroup>, "render" | "children"> {}
 
 export function Group({ className, style, ...props }: AutocompleteGroupProps) {
@@ -1306,7 +1329,7 @@ export function Group({ className, style, ...props }: AutocompleteGroupProps) {
 }
 
 export interface AutocompleteGroupLabelProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxGroupLabel>, "render" | "children"> {}
 
 export function GroupLabel({ className, style, ...props }: AutocompleteGroupLabelProps) {
@@ -1321,7 +1344,7 @@ export function GroupLabel({ className, style, ...props }: AutocompleteGroupLabe
 }
 
 export interface AutocompleteSeparatorProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxSeparator>, "render" | "children"> {}
 
 export function Separator({ className, style, ...props }: AutocompleteSeparatorProps) {
@@ -1336,7 +1359,7 @@ export function Separator({ className, style, ...props }: AutocompleteSeparatorP
 }
 
 export interface AutocompleteItemTextProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxItemText>, "render" | "children"> {}
 
 export function ItemText({ className, style, ...props }: AutocompleteItemTextProps) {
@@ -1351,7 +1374,7 @@ export function ItemText({ className, style, ...props }: AutocompleteItemTextPro
 }
 
 export interface AutocompleteItemIconProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkComboboxItemIcon>,
             "mirror" | "render" | "children"
@@ -1382,7 +1405,7 @@ export function ValueIcon({ className, style, ...props }: AutocompleteValueIconP
 }
 
 export interface AutocompleteItemIndicatorProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkComboboxItemIndicator>,
             "keepMounted" | "render" | "children"
@@ -1411,7 +1434,7 @@ export const ItemIndicator = withContext(function AutocompleteItemIndicatorPart(
 }, "itemIndicator");
 
 export interface AutocompleteStatusProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxStatus>, "render" | "children"> {}
 
 export function Status({ className, style, ...props }: AutocompleteStatusProps) {
@@ -1426,7 +1449,7 @@ export function Status({ className, style, ...props }: AutocompleteStatusProps) 
 }
 
 export interface AutocompleteCreateProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkComboboxCreate>,
             "onCreate" | "minLength" | "render" | "children"
@@ -1475,7 +1498,7 @@ export function Create({ className, style, children, ...props }: AutocompleteCre
 }
 
 export interface AutocompleteEmptyProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxEmpty>, "render" | "children"> {}
 
 export function Empty({ className, style, ...props }: AutocompleteEmptyProps) {
@@ -1490,7 +1513,7 @@ export function Empty({ className, style, ...props }: AutocompleteEmptyProps) {
 }
 
 export interface AutocompleteListProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxList>, "render" | "children"> {}
 
 export function List({ className, style, children, ...props }: AutocompleteListProps) {
@@ -1521,7 +1544,7 @@ export function List({ className, style, children, ...props }: AutocompleteListP
 }
 
 export interface AutocompleteArrowProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxArrow>, "render" | "children"> {}
 
 export function Arrow({ className, style, ...props }: AutocompleteArrowProps) {
@@ -1536,7 +1559,7 @@ export function Arrow({ className, style, ...props }: AutocompleteArrowProps) {
 }
 
 export interface AutocompleteTriggerProps
-    extends Omit<HTMLDreamyProps<"button">, "children">,
+    extends Omit<HTMLDreamyProps<"button">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxTrigger>, "render" | "children"> {}
 
 export function Trigger({
@@ -1564,7 +1587,7 @@ export function Trigger({
 }
 
 export interface AutocompleteClearProps
-    extends Omit<HTMLDreamyProps<"button">, "children">,
+    extends Omit<HTMLDreamyProps<"button">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkComboboxClear>,
             "keepMounted" | "render" | "children"
@@ -1611,7 +1634,7 @@ export function Clear({
 }
 
 export interface AutocompleteLabelProps
-    extends Omit<HTMLDreamyProps<"label">, "children">,
+    extends Omit<HTMLDreamyProps<"label">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxLabel>, "render" | "children"> {}
 
 export function Label({ className, style, ...props }: AutocompleteLabelProps) {
@@ -1628,7 +1651,7 @@ export function Label({ className, style, ...props }: AutocompleteLabelProps) {
 export const Value = UiSdkComboboxValue;
 
 export interface AutocompleteSelectAllProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxSelectAll>, "render" | "children"> {}
 
 export function SelectAll({ className, style, ...props }: AutocompleteSelectAllProps) {
@@ -1643,7 +1666,7 @@ export function SelectAll({ className, style, ...props }: AutocompleteSelectAllP
 }
 
 export interface AutocompleteChipsProps
-    extends Omit<HTMLDreamyProps<"div">, "children">,
+    extends Omit<HTMLDreamyProps<"div">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxChips>, "render" | "children"> {}
 
 export function Chips({ className, style, children, ...props }: AutocompleteChipsProps) {
@@ -1665,7 +1688,7 @@ export function Chips({ className, style, children, ...props }: AutocompleteChip
 }
 
 export interface AutocompleteChipProps
-    extends Omit<HTMLDreamyProps<"div">, "value" | "children">,
+    extends Omit<HTMLDreamyProps<"div">, "value" | "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxChip>, "value" | "render" | "children"> {}
 
 export function Chip({ className, style, ...props }: AutocompleteChipProps) {
@@ -1680,7 +1703,7 @@ export function Chip({ className, style, ...props }: AutocompleteChipProps) {
 }
 
 export interface AutocompleteChipRemoveProps
-    extends Omit<HTMLDreamyProps<"button">, "children">,
+    extends Omit<HTMLDreamyProps<"button">, "children" | "render">,
         Pick<React.ComponentProps<typeof UiSdkComboboxChipRemove>, "render" | "children"> {}
 
 export function ChipRemove({
@@ -1724,7 +1747,7 @@ export function ChipRemove({
 }
 
 export interface AutocompleteChipsOverflowProps
-    extends Omit<HTMLDreamyProps<"span">, "children">,
+    extends Omit<HTMLDreamyProps<"span">, "children" | "render">,
         Pick<
             React.ComponentProps<typeof UiSdkComboboxChipsOverflow>,
             "render" | "children"

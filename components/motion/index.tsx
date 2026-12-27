@@ -4,6 +4,7 @@ import { splitProps } from "@dreamy-ui/react";
 import type { MotionProps } from "motion/react";
 import * as m from "motion/react-m";
 
+import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type FlexProperties, flex } from "styled-system/patterns";
 
@@ -52,10 +53,12 @@ export function MotionFlex(props: MotionFlexProps) {
         "shrink"
     ]);
 
+    const { className, ...rest } = restProps;
+
     return (
         <StyledMotionBox
-            className={flex(patternProps)}
-            {...restProps}
+            {...rest}
+            className={cx(flex(patternProps), className)}
         />
     );
 }

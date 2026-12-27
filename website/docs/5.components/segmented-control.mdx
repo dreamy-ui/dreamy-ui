@@ -9,7 +9,7 @@ themeSource: /components/segmented-control/segmented-control.ts
 ## Installation
 
 ```bash
-bunx dreamy add segmented-control
+bunx @dreamy-ui/cli add segmented-control
 ```
 
 ## Usage
@@ -43,6 +43,7 @@ Choose between `filled` (matches Dreamy `Tabs` `filled`), `surface`, and `outlin
 </Wrapper>
 
 ```tsx
+// variant: "filled" (default) | "surface" | "outline"
 <SegmentedControl.Root aria-label="View" defaultValue="list" variant="filled">
   <SegmentedControl.Indicator />
   <SegmentedControl.Item value="list">List</SegmentedControl.Item>
@@ -60,6 +61,7 @@ Change the size with `size`. Available sizes are `sm`, `md`, and `lg`.
 </Wrapper>
 
 ```tsx
+// size: "sm" | "md" (default) | "lg"
 <SegmentedControl.Root aria-label="Range" defaultValue="week" size="sm">
   <SegmentedControl.Indicator />
   <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
@@ -161,20 +163,82 @@ Pass `followHover` to `SegmentedControl.Indicator` so the indicator tracks the h
 Disable the entire control or individual items. Set `readOnly` to keep items focusable and submitted while preventing value changes.
 
 <Wrapper>
+  <SegmentedControl.Root aria-label="Theme" defaultValue="system" disabled>
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="light">Light</SegmentedControl.Item>
+    <SegmentedControl.Item value="dark">Dark</SegmentedControl.Item>
+    <SegmentedControl.Item value="system">System</SegmentedControl.Item>
+  </SegmentedControl.Root>
   <SegmentedControl.Root aria-label="Billing period" defaultValue="monthly">
     <SegmentedControl.Indicator />
     <SegmentedControl.Item value="monthly">Monthly</SegmentedControl.Item>
     <SegmentedControl.Item value="yearly">Yearly</SegmentedControl.Item>
     <SegmentedControl.Item disabled value="lifetime">Lifetime</SegmentedControl.Item>
   </SegmentedControl.Root>
+  <SegmentedControl.Root aria-label="Mode" defaultValue="auto" readOnly>
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="auto">Auto</SegmentedControl.Item>
+    <SegmentedControl.Item value="manual">Manual</SegmentedControl.Item>
+  </SegmentedControl.Root>
 </Wrapper>
 
 ```tsx
+<SegmentedControl.Root aria-label="Theme" defaultValue="system" disabled>
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="light">Light</SegmentedControl.Item>
+  <SegmentedControl.Item value="dark">Dark</SegmentedControl.Item>
+  <SegmentedControl.Item value="system">System</SegmentedControl.Item>
+</SegmentedControl.Root>
+
 <SegmentedControl.Root aria-label="Billing period" defaultValue="monthly">
   <SegmentedControl.Indicator />
   <SegmentedControl.Item value="monthly">Monthly</SegmentedControl.Item>
   <SegmentedControl.Item value="yearly">Yearly</SegmentedControl.Item>
   <SegmentedControl.Item disabled value="lifetime">Lifetime</SegmentedControl.Item>
+</SegmentedControl.Root>
+
+<SegmentedControl.Root aria-label="Mode" defaultValue="auto" readOnly>
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="auto">Auto</SegmentedControl.Item>
+  <SegmentedControl.Item value="manual">Manual</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Loop
+
+Arrow keys wrap from the last item to the first by default. Pass `loop={false}` to stop at the ends.
+
+<Wrapper>
+  <SegmentedControl.Root aria-label="View (no loop)" defaultValue="list" loop={false}>
+    <SegmentedControl.Indicator />
+    <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+    <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+    <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+  </SegmentedControl.Root>
+</Wrapper>
+
+```tsx
+<SegmentedControl.Root aria-label="View (no loop)" defaultValue="list" loop={false}>
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+  <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+  <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
+</SegmentedControl.Root>
+```
+
+### Custom Rendering
+
+Every part accepts `render` and state-aware function `children` (for example `{ checked, disabled, readOnly, required }` on `SegmentedControl.Item`).
+
+```tsx
+<SegmentedControl.Root aria-label="Plan" defaultValue="pro">
+  <SegmentedControl.Indicator />
+  <SegmentedControl.Item value="free">
+    {(state) => (state.checked ? "Free (Selected)" : "Free")}
+  </SegmentedControl.Item>
+  <SegmentedControl.Item value="pro">
+    {(state) => (state.checked ? "Pro (Selected)" : "Pro")}
+  </SegmentedControl.Item>
 </SegmentedControl.Root>
 ```
 
@@ -228,7 +292,17 @@ Pass `name` and `required` to participate in forms and reset back to `defaultVal
 </form>
 ```
 
+## Styling & Data Attributes
+
+- **CSS variables on `[data-slot="segmented-control-indicator"]`**: `--segmented-control-indicator-left`, `--segmented-control-indicator-right`, `--segmented-control-indicator-top`, `--segmented-control-indicator-bottom`, `--segmented-control-indicator-width`, `--segmented-control-indicator-height`.
+- **Data attributes**:
+  - `[data-slot="segmented-control"]`: `data-orientation`, `data-disabled`, `data-readonly`, `data-required`.
+  - `[data-slot="segmented-control-indicator"]`: `data-orientation`, `data-visible`, `data-activation-direction`.
+  - `[data-slot="segmented-control-item"]`: `data-checked`, `data-unchecked`, `data-disabled`, `data-readonly`, `data-required`.
+
 ## API Reference
+
+### SegmentedControl.Root
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -246,4 +320,26 @@ Pass `name` and `required` to participate in forms and reset back to `defaultVal
 | `variant` | `"filled" \| "surface" \| "outline"` | `"filled"` | Visual style variant. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Item padding, font size, and icon size. |
 | `fitted` | `boolean` | `false` | Stretches items to equal width across the container. |
-| `followHover` (Indicator) | `boolean` | `false` | Moves the indicator to the hovered item temporarily. |
+| `render` | `RenderProp<SegmentedControlState>` | — | Custom element or render function for the root element. |
+| `debug` | `boolean` | `false` | Logs state transitions in development builds. |
+
+### Sub-component Props
+
+- `SegmentedControl.Indicator`: `followHover` (`boolean`, default `false`), `render` (`RenderProp<SegmentedControlIndicatorState>`), `children`.
+- `SegmentedControl.Item`: `value` (`string`, required), `disabled` (`boolean`, default `false`), `render` (`RenderProp<SegmentedControlItemState>`), `children`.
+
+### Controller & Reasons
+
+`SegmentedControl.createSegmentedControlController()` returns `{ getValue(), setValue(value, details?), focus() }`.
+Change `details.reason` values: `item-press`, `list-navigation`, `reset`, `restore`, `imperative`.
+
+## Accessibility & Keyboard
+
+Follows the [WAI-ARIA Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). Each item renders a `radio` button paired with a hidden native radio; the indicator is presentational (`aria-hidden="true"`).
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move onto the checked item (or first enabled item) and leave |
+| `Arrow keys` | Move to next/previous enabled item and check it (wraps unless `loop={false}`) |
+| `Space` | Check focused item |
+| `Enter` | Submit enclosing form (checks focused item inside a Toolbar) |

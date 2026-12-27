@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { detectJsxExtensions } from "./system";
 
-export async function updateSplitJsxProps(jsxFolder: string) {
-    const helperPath = path.join(jsxFolder, "helper.js");
+async function patchHelperFile(helperPath: string) {
     const marker = "} else if (isCssProperty(key)) {";
     const replacement = "} else if (isCssProperty(key) && !dreamyUiIsDataProp(key, value)) {";
+    const insertAfterRe = /const hasOwn = Object\.prototype\.hasOwnProperty;?\r?\n/;
 
     let content = "";
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -23,12 +25,18 @@ export async function updateSplitJsxProps(jsxFolder: string) {
     }
 
     if (!content.includes(marker)) {
-        throw new Error("Could not patch splitJsxProps in helper.js");
+        throw new Error(`Could not patch splitJsxProps in ${path.basename(helperPath)}`);
+    }
+
+    const insertMatch = insertAfterRe.exec(content);
+    if (!insertMatch) {
+        throw new Error(
+            `Could not find insertion marker for dreamyUiIsDataProp in ${path.basename(helperPath)}`
+        );
     }
 
     content = content.replace(marker, replacement);
 
-    const insertAfter = "const hasOwn = Object.prototype.hasOwnProperty\n";
     const checksFn = `function dreamyUiIsDataProp(key, value) {
   if (key === "items" && Array.isArray(value)) return true
   return false
@@ -36,9 +44,30 @@ export async function updateSplitJsxProps(jsxFolder: string) {
 
 `;
 
-    content = content.replace(insertAfter, insertAfter + checksFn);
+    content = content.replace(insertAfterRe, `${insertMatch[0]}${checksFn}`);
 
-    const tmpPath = `${helperPath}.${process.pid}.${Date.now()}.tmp`;
+    const tmpPath = `${helperPath}.${process.pid}.${Date.now()}.${randomUUID()}.tmp`;
     await fs.writeFile(tmpPath, content);
-    await fs.rename(tmpPath, helperPath);
+    try {
+        await fs.rename(tmpPath, helperPath);
+    } catch (error) {
+        await fs.unlink(tmpPath).catch(() => {});
+        throw error;
+    }
+}
+
+export async function updateSplitJsxProps(jsxFolder: string) {
+    const exts = await detectJsxExtensions(jsxFolder);
+    const targets: string[] = [];
+    for (const ext of exts) {
+        const candidate = path.join(jsxFolder, `helper.${ext}`);
+        try {
+            await fs.access(candidate);
+            targets.push(candidate);
+        } catch {}
+    }
+    if (targets.length === 0) {
+        targets.push(path.join(jsxFolder, "helper.js"));
+    }
+    await Promise.all(targets.map(patchHelperFile));
 }

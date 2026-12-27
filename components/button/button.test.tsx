@@ -7,13 +7,17 @@ import { render } from "../test/render";
 import { Button } from "./index";
 
 describe("Button", () => {
-    it("renders a native button with type=button by default", () => {
+    it("renders a native button with type=button by default and omits idle status/ripple DOM", () => {
         render(<Button>Save</Button>);
 
         const button = screen.getByRole("button", { name: "Save" });
 
         expect(button.tagName).toBe("BUTTON");
         expect(button).toHaveAttribute("type", "button");
+        expect(button.querySelector('[data-part="status-stack"]')).toBeNull();
+        expect(button.querySelector('[data-part="content"]')).toBeNull();
+        expect(button.querySelector('[data-part="ripple-container"]')).toBeNull();
+        expect(button.children).toHaveLength(0);
     });
 
     it("calls onClick when activated with pointer and keyboard", async () => {
@@ -490,5 +494,22 @@ describe("Button", () => {
         expect(screen.getByRole("button", { name: "Save" })).toBe(button);
         expect(content).not.toHaveAttribute("data-hidden");
         expect(content).not.toHaveAttribute("aria-hidden");
+    });
+
+    it("exposes aria-busy and status live region for static isLoading with loadingText", () => {
+        render(
+            <Button
+                isLoading
+                loadingText="Saving..."
+            >
+                Save
+            </Button>
+        );
+
+        const button = screen.getByRole("button", { name: "Saving..." });
+        expect(button).toHaveAttribute("aria-busy", "true");
+        const status = screen.getByRole("status");
+        expect(status).toHaveTextContent("Saving...");
+        expect(status).toHaveAttribute("aria-live", "polite");
     });
 });

@@ -1,0 +1,1480 @@
+{
+  "timestamp": "2026-12-25T22:11:46.001Z",
+  "browser": "Google Chrome 159.0.8154.113",
+  "platform": "darwin x64",
+  "viewport": "1280x900",
+  "libraries": [
+    {
+      "id": "dreamy-transform",
+      "label": "Dreamy UI (Panda transform: true)",
+      "errors": [],
+      "payload": {
+        "jsBytes": 497624,
+        "jsGzBytes": 163161,
+        "cssBytes": 62645,
+        "cssGzBytes": 12495,
+        "totalGzBytes": 175656
+      },
+      "initial": {
+        "mountMs": 82.3,
+        "domNodes": 1829,
+        "heapMB": 8.02,
+        "scriptMs": 139.79,
+        "recalcStyleMs": 23.13,
+        "layoutMs": 36.54
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 930.28,
+          "cdp": {
+            "scriptMs": 161.5,
+            "recalcStyleMs": 147.01,
+            "layoutMs": 65.33,
+            "taskMs": 644.9
+          },
+          "frames": {
+            "count": 41,
+            "avgFps": 43.9,
+            "frameP50": 16.7,
+            "frameP95": 50,
+            "frameMax": 116.7,
+            "dropped16": 18,
+            "long50": 2
+          },
+          "interaction": {
+            "mean": 149.54,
+            "p50": 134.19,
+            "p95": 230.59,
+            "max": 230.59
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 880.73,
+          "cdp": {
+            "scriptMs": 227.73,
+            "recalcStyleMs": 15.13,
+            "layoutMs": 29.84,
+            "taskMs": 383.18
+          },
+          "frames": {
+            "count": 51,
+            "avgFps": 57.7,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.4,
+            "dropped16": 19,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 50.61,
+            "p50": 49.99,
+            "p95": 83.37,
+            "max": 83.37
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 1581.09,
+          "cdp": {
+            "scriptMs": 429.13,
+            "recalcStyleMs": 182.31,
+            "layoutMs": 94.32,
+            "taskMs": 908.98
+          },
+          "frames": {
+            "count": 75,
+            "avgFps": 47.4,
+            "frameP50": 16.7,
+            "frameP95": 50,
+            "frameMax": 66.7,
+            "dropped16": 32,
+            "long50": 2
+          },
+          "interaction": {
+            "mean": 129.03,
+            "p50": 133.05,
+            "p95": 157.07,
+            "max": 157.07
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 497.06,
+          "cdp": {
+            "scriptMs": 32.42,
+            "recalcStyleMs": 24.14,
+            "layoutMs": 63.57,
+            "taskMs": 168
+          },
+          "frames": {
+            "count": 30,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 16.8,
+            "dropped16": 8,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 92.73,
+            "p50": 97.18,
+            "p95": 100.21,
+            "max": 100.21
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1030.43,
+          "cdp": {
+            "scriptMs": 11.4,
+            "recalcStyleMs": 0.21,
+            "layoutMs": 0,
+            "taskMs": 150.33
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 18,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 1764.02,
+          "cdp": {
+            "scriptMs": 342,
+            "recalcStyleMs": 34.15,
+            "layoutMs": 14.93,
+            "taskMs": 804.53
+          },
+          "frames": {
+            "count": 106,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 8,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 86.52,
+            "p50": 83.3,
+            "p95": 100.95,
+            "max": 100.95
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 613.13,
+          "cdp": {
+            "scriptMs": 102.93,
+            "recalcStyleMs": 53.36,
+            "layoutMs": 9.85,
+            "taskMs": 269.75
+          },
+          "frames": {
+            "count": 36,
+            "avgFps": 58.4,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.3,
+            "dropped16": 11,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 96.77,
+            "p50": 100.33,
+            "p95": 112.9,
+            "max": 112.9
+          }
+        }
+      }
+    },
+    {
+      "id": "dreamy-runtime",
+      "label": "Dreamy UI (Panda transform: false)",
+      "errors": [],
+      "payload": {
+        "jsBytes": 501965,
+        "jsGzBytes": 164603,
+        "cssBytes": 62645,
+        "cssGzBytes": 12495,
+        "totalGzBytes": 177098
+      },
+      "initial": {
+        "mountMs": 77.6,
+        "domNodes": 1829,
+        "heapMB": 8.33,
+        "scriptMs": 126.48,
+        "recalcStyleMs": 19.18,
+        "layoutMs": 30.72
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 930.88,
+          "cdp": {
+            "scriptMs": 175.91,
+            "recalcStyleMs": 135.99,
+            "layoutMs": 68.67,
+            "taskMs": 641.14
+          },
+          "frames": {
+            "count": 40,
+            "avgFps": 42.9,
+            "frameP50": 16.7,
+            "frameP95": 66.7,
+            "frameMax": 100,
+            "dropped16": 22,
+            "long50": 5
+          },
+          "interaction": {
+            "mean": 149.51,
+            "p50": 148.7,
+            "p95": 198.77,
+            "max": 198.77
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 881.88,
+          "cdp": {
+            "scriptMs": 236.76,
+            "recalcStyleMs": 14.8,
+            "layoutMs": 28.69,
+            "taskMs": 385.35
+          },
+          "frames": {
+            "count": 51,
+            "avgFps": 57.7,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.4,
+            "dropped16": 18,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 50.53,
+            "p50": 49.99,
+            "p95": 83.08,
+            "max": 83.08
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 1681.55,
+          "cdp": {
+            "scriptMs": 482.09,
+            "recalcStyleMs": 188.96,
+            "layoutMs": 96.82,
+            "taskMs": 988.47
+          },
+          "frames": {
+            "count": 75,
+            "avgFps": 44.6,
+            "frameP50": 16.7,
+            "frameP95": 50,
+            "frameMax": 83.3,
+            "dropped16": 23,
+            "long50": 2
+          },
+          "interaction": {
+            "mean": 137.34,
+            "p50": 133.74,
+            "p95": 183.45,
+            "max": 183.45
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 531.6,
+          "cdp": {
+            "scriptMs": 54.71,
+            "recalcStyleMs": 24.13,
+            "layoutMs": 62.58,
+            "taskMs": 193.8
+          },
+          "frames": {
+            "count": 32,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 16.8,
+            "dropped16": 5,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 99.77,
+            "p50": 99.54,
+            "p95": 101,
+            "max": 101
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1031.58,
+          "cdp": {
+            "scriptMs": 10.75,
+            "recalcStyleMs": 0.21,
+            "layoutMs": 0,
+            "taskMs": 143.09
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 16.8,
+            "dropped16": 18,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 1814.87,
+          "cdp": {
+            "scriptMs": 347.29,
+            "recalcStyleMs": 34.46,
+            "layoutMs": 16.18,
+            "taskMs": 817.86
+          },
+          "frames": {
+            "count": 109,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 17,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 89.09,
+            "p50": 83.85,
+            "p95": 100.72,
+            "max": 100.72
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 646.6,
+          "cdp": {
+            "scriptMs": 103.81,
+            "recalcStyleMs": 52.69,
+            "layoutMs": 10.47,
+            "taskMs": 276.07
+          },
+          "frames": {
+            "count": 38,
+            "avgFps": 58.5,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.4,
+            "dropped16": 18,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 102.14,
+            "p50": 100.96,
+            "p95": 132.94,
+            "max": 132.94
+          }
+        }
+      }
+    },
+    {
+      "id": "shadcn",
+      "label": "shadcn/ui v4 + Tailwind v4",
+      "errors": [],
+      "payload": {
+        "jsBytes": 293700,
+        "jsGzBytes": 90282,
+        "cssBytes": 57742,
+        "cssGzBytes": 9860,
+        "totalGzBytes": 100142
+      },
+      "initial": {
+        "mountMs": 90.6,
+        "domNodes": 1829,
+        "heapMB": 4.44,
+        "scriptMs": 62.94,
+        "recalcStyleMs": 11.59,
+        "layoutMs": 41.59
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 916.16,
+          "cdp": {
+            "scriptMs": 91.57,
+            "recalcStyleMs": 251.73,
+            "layoutMs": 14.38,
+            "taskMs": 715.35
+          },
+          "frames": {
+            "count": 44,
+            "avgFps": 48,
+            "frameP50": 16.7,
+            "frameP95": 50.1,
+            "frameMax": 50.1,
+            "dropped16": 29,
+            "long50": 3
+          },
+          "interaction": {
+            "mean": 146.97,
+            "p50": 141.91,
+            "p95": 189.83,
+            "max": 189.83
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 699.12,
+          "cdp": {
+            "scriptMs": 75.48,
+            "recalcStyleMs": 18.6,
+            "layoutMs": 40.61,
+            "taskMs": 275.47
+          },
+          "frames": {
+            "count": 41,
+            "avgFps": 58.6,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.3,
+            "dropped16": 18,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 38.79,
+            "p50": 33.39,
+            "p95": 83.36,
+            "max": 83.36
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 1198.56,
+          "cdp": {
+            "scriptMs": 132.59,
+            "recalcStyleMs": 66.84,
+            "layoutMs": 99.12,
+            "taskMs": 490.78
+          },
+          "frames": {
+            "count": 67,
+            "avgFps": 55.8,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 66.7,
+            "dropped16": 25,
+            "long50": 1
+          },
+          "interaction": {
+            "mean": 97.03,
+            "p50": 83.99,
+            "p95": 147.87,
+            "max": 147.87
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 498.11,
+          "cdp": {
+            "scriptMs": 20.93,
+            "recalcStyleMs": 20.97,
+            "layoutMs": 58.31,
+            "taskMs": 151.88
+          },
+          "frames": {
+            "count": 28,
+            "avgFps": 56,
+            "frameP50": 16.7,
+            "frameP95": 33.3,
+            "frameMax": 33.4,
+            "dropped16": 10,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 93.11,
+            "p50": 85.58,
+            "p95": 107.02,
+            "max": 107.02
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1046.98,
+          "cdp": {
+            "scriptMs": 12.39,
+            "recalcStyleMs": 0,
+            "layoutMs": 0,
+            "taskMs": 136.06
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 59.1,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.3,
+            "dropped16": 9,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 1362.58,
+          "cdp": {
+            "scriptMs": 68.67,
+            "recalcStyleMs": 4.67,
+            "layoutMs": 2.7,
+            "taskMs": 218.05
+          },
+          "frames": {
+            "count": 82,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 16.8,
+            "dropped16": 16,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 66.46,
+            "p50": 66.64,
+            "p95": 67.94,
+            "max": 67.94
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 448.34,
+          "cdp": {
+            "scriptMs": 30.7,
+            "recalcStyleMs": 54.72,
+            "layoutMs": 0,
+            "taskMs": 154.89
+          },
+          "frames": {
+            "count": 27,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 9,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 69.2,
+            "p50": 66.8,
+            "p95": 82.85,
+            "max": 82.85
+          }
+        }
+      }
+    },
+    {
+      "id": "untitledui",
+      "label": "Untitled UI + React Aria + Tailwind v4",
+      "errors": [],
+      "payload": {
+        "jsBytes": 418951,
+        "jsGzBytes": 126173,
+        "cssBytes": 65385,
+        "cssGzBytes": 10874,
+        "totalGzBytes": 137047
+      },
+      "initial": {
+        "mountMs": 109,
+        "domNodes": 2038,
+        "heapMB": 7.17,
+        "scriptMs": 130.19,
+        "recalcStyleMs": 23.52,
+        "layoutMs": 37.42
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 1164.61,
+          "cdp": {
+            "scriptMs": 247.05,
+            "recalcStyleMs": 280.69,
+            "layoutMs": 52.34,
+            "taskMs": 870.16
+          },
+          "frames": {
+            "count": 47,
+            "avgFps": 40.3,
+            "frameP50": 16.7,
+            "frameP95": 66.7,
+            "frameMax": 133.3,
+            "dropped16": 29,
+            "long50": 5
+          },
+          "interaction": {
+            "mean": 188.5,
+            "p50": 182.95,
+            "p95": 247.1,
+            "max": 247.1
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 897.81,
+          "cdp": {
+            "scriptMs": 304.96,
+            "recalcStyleMs": 15.99,
+            "layoutMs": 29.46,
+            "taskMs": 482.52
+          },
+          "frames": {
+            "count": 52,
+            "avgFps": 57.8,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.4,
+            "dropped16": 21,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 51.54,
+            "p50": 50.17,
+            "p95": 83.63,
+            "max": 83.63
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 1881.38,
+          "cdp": {
+            "scriptMs": 636.13,
+            "recalcStyleMs": 168.07,
+            "layoutMs": 100.62,
+            "taskMs": 1123.53
+          },
+          "frames": {
+            "count": 77,
+            "avgFps": 40.9,
+            "frameP50": 16.7,
+            "frameP95": 66.7,
+            "frameMax": 100.1,
+            "dropped16": 26,
+            "long50": 7
+          },
+          "interaction": {
+            "mean": 153.99,
+            "p50": 149.98,
+            "p95": 186.1,
+            "max": 186.1
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 481.67,
+          "cdp": {
+            "scriptMs": 34.78,
+            "recalcStyleMs": 24.63,
+            "layoutMs": 55.79,
+            "taskMs": 162.37
+          },
+          "frames": {
+            "count": 29,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.7,
+            "dropped16": 1,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 89.61,
+            "p50": 84.09,
+            "p95": 99.36,
+            "max": 99.36
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1032.52,
+          "cdp": {
+            "scriptMs": 14.77,
+            "recalcStyleMs": 0,
+            "layoutMs": 0,
+            "taskMs": 153.3
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 9,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 2380.43,
+          "cdp": {
+            "scriptMs": 895.6,
+            "recalcStyleMs": 12.8,
+            "layoutMs": 2.62,
+            "taskMs": 1161.75
+          },
+          "frames": {
+            "count": 123,
+            "avgFps": 51.6,
+            "frameP50": 16.7,
+            "frameP95": 33.3,
+            "frameMax": 33.4,
+            "dropped16": 52,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 117.34,
+            "p50": 116.84,
+            "p95": 133.71,
+            "max": 133.71
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 632.08,
+          "cdp": {
+            "scriptMs": 84.74,
+            "recalcStyleMs": 68.76,
+            "layoutMs": 0.77,
+            "taskMs": 249.36
+          },
+          "frames": {
+            "count": 36,
+            "avgFps": 56.8,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 50,
+            "dropped16": 15,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 99.65,
+            "p50": 100.1,
+            "p95": 134.21,
+            "max": 134.21
+          }
+        }
+      }
+    },
+    {
+      "id": "chakra",
+      "label": "Chakra UI v3 + Emotion",
+      "errors": [],
+      "payload": {
+        "jsBytes": 531677,
+        "jsGzBytes": 149317,
+        "cssBytes": 0,
+        "cssGzBytes": 0,
+        "totalGzBytes": 149317
+      },
+      "initial": {
+        "mountMs": 254.9,
+        "domNodes": 3840,
+        "heapMB": 29.04,
+        "scriptMs": 343.81,
+        "recalcStyleMs": 9.54,
+        "layoutMs": 34.14
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 2249,
+          "cdp": {
+            "scriptMs": 1168.58,
+            "recalcStyleMs": 234.47,
+            "layoutMs": 62.61,
+            "taskMs": 1951.82
+          },
+          "frames": {
+            "count": 42,
+            "avgFps": 18.7,
+            "frameP50": 16.7,
+            "frameP95": 266.7,
+            "frameMax": 333.3,
+            "dropped16": 24,
+            "long50": 6
+          },
+          "interaction": {
+            "mean": 369.33,
+            "p50": 365.3,
+            "p95": 467.6,
+            "max": 467.6
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 2747.79,
+          "cdp": {
+            "scriptMs": 2288.99,
+            "recalcStyleMs": 14.77,
+            "layoutMs": 27.43,
+            "taskMs": 2528.08
+          },
+          "frames": {
+            "count": 57,
+            "avgFps": 20.7,
+            "frameP50": 16.7,
+            "frameP95": 150,
+            "frameMax": 166.6,
+            "dropped16": 25,
+            "long50": 16
+          },
+          "interaction": {
+            "mean": 167.15,
+            "p50": 166.75,
+            "p95": 212.86,
+            "max": 212.86
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 2997.75,
+          "cdp": {
+            "scriptMs": 1909.33,
+            "recalcStyleMs": 60.78,
+            "layoutMs": 91.67,
+            "taskMs": 2291.4
+          },
+          "frames": {
+            "count": 78,
+            "avgFps": 26,
+            "frameP50": 16.7,
+            "frameP95": 166.6,
+            "frameMax": 183.3,
+            "dropped16": 31,
+            "long50": 12
+          },
+          "interaction": {
+            "mean": 247.08,
+            "p50": 249.34,
+            "p95": 267.04,
+            "max": 267.04
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 1281,
+          "cdp": {
+            "scriptMs": 764.98,
+            "recalcStyleMs": 24.84,
+            "layoutMs": 58.21,
+            "taskMs": 943.2
+          },
+          "frames": {
+            "count": 32,
+            "avgFps": 24.9,
+            "frameP50": 16.7,
+            "frameP95": 166.6,
+            "frameMax": 183.4,
+            "dropped16": 18,
+            "long50": 5
+          },
+          "interaction": {
+            "mean": 249.48,
+            "p50": 249.17,
+            "p95": 280.93,
+            "max": 280.93
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1032.21,
+          "cdp": {
+            "scriptMs": 11.55,
+            "recalcStyleMs": 1.07,
+            "layoutMs": 0,
+            "taskMs": 140.69
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 21,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 4881.27,
+          "cdp": {
+            "scriptMs": 3255.15,
+            "recalcStyleMs": 26.55,
+            "layoutMs": 2.51,
+            "taskMs": 3738.12
+          },
+          "frames": {
+            "count": 118,
+            "avgFps": 24.2,
+            "frameP50": 16.7,
+            "frameP95": 166.7,
+            "frameMax": 166.8,
+            "dropped16": 55,
+            "long50": 20
+          },
+          "interaction": {
+            "mean": 242.36,
+            "p50": 248.84,
+            "p95": 250.92,
+            "max": 250.92
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 1730.85,
+          "cdp": {
+            "scriptMs": 1015.25,
+            "recalcStyleMs": 181.27,
+            "layoutMs": 0,
+            "taskMs": 1412.49
+          },
+          "frames": {
+            "count": 41,
+            "avgFps": 23.7,
+            "frameP50": 16.7,
+            "frameP95": 183.3,
+            "frameMax": 216.7,
+            "dropped16": 27,
+            "long50": 7
+          },
+          "interaction": {
+            "mean": 282.83,
+            "p50": 282.75,
+            "p95": 349.33,
+            "max": 349.33
+          }
+        }
+      }
+    },
+    {
+      "id": "mui",
+      "label": "MUI v9 + Emotion",
+      "errors": [],
+      "payload": {
+        "jsBytes": 474723,
+        "jsGzBytes": 147247,
+        "cssBytes": 0,
+        "cssGzBytes": 0,
+        "totalGzBytes": 147247
+      },
+      "initial": {
+        "mountMs": 182.5,
+        "domNodes": 2634,
+        "heapMB": 10.82,
+        "scriptMs": 180.78,
+        "recalcStyleMs": 8.09,
+        "layoutMs": 33.21
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 2319.8,
+          "cdp": {
+            "scriptMs": 644.68,
+            "recalcStyleMs": 514.7,
+            "layoutMs": 67.69,
+            "taskMs": 2082.59
+          },
+          "frames": {
+            "count": 51,
+            "avgFps": 21.9,
+            "frameP50": 33.3,
+            "frameP95": 216.6,
+            "frameMax": 233.3,
+            "dropped16": 38,
+            "long50": 6
+          },
+          "interaction": {
+            "mean": 377.97,
+            "p50": 383.18,
+            "p95": 434.32,
+            "max": 434.32
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 1425.3,
+          "cdp": {
+            "scriptMs": 850.76,
+            "recalcStyleMs": 49.29,
+            "layoutMs": 29.66,
+            "taskMs": 1139.37
+          },
+          "frames": {
+            "count": 57,
+            "avgFps": 39.3,
+            "frameP50": 16.7,
+            "frameP95": 66.7,
+            "frameMax": 83.3,
+            "dropped16": 22,
+            "long50": 7
+          },
+          "interaction": {
+            "mean": 81.57,
+            "p50": 83.13,
+            "p95": 133.28,
+            "max": 133.28
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 1632.13,
+          "cdp": {
+            "scriptMs": 541.66,
+            "recalcStyleMs": 56.13,
+            "layoutMs": 110.17,
+            "taskMs": 1044.16
+          },
+          "frames": {
+            "count": 77,
+            "avgFps": 47.1,
+            "frameP50": 16.7,
+            "frameP95": 50.1,
+            "frameMax": 83.4,
+            "dropped16": 27,
+            "long50": 4
+          },
+          "interaction": {
+            "mean": 133.2,
+            "p50": 133.29,
+            "p95": 166.92,
+            "max": 166.92
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 562.9,
+          "cdp": {
+            "scriptMs": 108.5,
+            "recalcStyleMs": 24.35,
+            "layoutMs": 56.37,
+            "taskMs": 279.03
+          },
+          "frames": {
+            "count": 32,
+            "avgFps": 56.5,
+            "frameP50": 16.7,
+            "frameP95": 33.3,
+            "frameMax": 33.4,
+            "dropped16": 9,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 105.84,
+            "p50": 99.74,
+            "p95": 116.77,
+            "max": 116.77
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1279.63,
+          "cdp": {
+            "scriptMs": 12.52,
+            "recalcStyleMs": 2.85,
+            "layoutMs": 0.64,
+            "taskMs": 160.84
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 48.3,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 266.7,
+            "dropped16": 6,
+            "long50": 1
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 2368.03,
+          "cdp": {
+            "scriptMs": 774.9,
+            "recalcStyleMs": 54.45,
+            "layoutMs": 33.6,
+            "taskMs": 1437.37
+          },
+          "frames": {
+            "count": 122,
+            "avgFps": 51.6,
+            "frameP50": 16.7,
+            "frameP95": 33.4,
+            "frameMax": 33.4,
+            "dropped16": 57,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 116.52,
+            "p50": 116.54,
+            "p95": 117.86,
+            "max": 117.86
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 713.65,
+          "cdp": {
+            "scriptMs": 156.97,
+            "recalcStyleMs": 65.17,
+            "layoutMs": 5.17,
+            "taskMs": 425.42
+          },
+          "frames": {
+            "count": 35,
+            "avgFps": 48.8,
+            "frameP50": 16.7,
+            "frameP95": 33.4,
+            "frameMax": 49.9,
+            "dropped16": 18,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 114.1,
+            "p50": 113.5,
+            "p95": 147.86,
+            "max": 147.86
+          }
+        }
+      }
+    },
+    {
+      "id": "antd",
+      "label": "Ant Design v6 + cssinjs",
+      "errors": [],
+      "payload": {
+        "jsBytes": 622246,
+        "jsGzBytes": 196497,
+        "cssBytes": 0,
+        "cssGzBytes": 0,
+        "totalGzBytes": 196497
+      },
+      "initial": {
+        "mountMs": 294,
+        "domNodes": 1872,
+        "heapMB": 24.65,
+        "scriptMs": 280.57,
+        "recalcStyleMs": 21.05,
+        "layoutMs": 34.65
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 2486.19,
+          "cdp": {
+            "scriptMs": 771.07,
+            "recalcStyleMs": 643.94,
+            "layoutMs": 31.48,
+            "taskMs": 2320.78
+          },
+          "frames": {
+            "count": 43,
+            "avgFps": 17.3,
+            "frameP50": 16.7,
+            "frameP95": 283.2,
+            "frameMax": 283.4,
+            "dropped16": 27,
+            "long50": 6
+          },
+          "interaction": {
+            "mean": 408.6,
+            "p50": 432.49,
+            "p95": 451.87,
+            "max": 451.87
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 1721.03,
+          "cdp": {
+            "scriptMs": 1127.93,
+            "recalcStyleMs": 47.54,
+            "layoutMs": 27.52,
+            "taskMs": 1481.02
+          },
+          "frames": {
+            "count": 59,
+            "avgFps": 34,
+            "frameP50": 16.7,
+            "frameP95": 83.3,
+            "frameMax": 116.6,
+            "dropped16": 23,
+            "long50": 12
+          },
+          "interaction": {
+            "mean": 100.83,
+            "p50": 100.21,
+            "p95": 166.32,
+            "max": 166.32
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 3082.66,
+          "cdp": {
+            "scriptMs": 1848.16,
+            "recalcStyleMs": 99.26,
+            "layoutMs": 114.6,
+            "taskMs": 2430.45
+          },
+          "frames": {
+            "count": 82,
+            "avgFps": 26.6,
+            "frameP50": 16.7,
+            "frameP95": 166.6,
+            "frameMax": 183.3,
+            "dropped16": 19,
+            "long50": 13
+          },
+          "interaction": {
+            "mean": 254.18,
+            "p50": 250.12,
+            "p95": 301.87,
+            "max": 301.87
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 1781.97,
+          "cdp": {
+            "scriptMs": 818.69,
+            "recalcStyleMs": 264.54,
+            "layoutMs": 78.63,
+            "taskMs": 1399.91
+          },
+          "frames": {
+            "count": 32,
+            "avgFps": 17.9,
+            "frameP50": 16.7,
+            "frameP95": 233.4,
+            "frameMax": 233.4,
+            "dropped16": 17,
+            "long50": 6
+          },
+          "interaction": {
+            "mean": 349.57,
+            "p50": 339.1,
+            "p95": 429.79,
+            "max": 429.79
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1064.92,
+          "cdp": {
+            "scriptMs": 14.72,
+            "recalcStyleMs": 5.44,
+            "layoutMs": 1.31,
+            "taskMs": 194.42
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 58.1,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.4,
+            "dropped16": 28,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 4631.88,
+          "cdp": {
+            "scriptMs": 2955.98,
+            "recalcStyleMs": 67.99,
+            "layoutMs": 22.91,
+            "taskMs": 3712.71
+          },
+          "frames": {
+            "count": 122,
+            "avgFps": 26.3,
+            "frameP50": 16.7,
+            "frameP95": 150,
+            "frameMax": 166.7,
+            "dropped16": 62,
+            "long50": 21
+          },
+          "interaction": {
+            "mean": 229.87,
+            "p50": 217.56,
+            "p95": 316.23,
+            "max": 316.23
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 1782.75,
+          "cdp": {
+            "scriptMs": 939.02,
+            "recalcStyleMs": 268.54,
+            "layoutMs": 38.2,
+            "taskMs": 1631.87
+          },
+          "frames": {
+            "count": 43,
+            "avgFps": 23.2,
+            "frameP50": 16.7,
+            "frameP95": 200,
+            "frameMax": 216.7,
+            "dropped16": 23,
+            "long50": 7
+          },
+          "interaction": {
+            "mean": 283.62,
+            "p50": 289.82,
+            "p95": 311.05,
+            "max": 311.05
+          }
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "label": "Plain HTML + CSS",
+      "errors": [],
+      "payload": {
+        "jsBytes": 222542,
+        "jsGzBytes": 69200,
+        "cssBytes": 5359,
+        "cssGzBytes": 1369,
+        "totalGzBytes": 70569
+      },
+      "initial": {
+        "mountMs": 15.4,
+        "domNodes": 1824,
+        "heapMB": 2.27,
+        "scriptMs": 36.17,
+        "recalcStyleMs": 12.66,
+        "layoutMs": 29.14
+      },
+      "benchmarks": {
+        "bulkCardToggle": {
+          "elapsedMs": 615.86,
+          "cdp": {
+            "scriptMs": 27.91,
+            "recalcStyleMs": 15.35,
+            "layoutMs": 65.25,
+            "taskMs": 248.03
+          },
+          "frames": {
+            "count": 34,
+            "avgFps": 55.1,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 66.6,
+            "dropped16": 19,
+            "long50": 1
+          },
+          "interaction": {
+            "mean": 96.95,
+            "p50": 83.82,
+            "p95": 165.34,
+            "max": 165.34
+          }
+        },
+        "liveFilter": {
+          "elapsedMs": 664.11,
+          "cdp": {
+            "scriptMs": 37.03,
+            "recalcStyleMs": 8.12,
+            "layoutMs": 37.25,
+            "taskMs": 179.87
+          },
+          "frames": {
+            "count": 40,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 16.8,
+            "dropped16": 19,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 37.05,
+            "p50": 33.23,
+            "p95": 71.39,
+            "max": 71.39
+          }
+        },
+        "tabSwitch": {
+          "elapsedMs": 1065.49,
+          "cdp": {
+            "scriptMs": 53.92,
+            "recalcStyleMs": 23.89,
+            "layoutMs": 117.97,
+            "taskMs": 300.04
+          },
+          "frames": {
+            "count": 63,
+            "avgFps": 59.1,
+            "frameP50": 16.7,
+            "frameP95": 16.8,
+            "frameMax": 33.2,
+            "dropped16": 24,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 86.03,
+            "p50": 83.21,
+            "p95": 115.3,
+            "max": 115.3
+          }
+        },
+        "boxShift": {
+          "elapsedMs": 447.64,
+          "cdp": {
+            "scriptMs": 11.18,
+            "recalcStyleMs": 12.79,
+            "layoutMs": 62.32,
+            "taskMs": 123.76
+          },
+          "frames": {
+            "count": 27,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 8,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 82.63,
+            "p50": 82.82,
+            "p95": 84.37,
+            "max": 84.37
+          }
+        },
+        "scrollBoxes": {
+          "elapsedMs": 1032.83,
+          "cdp": {
+            "scriptMs": 4.64,
+            "recalcStyleMs": 0,
+            "layoutMs": 0,
+            "taskMs": 122.55
+          },
+          "frames": {
+            "count": 62,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 13,
+            "long50": 0
+          }
+        },
+        "buttonClicks": {
+          "elapsedMs": 1363.81,
+          "cdp": {
+            "scriptMs": 28.61,
+            "recalcStyleMs": 1.54,
+            "layoutMs": 3.01,
+            "taskMs": 159.91
+          },
+          "frames": {
+            "count": 82,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.8,
+            "dropped16": 9,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 66.51,
+            "p50": 66.75,
+            "p95": 67.61,
+            "max": 67.61
+          }
+        },
+        "switchToggle": {
+          "elapsedMs": 432.19,
+          "cdp": {
+            "scriptMs": 6.77,
+            "recalcStyleMs": 2.23,
+            "layoutMs": 0,
+            "taskMs": 39.23
+          },
+          "frames": {
+            "count": 26,
+            "avgFps": 60,
+            "frameP50": 16.7,
+            "frameP95": 16.7,
+            "frameMax": 16.7,
+            "dropped16": 7,
+            "long50": 0
+          },
+          "interaction": {
+            "mean": 66.52,
+            "p50": 66.59,
+            "p95": 67.62,
+            "max": 67.62
+          }
+        }
+      }
+    }
+  ]
+}

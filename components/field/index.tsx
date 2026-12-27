@@ -26,6 +26,7 @@ import {
     useFieldControl
 } from "@ui-sdk/react/field";
 import type React from "react";
+import { mergeProps } from "@ui-sdk/react/primitive";
 import {
     type CSSProperties,
     type ComponentProps,
@@ -73,7 +74,7 @@ export function Set(props: FieldSetProps) {
     return (
         <UiSdkFieldSet
             {...(domProps as unknown as ComponentProps<typeof UiSdkFieldSet>)}
-            className={cx(className as string | undefined, css(cssProps))}
+            className={cx(field(), className as string | undefined, css(cssProps))}
             data-part="set"
             style={style as CSSProperties | undefined}
         />
@@ -133,14 +134,32 @@ export interface FieldControlProps extends Omit<HTMLDreamyProps<"input">, "child
  * Field Control — connects a native `<input>` or custom `render` element (like `<select>`) to `Field.Root`.
  */
 export function Control(props: FieldControlProps) {
-    const { className, style, ...rest } = props;
+    const {
+        className,
+        style,
+        required,
+        readOnly,
+        disabled,
+        "aria-required": ariaRequired,
+        "aria-readonly": ariaReadOnly,
+        ...rest
+    } = props;
+    const fieldCtx = useFieldContext();
     const [cssProps, domProps] = splitCssProps(rest);
+    const resolvedRequired = required ?? (fieldCtx?.isRequired || undefined);
+    const resolvedReadOnly = readOnly ?? (fieldCtx?.isReadOnly || undefined);
+    const resolvedDisabled = disabled ?? (fieldCtx?.isDisabled || undefined);
 
     return (
         <UiSdkFieldControl
             {...(domProps as unknown as ComponentProps<typeof UiSdkFieldControl>)}
+            aria-readonly={ariaReadOnly ?? resolvedReadOnly}
+            aria-required={ariaRequired ?? resolvedRequired}
             className={cx(className as string | undefined, css(cssProps))}
             data-part="control"
+            disabled={resolvedDisabled}
+            readOnly={resolvedReadOnly}
+            required={resolvedRequired}
             style={style as CSSProperties | undefined}
         />
     );
@@ -172,7 +191,6 @@ export function Label(props: FieldLabelProps) {
     const fieldCtx = useFieldContext();
     const explicitId = useContext(FieldExplicitIdContext);
     const [cssProps, domProps] = splitCssProps(rest);
-    const resolvedHtmlFor = (htmlFor as string | undefined) ?? explicitId;
 
     return (
         <UiSdkFieldLabel
@@ -181,6 +199,8 @@ export function Label(props: FieldLabelProps) {
             data-part="label"
             id={(id as string | undefined) ?? fieldCtx?.labelId}
             render={(labelProps, state) => {
+                const resolvedHtmlFor =
+                    (htmlFor as string | undefined) ?? labelProps.htmlFor ?? explicitId;
                 const resolvedProps =
                     resolvedHtmlFor !== undefined
                         ? { ...labelProps, htmlFor: resolvedHtmlFor }
@@ -191,11 +211,10 @@ export function Label(props: FieldLabelProps) {
                 }
                 if (isValidElement(render)) {
                     const elProps = render.props as Record<string, unknown>;
+                    const merged = mergeProps(resolvedProps, elProps);
                     return cloneElement(render as ReactElement<Record<string, unknown>>, {
-                        ...resolvedProps,
-                        ...elProps,
-                        children: elProps.children ?? resolvedProps.children,
-                        className: cx(resolvedProps.className, elProps.className as string | undefined)
+                        ...merged,
+                        children: elProps.children ?? resolvedProps.children
                     });
                 }
 
@@ -249,11 +268,12 @@ export function Error(props: FieldErrorProps) {
     const [cssProps, domProps] = splitCssProps(rest);
     const isExternallyInvalid = Boolean(fieldCtx?.isInvalid);
 
+    const setHasFeedbackText = fieldCtx?.setHasFeedbackText;
     useEffect(() => {
-        if (!fieldCtx) return;
-        fieldCtx.setHasFeedbackText(isExternallyInvalid);
-        return () => fieldCtx.setHasFeedbackText(false);
-    }, [fieldCtx, isExternallyInvalid]);
+        if (!setHasFeedbackText) return;
+        setHasFeedbackText(isExternallyInvalid);
+        return () => setHasFeedbackText(false);
+    }, [setHasFeedbackText, isExternallyInvalid]);
 
     return (
         <UiSdkFieldError
@@ -309,11 +329,12 @@ export function Hint(props: FieldHintProps) {
     const [cssProps, domProps] = splitCssProps(rest);
     const isHidden = Boolean(fieldCtx?.isInvalid);
 
+    const setHasHint = fieldCtx?.setHasHint;
     useEffect(() => {
-        if (!fieldCtx) return;
-        fieldCtx.setHasHint(!isHidden);
-        return () => fieldCtx.setHasHint(false);
-    }, [fieldCtx, isHidden]);
+        if (!setHasHint) return;
+        setHasHint(!isHidden);
+        return () => setHasHint(false);
+    }, [setHasHint, isHidden]);
 
     if (isHidden) {
         return null;

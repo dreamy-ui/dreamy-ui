@@ -32,6 +32,7 @@ describe("Wrap", () => {
 
         expect(root.tagName).toBe("DIV");
         expect(root).toHaveClass("custom-wrap");
+        expect(root).toHaveClass("d_flex");
         expect(root).not.toHaveAttribute("role");
     });
 });

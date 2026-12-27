@@ -37,12 +37,12 @@ Place any controls between the icon and copy button via `Snippet.Header` childre
 </Wrapper>
 
 ```tsx
-import { Button, Snippet } from "@dreamy-ui/react";
+import { Button, Snippet } from "@/ui";
 import { useState } from "react";
 
 const commands = {
 	npm: "npx dreamy init",
-	pnpm: "pnpm dlx dreamy init",
+	pnpm: "pnpm dlx @dreamy-ui/cli init",
 	yarn: "yarn dlx dreamy init",
 	bun: "bunx dreamy init",
 } as const;
@@ -94,7 +94,7 @@ Hide the default copy button with `hideCopyButton` and use `useSnippetContext` t
 </Wrapper>
 
 ```tsx
-import { Icon, IconButton, Snippet } from "@dreamy-ui/react";
+import { Icon, IconButton, Snippet } from "@/ui";
 import { useSnippetContext } from "@dreamy-ui/react";
 import { LuCheck, LuCopy } from "react-icons/lu";
 
@@ -104,7 +104,7 @@ function CustomCopyButton() {
 	return (
 		<IconButton
 			aria-label="Copy"
-			icon={<Icon as={copied ? LuCheck : LuCopy} boxSize="4" />}
+			icon={<Icon render={copied ? <LuCheck /> : <LuCopy />} boxSize="4" />}
 			onClick={() => copy()}
 			variant="link"
 		/>
@@ -116,6 +116,43 @@ function CustomCopyButton() {
 		<CustomCopyButton />
 	</Snippet.Header>
 	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
+</Snippet.Root>
+```
+
+### Custom copy and check icons
+
+Override the default icons inside the copy button with `copyIcon` and `checkIcon` on `Snippet.Header`.
+
+```tsx
+import { Icon, Snippet } from "@/ui";
+import { LuCheck, LuCopy } from "react-icons/lu";
+
+<Snippet.Root>
+	<Snippet.Header copyIcon={<Icon render={<LuCopy />} />} checkIcon={<Icon render={<LuCheck />} />} />
+	<Snippet.Body>bunx @dreamy-ui/cli add snippet</Snippet.Body>
+</Snippet.Root>
+```
+
+### Disable copy & callback
+
+Set `disableCopy` to prevent copying, or use `onCopy` and `timeout` (ms) to react to copy events and customize how long the check icon stays visible.
+
+<Wrapper>
+	<Snippet.Root disableCopy w="full">
+		<Snippet.Header>Copy disabled</Snippet.Header>
+		<Snippet.Body>bunx @dreamy-ui/cli add snippet</Snippet.Body>
+	</Snippet.Root>
+</Wrapper>
+
+```tsx
+<Snippet.Root disableCopy>
+	<Snippet.Header>Copy disabled</Snippet.Header>
+	<Snippet.Body>bunx @dreamy-ui/cli add snippet</Snippet.Body>
+</Snippet.Root>
+
+<Snippet.Root timeout={1500} onCopy={(value) => console.log("Copied:", value)}>
+	<Snippet.Header>Install</Snippet.Header>
+	<Snippet.Body>bunx @dreamy-ui/cli add snippet</Snippet.Body>
 </Snippet.Root>
 ```
 
@@ -141,4 +178,26 @@ function CustomCopyButton() {
 	<Snippet.Header />
 	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
 </Snippet.Root>
+<Snippet.Root size="md">
+	<Snippet.Header />
+	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
+</Snippet.Root>
+<Snippet.Root size="lg">
+	<Snippet.Header />
+	<Snippet.Body>bunx @dreamy-ui/cli add --all</Snippet.Body>
+</Snippet.Root>
 ```
+
+## API Reference
+
+| Component | Prop | Type | Description |
+| --- | --- | --- | --- |
+| `Snippet.Root` | `size` | `"sm" \| "md" \| "lg"` | Padding and font size scale (default `"md"`) |
+| `Snippet.Root` | `timeout` | `number` | Milliseconds before copied state resets (default `5000`) |
+| `Snippet.Root` | `disableCopy` | `boolean` | Disables the copy button and action (default `false`) |
+| `Snippet.Root` | `onCopy` | `(value: string) => void` | Callback invoked with the copied string |
+| `Snippet.Header` | `icon` | `React.ElementType` | Leading icon component |
+| `Snippet.Header` | `hideCopyButton` | `boolean` | Hides the built-in copy button (default `false`) |
+| `Snippet.Header` | `copyIcon` | `React.ReactElement` | Custom icon for the copy state |
+| `Snippet.Header` | `checkIcon` | `React.ReactElement` | Custom icon shown after copying |
+| `Snippet.Body` | `codeString` | `string` | Explicit string to copy instead of rendered children |

@@ -3,6 +3,7 @@ title: Flex
 description: Flex is a `div` tag that is flexbox by default.
 isServerComponent: true
 source: /components/flex/index.tsx
+themeSource: /components/flex/flex.ts
 ---
 
 ## Installation
@@ -212,11 +213,9 @@ Use the `align` or `alignItems` prop to change the alignment of the flex items.
 
 ```tsx
 <Flex align="center" gap={4} full>
-    {Array.from({length: 3}).map((_, i) => (
-        <Flex p={2} key={i} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" h="4" center>
-            {i}
-        </Flex>
-    ))}
+    <Flex p={2} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" h="4" center>1</Flex>
+    <Flex p={2} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" h="6" center>2</Flex>
+    <Flex p={2} bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2" w="100px" h="8" center>3</Flex>
 </Flex>
 ```
 
@@ -261,7 +260,7 @@ Use the `justify` or `justifyContent` prop to change the justification of the fl
 ```
 
 
-### gap
+### Gap
 
 Use the `gap` prop to change the gap between the flex items.
 
@@ -345,5 +344,71 @@ Use the `wrap` prop to change the wrapping of the flex items.
             {i}
         </Flex>
     ))}
+</Flex>
+```
+
+### Grow, Shrink, and Basis
+
+Use `grow`, `shrink`, and `basis` to control how flex items expand, contract, and reserve initial size along the main axis.
+
+<Wrapper>
+	<Flex full gap={4}>
+		<Flex
+			basis="120px"
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="border"
+			center
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			p={2}
+			rounded="l2"
+			shrink={0}
+		>
+			basis 120px
+		</Flex>
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="primary/30"
+			center
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			grow={1}
+			p={2}
+			rounded="l2"
+		>
+			grow 1
+		</Flex>
+		<Flex
+			bg="bg.subtle"
+			border="1px solid"
+			borderColor="secondary/30"
+			center
+			color="fg"
+			fontSize="sm"
+			fontWeight={500}
+			grow={2}
+			p={2}
+			rounded="l2"
+		>
+			grow 2
+		</Flex>
+	</Flex>
+</Wrapper>
+
+```tsx
+<Flex full gap={4}>
+  <Flex basis="120px" shrink={0} p={2} center bg="bg.subtle" border="1px solid" borderColor="border" rounded="l2">
+    basis 120px
+  </Flex>
+  <Flex grow={1} p={2} center bg="bg.subtle" border="1px solid" borderColor="primary/30" rounded="l2">
+    grow 1
+  </Flex>
+  <Flex grow={2} p={2} center bg="bg.subtle" border="1px solid" borderColor="secondary/30" rounded="l2">
+    grow 2
+  </Flex>
 </Flex>
 ```

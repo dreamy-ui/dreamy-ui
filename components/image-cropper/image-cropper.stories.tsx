@@ -181,3 +181,112 @@ export function Disabled() {
         </Flex>
     );
 }
+
+export function Sizes() {
+    return (
+        <VStack
+            align="flex-start"
+            gap="6"
+        >
+            {(["sm", "md", "lg"] as const).map((size) => (
+                <VStack
+                    align="flex-start"
+                    gap="2"
+                    key={size}
+                >
+                    <Text
+                        color="fg.medium"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        textTransform="uppercase"
+                    >
+                        {size}
+                    </Text>
+                    <ImageCropper.Root
+                        aria-label={`${size} image cropper`}
+                        size={size}
+                        src={DEMO_PHOTO}
+                    >
+                        <ImageCropper.Viewport>
+                            <ImageCropper.Image alt={`${size} preview`} />
+                            <ImageCropper.Selection>
+                                <ImageCropper.Grid />
+                            </ImageCropper.Selection>
+                            <ImageCropper.Handles />
+                        </ImageCropper.Viewport>
+                        <ImageCropper.Controls>
+                            <ImageCropper.ZoomGroup>
+                                <Text fontSize="xs">Zoom</Text>
+                                <ImageCropper.Zoom aria-label={`Zoom ${size}`} />
+                            </ImageCropper.ZoomGroup>
+                            <ImageCropper.Actions>
+                                <ImageCropper.Rotate />
+                                <ImageCropper.Reset />
+                            </ImageCropper.Actions>
+                        </ImageCropper.Controls>
+                    </ImageCropper.Root>
+                </VStack>
+            ))}
+        </VStack>
+    );
+}
+
+export function ResetAndController() {
+    const [controller] = useState(() => ImageCropper.createImageCropperController());
+
+    return (
+        <VStack
+            align="flex-start"
+            gap="3"
+        >
+            <HStack gap="2">
+                <Button
+                    onClick={() => controller.setZoom(2)}
+                    size="xs"
+                    variant="outline"
+                >
+                    Zoom 2×
+                </Button>
+                <Button
+                    onClick={() => controller.rotate(1)}
+                    size="xs"
+                    variant="outline"
+                >
+                    Rotate 90°
+                </Button>
+                <Button
+                    onClick={() => controller.flip("horizontal")}
+                    size="xs"
+                    variant="outline"
+                >
+                    Flip H
+                </Button>
+            </HStack>
+            <ImageCropper.Root
+                aria-label="Controller image cropper"
+                controller={controller}
+                maxZoom={4}
+                src={DEMO_PHOTO}
+            >
+                <ImageCropper.Viewport>
+                    <ImageCropper.Image alt="Mountains at sunset" />
+                    <ImageCropper.Selection>
+                        <ImageCropper.Grid />
+                    </ImageCropper.Selection>
+                    <ImageCropper.Handles />
+                </ImageCropper.Viewport>
+                <ImageCropper.Controls>
+                    <ImageCropper.ZoomGroup>
+                        <Text fontSize="xs">Zoom</Text>
+                        <ImageCropper.Zoom aria-label="Zoom" />
+                    </ImageCropper.ZoomGroup>
+                    <ImageCropper.Actions>
+                        <ImageCropper.Rotate />
+                        <ImageCropper.Flip direction="horizontal" />
+                        <ImageCropper.Reset />
+                    </ImageCropper.Actions>
+                </ImageCropper.Controls>
+            </ImageCropper.Root>
+        </VStack>
+    );
+}

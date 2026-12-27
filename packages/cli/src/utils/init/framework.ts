@@ -155,14 +155,17 @@ export function detectFramework(cwd: string, isTypeScript: boolean): FrameworkCo
     return null;
 }
 
+function stripCodeComments(content: string): string {
+    return content.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "");
+}
+
 export function detectTailwind(cwd: string, cssPath?: string): boolean {
     if (cssPath) {
         const fullCssPath = join(cwd, cssPath);
         if (existsSync(fullCssPath)) {
-            const css = readFileSync(fullCssPath, "utf-8");
+            const css = stripCodeComments(readFileSync(fullCssPath, "utf-8"));
             if (
-                css.includes("@tailwind") ||
-                css.includes("tailwindcss") ||
+                /@tailwind\b/.test(css) ||
                 /@import\s+["']tailwindcss["']/.test(css)
             ) {
                 return true;
@@ -175,16 +178,16 @@ export function detectTailwind(cwd: string, cssPath?: string): boolean {
         { cwd }
     );
     for (const file of viteConfigFiles) {
-        const content = readFileSync(join(cwd, file), "utf-8");
-        if (content.includes("tailwindcss") || content.includes("@tailwindcss")) {
+        const content = stripCodeComments(readFileSync(join(cwd, file), "utf-8"));
+        if (/["']@tailwindcss\/vite["']|\btailwindcss\s*\(/.test(content)) {
             return true;
         }
     }
 
     const postcssFiles = globbySync(["postcss.config.*"], { cwd });
     for (const file of postcssFiles) {
-        const content = readFileSync(join(cwd, file), "utf-8");
-        if (content.includes("tailwindcss")) {
+        const content = stripCodeComments(readFileSync(join(cwd, file), "utf-8"));
+        if (/["']@tailwindcss\/postcss["']|["']tailwindcss["']/.test(content)) {
             return true;
         }
     }

@@ -365,3 +365,98 @@ export function ContextMenu() {
         </Menu.Root>
     );
 }
+
+export function DisabledAndDestructive() {
+    return (
+        <Menu.Root>
+            <Menu.Trigger>
+                <Button w="fit-content">Document</Button>
+            </Menu.Trigger>
+            <Menu.Content>
+                <Menu.Item
+                    disabled
+                    shortcut="mod+z"
+                    value="undo"
+                >
+                    Undo
+                </Menu.Item>
+                <Menu.Item
+                    shortcut="mod+shift+z"
+                    value="redo"
+                >
+                    Redo
+                </Menu.Item>
+                <Menu.Separator />
+                <Menu.Item
+                    destructive
+                    icon={<LuTrash />}
+                    shortcut="backspace"
+                    value="delete"
+                >
+                    Delete
+                </Menu.Item>
+            </Menu.Content>
+        </Menu.Root>
+    );
+}
+
+export function Controlled() {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <VStack align="start">
+            <Text fontSize="sm">State: {open ? "open" : "closed"}</Text>
+            <Menu.Root
+                onOpenChange={(next) => setOpen(next)}
+                open={open}
+            >
+                <Menu.Trigger>
+                    <Button w="fit-content">Toggle Menu</Button>
+                </Menu.Trigger>
+                <Menu.Content>
+                    <Menu.Item value="edit">Edit</Menu.Item>
+                    <Menu.Item value="duplicate">Duplicate</Menu.Item>
+                </Menu.Content>
+            </Menu.Root>
+        </VStack>
+    );
+}
+
+export function AsyncPending() {
+    return (
+        <Menu.Root>
+            <Menu.Trigger>
+                <Button w="fit-content">Export</Button>
+            </Menu.Trigger>
+            <Menu.Content>
+                <Menu.Item
+                    onSelect={() => new Promise((resolve) => setTimeout(resolve, 1000))}
+                    value="csv"
+                >
+                    {(state) => (state.pending ? "Preparing CSV..." : "Download CSV")}
+                </Menu.Item>
+            </Menu.Content>
+        </Menu.Root>
+    );
+}
+
+export function SheetPresentation() {
+    return (
+        <Menu.Root presentation="sheet">
+            <Menu.Trigger>
+                <Button w="fit-content">Open Sheet Menu</Button>
+            </Menu.Trigger>
+            <Menu.Content>
+                <Menu.Item value="share">Share</Menu.Item>
+                <Menu.Item value="copy">Copy link</Menu.Item>
+                <Menu.Separator />
+                <Menu.Item
+                    destructive
+                    value="delete"
+                >
+                    Delete
+                </Menu.Item>
+            </Menu.Content>
+        </Menu.Root>
+    );
+}

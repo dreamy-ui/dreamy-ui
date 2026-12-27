@@ -113,4 +113,21 @@ describe("Alert", () => {
         );
         expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
     });
+
+    it("does not emit a heading role and omits empty title row when icon={null}", () => {
+        render(
+            <Alert
+                data-testid="alert-no-icon"
+                description="Body only"
+                icon={null}
+                status="info"
+            />
+        );
+
+        const root = screen.getByTestId("alert-no-icon");
+        expect(root).not.toHaveAttribute("data-has-icon");
+        expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+        expect(root.querySelector("[data-part='title']")).toBeNull();
+        expect(root.querySelector("[data-part='description']")).toHaveTextContent("Body only");
+    });
 });

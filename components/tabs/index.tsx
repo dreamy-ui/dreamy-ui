@@ -32,6 +32,7 @@ import type React from "react";
 import {
     type CSSProperties,
     Children,
+    Fragment,
     type ReactElement,
     type ReactNode,
     cloneElement,
@@ -82,16 +83,23 @@ const TabsUiContext = createContext<TabsUiContextValue>({
     indicatorLayoutId: "dreamy-tab-indicator"
 });
 
-function assignIndices(children: ReactNode, part: symbol) {
-    let index = 0;
+function assignIndices(children: ReactNode, part: symbol, counter = { current: 0 }): ReactNode {
     return Children.map(children, (child) => {
         if (!isValidElement(child)) {
             return child;
         }
+        if (child.type === Fragment) {
+            const props = child.props as { children?: ReactNode };
+            return cloneElement(
+                child as ReactElement<{ children?: ReactNode }>,
+                undefined,
+                assignIndices(props.children, part, counter)
+            );
+        }
         if ((child.type as { partType?: symbol }).partType === part) {
             const props = child.props as { value?: string; index?: number };
-            const currentIndex = props.index ?? index;
-            index = currentIndex + 1;
+            const currentIndex = props.index ?? counter.current;
+            counter.current = currentIndex + 1;
             return cloneElement(child as ReactElement<{ index?: number; value?: string }>, {
                 index: currentIndex,
                 value: props.value ?? String(currentIndex)
@@ -173,15 +181,18 @@ function TabsRoot(props: TabsProps) {
  *
  * @see Docs https://dreamy-ui.com/docs/components/tabs
  */
-export const Root: (props: TabsProps) => React.JSX.Element = withProvider(TabsRoot, "root") as (
-    props: TabsProps
-) => React.JSX.Element;
+export const Root: (props: TabsProps) => React.JSX.Element = withProvider(TabsRoot, "root", {
+    forwardProps: ["debug"]
+} as never) as (props: TabsProps) => React.JSX.Element;
 
 export interface TabListProps extends Omit<HTMLDreamyProps<"div">, "children"> {
     render?: RenderProp<TabsListState>;
     children?: ReactNode;
 }
 
+/**
+ * Tabs List — container for `Tabs.Tab` buttons with roving keyboard focus.
+ */
 export const List = withContext(function TabList(props: TabListProps) {
     const { children, render, className, style, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -244,6 +255,9 @@ function TabComponent(props: TabProps) {
     );
 }
 
+/**
+ * Tabs Tab — selectable tab trigger with animated indicator.
+ */
 export const Tab = withContext(TabComponent, "tab") as typeof TabComponent & {
     partType?: symbol;
 };
@@ -255,6 +269,9 @@ export interface TabIconProps extends Omit<HTMLDreamyProps<"span">, "children"> 
     children?: ReactNode | ((state: TabsTabIconState) => ReactNode);
 }
 
+/**
+ * Tabs TabIcon — decorative icon inside a tab excluded from its accessible name.
+ */
 export function TabIcon(props: TabIconProps) {
     const { className, style, children, mirror, render, ...rest } = props;
     const [cssProps, domProps] = splitCssProps(rest);
@@ -274,6 +291,9 @@ export function TabIcon(props: TabIconProps) {
 
 export interface TabPanelsProps extends HTMLDreamyProps<"div"> {}
 
+/**
+ * Tabs Panels — container grouping `Tabs.Panel` elements.
+ */
 export const Panels = withContext(function TabPanels(props: TabPanelsProps) {
     const { children, ...rest } = props;
     return <dreamy.div {...rest}>{assignIndices(children, PANEL_PART)}</dreamy.div>;
@@ -316,6 +336,9 @@ function TabPanelComponent(props: TabPanelProps) {
     );
 }
 
+/**
+ * Tabs Panel — content panel associated with its matching tab.
+ */
 export const Panel = withContext(TabPanelComponent, "tabPanel") as typeof TabPanelComponent & {
     partType?: symbol;
 };

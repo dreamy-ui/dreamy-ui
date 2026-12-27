@@ -1,4 +1,4 @@
-import { Icon } from "@/ui";
+import { HStack, Icon } from "@/ui";
 import type { Meta } from "@storybook/react-vite";
 import { FiCoffee } from "react-icons/fi";
 
@@ -7,14 +7,28 @@ export default {
 } satisfies Meta;
 
 export function Base() {
-    return <Icon as={FiCoffee} />;
+    return <Icon render={<FiCoffee />} />;
+}
+
+export function Sizes() {
+    return (
+        <HStack gap={4}>
+            {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
+                <Icon
+                    key={size}
+                    render={<FiCoffee />}
+                    size={size}
+                />
+            ))}
+        </HStack>
+    );
 }
 
 export function Color() {
     return (
         <Icon
-            as={FiCoffee}
             color="fg.medium"
+            render={<FiCoffee />}
         />
     );
 }
@@ -25,7 +39,7 @@ export function Polymorphism() {
             <Icon asChild>
                 <FiCoffee />
             </Icon>
-            <Icon as={<FiCoffee />} />
+            <Icon render={<FiCoffee />} />
         </>
     );
 }

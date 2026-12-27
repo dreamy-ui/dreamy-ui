@@ -485,7 +485,7 @@ export const Content = withContext(
                 alignOffset={alignOffset ?? mapped.alignOffset}
                 anchor={anchor ?? ui.anchor ?? undefined}
                 arrowPadding={arrowPadding ?? mapped.arrowPadding}
-                className={className as string | undefined}
+                className={cx(rootProps?.className, className as string | undefined)}
                 collisionPadding={collisionPadding ?? mapped.collisionPadding}
                 container={container ?? ui.containerRef?.current ?? undefined}
                 data-reduce-motion={ui.reduceMotion ? "" : undefined}
@@ -503,7 +503,7 @@ export const Content = withContext(
         );
     },
     "content",
-    { forwardProps: ["container", "inline"] } as never
+    { forwardProps: ["container", "inline", "align"] } as never
 ) as <Payload = unknown>(props: PopoverContentProps<Payload>) => React.JSX.Element | null;
 
 export interface PopoverHeaderProps extends HTMLDreamyProps<"header">, StyleContextSlotProps {
@@ -545,7 +545,7 @@ export function Title(props: PopoverTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        as="h2"
+                        render={<h2 />}
                         size="md"
                         variant="heading"
                     />
@@ -594,7 +594,7 @@ export function Description(props: PopoverDescriptionProps) {
         <UiSdkPopoverDescription
             {...(domProps as unknown as UiSdkPopoverDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text as="p" />}
+            render={render ?? <Text render={<p />} />}
             style={style as React.CSSProperties | undefined}
         >
             {children}
@@ -668,7 +668,7 @@ export interface PopoverShortcutProps
             UiSdkPopoverShortcutComponentProps,
             keyof React.HTMLAttributes<HTMLSpanElement> | "className" | "style"
         >,
-        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style"> {
+        Omit<HTMLDreamyProps<"span">, "children" | "className" | "style" | "render"> {
     children?: UiSdkPopoverShortcutComponentProps["children"];
     className?: UiSdkPopoverShortcutComponentProps["className"];
     style?: UiSdkPopoverShortcutComponentProps["style"];
@@ -702,23 +702,25 @@ export function Shortcut(props: PopoverShortcutProps) {
 export function Anchor(props: React.PropsWithChildren) {
     const { setAnchor } = usePopoverUi();
     const child = Children.only(props.children) as React.ReactElement<
-        Record<string, unknown>
+        Record<string, unknown> & { ref?: React.Ref<Element> }
     > & { ref?: React.Ref<Element> };
-    const childRef = child.ref;
+    const childRef =
+        child.props?.ref ??
+        (Object.prototype.propertyIsEnumerable.call(child, "ref") ? child.ref : undefined);
 
     const anchorRef = useCallback(
         (element: Element | null) => {
             setAnchor(element instanceof HTMLElement ? element : null);
-            if (typeof childRef === "function") {
-                childRef(element);
-            } else if (childRef) {
-                (childRef as React.MutableRefObject<Element | null>).current = element;
-            }
         },
-        [childRef, setAnchor]
+        [setAnchor]
     );
 
-    return cloneElement(child, { ref: anchorRef });
+    const mergedRef = useMemo(
+        () => mergeMotionRefs<Element>(childRef, anchorRef),
+        [anchorRef, childRef]
+    );
+
+    return cloneElement(child, { ref: mergedRef });
 }
 
 type UiSdkPopoverTriggerComponentProps = React.ComponentProps<typeof UiSdkPopoverTrigger>;

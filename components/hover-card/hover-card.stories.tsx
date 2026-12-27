@@ -170,3 +170,99 @@ export function SharedController() {
         </HStack>
     );
 }
+
+export function Placements() {
+    return (
+        <HStack gap={4} wrapped>
+            {(["top", "bottom", "left", "right"] as const).map((side) => (
+                <HoverCard.Root
+                    delay={0}
+                    key={side}
+                >
+                    <HoverCard.Trigger>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                        >
+                            {side}
+                        </Button>
+                    </HoverCard.Trigger>
+                    <HoverCard.Content side={side}>
+                        <HoverCard.Body>
+                            <Text fontSize="sm">Placed on the {side}.</Text>
+                        </HoverCard.Body>
+                    </HoverCard.Content>
+                </HoverCard.Root>
+            ))}
+        </HStack>
+    );
+}
+
+export function DelaysAndArrowSize() {
+    return (
+        <HStack gap={4}>
+            <HoverCard.Root
+                closeDelay={100}
+                delay={600}
+            >
+                <HoverCard.Trigger>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                    >
+                        600ms open / 100ms close
+                    </Button>
+                </HoverCard.Trigger>
+                <HoverCard.Content>
+                    <HoverCard.Body>
+                        <Text fontSize="sm">Custom open and close delay.</Text>
+                    </HoverCard.Body>
+                </HoverCard.Content>
+            </HoverCard.Root>
+            <HoverCard.Root
+                arrowSize={14}
+                delay={0}
+                reduceMotion
+            >
+                <HoverCard.Trigger>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                    >
+                        Large arrow (reduced motion)
+                    </Button>
+                </HoverCard.Trigger>
+                <HoverCard.Content>
+                    <HoverCard.Body>
+                        <Text fontSize="sm">Arrow size set to 14px.</Text>
+                    </HoverCard.Body>
+                </HoverCard.Content>
+            </HoverCard.Root>
+        </HStack>
+    );
+}
+
+export function CustomRender() {
+    return (
+        <HoverCard.Root delay={150}>
+            <HoverCard.Trigger
+                href="#custom-render"
+                render={(props, state) => (
+                    <a
+                        {...props}
+                        style={{ fontWeight: 600 }}
+                    >
+                        {state.open ? "Previewing @dreamy" : "Hover @dreamy"}
+                    </a>
+                )}
+            />
+            <HoverCard.Content>
+                {(state) => (
+                    <HoverCard.Body>
+                        <Text fontSize="sm">Open: {String(state.open)}</Text>
+                    </HoverCard.Body>
+                )}
+            </HoverCard.Content>
+        </HoverCard.Root>
+    );
+}

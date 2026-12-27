@@ -1,3 +1,4 @@
+import { getOwnerDocument } from "./owner";
 import { isFocusable, isTabbable } from "./tabbable";
 
 const focusableElList = [
@@ -36,10 +37,12 @@ export function getAllTabbable<T extends HTMLElement>(
     container: T,
     fallbackToFocusable?: boolean
 ): T[] {
-    const allFocusable = Array.from(container.querySelectorAll<T>(focusableElSelector));
+    const allFocusable = Array.from(container.querySelectorAll<T>(focusableElSelector)).filter(
+        (el) => isFocusable(el) && isVisible(el)
+    );
     const allTabbable = allFocusable.filter(isTabbable);
 
-    if (isTabbable(container)) {
+    if (isTabbable(container) && isVisible(container)) {
         allTabbable.unshift(container);
     }
 
@@ -70,7 +73,8 @@ export function getNextTabbable<T extends HTMLElement>(
     fallbackToFocusable?: boolean
 ): T | null {
     const allFocusable = getAllFocusable(container);
-    const index = allFocusable.indexOf(document.activeElement as T);
+    const active = getOwnerDocument(container).activeElement as T;
+    const index = allFocusable.indexOf(active);
     const slice = allFocusable.slice(index + 1);
     return (
         slice.find(isTabbable) ||
@@ -84,7 +88,8 @@ export function getPreviousTabbable<T extends HTMLElement>(
     fallbackToFocusable?: boolean
 ): T | null {
     const allFocusable = getAllFocusable(container).reverse();
-    const index = allFocusable.indexOf(document.activeElement as T);
+    const active = getOwnerDocument(container).activeElement as T;
+    const index = allFocusable.indexOf(active);
     const slice = allFocusable.slice(index + 1);
     return (
         slice.find(isTabbable) ||

@@ -152,3 +152,67 @@ export function Invalid() {
         </PasswordInput.Root>
     );
 }
+
+export function Controller() {
+    const [controller] = useState(() => PasswordInput.createPasswordInputController());
+
+    return (
+        <VStack
+            alignItems="flex-start"
+            gap={3}
+            maxW="sm"
+            w="full"
+        >
+            <HStack gap={2}>
+                <Button
+                    onClick={() => controller.toggleVisible()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Toggle Visibility
+                </Button>
+                <Button
+                    onClick={() => controller.clear()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Clear
+                </Button>
+                <Button
+                    onClick={() => controller.focus()}
+                    size="xs"
+                    variant="outline"
+                >
+                    Focus
+                </Button>
+            </HStack>
+            <PasswordInput.Root
+                autoComplete="new-password"
+                controller={controller}
+                defaultValue="maple-orbit-42"
+            />
+        </VStack>
+    );
+}
+
+export function CapsLock() {
+    return (
+        <PasswordInput.Root maxW="sm">
+            {(state) => (
+                <>
+                    <PasswordInput.Input placeholder="Try pressing Caps Lock" />
+                    {state.capsLock ? (
+                        <Text
+                            color="warning"
+                            fontSize="xs"
+                            pe={2}
+                        >
+                            CAPS
+                        </Text>
+                    ) : null}
+                    <PasswordInput.Toggle />
+                </>
+            )}
+        </PasswordInput.Root>
+    );
+}

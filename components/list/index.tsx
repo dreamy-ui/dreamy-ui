@@ -1,12 +1,25 @@
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type ListVariantProps, list } from "styled-system/recipes";
 
-export interface ListProps extends HTMLDreamyProps<"ol">, ListVariantProps {
+export interface ListProps extends Omit<HTMLDreamyProps<"ul">, "type">, ListVariantProps {
+    /**
+     * Renders an ordered list (`<ol>`) with decimal markers.
+     *
+     * @default false
+     */
     ordered?: boolean;
+    /**
+     * Renders an unordered list (`<ul>`) with disc markers.
+     *
+     * @default true
+     */
     unordered?: boolean;
+    start?: number;
+    reversed?: boolean;
+    type?: "1" | "a" | "A" | "i" | "I";
 }
 
-const StyledList = dreamy("ol", list);
+const StyledList = dreamy("ul", list);
 
 /**
  * List component — ordered or unordered list container.
@@ -28,7 +41,7 @@ export function Root(props: ListProps) {
 
     return (
         <StyledList
-            as={ordered ? "ol" : "ul"}
+            render={ordered ? <ol /> : <ul />}
             data-type={ordered ? "ordered" : "unordered"}
             {...rest}
         />
