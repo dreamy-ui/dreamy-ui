@@ -11,7 +11,6 @@ export const useUpdateEffect: typeof useEffect = (effect, deps) => {
     const renderCycleRef = useRef(false);
     const effectCycleRef = useRef(false);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     useEffect(() => {
         const isMounted = renderCycleRef.current;
         const shouldRun = isMounted && effectCycleRef.current;
@@ -19,6 +18,7 @@ export const useUpdateEffect: typeof useEffect = (effect, deps) => {
             return effect();
         }
         effectCycleRef.current = true;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are passed dynamically by the caller
     }, deps);
 
     useEffect(() => {
@@ -37,7 +37,6 @@ export const useUpdateLayoutEffect: typeof useEffect = (effect, deps) => {
     const renderCycleRef = useRef(false);
     const effectCycleRef = useRef(false);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     useSafeLayoutEffect(() => {
         const isMounted = renderCycleRef.current;
         const shouldRun = isMounted && effectCycleRef.current;

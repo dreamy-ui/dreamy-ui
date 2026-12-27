@@ -14,6 +14,7 @@ import {
     Tooltip
 } from "@/ui";
 import { useColorMode, useToast } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { useEffect, useState } from "react";
 import {
     LuCode,
@@ -131,6 +132,7 @@ export default function ThemeBuilderPage() {
     const { theme, isModified, setFullTheme, resetTheme } = useThemeCustomizer();
     const { colorMode, setColorMode } = useColorMode();
     const { toast } = useToast();
+    const posthog = usePostHog();
     const [searchParams, setSearchParams] = useSearchParams();
 
     const [controlTab, setControlTab] = useState<ControlTab>("templates");
@@ -159,6 +161,7 @@ export default function ThemeBuilderPage() {
     }, [searchParams, setFullTheme, setSearchParams, toast]);
 
     const handleRandomize = () => {
+        posthog?.capture("theme_randomized", { editing_mode: editingMode });
         setFullTheme(generateHarmoniousRandomTheme());
     };
 
@@ -169,12 +172,14 @@ export default function ThemeBuilderPage() {
         url.searchParams.set("theme", encoded);
         try {
             await navigator.clipboard.writeText(url.toString());
+            posthog?.capture("theme_share_link_copied", { success: true });
             toast({
                 title: "Share link copied",
                 description: "Anyone opening this link will load your exact theme.",
                 status: "success"
             });
         } catch {
+            posthog?.capture("theme_share_link_copied", { success: false });
             toast({
                 title: "Could not copy link",
                 description: "Copy the URL manually from your browser.",
@@ -359,7 +364,12 @@ export default function ThemeBuilderPage() {
 
                         <Button
                             leftIcon={<LuCode />}
-                            onClick={() => setExportOpen(true)}
+                            onClick={() => {
+                                posthog?.capture("theme_export_opened", {
+                                    editing_mode: editingMode
+                                });
+                                setExportOpen(true);
+                            }}
                             size="sm"
                             variant="primary"
                         >

@@ -105,7 +105,6 @@ export default function DocsSectionPage() {
 
     const loc = useLocation();
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: we don't want to scroll when clicked (yet)
     useEffect(() => {
         if (loc.hash) {
             const el = document.getElementById(loc.hash.slice(1));
@@ -113,6 +112,7 @@ export default function DocsSectionPage() {
                 el.scrollIntoView();
             }
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- we don't want to scroll when clicked (yet)
     }, [loc.pathname]);
 
     const componentMeta = useMemo(() => {

@@ -48,8 +48,10 @@ export function createRedisCache(redisUrl: string): ClearableCache {
             if (!client.isOpen) {
                 await client.connect();
             }
-            for await (const key of client.scanIterator({ MATCH: `${KEY_PREFIX}*`, COUNT: 100 })) {
-                await client.del(key);
+            for await (const keys of client.scanIterator({ MATCH: `${KEY_PREFIX}*`, COUNT: 100 })) {
+                if (keys.length > 0) {
+                    await client.del(keys);
+                }
             }
         }
     };

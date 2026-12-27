@@ -1,5 +1,5 @@
 # ─── Dependencies ─────────────────────────────────────────────────────────────
-# Never bake local node_modules into the image; pnpm install runs inside Docker.
+# Never bake local node_modules into the image; bun install runs inside Docker.
 node_modules
 **/node_modules
 
@@ -35,7 +35,6 @@ docker-compose*
 # ─── Logs ─────────────────────────────────────────────────────────────────────
 *.log
 npm-debug.log*
-pnpm-debug.log*
 
 # ─── Test & coverage ──────────────────────────────────────────────────────────
 coverage

@@ -55,7 +55,7 @@ export const BLOG_POSTS: BlogPostMeta[] = [
         excerpt: `Typed CSS props so coding agents stop writing broken styles, ${TOTAL_COMPONENTS} components you copy into your own repo, a small OKLCH token set, and an MCP server that reads your actual files.`,
         category: "Release",
         version: "v3.0",
-        publishedAt: "2026-12-25",
+        publishedAt: "2026-12-27",
         readingTime: "5 min read",
         featured: true,
         bannerText: `Dreamy UI v3 is out. Typed CSS, ${TOTAL_COMPONENTS} components, and a local-first MCP server.`,

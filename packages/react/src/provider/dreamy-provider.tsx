@@ -110,9 +110,9 @@ export function DreamyProvider({
     }, [colorMode]);
 
     const { path, expires, sameSite, secure } = colorModeCookieOptions;
-    // biome-ignore lint/correctness/useExhaustiveDependencies: keyed by known cookie option primitives
     const cookieOptions = useMemo<Partial<SetClientCookieOptions>>(
         () => ({ ...colorModeCookieOptions }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by known cookie option primitives
         [path, expires, sameSite, secure]
     );
 

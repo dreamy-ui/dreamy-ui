@@ -2,6 +2,7 @@
 
 import { Box, Button, Drawer, Field, Flex, Grid, Heading, Select, Slider, Text } from "@/ui";
 import { useColorMode } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { LuArrowUpRight, LuRotateCcw } from "react-icons/lu";
 import { Link as RouterLink } from "react-router";
 import { dreamy } from "styled-system/jsx";
@@ -115,6 +116,7 @@ function ColorSwatchGrid({
 export default function ThemeCustomizerDrawer() {
     const { theme, isModified, isOpen, setIsOpen, updateTheme, resetTheme } =
         useThemeCustomizer();
+    const posthog = usePostHog();
 
     const radiusIndex = Math.max(0, RADIUS_STEPS.indexOf(theme.radius));
     const selectedPrimaryId = findMatchingColorPresetId(theme.primaryColor, PRIMARY_COLOR_PRESETS);
@@ -323,7 +325,12 @@ export default function ThemeCustomizerDrawer() {
                     py={3.5}
                 >
                     <Button
-                        onClick={() => setIsOpen(false)}
+                        onClick={() => {
+                            posthog?.capture("theme_customizer_opened_full_builder", {
+                                is_modified: isModified
+                            });
+                            setIsOpen(false);
+                        }}
                         render={
                             <RouterLink
                                 prefetch="intent"
@@ -339,7 +346,10 @@ export default function ThemeCustomizerDrawer() {
                     <Button
                         disabled={!isModified}
                         leftIcon={<LuRotateCcw />}
-                        onClick={resetTheme}
+                        onClick={() => {
+                            posthog?.capture("theme_preset_reset", { location: "drawer" });
+                            resetTheme();
+                        }}
                         size="sm"
                         variant="outline"
                     >

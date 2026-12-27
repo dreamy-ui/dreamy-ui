@@ -10,7 +10,8 @@ export default defineConfig((options) => ({
         }
     },
     deps: {
-        neverBundle: ["@pandacss/dev", "@pandacss/types"]
+        neverBundle: ["@pandacss/dev", "@pandacss/types"],
+        onlyBundle: ["chalk"]
     },
     sourcemap: true,
     minify: true,

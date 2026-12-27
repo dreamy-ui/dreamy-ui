@@ -2,6 +2,7 @@
 
 import { Alert, Box, Button, Flex, HStack, Tabs, Text } from "@/ui";
 import { useClipboard, useToast } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { useMemo, useState } from "react";
 import { LuCheck, LuCopy, LuDownload } from "react-icons/lu";
 import {
@@ -17,6 +18,7 @@ type ExportFormat = "preset" | "config" | "css";
 export function CodeExportPanel() {
     const { theme } = useThemeCustomizer();
     const { toast } = useToast();
+    const posthog = usePostHog();
     const [format, setFormat] = useState<ExportFormat>("preset");
 
     const presetCode = useMemo(() => generatePresetSnippet(theme), [theme]);
@@ -30,6 +32,7 @@ export function CodeExportPanel() {
     const { copy, copied } = useClipboard();
 
     const handleCopy = () => {
+        posthog?.capture("theme_code_copied", { format });
         copy(activeCode);
         toast({
             title: "Copied to clipboard",
@@ -46,6 +49,7 @@ export function CodeExportPanel() {
     const handleDownload = () => {
         const filename =
             format === "css" ? "dreamy-theme.css" : "panda.config.ts";
+        posthog?.capture("theme_code_downloaded", { format, filename });
         const content = format === "preset" ? configCode : activeCode;
         const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);

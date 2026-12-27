@@ -1,11 +1,16 @@
 {
 	"name": "@dreamy-ui/cli",
-	"version": "2.1.5",
+	"version": "3.0.0",
 	"description": "CLI for Dreamy UI",
 	"author": "imexoodeex",
 	"license": "MIT",
 	"publishConfig": {
 		"access": "public"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/dreamy-ui/dreamy-ui",
+		"directory": "packages/cli"
 	},
 	"type": "module",
 	"sideEffects": false,
@@ -32,7 +37,7 @@
 	"scripts": {
 		"dev": "tsdown --watch",
 		"start": "bun run ./src/index.ts",
-		"lint": "biome lint ./src",
+		"lint": "bun lint --no-script ./src",
 		"typecheck": "bun check",
 		"test": "bun test",
 		"build": "tsdown",

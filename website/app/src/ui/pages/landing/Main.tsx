@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, HStack, Heading, Text } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { m } from "motion/react";
 import { IoArrowForward } from "react-icons/io5";
 import { LuArrowRight, LuPalette, LuSparkles } from "react-icons/lu";
@@ -15,6 +16,7 @@ export default function Main() {
     const { version } = useLoaderData<Route.ComponentProps["loaderData"]>();
     const reduceMotion = useReducedMotion();
     const { openCustomizer } = useThemeCustomizer();
+    const posthog = usePostHog();
 
     return (
         <Flex
@@ -34,6 +36,12 @@ export default function Main() {
                     <Link
                         alignSelf={"flex-start"}
                         display={"inline-flex"}
+                        onClick={() =>
+                            posthog?.capture("cta_clicked", {
+                                cta: "ai_agents_badge",
+                                location: "hero"
+                            })
+                        }
                         prefetch="intent"
                         rounded={"full"}
                         to="/docs/ai-agents/mcp-server"
@@ -127,6 +135,12 @@ export default function Main() {
                         wrapped
                     >
                         <Button
+                            onClick={() =>
+                                posthog?.capture("cta_clicked", {
+                                    cta: "get_started",
+                                    location: "hero"
+                                })
+                            }
                             px={6}
                             render={
                                 <RouterLink
@@ -142,7 +156,13 @@ export default function Main() {
                         </Button>
                         <Button
                             leftIcon={<LuPalette />}
-                            onClick={openCustomizer}
+                            onClick={() => {
+                                posthog?.capture("cta_clicked", {
+                                    cta: "make_it_yours",
+                                    location: "hero"
+                                });
+                                openCustomizer();
+                            }}
                             px={6}
                             size={"xl"}
                             variant={"outline"}

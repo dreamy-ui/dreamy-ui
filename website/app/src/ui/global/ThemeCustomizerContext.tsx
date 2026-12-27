@@ -45,7 +45,11 @@ function applyRuntimeThemeToDocument(state: ThemeCustomizerState) {
     if (typeof document === "undefined") return;
 
     const cssText = buildRuntimeThemeCss(state);
-    let styleEl = document.getElementById(STYLE_TAG_ID) as HTMLStyleElement | null;
+    const existing = document.querySelectorAll<HTMLStyleElement>(`style#${STYLE_TAG_ID}`);
+    let styleEl = existing.length > 0 ? existing[existing.length - 1] : null;
+    for (let i = 0; i < existing.length - 1; i++) {
+        existing[i]?.remove();
+    }
     if (!styleEl) {
         styleEl = document.createElement("style");
         styleEl.id = STYLE_TAG_ID;

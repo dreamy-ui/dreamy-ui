@@ -17,6 +17,7 @@ import {
     useEventListener,
     useUpdateEffect
 } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BiSearch } from "react-icons/bi";
 import { LuSearch } from "react-icons/lu";
@@ -52,6 +53,7 @@ const MAX_RECENT_SEARCHES = 5;
 
 export default function Search() {
     const { isOpen, onOpen, onClose, onToggle } = useControllable();
+    const posthog = usePostHog();
 
     const [query, setQuery] = useState("");
     const [lastLoadedQuery, setLastLoadedQuery] = useState("");
@@ -105,6 +107,9 @@ export default function Search() {
     useEventListener("keydown", (e) => {
         if (e.key.toLowerCase() === "k" && e[getActionKeyCode()]) {
             e.preventDefault();
+            if (!isOpen) {
+                posthog?.capture("docs_search_opened", { trigger: "shortcut" });
+            }
             onToggle();
         }
     });
@@ -147,13 +152,18 @@ export default function Search() {
     }, []);
 
     const handleSelect = useCallback(
-        (doc: SearchDocItem) => {
+        (doc: SearchDocItem, isRecent = false) => {
+            posthog?.capture("docs_search_result_selected", {
+                path: doc.path,
+                title: doc.title,
+                is_recent: isRecent
+            });
             addRecentSearch(doc);
             onClose();
             setQuery("");
             resetSearch();
         },
-        [addRecentSearch, onClose, resetSearch]
+        [addRecentSearch, onClose, posthog, resetSearch]
     );
 
     const handleOpenChange = useCallback(
@@ -212,7 +222,12 @@ export default function Search() {
                         </Text>
                     </span>
                 }
-                onClick={onToggle}
+                onClick={() => {
+                    if (!isOpen) {
+                        posthog?.capture("docs_search_opened", { trigger: "button" });
+                    }
+                    onToggle();
+                }}
                 rightIcon={<Kbd size="sm">{actionKey} K</Kbd>}
                 variant="solid"
                 w="250px"
@@ -230,7 +245,12 @@ export default function Search() {
                         color="fg"
                     />
                 }
-                onClick={onToggle}
+                onClick={() => {
+                    if (!isOpen) {
+                        posthog?.capture("docs_search_opened", { trigger: "button" });
+                    }
+                    onToggle();
+                }}
                 variant="ghost"
             />
             <Command.Dialog
@@ -315,7 +335,7 @@ export default function Search() {
                                         <SearchDoc
                                             doc={doc}
                                             key={`doc-${doc.path}-${lastLoadedQuery}`}
-                                            onSelect={() => handleSelect(doc)}
+                                            onSelect={() => handleSelect(doc, false)}
                                         />
                                     ))}
                                 </Command.Group>
@@ -329,7 +349,7 @@ export default function Search() {
                                             doc={search}
                                             isRecent
                                             key={`recent-${search.path}`}
-                                            onSelect={() => handleSelect(search)}
+                                            onSelect={() => handleSelect(search, true)}
                                         />
                                     ))}
                                 </Command.Group>

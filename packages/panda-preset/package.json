@@ -1,6 +1,6 @@
 {
 	"name": "@dreamy-ui/panda-preset",
-	"version": "2.1.5",
+	"version": "3.0.0",
 	"description": "A panda preset for Dreamy UI React component library",
 	"type": "module",
 	"keywords": [
@@ -25,6 +25,7 @@
 		"build:production": "tsdown",
 		"dev": "tsdown --watch",
 		"test": "bun test",
+		"lint": "bun lint --no-script .",
 		"typecheck": "bun check"
 	},
 	"files": [

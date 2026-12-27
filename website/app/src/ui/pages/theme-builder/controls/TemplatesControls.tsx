@@ -1,6 +1,7 @@
 "use client";
 
 import { Box, Flex, HStack, Text } from "@/ui";
+import { usePostHog } from "@posthog/react";
 import { useMemo } from "react";
 import { LuCheck } from "react-icons/lu";
 import { dreamy } from "styled-system/jsx";
@@ -251,6 +252,7 @@ function TemplateCard({
 
 export function TemplatesControls({ editingMode }: TemplatesControlsProps) {
     const { theme, applyCuratedTheme } = useThemeCustomizer();
+    const posthog = usePostHog();
 
     return (
         <ControlSection
@@ -286,7 +288,13 @@ export function TemplatesControls({ editingMode }: TemplatesControlsProps) {
                             editingMode={editingMode}
                             isActive={isActive}
                             key={preset.id}
-                            onSelect={() => applyCuratedTheme(preset)}
+                            onSelect={() => {
+                                posthog?.capture("theme_template_applied", {
+                                    template_id: preset.id,
+                                    template_name: preset.name
+                                });
+                                applyCuratedTheme(preset);
+                            }}
                             preset={preset}
                         />
                     );

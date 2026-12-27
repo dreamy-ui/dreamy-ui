@@ -1,5 +1,6 @@
 import { data } from "react-router";
 import { Docs } from "~/src/.server/docs";
+import { captureServerEvent, captureServerException } from "~/src/.server/posthog";
 import { invariant } from "~/src/functions/invariant";
 import type { Route } from "./+types/api.docs.search";
 
@@ -17,10 +18,16 @@ export async function action({ request }: Route.ActionArgs) {
 
         const docs = await Docs.searchDocs(query);
 
+        captureServerEvent(request, "docs_search_performed", {
+            query_length: query.trim().length,
+            result_count: docs.length
+        });
+
         return {
             docs
         };
     } catch (e) {
+        captureServerException(e, request, { route: "api.docs.search" });
         if (e instanceof Error) {
             console.log(e);
             return data({ error: e.message }, { status: 500 });

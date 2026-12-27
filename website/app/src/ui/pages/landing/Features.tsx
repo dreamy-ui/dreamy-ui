@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Grid, Heading, HStack, Icon, Link, Text } from "@/ui";
+import { Box, Button, Flex, Grid, Heading, HStack, Icon, Link, Span, Text } from "@/ui";
 import { MDXRemote } from "next-mdx-remote";
 import { useState } from "react";
 import { BiLogoTypescript } from "react-icons/bi";
@@ -137,13 +137,12 @@ export default function Features() {
                                 size={"sm"}
                             >
                                 {item.text}{" "}
-                                <Box
-                                    render={<span />}
+                                <Span
                                     color={"fg.medium"}
                                     fontWeight={"normal"}
                                 >
                                     {item.description}
-                                </Box>
+                                </Span>
                             </Text>
                         </HStack>
                     ))}

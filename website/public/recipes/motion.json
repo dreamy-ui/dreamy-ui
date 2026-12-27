@@ -3,6 +3,6 @@
   "id": "motion",
   "file": {
     "name": "motion.ts",
-    "content": "import { defineRecipe } from \"@pandacss/dev\";\n\n/**\n * Empty metadata recipe so Panda's build-time source transform (`transform: true`)\n * rewrites style props on `MotionBox` and `MotionFlex` into static `className`\n * strings while keeping the Motion component tag and animation props intact.\n */\nexport const motion = defineRecipe({\n    className: \"motion\",\n    description:\n        \"Metadata-only recipe enabling Panda CSS build-time JSX style prop transforms for MotionBox and MotionFlex without emitting extra CSS.\",\n    jsx: [\"MotionBox\", \"MotionFlex\"],\n    base: {}\n});\n"
+    "content": "import { defineRecipe } from \"@pandacss/dev\";\r\n\r\n/**\r\n * Empty metadata recipe so Panda's build-time source transform (`transform: true`)\r\n * rewrites style props on `MotionBox` and `MotionFlex` into static `className`\r\n * strings while keeping the Motion component tag and animation props intact.\r\n */\r\nexport const motion = defineRecipe({\r\n    className: \"motion\",\r\n    description:\r\n        \"Metadata-only recipe enabling Panda CSS build-time JSX style prop transforms for MotionBox and MotionFlex without emitting extra CSS.\",\r\n    jsx: [\"MotionBox\", \"MotionFlex\"],\r\n    base: {}\r\n});\r\n"
   }
 }

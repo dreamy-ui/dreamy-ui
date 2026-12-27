@@ -1,12 +1,14 @@
 {
 	"name": "@dreamy-ui/registry",
-	"version": "2.1.5",
+	"version": "3.0.0",
 	"private": true,
 	"type": "module",
 	"scripts": {
 		"build": "tsx scripts/components.ts",
 		"watch": "tsx scripts/components.watch.ts",
-		"format": "biome format --write .",
+		"format": "bun fmt --no-script .",
+		"format:check": "bun fmt --no-script --check .",
+		"lint": "bun lint --no-script .",
 		"typecheck": "bun check",
 		"test": "vitest run --typecheck",
 		"test:watch": "vitest --typecheck"

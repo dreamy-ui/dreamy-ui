@@ -1,5 +1,16 @@
 # dreamy-ui-website
 
+## 3.0.0
+
+### Major Changes
+
+-   **v3 release launch:** Added Dreamy UI v3 release blog post, announcement banner, and updated docs for UI SDK, Panda CSS v2, and AI agent tooling (`llms.txt`, MCP server, skills).
+-   **Theme Builder:** Added interactive Theme Builder with live previews and code export.
+-   **Bun runtime & analytics:** Migrated tooling/Docker build to Bun and added PostHog client/server integration.
+-   Updated dependencies
+    -   @dreamy-ui/panda-preset@3.0.0
+    -   @dreamy-ui/react@3.0.0
+
 ## 2.1.5
 
 ### Patch Changes

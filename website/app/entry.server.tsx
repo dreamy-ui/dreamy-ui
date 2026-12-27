@@ -2,6 +2,7 @@ import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
 import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
+import { captureServerException } from "./src/.server/posthog";
 export const streamTimeout = 5_000;
 
 export default async function handleRequest(
@@ -36,6 +37,10 @@ export default async function handleRequest(
                 // reject and get logged in handleDocumentRequest.
                 if (shellRendered) {
                     console.error(error);
+                    captureServerException(error, request, {
+                        source: "ssr_stream",
+                        path: new URL(request.url).pathname
+                    });
                 }
             }
         }

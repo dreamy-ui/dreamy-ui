@@ -6,11 +6,15 @@ services:
       args:
         # Baked into the client bundle at build time — must match the runtime value.
         VITE_SOURCE_REPO: ${VITE_SOURCE_REPO:-dreamy-ui/dreamy-ui}
+        VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${VITE_PUBLIC_POSTHOG_PROJECT_TOKEN:-}
+        VITE_PUBLIC_POSTHOG_HOST: ${VITE_PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
     environment:
       NODE_ENV: production
       PORT: 3000
       GITHUB_TOKEN: ${GITHUB_TOKEN:?GITHUB_TOKEN is required}
       VITE_SOURCE_REPO: ${VITE_SOURCE_REPO:-dreamy-ui/dreamy-ui}
+      VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${VITE_PUBLIC_POSTHOG_PROJECT_TOKEN:-}
+      VITE_PUBLIC_POSTHOG_HOST: ${VITE_PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
       DATABASE_URL: ${DATABASE_URL:-file:./prisma/data.db}
       # Coolify generates SERVICE_PASSWORD_64_REDIS; locally run: node scripts/ensure-compose-env.mjs
       REDIS_URL: ${REDIS_URL:-redis://:${SERVICE_PASSWORD_64_REDIS}@redis:6379}
@@ -30,6 +34,7 @@ services:
     restart: unless-stopped
     environment:
       REDIS_PASSWORD: ${SERVICE_PASSWORD_64_REDIS}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
     healthcheck:
       test: ["CMD-SHELL", "export REDISCLI_AUTH=\"$$REDIS_PASSWORD\" && redis-cli ping | grep -q PONG"]
       interval: 5s

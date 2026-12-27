@@ -1,4 +1,12 @@
-# @dreamy-ui/system
+# @dreamy-ui/panda-preset
+
+## 3.0.0
+
+### Major Changes
+
+-   **Panda CSS v2:** Upgraded preset and codegen plugin support to `@pandacss/*` v2.8+.
+-   **OKLCH semantic tokens:** Refined background surfaces (`bg.surface`, `bg.subtle`, `bg.muted`, `bg.panel`), solid OKLCH border tokens, foreground contrast polarity, and dark-mode shadows.
+-   **Split theme recipes & plugin hardening:** Improved recipe splitting for compound components, font stack sanitization, runtime color validation, and Windows-safe concurrent `helper.js` patching.
 
 ## 2.1.5
 

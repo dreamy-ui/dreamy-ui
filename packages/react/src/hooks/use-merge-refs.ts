@@ -48,6 +48,6 @@ export function mergeRefs<T>(...refs: (ReactRef<T> | null | undefined)[]): React
 }
 
 export function useMergeRefs<T>(...refs: (ReactRef<T> | null | undefined)[]) {
-    // biome-ignore lint/correctness/useExhaustiveDependencies: it does
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs array is intentionally spread as deps
     return useMemo(() => mergeRefs(...refs), refs);
 }

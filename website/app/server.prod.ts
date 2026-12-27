@@ -5,6 +5,7 @@ import express from "express";
 import "react-router";
 import { clearCache } from "~/src/.server/cache";
 import { syncDocsFromFilesystem } from "~/src/.server/docs-sync";
+import { shutdownPostHog } from "~/src/.server/posthog";
 
 await syncDocsFromFilesystem();
 await clearCache();
@@ -33,6 +34,8 @@ const server = app.listen(PORT, () => {
 (["SIGINT", "SIGTERM"] as const).forEach((signal) => {
     process.on(signal, () => {
         server.close();
-        process.exit(0);
+        void shutdownPostHog().finally(() => {
+            process.exit(0);
+        });
     });
 });

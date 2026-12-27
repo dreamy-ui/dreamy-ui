@@ -2,7 +2,8 @@ import { Flex } from "@/ui";
 import { Heading } from "@/ui";
 import { Icon } from "@/ui";
 import { Text } from "@/ui";
-import { useMemo } from "react";
+import { usePostHog } from "@posthog/react";
+import { useEffect, useMemo } from "react";
 import { LuCircleAlert } from "react-icons/lu";
 import { type MetaFunction, data, isRouteErrorResponse, useRouteError } from "react-router";
 import { buildSeoMeta, getOriginFromMatches } from "~/src/functions/seo";
@@ -36,6 +37,13 @@ export default function Component() {
 
 export function ErrorBoundary() {
     const error = useRouteError();
+    const posthog = usePostHog();
+
+    useEffect(() => {
+        if (!isRouteErrorResponse(error) && !(error instanceof Response)) {
+            posthog?.captureException(error);
+        }
+    }, [error, posthog]);
 
     const data = useMemo(() => {
         const data = {

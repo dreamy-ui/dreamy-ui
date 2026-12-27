@@ -1,5 +1,7 @@
-import { Box, Flex, HStack, Icon, IconButton, Text } from "@/ui";
+import { Flex, HStack, Icon, IconButton, Span, Text } from "@/ui";
+import { dreamy } from "styled-system/jsx";
 import { TRANSITION_EASINGS, useReducedMotion } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { LuArrowRight, LuX } from "react-icons/lu";
@@ -15,6 +17,7 @@ export function useAnnouncementBanner() {
     const rootData = useRouteLoaderData<Route.ComponentProps["loaderData"]>("root");
     const { pathname } = useLocation();
     const featuredPost = getFeaturedBlogPost();
+    const posthog = usePostHog();
 
     const [dismissedSlug, setDismissedSlug] = useState<string | null>(
         rootData?.dismissedBannerSlug ?? null
@@ -28,6 +31,7 @@ export function useAnnouncementBanner() {
 
     function dismiss() {
         if (!featuredPost) return;
+        posthog?.capture("announcement_banner_dismissed", { slug: featuredPost.slug });
         setDismissedSlug(featuredPost.slug);
         document.cookie = `${BANNER_DISMISSED_COOKIE}=${encodeURIComponent(featuredPost.slug)}; path=/; max-age=2592000; SameSite=Lax`;
     }
@@ -54,6 +58,7 @@ export default function AnnouncementBanner({
     onDismiss
 }: AnnouncementBannerProps) {
     const reduceMotion = useReducedMotion();
+    const posthog = usePostHog();
 
     if (isHiddenOnRoute || !featuredPost) return null;
 
@@ -72,9 +77,8 @@ export default function AnnouncementBanner({
                             : { duration: 0.28, ease: TRANSITION_EASINGS.easeInOut }
                     }
                 >
-                    <Box
+                    <dreamy.aside
                         aria-label="Latest announcement"
-                        render={<aside />}
                         bg="primary"
                         color="primary.fg"
                         pos="relative"
@@ -111,6 +115,11 @@ export default function AnnouncementBanner({
                                 justifyContent="center"
                                 maxW="full"
                                 minW={0}
+                                onClick={() =>
+                                    posthog?.capture("announcement_banner_clicked", {
+                                        slug: featuredPost.slug
+                                    })
+                                }
                                 prefetch="intent"
                                 to={`/blog/${featuredPost.slug}`}
                                 transition="opacity 0.15s ease-out"
@@ -124,18 +133,16 @@ export default function AnnouncementBanner({
                                     textOverflow="ellipsis"
                                     whiteSpace="nowrap"
                                 >
-                                    <Box
-                                        render={<span />}
+                                    <Span
                                         display={{ base: "inline", md: "none" }}
                                     >
                                         {featuredPost.shortTitle}
-                                    </Box>
-                                    <Box
-                                        render={<span />}
+                                    </Span>
+                                    <Span
                                         display={{ base: "none", md: "inline" }}
                                     >
                                         {featuredPost.bannerText}
-                                    </Box>
+                                    </Span>
                                 </Text>
 
                                 <HStack
@@ -182,7 +189,7 @@ export default function AnnouncementBanner({
                                 variant="ghost"
                             />
                         </Flex>
-                    </Box>
+                    </dreamy.aside>
                 </m.div>
             )}
         </AnimatePresence>

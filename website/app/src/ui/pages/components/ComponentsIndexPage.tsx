@@ -14,6 +14,7 @@ import {
     Text,
     VStack
 } from "@/ui";
+import { usePostHog } from "@posthog/react";
 import { useMemo, useState } from "react";
 import { LuArrowUpRight, LuSearch, LuX } from "react-icons/lu";
 import { Link } from "~/src/ui/global/Link";
@@ -29,6 +30,7 @@ import { ComponentPreview } from "./previews";
 export default function ComponentsIndexPage() {
     const [query, setQuery] = useState("");
     const [activeGroup, setActiveGroup] = useState<ComponentGroupId | "all">("all");
+    const posthog = usePostHog();
 
     const normalizedQuery = query.trim().toLowerCase();
 
@@ -192,7 +194,10 @@ export default function ComponentsIndexPage() {
                         count={TOTAL_COMPONENTS}
                         isActive={activeGroup === "all"}
                         label="All"
-                        onClick={() => setActiveGroup("all")}
+                        onClick={() => {
+                            posthog?.capture("component_group_filtered", { group: "all" });
+                            setActiveGroup("all");
+                        }}
                     />
                     {COMPONENT_GROUPS.map((group) => (
                         <FilterChip
@@ -200,9 +205,11 @@ export default function ComponentsIndexPage() {
                             isActive={activeGroup === group.id}
                             key={group.id}
                             label={group.label}
-                            onClick={() =>
-                                setActiveGroup((prev) => (prev === group.id ? "all" : group.id))
-                            }
+                            onClick={() => {
+                                const next = activeGroup === group.id ? "all" : group.id;
+                                posthog?.capture("component_group_filtered", { group: next });
+                                setActiveGroup(next);
+                            }}
                         />
                     ))}
                 </HStack>
@@ -347,6 +354,8 @@ function FilterChip({ label, count, isActive, onClick }: FilterChipProps) {
 }
 
 function ComponentCard({ item }: { item: ComponentItem }) {
+    const posthog = usePostHog();
+
     return (
         <Link
             _hover={{
@@ -355,6 +364,12 @@ function ComponentCard({ item }: { item: ComponentItem }) {
             className="group"
             display={"block"}
             h={"full"}
+            onClick={() =>
+                posthog?.capture("component_card_clicked", {
+                    slug: item.slug,
+                    group: item.group
+                })
+            }
             prefetch="intent"
             textDecoration={"none"}
             to={`/docs/components/${item.slug}`}

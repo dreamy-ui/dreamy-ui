@@ -3,6 +3,6 @@
   "id": "span",
   "file": {
     "name": "span.ts",
-    "content": "import { defineRecipe } from \"@pandacss/dev\";\n\n/**\n * Empty metadata recipe so Panda's build-time source transform (`transform: true`)\n * rewrites style props on `Span` into static `className` strings while keeping\n * `render`, `asChild`, and `unstyled` semantics intact.\n */\nexport const span = defineRecipe({\n    className: \"span\",\n    description:\n        \"Metadata-only recipe enabling Panda CSS build-time JSX style prop transforms for Span without emitting extra CSS.\",\n    jsx: [\"Span\"],\n    base: {}\n});\n"
+    "content": "import { defineRecipe } from \"@pandacss/dev\";\r\n\r\n/**\r\n * Empty metadata recipe so Panda's build-time source transform (`transform: true`)\r\n * rewrites style props on `Span` into static `className` strings while keeping\r\n * `render`, `asChild`, and `unstyled` semantics intact.\r\n */\r\nexport const span = defineRecipe({\r\n    className: \"span\",\r\n    description:\r\n        \"Metadata-only recipe enabling Panda CSS build-time JSX style prop transforms for Span without emitting extra CSS.\",\r\n    jsx: [\"Span\"],\r\n    base: {}\r\n});\r\n"
   }
 }

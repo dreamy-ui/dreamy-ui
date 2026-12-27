@@ -253,7 +253,7 @@ export function useFieldProvider(props: FieldContext) {
 			getRequiredIndicatorProps
 		}),
 		// htmlProps is intentionally omitted from deps because getRootProps reads htmlPropsRef.
-		// biome-ignore lint/correctness/useExhaustiveDependencies: htmlProps is read via ref in getRootProps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- htmlProps is read via ref in getRootProps
 		[
 			isRequired,
 			isInvalid,

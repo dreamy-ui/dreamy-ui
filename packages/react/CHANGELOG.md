@@ -1,5 +1,13 @@
 # @dreamy-ui/react
 
+## 3.0.0
+
+### Major Changes
+
+-   **UI SDK behavior layer:** Migrated interactive primitives and component behavior off Ark UI and custom hooks onto UI SDK (`@ui-sdk/core` and `@ui-sdk/react` `0.1.0-beta.26`).
+-   **Breaking prop API standardization:** Adopted UI SDK-native state/event props (`value`/`defaultValue`/`onValueChange`, `open`/`defaultOpen`/`onOpenChange`, `checked`/`defaultChecked`/`onCheckedChange`, `disabled`, `readOnly`, `required`, `invalid`). Removed legacy Dreamy aliases (`isChecked`, `isOpen`, `onChangeValue`, `onOpen`, `onClose`).
+-   **Motion & RSC updates:** Preserved `"use client"` entry directive and aligned transitions with Motion v15.
+
 ## 2.1.5
 
 ### Patch Changes

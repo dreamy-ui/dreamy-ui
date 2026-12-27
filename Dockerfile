@@ -10,7 +10,7 @@ WORKDIR /repo
 # =============================================================================
 FROM base AS deps
 
-COPY package.json bun.lock pnpm-workspace.yaml ./
+COPY package.json bun.lock ./
 COPY packages/panda-preset/package.json ./packages/panda-preset/package.json
 COPY packages/react/package.json        ./packages/react/package.json
 COPY packages/cli/package.json          ./packages/cli/package.json
@@ -30,6 +30,10 @@ COPY . .
 
 ARG VITE_SOURCE_REPO
 ENV VITE_SOURCE_REPO=$VITE_SOURCE_REPO
+ARG VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
+ENV VITE_PUBLIC_POSTHOG_PROJECT_TOKEN=$VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
+ARG VITE_PUBLIC_POSTHOG_HOST
+ENV VITE_PUBLIC_POSTHOG_HOST=$VITE_PUBLIC_POSTHOG_HOST
 # Prisma migrate runs during `website` build; keep path aligned with runtime DATABASE_URL.
 ENV DATABASE_URL=file:./prisma/data.db
 
@@ -55,7 +59,7 @@ WORKDIR /repo
 
 RUN apk add --no-cache wget
 
-COPY --from=builder /repo/package.json /repo/bun.lock /repo/pnpm-workspace.yaml ./
+COPY --from=builder /repo/package.json /repo/bun.lock ./
 COPY --from=builder /repo/packages/panda-preset ./packages/panda-preset
 COPY --from=builder /repo/packages/react ./packages/react
 COPY --from=builder /repo/website ./website

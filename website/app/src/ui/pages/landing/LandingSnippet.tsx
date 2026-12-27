@@ -2,6 +2,7 @@
 
 import { Button, HStack, Icon, Snippet, Text } from "@/ui";
 import { useClipboard, useSnippetContext } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { useState } from "react";
 import { LuCheck, LuCopy, LuSparkles, LuTerminal } from "react-icons/lu";
 import { INSTALL_PROMPT } from "~/src/functions/install-prompt";
@@ -17,6 +18,7 @@ const pmPrefixes = {
 function PackageManagerTabs() {
     const { pm, updatePm } = useGlobalContext();
     const { resetCopied } = useSnippetContext();
+    const posthog = usePostHog();
 
     return (
         <>
@@ -26,6 +28,7 @@ function PackageManagerTabs() {
                     fontWeight={pm === name ? "semibold" : "medium"}
                     key={name}
                     onClick={() => {
+                        posthog?.capture("package_manager_selected", { pm: name });
                         updatePm(name);
                         resetCopied();
                     }}
@@ -64,6 +67,7 @@ export function LandingSnippet() {
     const { pm } = useGlobalContext();
     const command = `${pmPrefixes[pm]} init`;
     const { copied, copy } = useClipboard({ timeout: 2000 });
+    const posthog = usePostHog();
 
     return (
         <Snippet.Root w="full">
@@ -104,7 +108,10 @@ export function LandingSnippet() {
                             gap={1}
                             h={6}
                             leftIcon={<Icon render={<LuTerminal />} boxSize={"3"} />}
-                            onClick={() => setMode("cli")}
+                            onClick={() => {
+                                posthog?.capture("install_snippet_mode_switched", { mode: "cli" });
+                                setMode("cli");
+                            }}
                             px={2}
                             rounded={"xs"}
                             size={"xs"}
@@ -120,7 +127,12 @@ export function LandingSnippet() {
                             gap={1}
                             h={6}
                             leftIcon={<Icon render={<LuSparkles />} boxSize={"3"} />}
-                            onClick={() => setMode("prompt")}
+                            onClick={() => {
+                                posthog?.capture("install_snippet_mode_switched", {
+                                    mode: "prompt"
+                                });
+                                setMode("prompt");
+                            }}
                             px={2}
                             rounded={"xs"}
                             size={"xs"}
@@ -153,7 +165,12 @@ export function LandingSnippet() {
                     <Button
                         flexShrink={0}
                         leftIcon={<Icon render={copied ? <LuCheck /> : <LuCopy />} boxSize={"3.5"} />}
-                        onClick={() => copy(INSTALL_PROMPT)}
+                        onClick={() => {
+                            posthog?.capture("install_prompt_copied", {
+                                location: "landing_hero"
+                            });
+                            copy(INSTALL_PROMPT);
+                        }}
                         size={"xs"}
                         variant={copied ? "outline" : "primary"}
                     >

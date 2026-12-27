@@ -21,6 +21,12 @@
 		"build:cli": "bun --filter @dreamy-ui/cli build",
 		"build:lib": "bun run build:panda-preset && bun run build:react && bun run build:cli",
 		"typecheck": "concurrently \"bun --filter @dreamy-ui/panda-preset typecheck\" \"bun --filter @dreamy-ui/react typecheck\" \"bun --filter @dreamy-ui/cli typecheck\" \"bun --filter @dreamy-ui/mcp typecheck\" \"bun --filter dreamy-ui-website typecheck\" \"bun --filter @dreamy-ui/registry typecheck\"",
+		"lint": "bun lint --no-script",
+		"lint:fix": "bun lint --no-script --fix",
+		"fmt": "bun fmt --no-script",
+		"fmt:check": "bun fmt --no-script --check",
+		"format": "bun fmt --no-script",
+		"format:check": "bun fmt --no-script --check",
 		"dev": "turbo dev",
 		"start": "bun --filter dreamy-ui-website start",
 		"build": "turbo build",
@@ -36,13 +42,12 @@
 		"clean:deps": "bun scripts/clean-deps.mjs",
 		"docker:env": "bun scripts/ensure-compose-env.mjs",
 		"docker:up": "bun scripts/ensure-compose-env.mjs && docker compose up --build",
-		"test": "bun --filter @dreamy-ui/registry test && bun --filter @dreamy-ui/cli test && bun --filter @dreamy-ui/mcp test"
+		"test": "bun --filter @dreamy-ui/panda-preset test && bun --filter @dreamy-ui/registry test && bun --filter @dreamy-ui/cli test && bun --filter @dreamy-ui/mcp test"
 	},
 	"keywords": [],
 	"author": "imexoodeex",
 	"license": "MIT",
 	"devDependencies": {
-		"@biomejs/biome": "1.9.2",
 		"@dreamy-ui/cli": "workspace:*",
 		"@dreamy-ui/mcp": "workspace:*",
 		"@vitejs/devtools-oxc": "^0.9.2",

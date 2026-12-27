@@ -1,5 +1,17 @@
 # @dreamy-ui/registry
 
+## 3.0.0
+
+### Major Changes
+
+-   **Full UI SDK migration:** Removed `@ark-ui/react` and migrated interactive registry components onto `@ui-sdk/react` and `@ui-sdk/core` (`0.1.0-beta.26`).
+-   **Breaking prop renames:** Standardized state/event props across components (`value`/`onValueChange`, `open`/`onOpenChange`, `checked`/`onCheckedChange`, `disabled`, `readOnly`, `required`, `invalid`).
+-   **Colocated recipes & Panda CSS v2:** Split theme recipes alongside components with semantic OKLCH tokens and zero Panda style props in component files.
+-   **Expanded component catalog & tests:** Added comprehensive Vitest unit/type test coverage across the registry.
+-   Updated dependencies
+    -   @dreamy-ui/panda-preset@3.0.0
+    -   @dreamy-ui/react@3.0.0
+
 ## 2.1.5
 
 ### Patch Changes

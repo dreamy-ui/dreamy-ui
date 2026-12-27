@@ -1701,14 +1701,14 @@ interface Props {
 export default function MDXContent({ mdxContent }: Props) {
     const { toast } = useToast();
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     useEffect(() => {
         (window as any).toast = toast;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     const comps = useMemo(() => {
         return { ...components, toast };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return useMemo(() => {

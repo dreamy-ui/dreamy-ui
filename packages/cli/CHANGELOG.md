@@ -1,5 +1,13 @@
 # @dreamy-ui/cli
 
+## 3.0.0
+
+### Major Changes
+
+-   **v3 registry & Panda CSS v2 init:** Updated `init`, `add`, `remove`, `diff`, and `doctor` workflows for the v3 registry format, Panda CSS v2 setup, and `@pandacss/vite` / lint integration.
+-   **AI tooling commands:** Added first-class `add-mcp` and `add-skill` commands with multi-client support.
+-   **Manifest & security hardening:** Added strict peer requirement checks, custom alias/barrel handling, path-traversal guards, and JSONC-safe config patching.
+
 ## 2.1.5
 
 ### Patch Changes

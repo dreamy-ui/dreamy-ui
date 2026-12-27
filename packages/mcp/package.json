@@ -1,12 +1,17 @@
 {
 	"name": "@dreamy-ui/mcp",
 	"main": "dist/stdio.mjs",
-	"version": "2.1.5",
+	"version": "3.0.0",
 	"description": "MCP for Dreamy UI",
 	"author": "imexoodeex",
 	"license": "MIT",
 	"publishConfig": {
 		"access": "public"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/dreamy-ui/dreamy-ui",
+		"directory": "packages/mcp"
 	},
 	"type": "module",
 	"sideEffects": false,
@@ -21,6 +26,7 @@
 		"build:dev": "tsdown",
 		"build:production": "tsdown",
 		"dev": "tsdown --watch",
+		"lint": "bun lint --no-script .",
 		"typecheck": "bun check",
 		"test": "bun test",
 		"serve": "tsx --watch ./src/http.ts"

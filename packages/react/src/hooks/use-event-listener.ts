@@ -90,7 +90,7 @@ export function useEventListener(
                 attachedRef.current = null;
             }
         };
-        // biome-ignore lint/correctness/useExhaustiveDependencies: options decomposed into primitive deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- options decomposed into primitive deps
     }, [event, hasHandler, staticTarget, capture, passive, once, signal, fireOnMount, listener]);
 
     return useCallback(() => {

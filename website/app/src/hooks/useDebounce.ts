@@ -11,7 +11,6 @@ export default function useDebounce(
 ) {
     const initial = useRef(!initialFire);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     useEffect(() => {
         if (initial.current) {
             initial.current = false;
@@ -32,5 +31,6 @@ export default function useDebounce(
         return () => {
             clearTimeout(timeoutId);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, dependencies);
 }

@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, Grid, HStack, Heading, Icon, Snippet, Tabs, Text } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
+import { usePostHog } from "@posthog/react";
 import { m } from "motion/react";
 import { MDXRemote } from "next-mdx-remote";
 import { useEffect, useState } from "react";
@@ -120,6 +121,7 @@ const supportedClients = ["Cursor", "Claude Code", "VS Code Copilot", "Windsurf"
 export default function AiFirst() {
     const data = useLoaderData<Route.ComponentProps["loaderData"]>();
     const reduceMotion = useReducedMotion();
+    const posthog = usePostHog();
     const [activeStep, setActiveStep] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
 
@@ -213,6 +215,12 @@ export default function AiFirst() {
                                     flexDirection={"column"}
                                     gap={3}
                                     h={"full"}
+                                    onClick={() =>
+                                        posthog?.capture("ai_capability_clicked", {
+                                            title: item.title,
+                                            href: item.href
+                                        })
+                                    }
                                     p={5}
                                     prefetch="intent"
                                     rounded={"xl"}
@@ -295,6 +303,9 @@ export default function AiFirst() {
                 >
                     <Tabs.Root
                         defaultValue="mcp"
+                        onValueChange={(tab) => {
+                            posthog?.capture("ai_tab_changed", { tab: String(tab) });
+                        }}
                         size={"sm"}
                         variant={"folder"}
                     >
@@ -641,6 +652,11 @@ export default function AiFirst() {
                                             render={
                                                 <a
                                                     href="/llms.txt"
+                                                    onClick={() =>
+                                                        posthog?.capture("llms_txt_link_opened", {
+                                                            location: "ai_first_section"
+                                                        })
+                                                    }
                                                     rel="noreferrer"
                                                     target="_blank"
                                                 />

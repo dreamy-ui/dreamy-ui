@@ -8,6 +8,7 @@ import { createServer } from "vite";
 
 process.env.NODE_ENV ??= "development";
 const { clearCache } = await import("~/src/.server/cache");
+const { shutdownPostHog } = await import("~/src/.server/posthog");
 
 const PORT = Number.parseInt(process.env.PORT || "3002", 10);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -56,6 +57,8 @@ server.listen(PORT, HOST, () => {
 (["SIGINT", "SIGTERM"] as const).forEach((signal) => {
     process.on(signal, () => {
         server.close();
-        process.exit(0);
+        void shutdownPostHog().finally(() => {
+            process.exit(0);
+        });
     });
 });

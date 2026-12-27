@@ -1,0 +1,94 @@
+[lint]
+ignorePatterns = [
+	"**/node_modules/**",
+	"**/dist/**",
+	"**/build/**",
+	"**/.next/**",
+	"**/.react-router/**",
+	"**/.turbo/**",
+	"**/styled-system/**",
+	"**/styled-system-studio/**",
+	"**/storybook-static/**",
+	"website/components/**",
+	"website/public/**",
+	"benchmarks/src/vendor/**",
+	"benchmarks/dist-client/**",
+	"benchmarks/results/**",
+	"components/assets/**",
+	"**/.agents/**",
+	"**/apps/*-init-test/**",
+	"migration/**",
+	"figma/**"
+]
+
+[lint.rules]
+# Correctness
+"no-unused-vars" = "warn"
+"typescript/no-unused-vars" = "warn"
+"react/exhaustive-deps" = "warn"
+
+# Suspicious (matching prior repo rules)
+"typescript/no-explicit-any" = "off"
+"react/no-array-index-key" = "off"
+"typescript/no-confusing-void-expression" = "off"
+"typescript/no-invalid-void-type" = "off"
+
+# Complexity
+"unicorn/no-static-only-class" = "off"
+"no-lone-blocks" = "off"
+"typescript/no-restricted-types" = "off"
+"typescript/no-unnecessary-type-constraint" = "off"
+"typescript/no-empty-object-type" = "off"
+"typescript/no-unsafe-function-type" = "off"
+"typescript/no-wrapper-object-types" = "off"
+
+# Style
+"no-param-reassign" = "off"
+"prefer-template" = "off"
+"typescript/no-non-null-assertion" = "off"
+
+# Accessibility & Security
+"jsx_a11y/media-has-caption" = "off"
+"react/no-danger" = "off"
+
+[fmt]
+printWidth = 100
+tabWidth = 4
+useTabs = false
+semi = true
+singleQuote = false
+jsxSingleQuote = false
+trailingComma = "none"
+arrowParens = "always"
+bracketSpacing = true
+bracketSameLine = false
+endOfLine = "lf"
+sortImports = true
+ignorePatterns = [
+	"**/node_modules/**",
+	"**/dist/**",
+	"**/build/**",
+	"**/.next/**",
+	"**/.react-router/**",
+	"**/.turbo/**",
+	"**/styled-system/**",
+	"**/styled-system-studio/**",
+	"**/storybook-static/**",
+	"website/components/**",
+	"website/public/**",
+	"benchmarks/src/vendor/**",
+	"benchmarks/dist-client/**",
+	"benchmarks/results/**",
+	"components/assets/**",
+	"**/.agents/**",
+	"**/apps/*-init-test/**",
+	"migration/**",
+	"figma/**",
+	"**/bun.lock",
+	"**/bun.lockb",
+	"**/CHANGELOG.md"
+]
+
+[[fmt.overrides]]
+files = ["*.json", "*.jsonc"]
+options = { useTabs = true, tabWidth = 4 }
