@@ -11,8 +11,7 @@ import {
     Text,
     VStack
 } from "@/ui";
-import { useEventListener, useReducedMotion } from "@dreamy-ui/react";
-import { m } from "motion/react";
+import { useEventListener } from "@dreamy-ui/react";
 import { useEffect, useState } from "react";
 import {
     LuArrowLeft,
@@ -31,6 +30,7 @@ import {
     getBlogPostBySlug
 } from "~/src/data/blog";
 import { buildSeoMeta, getOriginFromMatches } from "~/src/functions/seo";
+import { useMobileHeaderHidden } from "~/src/hooks/useMobileHeaderHidden";
 import { Link, ReactRouterLink } from "~/src/ui/global/Link";
 import BlogCoverArt from "~/src/ui/pages/blog/BlogCoverArt";
 import V3ReleaseArticle from "~/src/ui/pages/blog/V3ReleaseArticle";
@@ -102,6 +102,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 function ReadingProgressBar() {
     const [progress, setProgress] = useState(0);
+    const isHeaderHidden = useMobileHeaderHidden();
 
     useEventListener(
         "scroll",
@@ -121,6 +122,9 @@ function ReadingProgressBar() {
 
     return (
         <Box
+            _motionReduce={{
+                transition: "none"
+            }}
             aria-hidden="true"
             bg="transparent"
             h="2px"
@@ -129,6 +133,15 @@ function ReadingProgressBar() {
             pos="fixed"
             right={0}
             top={16}
+            transform={{
+                base: isHeaderHidden ? "translate3d(0, -4rem, 0)" : "translate3d(0, 0, 0)",
+                md: "translate3d(0, 0, 0)"
+            }}
+            transition="transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)"
+            willChange={{
+                base: "transform",
+                md: "auto"
+            }}
             zIndex="sticky"
         >
             <Box
@@ -147,7 +160,6 @@ function ReadingProgressBar() {
 
 export default function BlogPostRoute() {
     const { post, codes, adjacent } = useLoaderData<Route.ComponentProps["loaderData"]>();
-    const reduceMotion = useReducedMotion();
     const [activeId, setActiveId] = useState<string>(post.toc[0]?.id ?? "");
 
     useEffect(() => {
@@ -201,91 +213,80 @@ export default function BlogPostRoute() {
                     gap={6}
                     w="full"
                 >
-                    <m.div
-                        animate={{ opacity: 1, y: 0 }}
-                        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                        transition={{ duration: 0.3 }}
+                    <Link
+                        _hover={{
+                            color: "fg.max",
+                            textDecoration: "none",
+                            "& .back-arrow": {
+                                transform: "translateX(-2px)"
+                            }
+                        }}
+                        alignItems="center"
+                        alignSelf="flex-start"
+                        color="fg.medium"
+                        display="inline-flex"
+                        fontSize="sm"
+                        fontWeight={500}
+                        gap={1.5}
+                        prefetch="intent"
+                        to="/blog"
+                        transition="colors"
+                        unstyled
                     >
-                        <Link
-                            _hover={{
-                                color: "fg.max",
-                                textDecoration: "none",
-                                "& .back-arrow": {
-                                    transform: "translateX(-2px)"
-                                }
-                            }}
-                            alignItems="center"
+                        <Icon
+                            render={<LuArrowLeft />}
+                            boxSize="4"
+                            className="back-arrow"
+                            transition="transform 0.16s ease-out"
+                        />
+                        Back to blog
+                    </Link>
+
+                    <Flex
+                        col
+                        gap={4}
+                        maxW="4xl"
+                    >
+                        <HStack
                             color="fg.medium"
-                            display="inline-flex"
-                            fontSize="sm"
-                            fontWeight={500}
-                            gap={1.5}
-                            prefetch="intent"
-                            to="/blog"
-                            transition="colors"
-                            unstyled
-                        >
-                            <Icon
-                                render={<LuArrowLeft />}
-                                boxSize="4"
-                                className="back-arrow"
-                                transition="transform 0.16s ease-out"
-                            />
-                            Back to blog
-                        </Link>
-                    </m.div>
-
-                    <m.div
-                        animate={{ opacity: 1, y: 0 }}
-                        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-                        transition={{ duration: 0.35, delay: 0.04 }}
-                    >
-                        <Flex
-                            col
+                            flexWrap="wrap"
                             gap={4}
-                            maxW="4xl"
                         >
-                            <HStack
-                                color="fg.medium"
-                                flexWrap="wrap"
-                                gap={4}
-                            >
-                                <HStack gap={1.5}>
-                                    <Icon
-                                        render={<LuCalendar />}
-                                        boxSize="3.5"
-                                    />
-                                    <Text size="xs">{formatBlogDate(post.publishedAt)}</Text>
-                                </HStack>
-                                <HStack gap={1.5}>
-                                    <Icon
-                                        render={<LuClock />}
-                                        boxSize="3.5"
-                                    />
-                                    <Text size="xs">{post.readingTime}</Text>
-                                </HStack>
+                            <HStack gap={1.5}>
+                                <Icon
+                                    render={<LuCalendar />}
+                                    boxSize="3.5"
+                                />
+                                <Text size="xs">{formatBlogDate(post.publishedAt)}</Text>
                             </HStack>
+                            <HStack gap={1.5}>
+                                <Icon
+                                    render={<LuClock />}
+                                    boxSize="3.5"
+                                />
+                                <Text size="xs">{post.readingTime}</Text>
+                            </HStack>
+                        </HStack>
 
-                            <Heading
-                                as="h1"
-                                color="fg.max"
-                                letterSpacing="-0.03em"
-                                lineHeight="1.08"
-                                size={{ base: "4xl", sm: "5xl", md: "6xl" }}
-                            >
-                                {post.title}
-                            </Heading>
+                        <Heading
+                            as="h1"
+                            color="fg.max"
+                            letterSpacing="-0.03em"
+                            lineHeight="1.08"
+                            size={{ base: "4xl", sm: "5xl", md: "6xl" }}
+                        >
+                            {post.title}
+                        </Heading>
 
-                            <Text
-                                color="fg.medium"
-                                fontSize={{ base: "md", md: "xl" }}
-                                lineHeight="relaxed"
-                                maxW="3xl"
-                            >
-                                {post.excerpt}
-                            </Text>
-                        </Flex>
-                    </m.div>
+                        <Text
+                            color="fg.medium"
+                            fontSize={{ base: "md", md: "xl" }}
+                            lineHeight="relaxed"
+                            maxW="3xl"
+                        >
+                            {post.excerpt}
+                        </Text>
+                    </Flex>
 
                     {/* Author strip */}
                     <Flex
@@ -323,20 +324,14 @@ export default function BlogPostRoute() {
                     </Flex>
 
                     {/* Cover visual */}
-                    <m.div
-                        animate={{ opacity: 1, y: 0 }}
-                        initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                        transition={{ duration: 0.45, delay: 0.1 }}
+                    <Box
+                        border="default"
+                        overflow="hidden"
+                        rounded="2xl"
+                        w="full"
                     >
-                        <Box
-                            border="default"
-                            overflow="hidden"
-                            rounded="2xl"
-                            w="full"
-                        >
-                            <BlogCoverArt variant={post.coverVariant} />
-                        </Box>
-                    </m.div>
+                        <BlogCoverArt variant={post.coverVariant} />
+                    </Box>
                 </Flex>
 
                 {/* Two-column editorial body + sticky TOC */}

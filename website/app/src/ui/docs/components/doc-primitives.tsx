@@ -3,13 +3,11 @@
 import {
     Badge,
     Box,
-    DarkTheme,
     Flex,
     Grid,
     HStack,
     Heading,
     Icon,
-    IconButton,
     Link as DreamLink,
     Table,
     Tabs,
@@ -20,12 +18,12 @@ import {
     Children,
     type ElementType,
     type PropsWithChildren,
-    type ReactElement,
     type ReactNode,
     isValidElement,
     useMemo,
     useRef
 } from "react";
+import { dreamy } from "styled-system/jsx";
 import {
     LuArrowUpRight,
     LuCheck,
@@ -72,6 +70,9 @@ const LANG_LABELS: Record<string, string> = {
 interface CodeFigureProps {
     children?: ReactNode;
     "data-rehype-pretty-code-figure"?: string;
+    "data-code-html"?: string;
+    "data-language"?: string;
+    "data-title"?: string;
     [key: string]: unknown;
 }
 
@@ -79,6 +80,17 @@ export function CodeFigure({ children, ...rest }: CodeFigureProps) {
     const isCodeFigure = "data-rehype-pretty-code-figure" in rest;
     if (!isCodeFigure) {
         return <figure {...(rest as any)}>{children}</figure>;
+    }
+
+    const staticHtml = rest["data-code-html"];
+    if (typeof staticHtml === "string") {
+        return (
+            <CodeBlockFrame
+                html={staticHtml}
+                language={typeof rest["data-language"] === "string" ? rest["data-language"] : ""}
+                title={typeof rest["data-title"] === "string" ? rest["data-title"] : null}
+            />
+        );
     }
 
     let title: string | null = null;
@@ -114,14 +126,16 @@ export function CodeFigure({ children, ...rest }: CodeFigureProps) {
 interface CodeBlockFrameProps {
     title?: string | null;
     language?: string;
-    children: ReactNode;
+    html?: string;
+    children?: ReactNode;
 }
 
-export function CodeBlockFrame({ title, language = "", children }: CodeBlockFrameProps) {
+export function CodeBlockFrame({ title, language = "", html, children }: CodeBlockFrameProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const { copy, copied } = useClipboard({ timeout: 2000 });
 
-    const langLabel = LANG_LABELS[language.toLowerCase()] ?? (language ? language.toUpperCase() : "Code");
+    const langLabel =
+        LANG_LABELS[language.toLowerCase()] ?? (language ? language.toUpperCase() : "Code");
     const isShell = ["bash", "sh", "shell", "zsh"].includes(language.toLowerCase());
 
     function handleCopy() {
@@ -138,6 +152,10 @@ export function CodeBlockFrame({ title, language = "", children }: CodeBlockFram
             borderColor={"border"}
             className="doc-code-block"
             col
+            css={{
+                contentVisibility: "auto",
+                containIntrinsicSize: "auto 180px"
+            }}
             maxW={"full"}
             my={3}
             overflow={"hidden"}
@@ -145,7 +163,13 @@ export function CodeBlockFrame({ title, language = "", children }: CodeBlockFram
             rounded={"l2"}
             w={"full"}
         >
-            <DarkTheme full>
+            <Box
+                className="dark"
+                color={"fg"}
+                colorScheme={"dark"}
+                data-theme="dark"
+                w={"full"}
+            >
                 <Flex
                     align={"center"}
                     bg={"#141416"}
@@ -189,38 +213,62 @@ export function CodeBlockFrame({ title, language = "", children }: CodeBlockFram
                         )}
                     </HStack>
 
-                    <IconButton
+                    <dreamy.button
+                        _hover={{ bg: "whiteAlpha.100", color: "fg.max" }}
+                        alignItems={"center"}
                         aria-label={copied ? "Copied" : "Copy code"}
+                        bg={"transparent"}
+                        boxSize={6}
                         color={copied ? "success" : "fg.medium"}
-                        disableRipple
-                        icon={
-                            <Icon
-                                render={copied ? <LuCheck /> : <LuCopy />}
-                                boxSize={"3.5"}
-                            />
-                        }
+                        cursor={"pointer"}
+                        display={"inline-flex"}
+                        flexShrink={0}
+                        justifyContent={"center"}
                         onClick={handleCopy}
-                        size={"xs"}
+                        rounded={"l2"}
                         title={copied ? "Copied!" : "Copy code"}
-                        variant={"ghost"}
-                    />
+                        transition={"colors"}
+                        type={"button"}
+                    >
+                        <Icon
+                            render={copied ? <LuCheck /> : <LuCopy />}
+                            boxSize={"3.5"}
+                        />
+                    </dreamy.button>
                 </Flex>
 
-                <Box
-                    bg={"#1a1a1a"}
-                    css={{
-                        "& pre": {
-                            margin: "0!",
-                            borderRadius: "0!",
-                            background: "transparent!"
-                        }
-                    }}
-                    overflowX={"auto"}
-                    w={"full"}
-                >
-                    {children}
-                </Box>
-            </DarkTheme>
+                {html !== undefined ? (
+                    <Box
+                        bg={"#1a1a1a"}
+                        css={{
+                            "& pre": {
+                                margin: "0!",
+                                borderRadius: "0!",
+                                background: "transparent!"
+                            }
+                        }}
+                        // Trusted Shiki HTML generated server-side from our own MDX docs.
+                        dangerouslySetInnerHTML={{ __html: html }}
+                        overflowX={"auto"}
+                        w={"full"}
+                    />
+                ) : (
+                    <Box
+                        bg={"#1a1a1a"}
+                        css={{
+                            "& pre": {
+                                margin: "0!",
+                                borderRadius: "0!",
+                                background: "transparent!"
+                            }
+                        }}
+                        overflowX={"auto"}
+                        w={"full"}
+                    >
+                        {children}
+                    </Box>
+                )}
+            </Box>
         </Flex>
     );
 }

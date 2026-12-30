@@ -16,8 +16,7 @@ import {
     Switch,
     Text
 } from "@/ui";
-import { useColorMode, useReducedMotion } from "@dreamy-ui/react";
-import { m } from "motion/react";
+import { useColorMode } from "@dreamy-ui/react";
 import { type RefObject, useRef, useState } from "react";
 import { useCountUp } from "react-countup";
 import { LuFlaskConical, LuGlobe, LuLaptop, LuLayers } from "react-icons/lu";
@@ -90,61 +89,50 @@ function GithubStarsGrowthCount({ stars }: GithubStarsGrowthCountProps) {
 
 interface ComponentCardProps {
     title: string;
-    delay?: number;
     children: React.ReactNode;
 }
 
-function ComponentCard({ title, delay = 0, children }: ComponentCardProps) {
-    const reduceMotion = useReducedMotion();
-
+function ComponentCard({ title, children }: ComponentCardProps) {
     return (
-        <m.div
-            animate={{ opacity: 1, y: 0 }}
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            style={{ display: "flex", height: "100%" }}
-            transition={{ duration: 0.4, delay }}
+        <Card.Root
+            _hover={{ borderColor: "border.hover" }}
+            bg={"bg.surface/90"}
+            boxShadow={{ _light: "xs", _dark: "none" }}
+            center
+            col
+            full
+            size={"sm"}
+            transition={"border-color 0.2s"}
         >
-            <Card.Root
-                _hover={{ borderColor: "border.hover" }}
-                bg={"bg.surface/90"}
-                boxShadow={{ _light: "xs", _dark: "none" }}
+            <Card.Body
                 center
                 col
-                full
-                size={"sm"}
-                transition={"border-color 0.2s"}
+                gap={4}
+                justify={"space-between"}
+                w={"full"}
             >
-                <Card.Body
+                <Flex
                     center
                     col
-                    gap={4}
-                    justify={"space-between"}
+                    flex={1}
                     w={"full"}
                 >
-                    <Flex
-                        center
-                        col
-                        flex={1}
-                        w={"full"}
-                    >
-                        {children}
-                    </Flex>
-                    <Text
-                        color={"fg.medium"}
-                        fontFamily={"mono"}
-                        size={"xs"}
-                    >
-                        {title}
-                    </Text>
-                </Card.Body>
-            </Card.Root>
-        </m.div>
+                    {children}
+                </Flex>
+                <Text
+                    color={"fg.medium"}
+                    fontFamily={"mono"}
+                    size={"xs"}
+                >
+                    {title}
+                </Text>
+            </Card.Body>
+        </Card.Root>
     );
 }
 
 export default function FloatingComponents() {
     const { colorMode, toggleColorMode } = useColorMode();
-    const reduceMotion = useReducedMotion();
     const { githubStars } = useLoaderData<Route.ComponentProps["loaderData"]>();
     const [sliderVal, setSliderVal] = useState(68);
     const sandboxRef = useRef<HTMLDivElement>(null);
@@ -195,6 +183,11 @@ export default function FloatingComponents() {
             w={"full"}
         >
             <Box
+                _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                animation={"hero-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both"}
+                w={"full"}
+            >
+            <Box
                 backdropBlur={"md"}
                 backdropFilter={"auto"}
                 bg={{ _light: "bg/60", _dark: "bg.panel/70" }}
@@ -236,10 +229,13 @@ export default function FloatingComponents() {
                         w={"full"}
                     >
                         {/* Select Field */}
-                        <ComponentCard
-                            delay={0.08}
-                            title="Field + Select"
+                        <Box
+                            _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                            animation={"hero-enter-sm 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.27s both"}
+                            display={"flex"}
+                            h={"full"}
                         >
+                            <ComponentCard title="Field + Select">
                             <Field.Root
                                 required
                                 w={"full"}
@@ -261,13 +257,17 @@ export default function FloatingComponents() {
                                 </Select.Root>
                                 <Field.Hint>Deployments route to this target</Field.Hint>
                             </Field.Root>
-                        </ComponentCard>
+                            </ComponentCard>
+                        </Box>
 
                         {/* Stats */}
-                        <ComponentCard
-                            delay={0.12}
-                            title="Stat"
+                        <Box
+                            _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                            animation={"hero-enter-sm 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both"}
+                            display={"flex"}
+                            h={"full"}
                         >
+                            <ComponentCard title="Stat">
                             <Flex
                                 center
                                 col
@@ -303,13 +303,17 @@ export default function FloatingComponents() {
                                     </Badge>
                                 </Stat.Root>
                             </Flex>
-                        </ComponentCard>
+                            </ComponentCard>
+                        </Box>
 
                         {/* Dark mode switch + Slider */}
-                        <ComponentCard
-                            delay={0.16}
-                            title="Switch + Slider"
+                        <Box
+                            _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                            animation={"hero-enter-sm 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.37s both"}
+                            display={"flex"}
+                            h={"full"}
                         >
+                            <ComponentCard title="Switch + Slider">
                             <Flex
                                 col
                                 gap={4}
@@ -365,13 +369,17 @@ export default function FloatingComponents() {
                                     </Slider.Root>
                                 </Flex>
                             </Flex>
-                        </ComponentCard>
+                            </ComponentCard>
+                        </Box>
 
                         {/* Buttons */}
-                        <ComponentCard
-                            delay={0.2}
-                            title="Button"
+                        <Box
+                            _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                            animation={"hero-enter-sm 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both"}
+                            display={"flex"}
+                            h={"full"}
                         >
+                            <ComponentCard title="Button">
                             <Flex
                                 col
                                 gap={2}
@@ -405,14 +413,14 @@ export default function FloatingComponents() {
                                     Ghost
                                 </Button>
                             </Flex>
-                        </ComponentCard>
+                            </ComponentCard>
+                        </Box>
                     </Grid>
 
                     {/* Pin Input + Spinner row */}
-                    <m.div
-                        animate={{ opacity: 1, y: 0 }}
-                        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                        transition={{ duration: 0.4, delay: 0.24 }}
+                    <Box
+                        _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                        animation={"hero-enter-sm 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.47s both"}
                     >
                         <Card.Root
                             _hover={{ borderColor: "border.hover" }}
@@ -511,22 +519,20 @@ export default function FloatingComponents() {
                                 </Flex>
                             </Card.Body>
                         </Card.Root>
-                    </m.div>
+                    </Box>
                 </Flex>
             </Box>
+            </Box>
 
-            <m.div
-                animate={{ opacity: 1, y: 0 }}
-                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                style={{
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "center"
-                }}
-                transition={{ duration: 0.4, delay: 0.28 }}
+            <Box
+                _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                animation={"hero-enter-sm 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both"}
+                display={"flex"}
+                justifyContent={"center"}
+                w={"full"}
             >
                 <ExploreComponents />
-            </m.div>
+            </Box>
         </Flex>
     );
 }

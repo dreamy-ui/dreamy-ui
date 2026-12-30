@@ -23,6 +23,7 @@ import {
 } from "~/src/functions/doc-search";
 import { capitalize, filenameToSlug } from "~/src/functions/string";
 import { slugifyHeading } from "~/src/functions/string";
+import { rehypeStaticCodeBlocks } from "./rehype-static-code";
 import { remarkDreamyPMTabs } from "./remark-tabs";
 import { cursorDarkTheme } from "./theme";
 
@@ -345,7 +346,8 @@ export class Docs {
                             defaultLang: "tsx",
                             theme: cursorDarkTheme as any
                         } satisfies Options
-                    ]
+                    ],
+                    rehypeStaticCodeBlocks
                 ]
             }
         });

@@ -42,7 +42,7 @@ export const toast = defineSlotRecipe({
             },
             "&[data-align='center']": {
                 left: "50%",
-                transform: "translateX(-50%)"
+                translate: "-50% 0"
             },
             "& [data-slot='toast-list']": {
                 position: "relative",
@@ -78,6 +78,7 @@ export const toast = defineSlotRecipe({
             scale: "calc(1 - var(--toast-index, 0) * 0.05)",
             transitionProperty: "translate, scale, opacity, height",
             transitionDuration: "400ms",
+            transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
             "[data-side='top'] &": {
                 top: 0,
                 bottom: "auto",
@@ -102,6 +103,26 @@ export const toast = defineSlotRecipe({
             "&[data-swiping]": {
                 transition: "none"
             },
+            "&[data-swipe-direction='right']": {
+                translate:
+                    "calc(var(--toast-swipe-x, 0px) + 100% + 2rem) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))",
+                transitionDuration: "300ms"
+            },
+            "&[data-swipe-direction='left']": {
+                translate:
+                    "calc(var(--toast-swipe-x, 0px) - 100% - 2rem) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))",
+                transitionDuration: "300ms"
+            },
+            "&[data-swipe-direction='up']": {
+                translate:
+                    "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px) - 100% - 2rem)",
+                transitionDuration: "300ms"
+            },
+            "&[data-swipe-direction='down']": {
+                translate:
+                    "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px) + 100% + 2rem)",
+                transitionDuration: "300ms"
+            },
             "[data-variant='default']&": {
                 bg: "bg.panel",
                 backdropFilter: "blur({blurs.base})",
@@ -110,7 +131,11 @@ export const toast = defineSlotRecipe({
                 borderColor: "border"
             },
             "@media (prefers-reduced-motion: reduce)": {
-                transitionProperty: "opacity"
+                transitionProperty: "opacity",
+                "&[data-swipe-direction]": {
+                    translate:
+                        "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))"
+                }
             }
         },
         container: {

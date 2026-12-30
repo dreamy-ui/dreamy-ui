@@ -1,7 +1,8 @@
 import { Box, Flex, Grid, Heading, HStack, Text } from "@/ui";
+import { TOTAL_COMPONENTS } from "~/src/ui/pages/components/catalog";
 
 const stats = [
-    { value: "60+", label: "Production components" },
+    { value: String(TOTAL_COMPONENTS), label: "Production components" },
     { value: "0 B", label: "Runtime CSS overhead" },
     { value: "100%", label: "Typed tokens & props" },
     { value: "AI-First", label: "MCP, Skills & llms.txt" }

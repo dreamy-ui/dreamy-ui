@@ -1,5 +1,11 @@
 # @dreamy-ui/react
 
+## 3.0.2
+
+### Patch Changes
+
+-   **Ripple animation engine & pointer tracking:** Added `ripple-animation.ts` Web Animations API helpers and updated `useRipple` to track active pointer IDs, clear ripples when disabled or reduced-motion changes, and avoid redundant state updates.
+
 ## 3.0.1
 
 ### Patch Changes

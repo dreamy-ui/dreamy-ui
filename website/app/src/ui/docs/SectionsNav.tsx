@@ -9,14 +9,24 @@ import { AnimatePresence, LayoutGroup } from "motion/react";
 import { memo, useMemo, useRef, useState } from "react";
 import { BiChevronRight } from "react-icons/bi";
 import { useLocation } from "react-router";
+import { dreamy } from "styled-system/jsx";
 import type { ISection } from "~/src/.server/docs";
 import { formatDocsLabel } from "~/src/functions/string";
 import { useSections } from "~/src/hooks/useSections";
 import { ReactRouterLink } from "~/src/ui/global/Link";
 import { getComponentStatusBadge } from "~/src/ui/pages/components/catalog";
 
+const SidebarLink = dreamy(ReactRouterLink);
+
+const OVERVIEW_FILE: ISection["sections"][number] = {
+    name: "Overview",
+    slug: "/docs/components",
+    index: -1
+};
+
 export default function SectionsNav() {
     const { sections } = useSections();
+    const { pathname } = useLocation();
 
     const ref = useRef<HTMLDivElement>(null);
     useSafeLayoutEffect(() => {
@@ -64,12 +74,17 @@ export default function SectionsNav() {
             }}
         >
             <LayoutGroup id="desktop-sections-nav">
-                {sections.map((section) => (
-                    <Section
-                        key={"section-" + section.title}
-                        section={section}
-                    />
-                ))}
+                {sections.map((section) => {
+                    const isCurrentSection = pathname.startsWith("/docs/" + section.slugified);
+                    return (
+                        <Section
+                            activePath={isCurrentSection ? pathname : null}
+                            isCurrent={isCurrentSection}
+                            key={"section-" + section.title}
+                            section={section}
+                        />
+                    );
+                })}
             </LayoutGroup>
         </Flex>
     );
@@ -77,17 +92,12 @@ export default function SectionsNav() {
 
 interface SectionProps {
     section: ISection;
+    isCurrent: boolean;
+    activePath: string | null;
 }
 
-export const Section = memo(function Section({ section }: SectionProps) {
+export const Section = memo(function Section({ section, isCurrent, activePath }: SectionProps) {
     const [isOpen, setIsOpen] = useState(true);
-
-    const path = useLocation().pathname;
-    // console.log({
-    //     path,
-    //     sectionSlug: "/docs/" + section.slugified
-    // });
-    const isCurrent = path.startsWith("/docs/" + section.slugified);
 
     return (
         <Flex
@@ -121,7 +131,6 @@ export const Section = memo(function Section({ section }: SectionProps) {
                     open={isOpen}
                 >
                     <Flex
-                        // gap={2}
                         mb={2}
                         ml={2}
                         row
@@ -130,17 +139,13 @@ export const Section = memo(function Section({ section }: SectionProps) {
                             flex={1}
                             relative
                             translate={"auto"}
-                        // x={"1px"}
                         >
                             <Flex
                                 bg={"alpha.300"}
                                 w={"1px"}
                             />
                             <Flex
-                                // absolute
                                 bg={"alpha.300"}
-                                // right={"0px"}
-                                // translate={"auto"}
                                 opacity={isCurrent ? 1 : 0}
                                 transition={"all 0.3s {easings.easeInOut}"}
                                 w={"1px"}
@@ -153,16 +158,14 @@ export const Section = memo(function Section({ section }: SectionProps) {
                         >
                             {section.slugified === "components" && (
                                 <SectionButton
-                                    file={{
-                                        name: "Overview",
-                                        slug: "/docs/components",
-                                        index: -1
-                                    }}
+                                    file={OVERVIEW_FILE}
+                                    isCurrent={activePath === OVERVIEW_FILE.slug}
                                 />
                             )}
                             {section.sections.map((file) => (
                                 <SectionButton
                                     file={file}
+                                    isCurrent={activePath === file.slug}
                                     key={"doc-" + file.name}
                                 />
                             ))}
@@ -215,13 +218,13 @@ function SectionActiveIndicator() {
     );
 }
 
-function SectionButton({
-    file
+const SectionButton = memo(function SectionButton({
+    file,
+    isCurrent
 }: {
     file: ISection["sections"][number];
+    isCurrent: boolean;
 }) {
-    const path = useLocation().pathname;
-    const isCurrent = path === file.slug;
     const statusBadge =
         file.slug === "/docs/components" ? undefined : getComponentStatusBadge(file.name);
 
@@ -232,21 +235,29 @@ function SectionButton({
             w="full"
         >
             {isCurrent && <SectionActiveIndicator />}
-            <Button
-                render={
-                    <ReactRouterLink
-                        prefetch="intent"
-                        to={file.slug}
-                    />
-                }
+            <SidebarLink
+                _hover={{
+                    bg: isCurrent ? "currentColor/10" : "currentColor/08"
+                }}
+                alignItems={"center"}
+                bg={isCurrent ? "currentColor/06" : "transparent"}
                 borderLeftRadius={"none"}
-                full
+                borderRightRadius={"l2"}
+                color={isCurrent ? "primary" : "fg"}
+                cursor={"pointer"}
+                display={"inline-flex"}
+                fontSize={"sm"}
+                gap={1.5}
+                h={8}
                 justifyContent={"space-between"}
-                key={"doc-" + file.name}
-                scheme={isCurrent ? "primary" : "none"}
-                size={"sm"}
+                prefetch="intent"
+                px={3}
+                to={file.slug}
+                transitionDuration={"normal"}
+                transitionProperty={"background-color, color"}
+                transitionTimingFunction={"easeInOut"}
                 truncate
-                variant={isCurrent ? "solid" : "ghost"}
+                w={"full"}
             >
                 {formatDocsLabel(file.name)}
                 {statusBadge && (
@@ -259,7 +270,7 @@ function SectionButton({
                         {statusBadge}
                     </Badge>
                 )}
-            </Button>
+            </SidebarLink>
         </Box>
     );
-}
+});

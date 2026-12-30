@@ -2,7 +2,8 @@ import { Badge, Box, Button, Divider, HStack, Heading, Icon, MotionBox } from "@
 import { TRANSITION_EASINGS } from "@dreamy-ui/react";
 import { useState } from "react";
 import { MdOutlineFavorite } from "react-icons/md";
-import { useLocation } from "react-router";
+import { useLocation, useRouteLoaderData } from "react-router";
+import type { Route } from "rr/app/+types/root";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { Link } from "~/src/ui/global/Link";
 
@@ -37,6 +38,8 @@ export function Logo() {
     const [isHovered, setIsHovered] = useState(false);
 
     const path = useLocation().pathname;
+    const rootData = useRouteLoaderData<Route.ComponentProps["loaderData"]>("root");
+    const majorVersion = rootData?.version?.split(".")[0] || "3";
 
     return (
         <HStack gap={4}>
@@ -75,7 +78,7 @@ export function Logo() {
                         <Heading size={"xl"}>Your UI</Heading>
                     </MotionBox>
                 </Box>
-                <Badge scheme={"primary"}>v2</Badge>
+                <Badge scheme={"primary"}>v{majorVersion}</Badge>
             </Link>
 
             <Divider

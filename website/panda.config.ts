@@ -71,6 +71,36 @@ css: ['styled-system/css'],
                     "0%": { transform: "translateY(0)" },
                     "50%": { transform: "translateY(20px)" },
                     "100%": { transform: "translateY(0)" }
+                },
+                "hero-enter": {
+                    from: {
+                        opacity: 0,
+                        transform: "translate3d(0, 12px, 0)"
+                    },
+                    to: {
+                        opacity: 1,
+                        transform: "translate3d(0, 0, 0)"
+                    }
+                },
+                "hero-enter-sm": {
+                    from: {
+                        opacity: 0,
+                        transform: "translate3d(0, 8px, 0)"
+                    },
+                    to: {
+                        opacity: 1,
+                        transform: "translate3d(0, 0, 0)"
+                    }
+                },
+                "hero-trace-enter": {
+                    from: {
+                        opacity: 0,
+                        transform: "translate3d(0, 4px, 0)"
+                    },
+                    to: {
+                        opacity: 1,
+                        transform: "translate3d(0, 0, 0)"
+                    }
                 }
             }
         }
@@ -108,6 +138,15 @@ css: ['styled-system/css'],
             },
             "code span[data-line]": {
                 width: "full"
+            },
+            "code[data-inline-code]": {
+                fontSize: "small",
+                marginInline: "0.1rem",
+                background: "{colors.alpha.100}",
+                color: "{colors.fg/80}",
+                paddingX: "0.4rem",
+                paddingY: "0.2rem",
+                rounded: "sm"
             },
             "span[data-rehype-pretty-code-figure]": {
                 fontSize: "small",

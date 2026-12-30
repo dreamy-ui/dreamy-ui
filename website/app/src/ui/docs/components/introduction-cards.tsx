@@ -5,6 +5,7 @@ import { BiSolidComponent } from "react-icons/bi";
 import { HiColorSwatch } from "react-icons/hi";
 import { LuBot, LuChevronRight, LuLayers, LuSparkles, LuTerminal } from "react-icons/lu";
 import { Link } from "~/src/ui/global/Link";
+import { TOTAL_COMPONENTS } from "~/src/ui/pages/components/catalog";
 
 interface GuideCardItem {
     title: string;
@@ -46,7 +47,7 @@ const cards: GuideCardItem[] = [
     },
     {
         title: "Components",
-        description: "Browse 60+ accessible, motion-ready components with interactive examples.",
+        description: `Browse ${TOTAL_COMPONENTS} accessible, motion-ready components with interactive examples.`,
         href: "/docs/components",
         icon: BiSolidComponent
     }

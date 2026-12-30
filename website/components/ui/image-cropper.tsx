@@ -591,8 +591,8 @@ export const Zoom = withContext(function ImageCropperZoom(props: ImageCropperZoo
             >
                 <Slider.Track>
                     <Slider.FilledTrack />
+                    <Slider.Thumb />
                 </Slider.Track>
-                <Slider.Thumb />
             </Slider.Root>
             {showValue ? <ZoomValue>{zoom.toFixed(1)}×</ZoomValue> : null}
         </dreamy.div>

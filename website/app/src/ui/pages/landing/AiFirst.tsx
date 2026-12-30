@@ -1,7 +1,6 @@
 import { Badge, Box, Button, Flex, Grid, HStack, Heading, Icon, Snippet, Tabs, Text } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
 import { usePostHog } from "@posthog/react";
-import { m } from "motion/react";
 import { MDXRemote } from "next-mdx-remote";
 import { useEffect, useState } from "react";
 import { LuArrowUpRight, LuBot, LuCpu, LuFileText, LuLayers, LuTerminal } from "react-icons/lu";
@@ -123,11 +122,18 @@ export default function AiFirst() {
     const reduceMotion = useReducedMotion();
     const posthog = usePostHog();
     const [activeStep, setActiveStep] = useState(0);
+    const [hasStepChanged, setHasStepChanged] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
 
     useEffect(() => {
         if (reduceMotion || isPaused) return;
+        const prefersReduced =
+            typeof window !== "undefined" &&
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced) return;
         const intervalId = setInterval(() => {
+            setHasStepChanged(true);
             setActiveStep((prev) => (prev + 1) % agentSteps.length);
         }, 2400);
         return () => clearInterval(intervalId);
@@ -179,7 +185,7 @@ export default function AiFirst() {
 
             {/* Two-column showcase */}
             <Grid
-                alignItems={"stretch"}
+                alignItems={"start"}
                 columns={{ base: 1, xl: 12 }}
                 full
                 gap={6}
@@ -189,101 +195,94 @@ export default function AiFirst() {
                     col
                     gap={3}
                     gridColumn={{ base: "span 1", xl: "span 5" }}
+                    pos={{ base: "static", xl: "sticky" }}
+                    top={{ xl: "24" }}
                 >
-                    {capabilities.map((item, i) => {
+                    {capabilities.map((item) => {
                         const isSecondary = item.accent === "secondary";
                         return (
-                            <m.div
-                                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                            <Link
+                                _hover={{
+                                    bg: "bg.panel",
+                                    borderColor: isSecondary ? "secondary/40" : "primary/40"
+                                }}
+                                backdropBlur={"md"}
+                                backdropFilter={"auto"}
+                                bg={"bg.panel/60"}
+                                border={"1px solid"}
+                                borderColor={"border"}
+                                display={"flex"}
+                                flexDirection={"column"}
+                                gap={3}
                                 key={item.title}
-                                style={{ flex: 1, display: "flex" }}
-                                transition={{ duration: 0.35, delay: i * 0.08 }}
-                                viewport={{ once: true }}
-                                whileInView={{ opacity: 1, y: 0 }}
+                                onClick={() =>
+                                    posthog?.capture("ai_capability_clicked", {
+                                        title: item.title,
+                                        href: item.href
+                                    })
+                                }
+                                p={5}
+                                prefetch="intent"
+                                rounded={"xl"}
+                                to={item.href}
+                                transition={"background-color 0.2s, border-color 0.2s"}
+                                w={"full"}
                             >
-                                <Link
-                                    _hover={{
-                                        bg: "bg.panel",
-                                        borderColor: isSecondary ? "secondary/40" : "primary/40"
-                                    }}
-                                    backdropBlur={"md"}
-                                    backdropFilter={"auto"}
-                                    bg={"bg.panel/60"}
-                                    border={"1px solid"}
-                                    borderColor={"border"}
-                                    display={"flex"}
-                                    flexDirection={"column"}
-                                    gap={3}
-                                    h={"full"}
-                                    onClick={() =>
-                                        posthog?.capture("ai_capability_clicked", {
-                                            title: item.title,
-                                            href: item.href
-                                        })
-                                    }
-                                    p={5}
-                                    prefetch="intent"
-                                    rounded={"xl"}
-                                    to={item.href}
-                                    transition={"background-color 0.2s, border-color 0.2s"}
+                                <HStack
+                                    contentBetween
                                     w={"full"}
                                 >
-                                    <HStack
-                                        contentBetween
-                                        w={"full"}
-                                    >
-                                        <HStack gap={3}>
-                                            <Flex
-                                                align={"center"}
-                                                bg={isSecondary ? "secondary/10" : "primary/10"}
-                                                boxSize={"9"}
-                                                center
-                                                rounded={"lg"}
-                                                shrink={0}
-                                            >
-                                                <Icon
-                                                    render={<item.icon />}
-                                                    boxSize={"4.5"}
-                                                    color={isSecondary ? "secondary" : "primary"}
-                                                />
-                                            </Flex>
-                                            <Text
-                                                color={"fg.max"}
-                                                fontWeight={"semibold"}
-                                                size={"md"}
-                                            >
-                                                {item.title}
-                                            </Text>
-                                        </HStack>
-
-                                        <Icon
-                                            render={<LuArrowUpRight />}
-                                            boxSize={"4"}
-                                            color={"fg.medium"}
-                                        />
-                                    </HStack>
-
-                                    <Text
-                                        color={"fg.medium"}
-                                        lineHeight={"relaxed"}
-                                        size={"sm"}
-                                    >
-                                        {item.description}
-                                    </Text>
-
-                                    <HStack mt={"auto"}>
-                                        <Badge
-                                            px={2}
-                                            py={0.5}
-                                            rounded={"full"}
-                                            scheme={isSecondary ? "secondary" : "primary"}
-                                            variant={"subtle"}
+                                    <HStack gap={3}>
+                                        <Flex
+                                            align={"center"}
+                                            bg={isSecondary ? "secondary/10" : "primary/10"}
+                                            boxSize={"9"}
+                                            center
+                                            rounded={"lg"}
+                                            shrink={0}
                                         >
-                                            {item.badge}
-                                        </Badge>
+                                            <Icon
+                                                render={<item.icon />}
+                                                boxSize={"4.5"}
+                                                color={isSecondary ? "secondary" : "primary"}
+                                            />
+                                        </Flex>
+                                        <Text
+                                            color={"fg.max"}
+                                            fontWeight={"semibold"}
+                                            size={"md"}
+                                        >
+                                            {item.title}
+                                        </Text>
                                     </HStack>
-                                </Link>
-                            </m.div>
+
+                                    <Icon
+                                        render={<LuArrowUpRight />}
+                                        boxSize={"4"}
+                                        color={"fg.medium"}
+                                    />
+                                </HStack>
+
+                                <Text
+                                    color={"fg.medium"}
+                                    lineHeight={"relaxed"}
+                                    size={"sm"}
+                                >
+                                    {item.description}
+                                </Text>
+
+                                <HStack mt={"auto"}>
+                                    <Badge
+                                        px={2}
+                                        py={0.5}
+                                        rounded={"full"}
+                                        scheme={isSecondary ? "secondary" : "primary"}
+                                        variant={"subtle"}
+                                    >
+                                        {item.badge}
+                                    </Badge>
+                                </HStack>
+                            </Link>
                         );
                     })}
                 </Flex>
@@ -429,7 +428,10 @@ export default function AiFirst() {
                                                         h={"auto"}
                                                         justifyContent={"space-between"}
                                                         key={item.step}
-                                                        onClick={() => setActiveStep(idx)}
+                                                        onClick={() => {
+                                                            setHasStepChanged(true);
+                                                            setActiveStep(idx);
+                                                        }}
                                                         px={3}
                                                         py={2.5}
                                                         rounded={"lg"}
@@ -475,13 +477,14 @@ export default function AiFirst() {
                                             py={2.5}
                                             rounded={"lg"}
                                         >
-                                            <m.div
-                                                animate={{ opacity: 1, y: 0 }}
-                                                initial={
-                                                    reduceMotion ? false : { opacity: 0, y: 4 }
+                                            <Box
+                                                _motionReduce={{ animation: "none" }}
+                                                animation={
+                                                    hasStepChanged
+                                                        ? "hero-trace-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both"
+                                                        : undefined
                                                 }
                                                 key={activeStep}
-                                                transition={{ duration: 0.22 }}
                                             >
                                                 <HStack gap={2}>
                                                     <Box
@@ -501,7 +504,7 @@ export default function AiFirst() {
                                                         {agentSteps[activeStep].trace}
                                                     </Text>
                                                 </HStack>
-                                            </m.div>
+                                            </Box>
                                         </Box>
                                     </Flex>
                                 </Flex>

@@ -1,32 +1,33 @@
-import { HStack, Icon } from "@/ui";
-import { m } from "motion/react";
-import { useState } from "react";
+import { Box, HStack, Icon } from "@/ui";
 import { LuArrowRight } from "react-icons/lu";
 import { Link } from "../../global/Link";
+import { TOTAL_COMPONENTS } from "../components/catalog";
 
 export default function ExploreComponents() {
-    const [isHovering, setIsHovering] = useState(false);
-
     return (
         <Link
-            _hover={{ color: "fg" }}
+            _hover={{
+                color: "fg",
+                "& [data-explore-label]": { letterSpacing: "1.5px" },
+                "& [data-explore-arrow]": { transform: "translateX(4px)" }
+            }}
             alignSelf={"center"}
             color={"fg.medium"}
-            onMouseEnter={() => setIsHovering(true)}
-            onMouseLeave={() => setIsHovering(false)}
             to={"/docs/components"}
         >
             <HStack gap={2}>
-                <m.span
-                    animate={{
-                        letterSpacing: isHovering ? "1.5px" : "0px"
-                    }}
+                <Box
+                    _motionReduce={{ transition: "none" }}
+                    as="span"
+                    data-explore-label=""
+                    transition={"letter-spacing 0.25s cubic-bezier(0.22, 1, 0.36, 1)"}
                 >
-                    Explore all 60+ components
-                </m.span>
+                    Explore all {TOTAL_COMPONENTS} components
+                </Box>
                 <Icon
+                    _motionReduce={{ transition: "none" }}
+                    data-explore-arrow=""
                     render={<LuArrowRight />}
-                    transform={isHovering ? "translateX(4px)" : "translateX(0px)"}
                     transition={"transform {durations.normal} {easings.easeInOut}"}
                 />
             </HStack>

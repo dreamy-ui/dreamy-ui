@@ -71,7 +71,13 @@ describe("ImageCropper", () => {
         const handles = container.querySelectorAll('[data-slot="image-cropper-handle"]');
         expect(handles).toHaveLength(8);
         expect(handles[0]).toHaveAttribute("data-position", "nw");
-        expect(screen.getByRole("slider", { name: "Zoom" })).toBeInTheDocument();
+        const zoomInput = screen.getByRole("slider", { name: "Zoom" });
+        expect(zoomInput).toBeInTheDocument();
+        const zoomTrack = container.querySelector('[data-slot="slider-track"]');
+        const zoomThumb = container.querySelector('[data-slot="slider-thumb"]');
+        expect(zoomTrack).toBeTruthy();
+        expect(zoomThumb).toBeTruthy();
+        expect(zoomTrack?.contains(zoomThumb)).toBe(true);
         expect(screen.getByRole("button", { name: "Rotate" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Flip H" })).toHaveAttribute(
             "data-direction",

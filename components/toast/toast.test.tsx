@@ -4,6 +4,7 @@ import { useToast } from "@dreamy-ui/react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import { ToastProvider } from "../toast-provider";
+import { toast as toastRecipeDefinition } from "./toast";
 
 function ToastHarness({
     onReady
@@ -331,6 +332,101 @@ describe("Toast", () => {
         fireEvent.click(btn);
         await waitFor(() => {
             expect(screen.queryByText("Protected")).not.toBeInTheDocument();
+        });
+    });
+
+    it("centers top and bottom toast regions without double-translating transform", async () => {
+        const region = toastRecipeDefinition.base?.region as Record<string, unknown>;
+        const centerRule = region["&[data-align='center']"] as Record<string, unknown>;
+        expect(centerRule).toMatchObject({
+            left: "50%",
+            translate: "-50% 0"
+        });
+        expect(centerRule).not.toHaveProperty("transform");
+
+        function CenteredToastButtons() {
+            const { toast } = useToast();
+            return (
+                <>
+                    <button
+                        onClick={() =>
+                            toast({
+                                title: "Top centered",
+                                position: "top",
+                                duration: Number.POSITIVE_INFINITY
+                            })
+                        }
+                        type="button"
+                    >
+                        Show top
+                    </button>
+                    <button
+                        onClick={() =>
+                            toast({
+                                title: "Bottom centered",
+                                position: "bottom",
+                                duration: Number.POSITIVE_INFINITY
+                            })
+                        }
+                        type="button"
+                    >
+                        Show bottom
+                    </button>
+                </>
+            );
+        }
+
+        const user = userEvent.setup();
+        render(
+            <ToastProvider>
+                <CenteredToastButtons />
+            </ToastProvider>
+        );
+
+        await user.click(screen.getByRole("button", { name: "Show top" }));
+        await user.click(screen.getByRole("button", { name: "Show bottom" }));
+
+        await waitFor(() => {
+            const topRegion = document.body.querySelector(
+                "[data-slot='toast-region'][data-side='top'][data-align='center']"
+            );
+            const bottomRegion = document.body.querySelector(
+                "[data-slot='toast-region'][data-side='bottom'][data-align='center']"
+            );
+            expect(topRegion).toHaveTextContent("Top centered");
+            expect(bottomRegion).toHaveTextContent("Bottom centered");
+        });
+    });
+
+    it("continues sliding out from the swipe offset for all swipe directions", () => {
+        const root = toastRecipeDefinition.base?.root as Record<string, unknown>;
+        expect(root.transitionTimingFunction).toBe("cubic-bezier(0.22, 1, 0.36, 1)");
+        expect(root["&[data-swipe-direction='right']"]).toEqual({
+            translate:
+                "calc(var(--toast-swipe-x, 0px) + 100% + 2rem) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))",
+            transitionDuration: "300ms"
+        });
+        expect(root["&[data-swipe-direction='left']"]).toEqual({
+            translate:
+                "calc(var(--toast-swipe-x, 0px) - 100% - 2rem) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))",
+            transitionDuration: "300ms"
+        });
+        expect(root["&[data-swipe-direction='up']"]).toEqual({
+            translate:
+                "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px) - 100% - 2rem)",
+            transitionDuration: "300ms"
+        });
+        expect(root["&[data-swipe-direction='down']"]).toEqual({
+            translate:
+                "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px) + 100% + 2rem)",
+            transitionDuration: "300ms"
+        });
+        expect(
+            (root["@media (prefers-reduced-motion: reduce)"] as Record<string, unknown>)[
+                "&[data-swipe-direction]"
+            ]
+        ).toEqual({
+            translate: "var(--toast-swipe-x, 0px) calc(var(--y, 0px) + var(--toast-swipe-y, 0px))"
         });
     });
 });

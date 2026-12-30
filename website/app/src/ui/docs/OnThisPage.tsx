@@ -92,25 +92,22 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
 
         const HEADER_OFFSET = 120;
         let frameId: number | null = null;
+        let cachedElements: HTMLElement[] = [];
 
         const resolveElements = () =>
             ids
                 .map((id) => {
-                    const matches = document.querySelectorAll(`[id="${CSS.escape(id)}"]`);
-                    for (const el of matches) {
-                        if (el instanceof HTMLElement && el.textContent?.trim() !== "#") {
-                            return el;
-                        }
-                    }
-                    const fallback = document.getElementById(id);
-                    return fallback instanceof HTMLElement ? fallback : null;
+                    const el = document.getElementById(id);
+                    return el instanceof HTMLElement ? el : null;
                 })
                 .filter((el): el is HTMLElement => el !== null);
 
         const updateActiveHeading = () => {
             frameId = null;
-            const elements = resolveElements();
-            if (elements.length === 0) {
+            if (cachedElements.length === 0) {
+                cachedElements = resolveElements();
+            }
+            if (cachedElements.length === 0) {
                 setActiveId(ids[0]);
                 return;
             }
@@ -121,12 +118,12 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
                 window.innerHeight + window.scrollY >= docEl.scrollHeight - 8;
 
             if (isAtBottom) {
-                setActiveId(elements[elements.length - 1].id);
+                setActiveId(cachedElements[cachedElements.length - 1].id);
                 return;
             }
 
-            let currentId = elements[0].id;
-            for (const el of elements) {
+            let currentId = cachedElements[0].id;
+            for (const el of cachedElements) {
                 if (el.getBoundingClientRect().top <= HEADER_OFFSET) {
                     currentId = el.id;
                 } else {
@@ -141,12 +138,24 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
             frameId = window.requestAnimationFrame(updateActiveHeading);
         };
 
+        cachedElements = resolveElements();
         updateActiveHeading();
         window.addEventListener("scroll", scheduleUpdate, { passive: true });
         window.addEventListener("resize", scheduleUpdate, { passive: true });
 
-        const observer = new MutationObserver(scheduleUpdate);
-        observer.observe(document.body, { childList: true, subtree: true });
+        let observer: MutationObserver | null = null;
+        if (cachedElements.length < ids.length) {
+            const target = document.querySelector("main") ?? document.body;
+            observer = new MutationObserver(() => {
+                cachedElements = resolveElements();
+                if (cachedElements.length >= ids.length) {
+                    observer?.disconnect();
+                    observer = null;
+                }
+                scheduleUpdate();
+            });
+            observer.observe(target, { childList: true, subtree: true });
+        }
 
         return () => {
             if (frameId !== null) {
@@ -154,7 +163,7 @@ export const OnThisPageHeadings = memo((props: FlexProps) => {
             }
             window.removeEventListener("scroll", scheduleUpdate);
             window.removeEventListener("resize", scheduleUpdate);
-            observer.disconnect();
+            observer?.disconnect();
         };
     }, [doc?.headings, pathname]);
 

@@ -47,7 +47,7 @@ export async function loader() {
     ]);
 
     const packageJson = await readFile("package.json", "utf-8");
-    const version = JSON.parse(packageJson as string).version || "2";
+    const version = JSON.parse(packageJson as string).version || "3";
 
     return data(
         {

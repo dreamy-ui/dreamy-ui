@@ -1,5 +1,11 @@
 # @dreamy-ui/mcp
 
+## 3.0.2
+
+### Patch Changes
+
+-   Version alignment bump with the `@dreamy-ui/*` 3.0.2 release group.
+
 ## 3.0.1
 
 ### Patch Changes

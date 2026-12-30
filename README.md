@@ -58,7 +58,7 @@
 | :--- | :--- |
 | **Zero-Runtime Styling** | Built on **Panda CSS v2** — write expressive, type-safe JSX style props compiled to static atomic CSS at build time. |
 | **Owned Component Source** | Copy components, recipes, and layout patterns directly into your repository via `@dreamy-ui/cli`. Zero black-box overrides. |
-| **80+ Accessible Components** | Composable primitives backed by **UI SDK** and **Motion** with keyboard navigation, focus management, ARIA, and reduced-motion support. |
+| **78 Accessible Components** | Composable primitives backed by **UI SDK** and **Motion** with keyboard navigation, focus management, ARIA, and reduced-motion support. |
 | **AI-Native DX** | Ships an official **MCP server** (`@dreamy-ui/mcp`), installable **Agent Skills**, and a structured **`/llms.txt`** documentation index. |
 | **Live OKLCH Theming** | Customize surfaces, semantic tokens, typography, radii, and WCAG contrast in the [Theme Builder](https://dreamy-ui.com/theme-builder) and export straight to `panda.config.ts`. |
 | **React 19 & RSC Ready** | First-class React Server Components support with SSR-safe color mode hydration and zero layout flash. |

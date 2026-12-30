@@ -48,7 +48,6 @@ import {
     LightTheme,
     List,
     Menu,
-    MotionBox,
     NumberInput,
     Pagination,
     PasswordInput,
@@ -88,16 +87,16 @@ import {
     Wrap
 } from "@/ui";
 import { Portal, useToast } from "@dreamy-ui/react";
-import { MDXRemote } from "next-mdx-remote";
 import React, {
+    type ComponentType,
     type PropsWithChildren,
     type ReactNode,
     Suspense,
     lazy,
     useEffect,
-    useMemo,
-    useState
+    useMemo
 } from "react";
+import * as prodJsxRuntime from "react/jsx-runtime";
 import { BiHome, BiSearch } from "react-icons/bi";
 import { FaPaypal, FaReact, FaVuejs } from "react-icons/fa";
 import { FiCoffee, FiCreditCard } from "react-icons/fi";
@@ -135,8 +134,7 @@ import {
 import { PiConfetti } from "react-icons/pi";
 import { RiNextjsLine } from "react-icons/ri";
 import { SiApple, SiReactrouter } from "react-icons/si";
-import { Link as RemixLink, useLocation } from "react-router";
-import { jsx } from "react/jsx-runtime";
+import { Link as RemixLink } from "react-router";
 import type { MdxContent } from "~/src/.server/docs";
 import { slugifyHeading } from "~/src/functions/string";
 import { Link, ReactRouterLink } from "~/src/ui/global/Link";
@@ -1695,6 +1693,55 @@ const InteractiveAvatar = wrapLazy(
     lazy(() => import("./components/avatars").then((m) => ({ default: m.InteractiveAvatar })))
 );
 
+interface MdxComponentProps {
+    components?: Record<string, unknown>;
+}
+
+const COMPILED_MDX_CACHE_LIMIT = 60;
+const compiledMdxCache = new Map<string, ComponentType<MdxComponentProps>>();
+const EMPTY_COMPONENTS: Record<string, unknown> = {};
+
+const mdxJsxRuntime: Record<string, unknown> = {
+    ...prodJsxRuntime,
+    // Handles dev-compiled MDX (which emits jsxDEV) synchronously without an async runtime import.
+    jsxDEV: (
+        type: React.ElementType,
+        props: Record<string, unknown>,
+        key?: React.Key,
+        isStaticChildren?: boolean
+    ) => (isStaticChildren ? prodJsxRuntime.jsxs : prodJsxRuntime.jsx)(type, props, key),
+    useMDXComponents: () => EMPTY_COMPONENTS
+};
+
+function getCompiledMdxComponent(mdxContent: MdxContent): ComponentType<MdxComponentProps> {
+    const cacheKey = mdxContent.compiledSource;
+    const cached = compiledMdxCache.get(cacheKey);
+    if (cached) {
+        compiledMdxCache.delete(cacheKey);
+        compiledMdxCache.set(cacheKey, cached);
+        return cached;
+    }
+
+    const fullScope: Record<string, unknown> = {
+        opts: mdxJsxRuntime,
+        frontmatter: mdxContent.frontmatter,
+        ...mdxContent.scope
+    };
+    const keys = Object.keys(fullScope);
+    const values = Object.values(fullScope);
+    const hydrateFn = Reflect.construct(Function, keys.concat(cacheKey));
+    const Component = hydrateFn.apply(hydrateFn, values).default as ComponentType<MdxComponentProps>;
+
+    if (compiledMdxCache.size >= COMPILED_MDX_CACHE_LIMIT) {
+        const oldestKey = compiledMdxCache.keys().next().value;
+        if (oldestKey !== undefined) {
+            compiledMdxCache.delete(oldestKey);
+        }
+    }
+    compiledMdxCache.set(cacheKey, Component);
+    return Component;
+}
+
 interface Props {
     mdxContent: MdxContent;
 }
@@ -1713,12 +1760,9 @@ export default function MDXContent({ mdxContent }: Props) {
     }, []);
 
     return useMemo(() => {
-        return (
-            <MDXRemote
-                {...mdxContent}
-                components={comps}
-            />
-        );
+        const Content = getCompiledMdxComponent(mdxContent);
+        return <Content components={comps} />;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mdxContent.compiledSource]);
 }
 
@@ -2499,45 +2543,42 @@ const components: any = {
 };
 
 function DefaultHeading({ mt, mb, ...props }: HeadingProps) {
-    const [isHovered, setIsHovered] = useState(false);
-    const hash = useLocation().hash;
     const hId = useMemo(() => createHId(props.children), [props.children]);
 
     return (
         <Flex
             _first={{ mt: 0 }}
-            flex={1}
+            align={"center"}
+            className="group"
             mb={mb}
             mt={mt}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
             w={"fit-content"}
         >
-            <MotionBox
-                animate={{
-                    width: isHovered ? "auto" : 0,
-                    opacity: isHovered ? 1 : 0
+            <DreamLink
+                _groupHover={{
+                    opacity: 1,
+                    width: "auto",
+                    pr: 1
                 }}
-                initial={false}
+                aria-hidden="true"
+                cursor="pointer"
+                href={`#${hId}`}
+                onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                }}
+                opacity={0}
                 overflow={"hidden"}
+                tabIndex={-1}
+                transition={"opacity 0.15s ease-out"}
+                w={0}
             >
-                <DreamLink
-                    cursor="pointer"
-                    href={`#${hId}`}
-                    onClick={() => {
-                        navigator.clipboard.writeText(window.location.href);
-                    }}
-                    tabIndex={-1}
+                <Heading
+                    {...props}
+                    as="span"
                 >
-                    <Heading
-                        id={hId}
-                        {...props}
-                        pr={1}
-                    >
-                        #
-                    </Heading>
-                </DreamLink>
-            </MotionBox>
+                    #
+                </Heading>
+            </DreamLink>
 
             <DreamLink
                 cursor="pointer"
@@ -2551,8 +2592,6 @@ function DefaultHeading({ mt, mb, ...props }: HeadingProps) {
                     }}
                     id={hId}
                     scrollMarginTop={24}
-                    // lineClamp={1}
-                    textDecoration={hash === `#${hId}` ? "underline" : "none"}
                     {...props}
                 />
             </DreamLink>

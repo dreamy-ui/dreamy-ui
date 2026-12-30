@@ -1,5 +1,16 @@
 # dreamy-ui-website
 
+## 3.0.2
+
+### Patch Changes
+
+-   **Docs compilation & navigation updates:** Added `rehype-static-code.ts`, bumped `MDX_STORAGE_VERSION` to `mdx-jsx-v3` with selective MDX description serialization in `docs-sync.ts`, added inline code styling in `panda.config.ts`, and refined docs layout/navigation components.
+-   **Landing & blog polish:** Updated landing sections, hero entrance keyframes in `panda.config.ts`, blog listing and article pages, `BlogCoverArt`, `Logo`, and v3 default version fallbacks in `_index.tsx` and `middlewares.ts`.
+-   **Registry & recipe sync:** Synced `website/components/ui/ripple.tsx`, `website/components/ui/image-cropper.tsx`, `website/components/recipes/toast.ts`, and `website/components/recipes/menu.ts` (`bg` matching `components/menu/menu.ts`), and updated the component count in `README.md`.
+-   Updated dependencies
+    -   @dreamy-ui/panda-preset@3.0.2
+    -   @dreamy-ui/react@3.0.2
+
 ## 3.0.1
 
 ### Patch Changes

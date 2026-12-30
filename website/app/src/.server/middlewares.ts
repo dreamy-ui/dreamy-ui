@@ -139,7 +139,7 @@ export const markdownNegotiationMiddleware: MiddlewareFunction = async (
             Docs.getSections(),
             readFile("package.json", "utf-8")
         ]);
-        const version = JSON.parse(packageJson).version || "2";
+        const version = JSON.parse(packageJson).version || "3";
         response = markdownResponse(buildHomeMarkdown(version, sections, origin));
     } else if (pathname === "/docs/components") {
         response = markdownResponse(buildComponentsIndexMarkdown(origin));

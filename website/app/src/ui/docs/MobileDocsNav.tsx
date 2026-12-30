@@ -113,7 +113,7 @@ export default function MobileDocsNav() {
                 maxHeight={panelMaxHeight}
                 reduceMotion={reduceMotion}
             >
-                <DocsPanelContent />
+                {openPanel === "docs" ? <DocsPanelContent /> : null}
             </NavPanel>
 
             <NavPanel
@@ -122,10 +122,12 @@ export default function MobileDocsNav() {
                 maxHeight={panelMaxHeight}
                 reduceMotion={reduceMotion}
             >
-                <OnThisPageHeadings
-                    gap={1}
-                    p={4}
-                />
+                {openPanel === "toc" ? (
+                    <OnThisPageHeadings
+                        gap={1}
+                        p={4}
+                    />
+                ) : null}
             </NavPanel>
         </Flex>
     );
@@ -241,16 +243,22 @@ function NavToggleButton({
 
 const DocsPanelContent = memo(function DocsPanelContent() {
     const { sections } = useSections();
+    const { pathname } = useLocation();
 
     return (
         <Box p={4}>
             <LayoutGroup id="mobile-sections-nav">
-                {sections.map((section) => (
-                    <Section
-                        key={section.title}
-                        section={section}
-                    />
-                ))}
+                {sections.map((section) => {
+                    const isCurrentSection = pathname.startsWith("/docs/" + section.slugified);
+                    return (
+                        <Section
+                            activePath={isCurrentSection ? pathname : null}
+                            isCurrent={isCurrentSection}
+                            key={section.title}
+                            section={section}
+                        />
+                    );
+                })}
             </LayoutGroup>
         </Box>
     );

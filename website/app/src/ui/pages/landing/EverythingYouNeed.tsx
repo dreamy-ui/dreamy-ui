@@ -1,12 +1,12 @@
 import { Flex, Grid, Heading, Icon, Text } from "@/ui";
-import { m } from "motion/react";
 import { BiSolidComponent } from "react-icons/bi";
 import { LuShield, LuTerminal, LuZap } from "react-icons/lu";
 import { MdAnimation, MdOutlineDashboardCustomize } from "react-icons/md";
+import { TOTAL_COMPONENTS } from "~/src/ui/pages/components/catalog";
 
 const features = [
     {
-        title: "60+ Composable Components",
+        title: `${TOTAL_COMPONENTS} Composable Components`,
         icon: BiSolidComponent,
         description:
             "Modular primitives from Buttons and Badges to DatePickers, Steppers, and Autocomplete inputs."
@@ -91,65 +91,58 @@ export default function EverythingYouNeed() {
                 full
                 gap={4}
             >
-                {features.map((feature, i) => (
-                    <m.div
-                        initial={{ opacity: 0, y: 16 }}
+                {features.map((feature) => (
+                    <Flex
+                        _hover={{
+                            bg: "bg.panel",
+                            borderColor: "primary/40"
+                        }}
+                        backdropBlur={"md"}
+                        backdropFilter={"auto"}
+                        bg={"bg.panel/60"}
+                        border={"1px solid"}
+                        borderColor={"border"}
+                        col
+                        gap={4}
+                        h={"full"}
                         key={feature.title}
-                        transition={{ duration: 0.35, delay: i * 0.05 }}
-                        viewport={{ once: true }}
-                        whileInView={{ opacity: 1, y: 0 }}
+                        p={6}
+                        rounded={"xl"}
+                        transition={"background-color 0.2s, border-color 0.2s"}
                     >
                         <Flex
-                            _hover={{
-                                bg: "bg.panel",
-                                borderColor: "primary/40"
-                            }}
-                            backdropBlur={"md"}
-                            backdropFilter={"auto"}
-                            bg={"bg.panel/60"}
-                            border={"1px solid"}
-                            borderColor={"border"}
-                            col
-                            gap={4}
-                            h={"full"}
-                            p={6}
-                            rounded={"xl"}
-                            transition={"background-color 0.2s, border-color 0.2s"}
+                            align={"center"}
+                            bg={"primary/10"}
+                            boxSize={"10"}
+                            center
+                            rounded={"lg"}
                         >
-                            <Flex
-                                align={"center"}
-                                bg={"primary/10"}
-                                boxSize={"10"}
-                                center
-                                rounded={"lg"}
-                            >
-                                <Icon
-                                    render={<feature.icon />}
-                                    boxSize={"5"}
-                                    color={"primary"}
-                                />
-                            </Flex>
-                            <Flex
-                                col
-                                gap={1.5}
-                            >
-                                <Text
-                                    color={"fg.max"}
-                                    fontWeight={"semibold"}
-                                    size={"md"}
-                                >
-                                    {feature.title}
-                                </Text>
-                                <Text
-                                    color={"fg.medium"}
-                                    lineHeight={"relaxed"}
-                                    size={"sm"}
-                                >
-                                    {feature.description}
-                                </Text>
-                            </Flex>
+                            <Icon
+                                render={<feature.icon />}
+                                boxSize={"5"}
+                                color={"primary"}
+                            />
                         </Flex>
-                    </m.div>
+                        <Flex
+                            col
+                            gap={1.5}
+                        >
+                            <Text
+                                color={"fg.max"}
+                                fontWeight={"semibold"}
+                                size={"md"}
+                            >
+                                {feature.title}
+                            </Text>
+                            <Text
+                                color={"fg.medium"}
+                                lineHeight={"relaxed"}
+                                size={"sm"}
+                            >
+                                {feature.description}
+                            </Text>
+                        </Flex>
+                    </Flex>
                 ))}
             </Grid>
         </Flex>

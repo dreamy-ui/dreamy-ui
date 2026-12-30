@@ -1,20 +1,18 @@
 import { Badge, Box, Button, Flex, HStack, Heading, Text } from "@/ui";
-import { useReducedMotion } from "@dreamy-ui/react";
 import { usePostHog } from "@posthog/react";
-import { m } from "motion/react";
 import { IoArrowForward } from "react-icons/io5";
 import { LuArrowRight, LuPalette, LuSparkles } from "react-icons/lu";
 import { Link as RouterLink, useLoaderData } from "react-router";
 import type { Route } from "rr/app/routes/+types/_index";
 import { Link } from "~/src/ui/global/Link";
 import { useThemeCustomizer } from "~/src/ui/global/ThemeCustomizerContext";
+import { TOTAL_COMPONENTS } from "~/src/ui/pages/components/catalog";
 import { LandingSnippet } from "./LandingSnippet";
 
 const capabilities = ["Panda CSS", "UI SDK", "Motion", "MCP + Skills"];
 
 export default function Main() {
     const { version } = useLoaderData<Route.ComponentProps["loaderData"]>();
-    const reduceMotion = useReducedMotion();
     const { openCustomizer } = useThemeCustomizer();
     const posthog = usePostHog();
 
@@ -28,10 +26,9 @@ export default function Main() {
                 col
                 gap={6}
             >
-                <m.div
-                    animate={{ opacity: 1, y: 0 }}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.4, delay: 0 }}
+                <Box
+                    _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                    animation={"hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both"}
                 >
                     <Link
                         alignSelf={"flex-start"}
@@ -73,12 +70,11 @@ export default function Main() {
                             />
                         </Badge>
                     </Link>
-                </m.div>
+                </Box>
 
-                <m.div
-                    animate={{ opacity: 1, y: 0 }}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.4, delay: 0.06 }}
+                <Box
+                    _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                    animation={"hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both"}
                 >
                     <Flex
                         col
@@ -118,17 +114,16 @@ export default function Main() {
                             maxW={"xl"}
                             size="lg"
                         >
-                            60+ accessible React components powered by Panda CSS, UI SDK, and
+                            {TOTAL_COMPONENTS} accessible React components powered by Panda CSS, UI SDK, and
                             Motion. Zero runtime overhead, full semantic token control, and native
                             MCP, Skills, and llms.txt support out of the box.
                         </Text>
                     </Flex>
-                </m.div>
+                </Box>
 
-                <m.div
-                    animate={{ opacity: 1, y: 0 }}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.4, delay: 0.12 }}
+                <Box
+                    _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                    animation={"hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both"}
                 >
                     <HStack
                         gap={3}
@@ -170,13 +165,12 @@ export default function Main() {
                             Make it yours
                         </Button>
                     </HStack>
-                </m.div>
+                </Box>
             </Flex>
 
-            <m.div
-                animate={{ opacity: 1, y: 0 }}
-                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                transition={{ duration: 0.4, delay: 0.18 }}
+            <Box
+                _motionReduce={{ animation: "none", opacity: 1, transform: "none" }}
+                animation={"hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both"}
             >
                 <Flex
                     col
@@ -209,7 +203,7 @@ export default function Main() {
                         ))}
                     </HStack>
                 </Flex>
-            </m.div>
+            </Box>
         </Flex>
     );
 }

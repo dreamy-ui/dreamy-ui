@@ -127,7 +127,7 @@ export default function DocsSectionPage() {
     const pageSource = typeof frontmatter.source === "string" ? frontmatter.source : null;
     const pageBadge = typeof frontmatter.badge === "string" ? frontmatter.badge : null;
 
-    const flatSections = sections.flatMap((s) => s.sections);
+    const flatSections = useMemo(() => sections.flatMap((s) => s.sections), [sections]);
     const indexOfCurrentDoc = flatSections.findIndex((s) => s.slug === loc.pathname);
 
     const previousDoc = flatSections[indexOfCurrentDoc - 1];

@@ -2,7 +2,7 @@
 
 import { Box } from "@/ui";
 import { useReducedMotion } from "@dreamy-ui/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Pixel Dreamscape backdrop.
@@ -250,6 +250,7 @@ export default function HeroBackdrop() {
     const reduceMotion = useReducedMotion();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const probeRef = useRef<HTMLSpanElement>(null);
+    const [isCanvasReady, setIsCanvasReady] = useState(false);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -258,7 +259,12 @@ export default function HeroBackdrop() {
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        const animate = !reduceMotion;
+        const mediaQuery =
+            typeof window.matchMedia === "function"
+                ? window.matchMedia("(prefers-reduced-motion: reduce)")
+                : null;
+        let prefersReduced = reduceMotion || (mediaQuery?.matches ?? false);
+        let animate = !prefersReduced;
 
         let palette = readPalette(probe);
         let width = 0;
@@ -834,6 +840,9 @@ export default function HeroBackdrop() {
 
         resize();
         drawStatic();
+        const readyRafId = requestAnimationFrame(() => {
+            setIsCanvasReady(true);
+        });
 
         const resizeObserver = new ResizeObserver(() => {
             resize();
@@ -855,18 +864,28 @@ export default function HeroBackdrop() {
         });
         themeObserver.observe(document.documentElement, { attributes: true });
 
+        const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+            prefersReduced = reduceMotion || event.matches;
+            animate = !prefersReduced;
+            updateRunning();
+            drawStatic();
+        };
+
         document.addEventListener("visibilitychange", updateRunning);
+        mediaQuery?.addEventListener("change", onMotionPreferenceChange);
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         document.documentElement.addEventListener("pointerleave", onPointerLeave);
 
         updateRunning();
 
         return () => {
+            cancelAnimationFrame(readyRafId);
             stop();
             resizeObserver.disconnect();
             intersectionObserver.disconnect();
             themeObserver.disconnect();
             document.removeEventListener("visibilitychange", updateRunning);
+            mediaQuery?.removeEventListener("change", onMotionPreferenceChange);
             window.removeEventListener("pointermove", onPointerMove);
             document.documentElement.removeEventListener("pointerleave", onPointerLeave);
         };
@@ -886,18 +905,30 @@ export default function HeroBackdrop() {
             zIndex={-1}
         >
             {/* Pixel dreamscape canvas */}
-            <canvas
-                ref={canvasRef}
-                style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    imageRendering: "pixelated",
-                    maskImage: HERO_MASK,
-                    WebkitMaskImage: HERO_MASK
+            <Box
+                _motionReduce={{
+                    opacity: 1,
+                    transition: "none"
                 }}
-            />
+                data-hero-backdrop-layer=""
+                inset={0}
+                opacity={isCanvasReady ? 1 : 0}
+                pos={"absolute"}
+                transition={"opacity 320ms cubic-bezier(0.22, 1, 0.36, 1)"}
+            >
+                <canvas
+                    ref={canvasRef}
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        imageRendering: "pixelated",
+                        maskImage: HERO_MASK,
+                        WebkitMaskImage: HERO_MASK
+                    }}
+                />
+            </Box>
 
             {/* Hidden probe used to resolve semantic token colors for the canvas */}
             <span

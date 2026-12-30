@@ -18,7 +18,13 @@ import {
 const DOCS_DIR = path.join(process.cwd(), "docs");
 
 // Bump when stored MDX compile format changes to force a database re-sync.
-const MDX_STORAGE_VERSION = "mdx-jsx-v2";
+const MDX_STORAGE_VERSION = "mdx-jsx-v3";
+
+const RICH_DESCRIPTION_PATTERN = /[`*_~[\]<>]/;
+
+function needsMdxDescription(description: unknown): description is string {
+    return typeof description === "string" && RICH_DESCRIPTION_PATTERN.test(description);
+}
 
 function extractSearchText(content: string) {
     const withoutFrontmatter = content.replace(/---[\s\S]*?---/, "");
@@ -166,13 +172,11 @@ async function upsertDocPage(filepath: string, content: string) {
             ? await Docs.serialize(content)
             : await Docs.serialize(content, { forStorage: true });
 
-    const mdxFrontmatterDescription =
-        mdxContent.frontmatter.description &&
-        typeof mdxContent.frontmatter.description === "string"
-            ? env.NODE_ENV === "development"
-                ? await Docs.serialize(mdxContent.frontmatter.description)
-                : await Docs.serialize(mdxContent.frontmatter.description, { forStorage: true })
-            : null;
+    const mdxFrontmatterDescription = needsMdxDescription(mdxContent.frontmatter.description)
+        ? env.NODE_ENV === "development"
+            ? await Docs.serialize(mdxContent.frontmatter.description)
+            : await Docs.serialize(mdxContent.frontmatter.description, { forStorage: true })
+        : null;
 
     const pageIndex = getIndex(filename);
     const pageFilename = removeIndex(filename);

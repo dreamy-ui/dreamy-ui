@@ -1,5 +1,4 @@
 import { Box, Button, Flex, Grid, Heading, HStack, Icon, Link, Text } from "@/ui";
-import { m } from "motion/react";
 import { BsGithub } from "react-icons/bs";
 import { FaDiscord } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
@@ -95,17 +94,11 @@ export default function Communities() {
                     full
                     gap={5}
                 >
-                    {communities.map((community, i) => (
-                        <m.div
-                            initial={{ opacity: 0, y: 16 }}
+                    {communities.map((community) => (
+                        <CommunityCard
                             key={community.title}
-                            style={{ height: "100%" }}
-                            transition={{ duration: 0.35, delay: i * 0.1 }}
-                            viewport={{ once: true }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                        >
-                            <CommunityCard {...community} />
-                        </m.div>
+                            {...community}
+                        />
                     ))}
                 </Grid>
             </Flex>

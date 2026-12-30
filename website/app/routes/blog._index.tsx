@@ -11,8 +11,6 @@ import {
     Text,
     VStack
 } from "@/ui";
-import { useReducedMotion } from "@dreamy-ui/react";
-import { m } from "motion/react";
 import { useMemo, useState } from "react";
 import { BsGithub } from "react-icons/bs";
 import { FaDiscord } from "react-icons/fa";
@@ -40,7 +38,6 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export default function BlogIndexRoute() {
-    const reduceMotion = useReducedMotion();
     const allPosts = useMemo(() => getAllBlogPosts(), []);
     const [selectedCategory, setSelectedCategory] = useState<BlogCategory | "All">("All");
 
@@ -78,61 +75,55 @@ export default function BlogIndexRoute() {
                 pos="relative"
                 w="full"
             >
-                <m.div
-                    animate={{ opacity: 1, y: 0 }}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.35 }}
+                <Flex
+                    col
+                    gap={3}
+                    maxW="3xl"
                 >
-                    <Flex
-                        col
-                        gap={3}
-                        maxW="3xl"
+                    <Text
+                        color="primary"
+                        fontFamily="mono"
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        letterSpacing="widest"
+                        textTransform="uppercase"
                     >
-                        <Text
-                            color="primary"
-                            fontFamily="mono"
-                            fontSize="xs"
-                            fontWeight="semibold"
-                            letterSpacing="widest"
-                            textTransform="uppercase"
-                        >
-                            Blog
-                        </Text>
+                        Blog
+                    </Text>
 
-                        <HStack
-                            align="center"
-                            flexWrap="wrap"
-                            gap={3}
+                    <HStack
+                        align="center"
+                        flexWrap="wrap"
+                        gap={3}
+                    >
+                        <Heading
+                            as="h1"
+                            color="fg.max"
+                            letterSpacing="tight"
+                            lineHeight="1.1"
+                            size={{ base: "4xl", md: "5xl" }}
                         >
-                            <Heading
-                                as="h1"
-                                color="fg.max"
-                                letterSpacing="tight"
-                                lineHeight="1.1"
-                                size={{ base: "4xl", md: "5xl" }}
-                            >
-                                Updates and release notes
-                            </Heading>
-                            <Badge
-                                rounded="full"
-                                scheme="primary"
-                                variant="subtle"
-                            >
-                                {allPosts.length} {allPosts.length === 1 ? "post" : "posts"}
-                            </Badge>
-                        </HStack>
+                            Updates and release notes
+                        </Heading>
+                        <Badge
+                            rounded="full"
+                            scheme="primary"
+                            variant="subtle"
+                        >
+                            {allPosts.length} {allPosts.length === 1 ? "post" : "posts"}
+                        </Badge>
+                    </HStack>
 
-                        <Text
-                            color="fg.medium"
-                            fontSize={{ base: "md", md: "lg" }}
-                            lineHeight="relaxed"
-                            maxW="2xl"
-                        >
-                            Short write-ups on what shipped, what broke, and why the library is
-                            shaped the way it is.
-                        </Text>
-                    </Flex>
-                </m.div>
+                    <Text
+                        color="fg.medium"
+                        fontSize={{ base: "md", md: "lg" }}
+                        lineHeight="relaxed"
+                        maxW="2xl"
+                    >
+                        Short write-ups on what shipped, what broke, and why the library is
+                        shaped the way it is.
+                    </Text>
+                </Flex>
 
                 {categories.length > 2 && (
                     <HStack
@@ -160,179 +151,173 @@ export default function BlogIndexRoute() {
 
             {/* Featured Post Hero Card */}
             {featuredPost && (
-                <m.div
-                    animate={{ opacity: 1, y: 0 }}
-                    initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                    transition={{ duration: 0.4, delay: 0.06 }}
+                <Link
+                    _hover={{
+                        textDecoration: "none",
+                        "& .featured-card": {
+                            borderColor: "primary/45"
+                        },
+                        "& .read-arrow": {
+                            transform: "translateX(3px)"
+                        }
+                    }}
+                    display="block"
+                    prefetch="intent"
+                    to={`/blog/${featuredPost.slug}`}
+                    unstyled
+                    w="full"
                 >
-                    <Link
-                        _hover={{
-                            textDecoration: "none",
-                            "& .featured-card": {
-                                borderColor: "primary/45"
-                            },
-                            "& .read-arrow": {
-                                transform: "translateX(3px)"
-                            }
-                        }}
-                        display="block"
-                        prefetch="intent"
-                        to={`/blog/${featuredPost.slug}`}
-                        unstyled
+                    <Grid
+                        bg="bg.surface"
+                        border="default"
+                        className="featured-card"
+                        columns={{ base: 1, lg: 12 }}
+                        gap={0}
+                        overflow="hidden"
+                        rounded="2xl"
+                        transition="border-color 0.2s ease-out, box-shadow 0.2s ease-out"
                         w="full"
                     >
-                        <Grid
-                            bg="bg.surface"
-                            border="default"
-                            className="featured-card"
-                            columns={{ base: 1, lg: 12 }}
-                            gap={0}
-                            overflow="hidden"
-                            rounded="2xl"
-                            transition="border-color 0.2s ease-out, box-shadow 0.2s ease-out"
-                            w="full"
+                        <Box
+                            borderBottom={{ base: "muted", lg: "none" }}
+                            borderRight={{ base: "none", lg: "muted" }}
+                            gridColumn={{ base: "span 1", lg: "span 6" }}
+                            minH={{ base: "240px", lg: "380px" }}
                         >
-                            <Box
-                                borderBottom={{ base: "muted", lg: "none" }}
-                                borderRight={{ base: "none", lg: "muted" }}
-                                gridColumn={{ base: "span 1", lg: "span 6" }}
-                                minH={{ base: "240px", lg: "380px" }}
-                            >
-                                <BlogCoverArt
-                                    compact
-                                    variant={featuredPost.coverVariant}
-                                />
-                            </Box>
+                            <BlogCoverArt
+                                compact
+                                variant={featuredPost.coverVariant}
+                            />
+                        </Box>
 
+                        <Flex
+                            col
+                            gap={6}
+                            gridColumn={{ base: "span 1", lg: "span 6" }}
+                            justify="space-between"
+                            p={{ base: 6, md: 9 }}
+                        >
                             <Flex
                                 col
-                                gap={6}
-                                gridColumn={{ base: "span 1", lg: "span 6" }}
-                                justify="space-between"
-                                p={{ base: 6, md: 9 }}
+                                gap={4}
                             >
-                                <Flex
-                                    col
-                                    gap={4}
+                                <HStack
+                                    flexWrap="wrap"
+                                    gap={2}
                                 >
-                                    <HStack
-                                        flexWrap="wrap"
-                                        gap={2}
+                                    <Badge
+                                        gap={1}
+                                        rounded="full"
+                                        scheme="primary"
+                                        variant="subtle"
                                     >
-                                        <Badge
-                                            gap={1}
-                                            rounded="full"
-                                            scheme="primary"
-                                            variant="subtle"
-                                        >
-                                            <Icon
-                                                render={<LuSparkles />}
-                                                boxSize="3"
-                                            />
-                                            Featured
-                                        </Badge>
-                                    </HStack>
-
-                                    <Heading
-                                        as="h2"
-                                        color="fg.max"
-                                        letterSpacing="tight"
-                                        lineHeight="1.15"
-                                        size={{ base: "2xl", md: "4xl" }}
-                                    >
-                                        {featuredPost.title}
-                                    </Heading>
-
-                                    <Text
-                                        color="fg.medium"
-                                        fontSize={{ base: "sm", md: "md" }}
-                                        lineHeight="relaxed"
-                                    >
-                                        {featuredPost.excerpt}
-                                    </Text>
-
-                                    <HStack
-                                        color="fg.medium"
-                                        flexWrap="wrap"
-                                        gap={4}
-                                        pt={1}
-                                    >
-                                        <HStack gap={1.5}>
-                                            <Icon
-                                                render={<LuCalendar />}
-                                                boxSize="3.5"
-                                            />
-                                            <Text size="xs">
-                                                {formatBlogDate(featuredPost.publishedAt)}
-                                            </Text>
-                                        </HStack>
-                                        <HStack gap={1.5}>
-                                            <Icon
-                                                render={<LuClock />}
-                                                boxSize="3.5"
-                                            />
-                                            <Text size="xs">{featuredPost.readingTime}</Text>
-                                        </HStack>
-                                    </HStack>
-                                </Flex>
-
-                                <Flex
-                                    align={{ base: "flex-start", sm: "center" }}
-                                    borderTop="muted"
-                                    direction={{ base: "column", sm: "row" }}
-                                    gap={4}
-                                    justify="space-between"
-                                    pt={5}
-                                >
-                                    <HStack gap={3}>
-                                        <Avatar
-                                            name={featuredPost.author.name}
-                                            size="sm"
-                                            src={featuredPost.author.avatar}
+                                        <Icon
+                                            render={<LuSparkles />}
+                                            boxSize="3"
                                         />
-                                        <Flex
-                                            col
-                                            gap={0}
-                                        >
-                                            <Text
-                                                color="fg.max"
-                                                fontWeight="semibold"
-                                                size="sm"
-                                            >
-                                                {featuredPost.author.name}
-                                            </Text>
-                                            <Text
-                                                color="fg.medium"
-                                                size="xs"
-                                            >
-                                                {featuredPost.author.role}
-                                            </Text>
-                                        </Flex>
-                                    </HStack>
+                                        Featured
+                                    </Badge>
+                                </HStack>
 
-                                    <HStack
-                                        color="primary"
-                                        gap={1.5}
+                                <Heading
+                                    as="h2"
+                                    color="fg.max"
+                                    letterSpacing="tight"
+                                    lineHeight="1.15"
+                                    size={{ base: "2xl", md: "4xl" }}
+                                >
+                                    {featuredPost.title}
+                                </Heading>
+
+                                <Text
+                                    color="fg.medium"
+                                    fontSize={{ base: "sm", md: "md" }}
+                                    lineHeight="relaxed"
+                                >
+                                    {featuredPost.excerpt}
+                                </Text>
+
+                                <HStack
+                                    color="fg.medium"
+                                    flexWrap="wrap"
+                                    gap={4}
+                                    pt={1}
+                                >
+                                    <HStack gap={1.5}>
+                                        <Icon
+                                            render={<LuCalendar />}
+                                            boxSize="3.5"
+                                        />
+                                        <Text size="xs">
+                                            {formatBlogDate(featuredPost.publishedAt)}
+                                        </Text>
+                                    </HStack>
+                                    <HStack gap={1.5}>
+                                        <Icon
+                                            render={<LuClock />}
+                                            boxSize="3.5"
+                                        />
+                                        <Text size="xs">{featuredPost.readingTime}</Text>
+                                    </HStack>
+                                </HStack>
+                            </Flex>
+
+                            <Flex
+                                align={{ base: "flex-start", sm: "center" }}
+                                borderTop="muted"
+                                direction={{ base: "column", sm: "row" }}
+                                gap={4}
+                                justify="space-between"
+                                pt={5}
+                            >
+                                <HStack gap={3}>
+                                    <Avatar
+                                        name={featuredPost.author.name}
+                                        size="sm"
+                                        src={featuredPost.author.avatar}
+                                    />
+                                    <Flex
+                                        col
+                                        gap={0}
                                     >
                                         <Text
-                                            color="primary"
+                                            color="fg.max"
                                             fontWeight="semibold"
                                             size="sm"
                                         >
-                                            Read article
+                                            {featuredPost.author.name}
                                         </Text>
-                                        <Icon
-                                            render={<LuArrowRight />}
-                                            boxSize="4"
-                                            className="read-arrow"
-                                            transition="transform 0.18s ease-out"
-                                        />
-                                    </HStack>
-                                </Flex>
+                                        <Text
+                                            color="fg.medium"
+                                            size="xs"
+                                        >
+                                            {featuredPost.author.role}
+                                        </Text>
+                                    </Flex>
+                                </HStack>
+
+                                <HStack
+                                    color="primary"
+                                    gap={1.5}
+                                >
+                                    <Text
+                                        color="primary"
+                                        fontWeight="semibold"
+                                        size="sm"
+                                    >
+                                        Read article
+                                    </Text>
+                                    <Icon
+                                        render={<LuArrowRight />}
+                                        boxSize="4"
+                                        className="read-arrow"
+                                        transition="transform 0.18s ease-out"
+                                    />
+                                </HStack>
                             </Flex>
-                        </Grid>
-                    </Link>
-                </m.div>
+                        </Flex>
+                    </Grid>
+                </Link>
             )}
 
             {/* Additional posts grid (renders automatically as more posts are added) */}

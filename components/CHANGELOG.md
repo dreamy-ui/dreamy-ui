@@ -1,5 +1,16 @@
 # @dreamy-ui/registry
 
+## 3.0.2
+
+### Patch Changes
+
+-   **Ripple component rewrite:** Switched `Ripple` to imperative Web Animations API hold/release animations via `@dreamy-ui/react` helpers with unmount cleanup and expanded unit tests.
+-   **Toast centering & swipe transitions:** Changed centered toast region alignment from `transform: translateX(-50%)` to `translate: -50% 0`, added swipe-direction exit transitions (`left`/`right`/`up`/`down`) with easing, updated reduced-motion handling, and added regression tests.
+-   **ImageCropper zoom thumb fix:** Moved `Slider.Thumb` inside `Slider.Track` in `ImageCropper.Zoom` and added matching test assertions.
+-   Updated dependencies
+    -   @dreamy-ui/panda-preset@3.0.2
+    -   @dreamy-ui/react@3.0.2
+
 ## 3.0.1
 
 ### Patch Changes

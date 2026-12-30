@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { ToastProvider } from "@/ui";
 import { DreamyProvider } from "@dreamy-ui/react";
 import { getColorModeHTMLProps, getSSRColorMode } from "@dreamy-ui/react/rsc";
@@ -97,10 +98,12 @@ export function links() {
     ];
 }
 
-export function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
     const customTheme = parseThemeCustomizerCookie(
         getServerCookie(THEME_CUSTOMIZER_COOKIE, request)
     );
+    const packageJson = await readFile("package.json", "utf-8");
+    const version = (JSON.parse(packageJson) as { version?: string }).version || "3";
 
     return {
         colorMode: getSSRColorMode(request),
@@ -109,7 +112,8 @@ export function loader({ request }: Route.LoaderArgs) {
         dismissedBannerSlug: getServerCookie("dismissed_blog_banner", request) || null,
         customTheme,
         initialThemeCss: buildRuntimeThemeCss(customTheme),
-        origin: resolveSiteOrigin(request)
+        origin: resolveSiteOrigin(request),
+        version
     };
 }
 

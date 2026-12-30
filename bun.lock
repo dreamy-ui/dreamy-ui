@@ -22,7 +22,7 @@
     },
     "components": {
       "name": "@dreamy-ui/registry",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "dependencies": {
         "@dreamy-ui/panda-preset": "workspace:*",
         "@dreamy-ui/react": "workspace:*",
@@ -60,7 +60,7 @@
     },
     "packages/cli": {
       "name": "@dreamy-ui/cli",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "bin": {
         "dreamy": "./bin/index.js",
       },
@@ -95,7 +95,7 @@
     },
     "packages/mcp": {
       "name": "@dreamy-ui/mcp",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "bin": {
         "dreamy-ui-mcp": "./dist/stdio.mjs",
       },
@@ -115,7 +115,7 @@
     },
     "packages/panda-preset": {
       "name": "@dreamy-ui/panda-preset",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "dependencies": {
         "@pandacss/preset-base": "^2.8.0",
         "@pandacss/preset-panda": "^2.8.0",
@@ -138,7 +138,7 @@
     },
     "packages/react": {
       "name": "@dreamy-ui/react",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "dependencies": {
         "@react-aria/focus": "^3.19.0",
         "@ui-sdk/core": "0.1.0-beta.26",
@@ -163,7 +163,7 @@
     },
     "website": {
       "name": "dreamy-ui-website",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "dependencies": {
         "@dreamy-ui/panda-preset": "workspace:*",
         "@dreamy-ui/react": "workspace:*",
