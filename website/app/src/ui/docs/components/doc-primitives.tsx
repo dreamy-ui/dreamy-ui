@@ -488,7 +488,7 @@ function StepItem({
                 pb={isLast ? 0 : 7}
             >
                 <Heading
-                    render={<h3 />}
+                    as="h3"
                     fontWeight={"semibold"}
                     mt={0.5}
                     size={"md"}

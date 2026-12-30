@@ -158,4 +158,21 @@ describe("Ripple", () => {
         expect(onClear).toHaveBeenCalledTimes(1);
         expect(onClear).toHaveBeenCalledWith("ripple-complete");
     });
+
+    it("does not clear a ripple while it is still held down", () => {
+        const onClear = vi.fn();
+
+        render(
+            <Ripple
+                ripples={[{ key: "ripple-held", x: 10, y: 10, size: 40 }]}
+                currentRipple="ripple-held"
+                onClear={onClear}
+            />
+        );
+
+        expect(animationCompleteCallbacks).toHaveLength(1);
+        animationCompleteCallbacks[0]();
+
+        expect(onClear).not.toHaveBeenCalled();
+    });
 });

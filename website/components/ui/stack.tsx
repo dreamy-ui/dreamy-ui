@@ -32,7 +32,7 @@ function renderSeparator(separator: React.ReactNode, children: React.ReactNode) 
 }
 
 export interface StackProps
-    extends Omit<HTMLDreamyProps<"div">, keyof StackProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof StackProperties | "render">,
         StackProperties,
         WithSeparator {}
 
@@ -63,7 +63,7 @@ export function Stack({ separator, children, className, ...props }: StackProps) 
 }
 
 export interface HStackProps
-    extends Omit<HTMLDreamyProps<"div">, keyof HstackProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof HstackProperties | "render">,
         HstackProperties,
         WithSeparator {}
 /**
@@ -93,7 +93,7 @@ export function HStack({ children, separator, className, ...props }: HStackProps
 }
 
 export interface VStackProps
-    extends Omit<HTMLDreamyProps<"div">, keyof VstackProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof VstackProperties | "render">,
         VstackProperties,
         WithSeparator {}
 

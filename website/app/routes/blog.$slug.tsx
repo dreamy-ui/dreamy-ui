@@ -185,7 +185,7 @@ export default function BlogPostRoute() {
             <ReadingProgressBar />
 
             <Flex
-                render={<main />}
+                as="main"
                 col
                 flex={1}
                 gap={{ base: 10, md: 12 }}
@@ -267,7 +267,7 @@ export default function BlogPostRoute() {
                             </HStack>
 
                             <Heading
-                                render={<h1 />}
+                                as="h1"
                                 color="fg.max"
                                 letterSpacing="-0.03em"
                                 lineHeight="1.08"
@@ -355,7 +355,7 @@ export default function BlogPostRoute() {
 
                     {/* Sticky Sidebar */}
                     <Flex
-                        render={<aside />}
+                        as="aside"
                         col
                         display={{ base: "none", lg: "flex" }}
                         gap={6}
@@ -457,7 +457,7 @@ export default function BlogPostRoute() {
                                 Written by
                             </Text>
                             <Heading
-                                render={<h3 />}
+                                as="h3"
                                 color="fg.max"
                                 size="lg"
                             >

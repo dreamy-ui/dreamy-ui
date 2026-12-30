@@ -1,5 +1,16 @@
 # dreamy-ui-website
 
+## 3.0.1
+
+### Patch Changes
+
+-   **Docs search & server caching:** Switched docs search to a client-side cached search index (`GET /api/docs/search`, `doc-search.ts`, `Search.tsx`) backed by server `LRUCache` and in-flight deduplication in `docs.ts`. Batched `docs-sync.ts` hash lookups, simplified `llms.ts`, initialized `evlog` logger in dev/prod servers, and avoided overwriting existing `Cache-Control` headers in prefetch middleware.
+-   **Navigation, layout & `as` prop migration:** Reworked `MobileDocsNav.tsx` with unified panel state, Escape handling, and dynamic viewport height; migrated website JSX and MDX docs from `render` to `as` on pattern primitives; updated `Logo.tsx`, `NextPreviousButton.tsx`, landing `Features.tsx`, `AnnouncementBanner.tsx`, and `ComponentsIndexPage.tsx`.
+-   **Assets & Docker build:** Added favicon/webmanifest set and `theme-color` meta tag, updated wallpapers, removed the legacy analytics script tag from `root.tsx`, and updated `Dockerfile` to default `VITE_SOURCE_REPO` and run `docs:sync` during build.
+-   Updated dependencies
+    -   @dreamy-ui/panda-preset@3.0.1
+    -   @dreamy-ui/react@3.0.1
+
 ## 3.0.0
 
 ### Major Changes

@@ -12,22 +12,25 @@ describe("Heading", () => {
         expect(heading.tagName).toBe("H3");
     });
 
-    it("supports semantic heading levels via render", () => {
+    it("supports semantic heading levels via as", () => {
         render(
             <Heading
-                render={<h1 />}
+                as="h1"
                 size="2xl"
             >
                 Page title
             </Heading>
         );
 
-        expect(screen.getByRole("heading", { level: 1, name: "Page title" }).tagName).toBe("H1");
+        const heading = screen.getByRole("heading", { level: 1, name: "Page title" });
+
+        expect(heading.tagName).toBe("H1");
+        expect(heading).not.toHaveAttribute("as");
     });
 
     it("can render other heading levels for nested outline", () => {
         render(
-            <Heading render={<h2 />}>
+            <Heading as="h2">
                 Nested section
             </Heading>
         );

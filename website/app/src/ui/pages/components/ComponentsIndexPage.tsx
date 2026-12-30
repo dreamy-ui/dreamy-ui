@@ -74,16 +74,12 @@ export default function ComponentsIndexPage() {
 
     return (
         <Flex
-            render={<main />}
+            as="main"
             col
             flex={1}
             gap={10}
             minW={0}
             pb={24}
-            pt={{
-                base: 28,
-                md: 0
-            }}
             w={"full"}
         >
             {/* Header */}
@@ -105,7 +101,7 @@ export default function ComponentsIndexPage() {
                         wrap={"wrap"}
                     >
                         <Heading
-                            render={<h1 />}
+                            as="h1"
                             letterSpacing={"tight"}
                             size={"3xl"}
                         >
@@ -256,7 +252,7 @@ export default function ComponentsIndexPage() {
                 >
                     {filteredGroups.map((group) => (
                         <Box
-                            render={<section />}
+                            as="section"
                             id={group.id}
                             key={group.id}
                             scrollMarginTop={24}
@@ -272,7 +268,7 @@ export default function ComponentsIndexPage() {
                                     gap={2.5}
                                 >
                                     <Heading
-                                        render={<h2 />}
+                                        as="h2"
                                         letterSpacing={"tight"}
                                         size={"xl"}
                                     >
@@ -341,7 +337,7 @@ function FilterChip({ label, count, isActive, onClick }: FilterChipProps) {
         >
             <span>{label}</span>
             <Text
-                render={<span />}
+                as="span"
                 color={isActive ? "primary.fg" : "fg.disabled"}
                 fontFamily={"mono"}
                 fontSize={"xs"}

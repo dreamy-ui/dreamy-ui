@@ -35,7 +35,10 @@ export default function DocsLayout() {
                 md: "row"
             }}
             full
-            gap={14}
+            gap={{
+                base: 6,
+                md: 14
+            }}
             justifyContent="space-between"
             pos="relative"
         >

@@ -4,7 +4,7 @@ import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type TextProperties, text } from "styled-system/patterns";
 
-export interface TextProps extends HTMLDreamyProps<"p">, TextProperties {}
+export interface TextProps extends Omit<HTMLDreamyProps<"p">, "render">, TextProperties {}
 
 /**
  * Text component — paragraph text with typographic styles.

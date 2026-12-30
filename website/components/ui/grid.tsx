@@ -10,7 +10,7 @@ import {
 } from "styled-system/patterns";
 
 export interface GridProps
-    extends Omit<HTMLDreamyProps<"div">, keyof GridProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof GridProperties | "render">,
         GridProperties {}
 
 /**
@@ -45,7 +45,7 @@ export function Grid(props: GridProps) {
 }
 
 export interface GridItemProps
-    extends Omit<HTMLDreamyProps<"div">, keyof GridItemProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof GridItemProperties | "render">,
         GridItemProperties {}
 
 /**

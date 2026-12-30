@@ -443,7 +443,7 @@ export function CustomRenderAccordion() {
                                     <HStack gap={2}>
                                         {state.index >= 0 ? (
                                             <Box
-                                                render={<span />}
+                                                as="span"
                                                 color="fg.medium"
                                                 fontFamily="mono"
                                                 fontSize="xs"

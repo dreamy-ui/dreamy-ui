@@ -38,7 +38,7 @@ export default function OnThisPage() {
 
     return (
         <Flex
-            render={<aside />}
+            as="aside"
             col
             display={{
                 base: "none",

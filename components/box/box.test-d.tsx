@@ -28,6 +28,7 @@ const _styleProps: _HasStyleProps = true;
 void _styleProps;
 
 assertType<BoxProps>({
+    as: "section",
     className: "custom-box",
     id: "box-root",
     bg: "primary",
@@ -39,6 +40,19 @@ assertType<BoxProps>({
     display: "flex",
     gap: 2,
     children: "content"
+});
+
+const CustomBoxElement = (props: { className?: string }) => <div {...props} />;
+assertType<BoxProps>({ as: CustomBoxElement });
+
+assertType<BoxProps>({
+    // @ts-expect-error as accepts ElementType, not a JSX element
+    as: <section />
+});
+
+assertType<BoxProps>({
+    // @ts-expect-error pattern components use as instead of render
+    render: <section />
 });
 
 assertType<BoxProps>({

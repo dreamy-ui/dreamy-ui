@@ -40,4 +40,21 @@ describe("Box", () => {
 
         expect(screen.getByRole("region", { name: "Content region" })).toBeInTheDocument();
     });
+
+    it("supports polymorphic rendering via as without leaking the prop to the DOM", () => {
+        render(
+            <Box
+                aria-label="Summary section"
+                as="section"
+                data-testid="box-section"
+            >
+                Section content
+            </Box>
+        );
+
+        const section = screen.getByTestId("box-section");
+
+        expect(section.tagName).toBe("SECTION");
+        expect(section).not.toHaveAttribute("as");
+    });
 });

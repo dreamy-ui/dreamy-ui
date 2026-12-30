@@ -14,12 +14,13 @@ interface NextPreviousButtonProps {
 
 export default function NextPreviousButton({ direction, to, label }: NextPreviousButtonProps) {
     return (
-        <Flex
-            render={<Link to={to} />}
+        <Link
             border={"default"}
             className="group"
+            display={"flex"}
             p={"4!"}
             rounded={"l2"}
+            to={to}
             w={"50%"}
         >
             <Flex
@@ -57,6 +58,6 @@ export default function NextPreviousButton({ direction, to, label }: NextPreviou
                     )}
                 </HStack>
             </Flex>
-        </Flex>
+        </Link>
     );
 }

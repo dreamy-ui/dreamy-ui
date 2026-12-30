@@ -1,11 +1,11 @@
-import { matchSorter } from "match-sorter";
+import { LRUCache } from "lru-cache";
 import type { MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
 import rehypePrettyCode, { type Options } from "rehype-pretty-code";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { log } from "~/src/.server/als";
+import { requestStorage } from "~/src/.server/als";
 import { prisma } from "~/src/.server/db";
 import {
     getSectionsFromFilesystem,
@@ -14,38 +14,116 @@ import {
     syncDocFromFilesystem
 } from "~/src/.server/docs-sync";
 import { env } from "~/src/.server/env";
+import {
+    type DocSearchIndexEntry,
+    type DocSearchResult,
+    type PreparedDocSearchEntry,
+    prepareDocSearchIndex,
+    searchDocsIndex
+} from "~/src/functions/doc-search";
 import { capitalize, filenameToSlug } from "~/src/functions/string";
-import { createHId } from "~/src/ui/docs/MDXContent";
+import { slugifyHeading } from "~/src/functions/string";
 import { remarkDreamyPMTabs } from "./remark-tabs";
 import { cursorDarkTheme } from "./theme";
 
+const DEV_SYNC_INTERVAL_MS = 15_000;
+
+const docCache = new LRUCache<string, ValidDocsFile>({ max: 150 });
+const searchResultsCache = new LRUCache<string, DocSearchResult[]>({ max: 200 });
+const inFlightDocs = new Map<string, Promise<ValidDocsFile | null>>();
+let sectionsCachePromise: Promise<LocalSection[]> | null = null;
+let searchIndexCachePromise: Promise<DocSearchIndexEntry[]> | null = null;
+let preparedSearchPagesCachePromise: Promise<PreparedDocSearchEntry[]> | null = null;
+let lastDevSearchSyncAt = 0;
+let devSearchSyncInFlight: Promise<void> | null = null;
+
+function extractClientSearchText(content: string): string {
+    return content
+        .replace(/^---[\s\S]*?---/, "")
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/<[A-Za-z][^>]*\/?>/g, " ")
+        .replace(/<\/[A-Za-z]+>/g, " ")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/[#*`]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+}
+
+function scheduleDevSearchSync() {
+    if (env.NODE_ENV !== "development" || devSearchSyncInFlight) {
+        return;
+    }
+
+    const now = Date.now();
+    if (now - lastDevSearchSyncAt < DEV_SYNC_INTERVAL_MS) {
+        return;
+    }
+
+    lastDevSearchSyncAt = now;
+    devSearchSyncInFlight = syncChangedDocsFromFilesystem()
+        .catch((error) => {
+            console.error("Background docs sync failed:", error);
+        })
+        .finally(() => {
+            devSearchSyncInFlight = null;
+        });
+}
+
 export class Docs {
+    public static clearCache() {
+        sectionsCachePromise = null;
+        searchIndexCachePromise = null;
+        preparedSearchPagesCachePromise = null;
+        searchResultsCache.clear();
+        docCache.clear();
+        inFlightDocs.clear();
+    }
+
     public static async getSections(): Promise<LocalSection[]> {
         if (env.NODE_ENV === "development") {
             return getSectionsFromFilesystem();
         }
 
-        const sections = await prisma.docSection.findMany({
-            include: {
-                pages: {
-                    orderBy: [{ index: "asc" }, { name: "asc" }]
-                }
-            },
-            orderBy: { index: "asc" }
-        });
+        if (!sectionsCachePromise) {
+            sectionsCachePromise = prisma.docSection
+                .findMany({
+                    select: {
+                        index: true,
+                        slug: true,
+                        title: true,
+                        pages: {
+                            select: {
+                                name: true,
+                                slug: true,
+                                index: true
+                            },
+                            orderBy: [{ index: "asc" }, { name: "asc" }]
+                        }
+                    },
+                    orderBy: { index: "asc" }
+                })
+                .then((sections) =>
+                    sections.map((section) => ({
+                        index: section.index,
+                        slugified: section.slug,
+                        title: section.title,
+                        sections: section.pages
+                            .map((page) => ({
+                                name: page.name,
+                                slug: page.slug,
+                                index: page.index
+                            }))
+                            .sort(compareDocPages)
+                    }))
+                )
+                .catch((error) => {
+                    sectionsCachePromise = null;
+                    throw error;
+                });
+        }
 
-        return sections.map((section) => ({
-            index: section.index,
-            slugified: section.slug,
-            title: section.title,
-            sections: section.pages
-                .map((page) => ({
-                    name: page.name,
-                    slug: page.slug,
-                    index: page.index
-                }))
-                .sort(compareDocPages)
-        }));
+        return sectionsCachePromise;
     }
 
     public static async getDoc(
@@ -66,7 +144,7 @@ export class Docs {
 
             const doc = await syncDocFromFilesystem(filepath);
 
-            log().set({ doc: (performance.now() - start).toFixed(2) + "ms" });
+            requestStorage.getStore()?.log.set({ doc: (performance.now() - start).toFixed(2) + "ms" });
 
             return doc;
         }
@@ -93,56 +171,154 @@ export class Docs {
             return null;
         }
 
-        const doc = await prisma.docPage.findUnique({
-            where: {
-                slug: pageEntry.slug
-            },
-            include: {
-                section: true
-            }
-        });
+        const cached = docCache.get(pageEntry.slug);
+        if (cached) {
+            requestStorage.getStore()?.log.set({ doc: (performance.now() - start).toFixed(2) + "ms" });
+            return cached;
+        }
+
+        let pending = inFlightDocs.get(pageEntry.slug);
+        if (!pending) {
+            pending = prisma.docPage
+                .findUnique({
+                    where: {
+                        slug: pageEntry.slug
+                    },
+                    select: {
+                        filename: true,
+                        content: true,
+                        mdxContent: true,
+                        mdxFrontmatterDescription: true,
+                        headings: true,
+                        index: true
+                    }
+                })
+                .then((row) => {
+                    if (!row) {
+                        return null;
+                    }
+                    const mapped = Docs.mapDocPage(row);
+                    docCache.set(pageEntry.slug, mapped);
+                    return mapped;
+                })
+                .finally(() => {
+                    inFlightDocs.delete(pageEntry.slug);
+                });
+            inFlightDocs.set(pageEntry.slug, pending);
+        }
+
+        const doc = await pending;
 
         if (!doc) {
             return null;
         }
 
-        log().set({ doc: (performance.now() - start).toFixed(2) + "ms" });
+        requestStorage.getStore()?.log.set({ doc: (performance.now() - start).toFixed(2) + "ms" });
 
-        return Docs.mapDocPage(doc);
+        return doc;
     }
 
-    public static async searchDocs(query: string, limit = 10): Promise<DocSearchResult[]> {
-        const trimmedQuery = query.trim();
-        if (!trimmedQuery) {
-            return [];
-        }
-
+    public static async getAllDocContents(): Promise<string[]> {
         if (env.NODE_ENV === "development") {
             await syncChangedDocsFromFilesystem();
         }
 
         const pages = await prisma.docPage.findMany({
-            include: {
-                section: true
+            select: {
+                content: true,
+                index: true,
+                name: true,
+                section: {
+                    select: {
+                        index: true
+                    }
+                }
             }
         });
 
-        const ranked = matchSorter(pages, trimmedQuery, {
-            keys: [
-                { key: "title", threshold: matchSorter.rankings.CONTAINS },
-                { key: "description", threshold: matchSorter.rankings.CONTAINS },
-                { key: "searchText", threshold: matchSorter.rankings.CONTAINS },
-                { key: "name", threshold: matchSorter.rankings.CONTAINS }
-            ]
-        }).slice(0, limit);
+        return pages
+            .sort((a, b) => {
+                if (a.section.index !== b.section.index) {
+                    return a.section.index - b.section.index;
+                }
+                return compareDocPages(a, b);
+            })
+            .map((page) => page.content);
+    }
 
-        return ranked.map((page) => ({
-            title: page.title,
-            description: page.description,
-            sectionTitle: page.section.title,
-            path: page.slug,
-            filename: page.name
-        }));
+    public static async getSearchIndex(): Promise<DocSearchIndexEntry[]> {
+        if (env.NODE_ENV === "development") {
+            scheduleDevSearchSync();
+        }
+
+        if (!searchIndexCachePromise) {
+            searchIndexCachePromise = prisma.docPage
+                .findMany({
+                    select: {
+                        title: true,
+                        description: true,
+                        content: true,
+                        name: true,
+                        slug: true,
+                        section: {
+                            select: {
+                                title: true
+                            }
+                        }
+                    }
+                })
+                .then((pages) =>
+                    pages.map((page) => ({
+                        title: page.title,
+                        description: page.description,
+                        sectionTitle: page.section.title,
+                        path: page.slug,
+                        filename: page.name,
+                        searchText: extractClientSearchText(page.content)
+                    }))
+                )
+                .catch((error) => {
+                    searchIndexCachePromise = null;
+                    throw error;
+                });
+        }
+
+        return searchIndexCachePromise;
+    }
+
+    private static async getPreparedSearchPages(): Promise<PreparedDocSearchEntry[]> {
+        if (env.NODE_ENV === "development") {
+            scheduleDevSearchSync();
+        }
+
+        if (!preparedSearchPagesCachePromise) {
+            preparedSearchPagesCachePromise = Docs.getSearchIndex()
+                .then(prepareDocSearchIndex)
+                .catch((error) => {
+                    preparedSearchPagesCachePromise = null;
+                    throw error;
+                });
+        }
+
+        return preparedSearchPagesCachePromise;
+    }
+
+    public static async searchDocs(query: string, limit = 10): Promise<DocSearchResult[]> {
+        const normalizedQuery = query.trim().toLowerCase();
+        if (!normalizedQuery) {
+            return [];
+        }
+
+        const cacheKey = `${limit}:${normalizedQuery}`;
+        const cached = searchResultsCache.get(cacheKey);
+        if (cached) {
+            return cached;
+        }
+
+        const pages = await Docs.getPreparedSearchPages();
+        const results = searchDocsIndex(pages, normalizedQuery, limit);
+        searchResultsCache.set(cacheKey, results);
+        return results;
     }
 
     public static async serialize(content: string, options?: { forStorage?: boolean }) {
@@ -200,13 +376,7 @@ export class Docs {
     }
 }
 
-export interface DocSearchResult {
-    title: string;
-    description: string | null;
-    sectionTitle: string;
-    path: string;
-    filename: string;
-}
+export type { DocSearchIndexEntry, DocSearchResult };
 
 export function filenameToTitle(filename: string) {
     return capitalize(filename.replaceAll("-", " ").replaceAll("/", "").replaceAll("?", ""));
@@ -315,7 +485,7 @@ function getHeadings(tree: any) {
                 headings.push({
                     depth: node.depth,
                     text,
-                    id: createHId(text) as string,
+                    id: slugifyHeading(text),
                     headings: []
                 });
             } else if (node.depth === 3) {
@@ -325,14 +495,14 @@ function getHeadings(tree: any) {
                     headings.push({
                         depth: node.depth,
                         text,
-                        id: createHId(text) as string,
+                        id: slugifyHeading(text),
                         headings: []
                     });
                 } else {
                     parent?.headings?.push({
                         depth: node.depth,
                         text,
-                        id: createHId(text) as string
+                        id: slugifyHeading(text)
                     });
                 }
             }

@@ -1,7 +1,8 @@
 import { DreamyProvider } from "@dreamy-ui/react";
-import { act, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { domMax } from "motion/react";
+import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "../test/render";
 import { Button } from "./index";
@@ -511,5 +512,162 @@ describe("Button", () => {
         const status = screen.getByRole("status");
         expect(status).toHaveTextContent("Saving...");
         expect(status).toHaveAttribute("aria-live", "polite");
+    });
+
+    it("keeps button children mounted across ripple activation", () => {
+        const onMount = vi.fn();
+        const onUnmount = vi.fn();
+
+        function MotionWrapper({ children }: { children: React.ReactNode }) {
+            return (
+                <DreamyProvider
+                    colorMode="light"
+                    motionFeatures={domMax}
+                    reduceMotion={false}
+                >
+                    {children}
+                </DreamyProvider>
+            );
+        }
+
+        function Label() {
+            useEffect(() => {
+                onMount();
+                return () => onUnmount();
+            }, []);
+            return <span data-testid="stable-label">Save</span>;
+        }
+
+        rtlRender(
+            <Button>
+                <Label />
+            </Button>,
+            { wrapper: MotionWrapper }
+        );
+
+        const button = screen.getByRole("button", { name: "Save" });
+        const initialLabel = screen.getByTestId("stable-label");
+
+        fireEvent.pointerDown(button, { button: 0, clientX: 10, clientY: 10 });
+        expect(button.querySelector('[data-part="ripple-container"]')).toBeInTheDocument();
+        expect(screen.getByTestId("stable-label")).toBe(initialLabel);
+        expect(onMount).toHaveBeenCalledTimes(1);
+        expect(onUnmount).not.toHaveBeenCalled();
+
+        fireEvent.pointerUp(button);
+        expect(screen.getByTestId("stable-label")).toBe(initialLabel);
+        expect(onUnmount).not.toHaveBeenCalled();
+    });
+
+    it("composes ripple cleanup handlers with user pointer and blur handlers", () => {
+        const onPointerDown = vi.fn();
+        const onPointerUp = vi.fn();
+        const onPointerCancel = vi.fn();
+        const onPointerLeave = vi.fn();
+        const onBlur = vi.fn();
+
+        render(
+            <Button
+                onBlur={onBlur}
+                onPointerCancel={onPointerCancel}
+                onPointerDown={onPointerDown}
+                onPointerLeave={onPointerLeave}
+                onPointerUp={onPointerUp}
+            >
+                Save
+            </Button>
+        );
+
+        const button = screen.getByRole("button", { name: "Save" });
+        fireEvent.pointerDown(button, { button: 0, clientX: 10, clientY: 10 });
+        fireEvent.pointerLeave(button);
+        fireEvent.pointerUp(button);
+        fireEvent.pointerCancel(button);
+        fireEvent.blur(button);
+
+        expect(onPointerDown).toHaveBeenCalledTimes(1);
+        expect(onPointerLeave).toHaveBeenCalledTimes(1);
+        expect(onPointerUp).toHaveBeenCalledTimes(1);
+        expect(onPointerCancel).toHaveBeenCalledTimes(1);
+        expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not spawn ripples when pending or disabled inside a fieldset", async () => {
+        const user = userEvent.setup();
+        let resolveFn!: () => void;
+        const onClick = vi.fn(
+            () =>
+                new Promise<void>((resolve) => {
+                    resolveFn = resolve;
+                })
+        );
+
+        function MotionWrapper({ children }: { children: React.ReactNode }) {
+            return (
+                <DreamyProvider
+                    colorMode="light"
+                    motionFeatures={domMax}
+                    reduceMotion={false}
+                >
+                    {children}
+                </DreamyProvider>
+            );
+        }
+
+        rtlRender(
+            <>
+                <Button onClick={onClick}>Async</Button>
+                <fieldset disabled>
+                    <Button>Fieldset disabled</Button>
+                </fieldset>
+            </>,
+            { wrapper: MotionWrapper }
+        );
+
+        const fieldsetButton = screen.getByRole("button", { name: "Fieldset disabled" });
+        fireEvent.pointerDown(fieldsetButton, { button: 0, clientX: 10, clientY: 10 });
+        expect(fieldsetButton.querySelector('[data-part="ripple-container"]')).toBeNull();
+
+        const asyncButton = screen.getByRole("button", { name: "Async" });
+        await user.click(asyncButton);
+        await waitFor(() => {
+            expect(asyncButton).toHaveAttribute("data-pending");
+        });
+
+        const ripplesBefore = asyncButton.querySelectorAll('[data-part="ripple"]').length;
+        fireEvent.pointerDown(asyncButton, { button: 0, clientX: 10, clientY: 10 });
+        expect(asyncButton.querySelectorAll('[data-part="ripple"]').length).toBe(ripplesBefore);
+
+        await act(async () => {
+            resolveFn();
+            await Promise.resolve();
+        });
+    });
+
+    it("still clears the active ripple when onClick throws synchronously", () => {
+        const onClick = vi.fn(() => {
+            throw new Error("boom");
+        });
+
+        function MotionWrapper({ children }: { children: React.ReactNode }) {
+            return (
+                <DreamyProvider
+                    colorMode="light"
+                    motionFeatures={domMax}
+                    reduceMotion={false}
+                >
+                    {children}
+                </DreamyProvider>
+            );
+        }
+
+        rtlRender(<Button onClick={onClick}>Explode</Button>, { wrapper: MotionWrapper });
+
+        const button = screen.getByRole("button", { name: "Explode" });
+        fireEvent.pointerDown(button, { button: 0, clientX: 10, clientY: 10 });
+        expect(button.querySelector('[data-part="ripple"]')).toBeInTheDocument();
+
+        fireEvent.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

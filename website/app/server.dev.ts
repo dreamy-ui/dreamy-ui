@@ -1,12 +1,19 @@
 import http from "node:http";
 import { createRequestHandler } from "@react-router/express";
 import compression from "compression";
+import { initLogger } from "evlog";
 import express from "express";
 import "react-router";
 import type { ServerBuild } from "react-router";
 import { createServer } from "vite";
 
 process.env.NODE_ENV ??= "development";
+initLogger({
+    env: {
+        service: "app",
+        environment: process.env.NODE_ENV
+    }
+});
 const { clearCache } = await import("~/src/.server/cache");
 const { shutdownPostHog } = await import("~/src/.server/posthog");
 

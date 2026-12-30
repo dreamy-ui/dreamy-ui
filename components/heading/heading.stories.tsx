@@ -48,9 +48,9 @@ export function Tags() {
             align="start"
             w="full"
         >
-            <Heading render={<h1 />}>This is a Heading component with h1 tag.</Heading>
-            <Heading render={<h2 />}>This is a Heading component with h2 tag.</Heading>
-            <Heading render={<h3 />}>This is a Heading component with h3 tag.</Heading>
+            <Heading as="h1">This is a Heading component with h1 tag.</Heading>
+            <Heading as="h2">This is a Heading component with h2 tag.</Heading>
+            <Heading as="h3">This is a Heading component with h3 tag.</Heading>
         </VStack>
     );
 }

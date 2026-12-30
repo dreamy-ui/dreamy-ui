@@ -268,18 +268,30 @@ function getDreamyAddEnv() {
     return REGISTRY_URL ? { ...process.env, REGISTRY_URL } : { ...process.env };
 }
 
+function runBun(args: string[]) {
+    const options = {
+        stdio: "inherit" as const,
+        cwd: WEBSITE_DIR,
+        env: getDreamyAddEnv()
+    };
+
+    if (process.platform === "win32") {
+        // Resolve bun through cmd.exe so .cmd/.bat shims (e.g. pnpm/npm installs) work without DEP0190.
+        execFileSync(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", "bun", ...args], options);
+        return;
+    }
+
+    execFileSync("bun", args, options);
+}
+
 function runAddComponents(componentIds: string[], changeKind: RegistryChange["kind"]) {
     const args = ["run", "dreamy", "add", ...componentIds, "--force", "--yes", "--skip-install"];
     if (changeKind === "component" || changeKind === "module") {
         args.push("--skip-codegen");
     }
-    execFileSync("bun", args, { stdio: "inherit", cwd: WEBSITE_DIR, env: getDreamyAddEnv() });
+    runBun(args);
 }
 
 function runAddAllComponents() {
-    execFileSync("bun", ["run", "dreamy", "add", "--all", "--force", "--yes", "--skip-install"], {
-        stdio: "inherit",
-        cwd: WEBSITE_DIR,
-        env: getDreamyAddEnv()
-    });
+    runBun(["run", "dreamy", "add", "--all", "--force", "--yes", "--skip-install"]);
 }

@@ -29,7 +29,7 @@ export function Polymorphic() {
             border="1px solid"
             borderColor="border"
             p={4}
-            render={<section />}
+            as="section"
             rounded="l2"
         >
             Rendered as a semantic section element

@@ -40,10 +40,14 @@ export function Logo() {
 
     return (
         <HStack gap={4}>
-            <HStack
-                render={<Link to={"/"} />}
+            <Link
+                alignItems={"center"}
+                display={"flex"}
+                gap={"8px"}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
+                to={"/"}
+                unstyled
             >
                 <DreamLogoMark boxSize={"8"} />
                 <Box
@@ -72,7 +76,7 @@ export function Logo() {
                     </MotionBox>
                 </Box>
                 <Badge scheme={"primary"}>v2</Badge>
-            </HStack>
+            </Link>
 
             <Divider
                 display={{

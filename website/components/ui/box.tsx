@@ -1,6 +1,6 @@
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 
-export interface BoxProps extends HTMLDreamyProps<"div"> {}
+export interface BoxProps extends Omit<HTMLDreamyProps<"div">, "render"> {}
 
 /**
  * Box component — primitive layout container with style props.

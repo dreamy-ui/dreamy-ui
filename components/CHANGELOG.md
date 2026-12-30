@@ -1,5 +1,16 @@
 # @dreamy-ui/registry
 
+## 3.0.1
+
+### Patch Changes
+
+-   **Polymorphic `as` prop for pattern primitives:** Switched layout and typography pattern primitives (`Box`, `Flex`, `Stack`/`HStack`/`VStack`, `Grid`/`GridItem`, `Divider`, `Wrap`, `Text`, `Heading`, `VisuallyHidden`) from `render` to Panda's native `as` prop, omitted `render` from their prop types, and updated internal consumers (`Alert`, `AlertDialog`, `Drawer`, `Image`, `Modal`, `Popover`, `Spinner`, `UiSdkCalendar`), stories, and unit/type tests.
+-   **Button & Ripple fixes:** Kept `Button` children mounted across ripple activation with a stable Fragment shape, composed `onPointerUp`/`onPointerCancel`/`onPointerLeave`/`onBlur` handlers with ripple cleanup, skipped ripples when pending/disabled (`data-pending`, `data-disabled`, `aria-disabled="true"`), and ensured ripple click cleanup runs in `finally` if `onClick` throws. Refined `Ripple` animation timing with clamped duration and `easeOut` easing while keeping held ripples visible until release.
+-   **Windows watcher fix:** Resolved `bun` via `cmd.exe` in `components/scripts/components.watch.ts` on Windows so `.cmd`/`.bat` shims work without `DEP0190`.
+-   Updated dependencies
+    -   @dreamy-ui/panda-preset@3.0.1
+    -   @dreamy-ui/react@3.0.1
+
 ## 3.0.0
 
 ### Major Changes

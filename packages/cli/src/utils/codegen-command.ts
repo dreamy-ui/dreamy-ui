@@ -173,13 +173,14 @@ export function buildCodegenArgs(
     };
 }
 
-function resolveExecTarget(
+export function resolveExecTarget(
     bin: string,
-    args: string[]
+    args: string[],
+    platform: NodeJS.Platform = process.platform
 ): { file: string; args: string[]; windowsHide?: boolean; windowsVerbatimArguments?: boolean } {
-    if (process.platform === "win32" && bin !== "bun") {
-        // Escape cmd.exe metacharacters on Windows when invoking .cmd shims
-        const cmdArgs = [`${bin}.cmd`, ...args].map((arg) =>
+    if (platform === "win32") {
+        // Run through cmd.exe without forcing .cmd so both .exe and .cmd/.bat shims (including bun) resolve via PATHEXT
+        const cmdArgs = [bin, ...args].map((arg) =>
             /[\s^&|<>()%"!]/.test(arg) ? `"${arg.replace(/"/g, '""')}"` : arg
         );
         return {

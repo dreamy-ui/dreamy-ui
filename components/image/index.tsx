@@ -140,7 +140,6 @@ export function Image(props: ImageProps) {
     if (hasWrapper) {
         return (
             <Box
-                render={<div />}
                 data-part="wrapper"
                 {...(cssProps as BoxProps)}
                 {...wrapperProps}
@@ -157,7 +156,6 @@ export function Image(props: ImageProps) {
             >
                 {zoomOnHover ? (
                     <Box
-                        render={<div />}
                         data-part="wrapper-zoomed"
                     >
                         {img}

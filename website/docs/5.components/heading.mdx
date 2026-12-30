@@ -82,25 +82,25 @@ Heading renders semantic HTML heading elements (h1-h6) with consistent styling. 
 
 ### Tags
 
-You can use the `render` prop to change the HTML tag of the heading. The default tag is `h3` for all sizes.
+You can use the `as` prop to change the HTML tag of the heading. The default tag is `h3` for all sizes.
 
 <Wrapper>
 	<VStack w="full" align="start">
-    <Heading render={<h1 />}>This is a Heading component with h1 tag.</Heading>
-    <Heading render={<h2 />}>This is a Heading component with h2 tag.</Heading>
-    <Heading render={<h3 />}>This is a Heading component with h3 tag.</Heading>
+    <Heading as="h1">This is a Heading component with h1 tag.</Heading>
+    <Heading as="h2">This is a Heading component with h2 tag.</Heading>
+    <Heading as="h3">This is a Heading component with h3 tag.</Heading>
 	</VStack>
 </Wrapper>
 
 ```tsx
 <VStack w="full" align="start">
-  <Heading render={<h1 />}>
+  <Heading as="h1">
     This is a Heading component with h1 tag.
   </Heading>
-  <Heading render={<h2 />}>
+  <Heading as="h2">
     This is a Heading component with h2 tag.
   </Heading>
-  <Heading render={<h3 />}>
+  <Heading as="h3">
     This is a Heading component with h3 tag.
   </Heading>
 </VStack>

@@ -18,20 +18,20 @@ import {
     useUpdateEffect
 } from "@dreamy-ui/react";
 import { usePostHog } from "@posthog/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BiSearch } from "react-icons/bi";
 import { LuSearch } from "react-icons/lu";
 import { MdNavigateNext } from "react-icons/md";
-import { Link as ReactRouterLink, useFetcher } from "react-router";
-import type { DocSearchResult } from "~/src/.server/docs";
+import { Link as ReactRouterLink } from "react-router";
+import {
+    type DocSearchIndexEntry,
+    type PreparedDocSearchEntry,
+    prepareDocSearchIndex,
+    searchDocsIndex
+} from "~/src/functions/doc-search";
 import { formatDocsLabel } from "~/src/functions/string";
 import useDebounce from "~/src/hooks/useDebounce";
 import { useRoot } from "~/src/hooks/useRoot";
-
-interface SearchActionData {
-    docs?: DocSearchResult[];
-    error?: string;
-}
 
 interface RecentSearch {
     title: string;
@@ -48,66 +48,124 @@ interface SearchDocItem {
     path: string;
 }
 
+interface SearchIndexResponse {
+    index?: DocSearchIndexEntry[];
+    error?: string;
+}
+
+type IndexState = "idle" | "loading" | "ready" | "error";
+
 const RECENT_SEARCHES_KEY = "recentSearches";
 const MAX_RECENT_SEARCHES = 5;
+const DEV_CLIENT_INDEX_TTL_MS = 30_000;
+
+let cachedSearchIndex: PreparedDocSearchEntry[] | null = null;
+let cachedSearchIndexAt = 0;
+let inFlightSearchIndex: Promise<PreparedDocSearchEntry[]> | null = null;
+
+function isClientIndexFresh(): boolean {
+    if (!cachedSearchIndex) return false;
+    if (!import.meta.env.DEV) return true;
+    return Date.now() - cachedSearchIndexAt < DEV_CLIENT_INDEX_TTL_MS;
+}
+
+function fetchSearchIndex(): Promise<PreparedDocSearchEntry[]> {
+    if (inFlightSearchIndex) {
+        return inFlightSearchIndex;
+    }
+
+    inFlightSearchIndex = fetch("/api/docs/search?mode=index")
+        .then(async (response) => {
+            if (!response.ok) {
+                throw new Error(`Search index request failed (${response.status})`);
+            }
+            const payload = (await response.json()) as SearchIndexResponse;
+            if (!Array.isArray(payload.index)) {
+                throw new Error(payload.error || "Invalid search index response");
+            }
+            const prepared = prepareDocSearchIndex(payload.index);
+            cachedSearchIndex = prepared;
+            cachedSearchIndexAt = Date.now();
+            return prepared;
+        })
+        .finally(() => {
+            inFlightSearchIndex = null;
+        });
+
+    return inFlightSearchIndex;
+}
 
 export default function Search() {
     const { isOpen, onOpen, onClose, onToggle } = useControllable();
     const posthog = usePostHog();
 
     const [query, setQuery] = useState("");
-    const [lastLoadedQuery, setLastLoadedQuery] = useState("");
-    const [searchResults, setSearchResults] = useState<DocSearchResult[]>([]);
-    const [searchError, setSearchError] = useState(false);
-    const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
-    const pendingQueryRef = useRef("");
-
-    const fetcher = useFetcher<SearchActionData>();
-
-    useDebounce(
-        function submitSearch() {
-            const trimmed = query.trim();
-            if (trimmed.length === 0) return;
-
-            pendingQueryRef.current = trimmed;
-            fetcher.submit(
-                { query: trimmed },
-                {
-                    method: "POST",
-                    action: "/api/docs/search"
-                }
-            );
-        },
-        [query],
-        100
+    const [searchIndex, setSearchIndex] = useState<PreparedDocSearchEntry[] | null>(
+        () => cachedSearchIndex
     );
+    const [indexState, setIndexState] = useState<IndexState>(() =>
+        cachedSearchIndex ? "ready" : "idle"
+    );
+    const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+
+    const ensureSearchIndex = useCallback(() => {
+        if (isClientIndexFresh()) {
+            if (cachedSearchIndex && searchIndex !== cachedSearchIndex) {
+                setSearchIndex(cachedSearchIndex);
+                setIndexState("ready");
+            }
+            return;
+        }
+
+        const hasCached = cachedSearchIndex !== null;
+        if (!hasCached) {
+            setIndexState("loading");
+        }
+
+        void fetchSearchIndex()
+            .then((prepared) => {
+                setSearchIndex(prepared);
+                setIndexState("ready");
+            })
+            .catch(() => {
+                if (!hasCached) {
+                    setIndexState("error");
+                }
+            });
+    }, [searchIndex]);
 
     useEffect(() => {
-        if (fetcher.state !== "idle" || !fetcher.data) return;
-        const settledQuery = pendingQueryRef.current;
-        if (!settledQuery || settledQuery !== query.trim()) return;
-
-        setLastLoadedQuery(settledQuery);
-        if ("error" in fetcher.data && fetcher.data.error) {
-            setSearchError(true);
-            setSearchResults([]);
-        } else {
-            setSearchError(false);
-            setSearchResults(fetcher.data.docs ?? []);
+        if (isOpen) {
+            ensureSearchIndex();
         }
-    }, [fetcher.state, fetcher.data, query]);
+    }, [isOpen, ensureSearchIndex]);
 
-    const resetSearch = useCallback(() => {
-        pendingQueryRef.current = "";
-        setLastLoadedQuery("");
-        setSearchResults([]);
-        setSearchError(false);
-    }, []);
+    const trimmedQuery = query.trim();
+
+    const searchResults = useMemo(() => {
+        if (!searchIndex || trimmedQuery.length === 0) {
+            return [];
+        }
+        return searchDocsIndex(searchIndex, trimmedQuery, 10);
+    }, [searchIndex, trimmedQuery]);
+
+    useDebounce(
+        () => {
+            if (!isOpen || indexState !== "ready" || trimmedQuery.length === 0) return;
+            posthog?.capture("docs_search_performed", {
+                query_length: trimmedQuery.length,
+                result_count: searchResults.length
+            });
+        },
+        [isOpen, indexState, trimmedQuery, searchResults.length],
+        500
+    );
 
     useEventListener("keydown", (e) => {
         if (e.key.toLowerCase() === "k" && e[getActionKeyCode()]) {
             e.preventDefault();
             if (!isOpen) {
+                ensureSearchIndex();
                 posthog?.capture("docs_search_opened", { trigger: "shortcut" });
             }
             onToggle();
@@ -161,31 +219,27 @@ export default function Search() {
             addRecentSearch(doc);
             onClose();
             setQuery("");
-            resetSearch();
         },
-        [addRecentSearch, onClose, posthog, resetSearch]
+        [addRecentSearch, onClose, posthog]
     );
 
     const handleOpenChange = useCallback(
         (nextOpen: boolean) => {
             if (nextOpen) {
+                ensureSearchIndex();
                 onOpen();
             } else {
                 onClose();
             }
         },
-        [onOpen, onClose]
+        [ensureSearchIndex, onOpen, onClose]
     );
 
-    const trimmedQuery = query.trim();
-    const isSearching =
-        trimmedQuery.length > 0 &&
-        (fetcher.state !== "idle" || trimmedQuery !== lastLoadedQuery);
-    const hasSearchError =
-        trimmedQuery.length > 0 && lastLoadedQuery === trimmedQuery && searchError;
-    const showingSearchResults = trimmedQuery.length > 0 && lastLoadedQuery.length > 0;
+    const isSearching = trimmedQuery.length > 0 && indexState === "loading";
+    const hasSearchError = trimmedQuery.length > 0 && indexState === "error";
+    const showingSearchResults = trimmedQuery.length > 0 && indexState === "ready";
     const hasSearchResults = searchResults.length > 0;
-    const showSkeleton = isSearching && (!showingSearchResults || !hasSearchResults);
+    const showSkeleton = isSearching;
 
     const { isMac } = useRoot();
     const actionKey = useActionKey(isMac ? "⌘" : "Ctrl");
@@ -224,10 +278,13 @@ export default function Search() {
                 }
                 onClick={() => {
                     if (!isOpen) {
+                        ensureSearchIndex();
                         posthog?.capture("docs_search_opened", { trigger: "button" });
                     }
                     onToggle();
                 }}
+                onFocus={ensureSearchIndex}
+                onMouseEnter={ensureSearchIndex}
                 rightIcon={<Kbd size="sm">{actionKey} K</Kbd>}
                 variant="solid"
                 w="250px"
@@ -247,10 +304,13 @@ export default function Search() {
                 }
                 onClick={() => {
                     if (!isOpen) {
+                        ensureSearchIndex();
                         posthog?.capture("docs_search_opened", { trigger: "button" });
                     }
                     onToggle();
                 }}
+                onFocus={ensureSearchIndex}
+                onMouseEnter={ensureSearchIndex}
                 variant="ghost"
             />
             <Command.Dialog
@@ -263,12 +323,7 @@ export default function Search() {
                 <Command.Root
                     filter={false}
                     loop
-                    onQueryChange={(nextQuery) => {
-                        setQuery(nextQuery);
-                        if (nextQuery.trim().length === 0) {
-                            resetSearch();
-                        }
-                    }}
+                    onQueryChange={setQuery}
                     query={query}
                     size="lg"
                     status={isSearching ? "loading" : hasSearchError ? "error" : "idle"}
@@ -334,7 +389,7 @@ export default function Search() {
                                     {searchResults.map((doc) => (
                                         <SearchDoc
                                             doc={doc}
-                                            key={`doc-${doc.path}-${lastLoadedQuery}`}
+                                            key={doc.path}
                                             onSelect={() => handleSelect(doc, false)}
                                         />
                                     ))}

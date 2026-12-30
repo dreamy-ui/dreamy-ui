@@ -135,7 +135,7 @@ export default function DocsSectionPage() {
 
     return (
         <Flex
-            render={<main />}
+            as="main"
             col
             flex={1}
             gap={8}
@@ -143,10 +143,6 @@ export default function DocsSectionPage() {
             minW={0}
             overflowX={"auto"}
             pb={20}
-            pt={{
-                base: 28,
-                md: 0
-            }}
             w={"full"}
         >
             {(componentMeta || pageTitle) && (
@@ -164,7 +160,7 @@ export default function DocsSectionPage() {
                         wrapped
                     >
                         <Heading
-                            render={<h1 />}
+                            as="h1"
                             letterSpacing={"tight"}
                             size={"3xl"}
                         >

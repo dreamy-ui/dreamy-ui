@@ -5,7 +5,7 @@
   "id": "box",
   "file": {
     "name": "box.tsx",
-    "content": "import { type HTMLDreamyProps, dreamy } from \"styled-system/jsx\";\r\n\r\nexport interface BoxProps extends HTMLDreamyProps<\"div\"> {}\r\n\r\n/**\r\n * Box component — primitive layout container with style props.\r\n *\r\n * @see Docs https://dreamy-ui.com/docs/components/box\r\n *\r\n * @example\r\n * ```tsx\r\n * <Box p=\"4\" bg=\"bg.surface\" border=\"1px solid\" borderColor=\"border\" rounded=\"l2\">\r\n *   Content\r\n * </Box>\r\n * ```\r\n */\r\nexport function Box(props: BoxProps) {\r\n    return <dreamy.div {...props} />;\r\n}\r\n"
+    "content": "import { type HTMLDreamyProps, dreamy } from \"styled-system/jsx\";\r\n\r\nexport interface BoxProps extends Omit<HTMLDreamyProps<\"div\">, \"render\"> {}\r\n\r\n/**\r\n * Box component — primitive layout container with style props.\r\n *\r\n * @see Docs https://dreamy-ui.com/docs/components/box\r\n *\r\n * @example\r\n * ```tsx\r\n * <Box p=\"4\" bg=\"bg.surface\" border=\"1px solid\" borderColor=\"border\" rounded=\"l2\">\r\n *   Content\r\n * </Box>\r\n * ```\r\n */\r\nexport function Box(props: BoxProps) {\r\n    return <dreamy.div {...props} />;\r\n}\r\n"
   },
   "component": "Box",
   "hasRecipe": false,

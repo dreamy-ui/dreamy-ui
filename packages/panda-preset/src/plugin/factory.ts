@@ -30,6 +30,7 @@ async function updateFactoryTypes(typesFolder: string) {
     factoryFileContent = factoryFileContent.replace(
         /export interface AsProps \{[^}]*\}/,
         `export interface AsProps {
+  as?: ElementType | undefined
   render?: ReactElement<any> | ((props: any, state?: any) => ReactElement<any>) | undefined
   asChild?: boolean | undefined
 }`
@@ -194,12 +195,13 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
         const unstyled = props.unstyled;
         const children = props.children;
         const asChild = props.asChild;
+        const Element = isIntrinsic ? props.as || DefaultElement : DefaultElement;
         const render = isIntrinsic ? props.render : undefined;
 
         let combinedProps = props;
         if (hasDefaultProps) {
             if (isIntrinsic) {
-                const { unstyled: _u, children: _c, asChild: _a, render: _r, ...restProps } = props;
+                const { unstyled: _u, children: _c, asChild: _a, render: _r, as: _as, ...restProps } = props;
                 combinedProps = mergeDefaultProps(defaultProps, restProps);
                 if (defaultProps.className && restProps.className) {
                     combinedProps.className = cx(defaultProps.className, restProps.className);
@@ -211,10 +213,10 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
                     combinedProps.className = cx(defaultProps.className, restProps.className);
                 }
             }
-        } else if (asChild !== undefined || render !== undefined) {
-            // asChild and intrinsic render must not be forwarded to the DOM or child
+        } else if (asChild !== undefined || render !== undefined || (isIntrinsic && props.as !== undefined)) {
+            // asChild, intrinsic render, and intrinsic as must not be forwarded to the DOM or child
             if (isIntrinsic) {
-                const { asChild: _a, render: _r, ...restProps } = props;
+                const { asChild: _a, render: _r, as: _as, ...restProps } = props;
                 combinedProps = restProps;
             } else {
                 const { asChild: _a, ...restProps } = props;
@@ -299,7 +301,7 @@ function styledFn(BaseComponent, recipeOrConfig = {}, options = {}) {
         }
 
         return createElement(
-            DefaultElement,
+            Element,
             {
                 ref,
                 ...forwardedProps,

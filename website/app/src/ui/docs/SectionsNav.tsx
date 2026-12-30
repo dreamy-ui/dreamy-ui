@@ -35,7 +35,7 @@ export default function SectionsNav() {
             _hover={{
                 overflowY: "auto"
             }}
-            render={<aside />}
+            as="aside"
             col
             display={{
                 base: "none",

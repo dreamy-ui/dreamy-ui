@@ -438,7 +438,7 @@ export const Header = withContext(function AlertDialogHeader(props: AlertDialogH
         >
             {typeof children === "string" ? (
                 <Heading
-                    render={<span />}
+                    as="span"
                     size="lg"
                     variant="heading"
                 >
@@ -472,7 +472,7 @@ export function Title(props: AlertDialogTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        render={<h2 />}
+                        as="h2"
                         size="lg"
                         variant="heading"
                     />
@@ -537,7 +537,7 @@ export function Description(props: AlertDialogDescriptionProps) {
         <UiSdkAlertDialogDescription
             {...(domProps as unknown as UiSdkAlertDialogDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text render={<p />} />}
+            render={render ?? <Text />}
             style={style as CSSProperties | undefined}
         >
             {children}

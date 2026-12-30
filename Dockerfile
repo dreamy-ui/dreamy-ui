@@ -28,18 +28,19 @@ FROM base AS builder
 COPY --from=deps /repo ./
 COPY . .
 
-ARG VITE_SOURCE_REPO
+ARG VITE_SOURCE_REPO=dreamy-ui/dreamy-ui
 ENV VITE_SOURCE_REPO=$VITE_SOURCE_REPO
 ARG VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
 ENV VITE_PUBLIC_POSTHOG_PROJECT_TOKEN=$VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
 ARG VITE_PUBLIC_POSTHOG_HOST
 ENV VITE_PUBLIC_POSTHOG_HOST=$VITE_PUBLIC_POSTHOG_HOST
-# Prisma migrate runs during `website` build; keep path aligned with runtime DATABASE_URL.
+# Prisma migrate and docs sync run during build; keep path aligned with runtime DATABASE_URL.
 ENV DATABASE_URL=file:./prisma/data.db
 
 RUN bun --filter @dreamy-ui/panda-preset build && \
     bun --filter @dreamy-ui/react build && \
-    bun --filter dreamy-ui-website build
+    bun --filter dreamy-ui-website build && \
+    bun --filter dreamy-ui-website docs:sync
 
 # Drop devDependencies before the runner stage. Re-generate Prisma client after prune,
 # then recompile the AOT bundle against the pruned production node_modules.

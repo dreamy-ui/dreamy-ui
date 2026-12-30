@@ -223,10 +223,30 @@ export default function Features() {
                 </HStack>
 
                 <Box
-                    fontSize={"sm"}
-                    h={{ base: "380px", md: "440px" }}
-                    overflow={"auto"}
-                    p={5}
+                    bg={"#1a1a1a"}
+                    css={{
+                        "& figure[data-rehype-pretty-code-figure]": {
+                            margin: 0,
+                            overflow: "hidden"
+                        },
+                        "& pre": {
+                            margin: 0,
+                            padding: "16px 0",
+                            borderRadius: 0,
+                            overflow: "hidden",
+                            fontSize: { base: "xs", sm: "13px" },
+                            lineHeight: "1.5",
+                            whiteSpace: "pre-wrap",
+                            overflowWrap: "anywhere"
+                        },
+                        "& pre [data-line]": {
+                            padding: "0 16px",
+                            width: "100%"
+                        }
+                    }}
+                    h={{ base: "auto", md: "680px" }}
+                    minH={{ base: "540px", md: "680px" }}
+                    overflow={"hidden"}
                 >
                     {activeFile === "panda" && data.panda && <MDXRemote {...data.panda} />}
                     {activeFile === "theme" && data.theme && <MDXRemote {...data.theme} />}

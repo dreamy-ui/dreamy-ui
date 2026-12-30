@@ -1,6 +1,6 @@
 "use client";
 
-import { type IRipple } from "@dreamy-ui/react";
+import { type IRipple, clampValue } from "@dreamy-ui/react";
 import type { HTMLMotionProps } from "motion/react";
 import { AnimatePresence } from "motion/react";
 import type React from "react";
@@ -61,24 +61,33 @@ export function Ripple(props: RippleProps) {
     } = props;
 
     return (
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence>
             {ripples.map((ripple) => {
                 const isEdgingThisRipple =
                     !!currentRipple && ripples.at(-1)?.key === ripple.key;
+                const duration = clampValue(
+                    0.004 * ripple.size,
+                    isEdgingThisRipple ? 0.5 : 0.35,
+                    isEdgingThisRipple ? 0.8 : 0.55
+                );
 
                 return (
                     <MotionBox
                         animate={{
                             scale: isEdgingThisRipple ? 1.8 : 2,
-                            opacity: 0
+                            opacity: isEdgingThisRipple ? 0.18 : 0
                         }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.15, ease: "easeOut" }
+                        }}
                         initial={{
                             scale: 0,
                             opacity: 0.25
                         }}
                         key={ripple.key}
                         onAnimationComplete={() => {
+                            if (isEdgingThisRipple) return;
                             onClear(ripple.key);
                         }}
                         style={{
@@ -97,9 +106,8 @@ export function Ripple(props: RippleProps) {
                             ...style
                         }}
                         transition={{
-                            type: "spring",
-                            stiffness: isEdgingThisRipple ? 20 : 80,
-                            damping: isEdgingThisRipple ? 25 : 20
+                            duration,
+                            ease: "easeOut"
                         }}
                         {...motionProps}
                         aria-hidden="true"

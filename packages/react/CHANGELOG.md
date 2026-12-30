@@ -1,5 +1,11 @@
 # @dreamy-ui/react
 
+## 3.0.1
+
+### Patch Changes
+
+-   **Ripple hook fixes:** Centered keyboard-triggered ripples using `trigger.clientWidth`/`trigger.clientHeight`, avoided unnecessary state updates in `onClear` when a ripple key is already gone, and cleared `currentRipple` when the active ripple is removed.
+
 ## 3.0.0
 
 ### Major Changes

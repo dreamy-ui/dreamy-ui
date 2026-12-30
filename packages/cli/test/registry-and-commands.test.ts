@@ -12,7 +12,8 @@ import {
     buildCodegenArgs,
     buildCodegenCommand,
     buildInstallArgs,
-    buildInstallCommand
+    buildInstallCommand,
+    resolveExecTarget
 } from "../src/utils/codegen-command";
 import { createRegistryClient } from "../src/utils/fetch";
 import { createFrameworkConfigForType } from "../src/utils/init/framework";
@@ -218,6 +219,25 @@ describe("security regression tests (TOOL-01, TOOL-02, TOOL-03)", () => {
             args: ["panda", "codegen", "--log-level", "silent", "--clean"]
         });
         expect(() => buildInstallArgs("npm", ["motion\0;id"])).toThrow(/null byte/);
+    });
+
+    test("resolves bun and package managers via cmd.exe on Windows without forcing .cmd", () => {
+        const winBun = resolveExecTarget("bun", ["panda", "codegen", "--log-level", "silent"], "win32");
+        expect(winBun.args).toEqual(["/d", "/s", "/c", "bun", "panda", "codegen", "--log-level", "silent"]);
+        expect(winBun.windowsHide).toBe(true);
+        expect(winBun.windowsVerbatimArguments).toBe(true);
+
+        const winNpx = resolveExecTarget("npx", ["panda", "codegen", "--log-level", "silent"], "win32");
+        expect(winNpx.args).toEqual(["/d", "/s", "/c", "npx", "panda", "codegen", "--log-level", "silent"]);
+
+        const winQuoted = resolveExecTarget("bun", ["add", "pkg name"], "win32");
+        expect(winQuoted.args).toEqual(["/d", "/s", "/c", "bun", "add", '"pkg name"']);
+
+        const posixBun = resolveExecTarget("bun", ["panda", "codegen", "--log-level", "silent"], "linux");
+        expect(posixBun).toEqual({
+            file: "bun",
+            args: ["panda", "codegen", "--log-level", "silent"]
+        });
     });
 
     test("rejects path traversal in local registry reads and ID normalization", async () => {

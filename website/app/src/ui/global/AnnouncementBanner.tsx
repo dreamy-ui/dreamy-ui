@@ -93,9 +93,8 @@ export default function AnnouncementBanner({
                             align="center"
                             justify="center"
                             minH={BANNER_HEIGHT}
-                            pl={4}
                             pos="relative"
-                            pr={12}
+                            px={12}
                             py={1.5}
                             w="full"
                         >

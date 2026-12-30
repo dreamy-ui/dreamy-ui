@@ -66,7 +66,7 @@ export function Spinner(props: SpinnerProps) {
             </div>
             {label && (
                 <Box
-                    render={<span />}
+                    as="span"
                     {...labelProps}
                     data-part="label"
                 >

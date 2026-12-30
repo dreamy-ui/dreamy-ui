@@ -308,7 +308,7 @@ export const Header = withContext(function DrawerHeader(props: DrawerHeaderProps
         >
             {typeof children === "string" ? (
                 <Heading
-                    render={<span />}
+                    as="span"
                     size="lg"
                     variant="heading"
                 >
@@ -523,7 +523,7 @@ export const Title = withContext(function DrawerTitle(props: DrawerTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        render={<h2 />}
+                        as="h2"
                         size="lg"
                         variant="heading"
                     />
@@ -554,7 +554,7 @@ export const Description = withContext(function DrawerDescription(props: DrawerD
         <UiSdkDrawerDescription
             {...(domProps as unknown as UiSdkDrawerDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text render={<p />} />}
+            render={render ?? <Text />}
             style={style as CSSProperties | undefined}
         >
             {children}

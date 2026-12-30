@@ -36,7 +36,7 @@ const _styleProps: _HasStyleProps = true;
 void (_patternProps && _styleProps && _size && _variant);
 
 assertType<HeadingProps>({
-    render: <h1 />,
+    as: "h1",
     size: "2xl",
     children: "Page title",
     className: "custom-heading",
@@ -46,6 +46,16 @@ assertType<HeadingProps>({
     m: 2,
     w: "full",
     h: "auto"
+});
+
+assertType<HeadingProps>({
+    // @ts-expect-error as accepts ElementType, not a JSX element
+    as: <h1 />
+});
+
+assertType<HeadingProps>({
+    // @ts-expect-error pattern components use as instead of render
+    render: <h1 />
 });
 
 assertType<HeadingProps>({

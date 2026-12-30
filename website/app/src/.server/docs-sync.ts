@@ -273,6 +273,16 @@ export async function syncChangedDocsFromFilesystem() {
         throw error;
     }
 
+    const existingHashes = new Map(
+        (
+            await prisma.docPage.findMany({
+                select: { filepath: true, contentHash: true }
+            })
+        ).map((page) => [page.filepath, page.contentHash])
+    );
+
+    let changed = false;
+
     for (const folderName of folderNames) {
         const folderStat = await fs.stat(path.join(DOCS_DIR, folderName));
         if (!folderStat.isDirectory()) {
@@ -290,17 +300,17 @@ export async function syncChangedDocsFromFilesystem() {
             const content = await fs.readFile(path.join(DOCS_DIR, filepath), "utf-8");
             const contentHash = hashContent(content);
 
-            const existing = await prisma.docPage.findUnique({
-                where: { filepath },
-                select: { contentHash: true }
-            });
-
-            if (existing?.contentHash === contentHash) {
+            if (existingHashes.get(filepath) === contentHash) {
                 continue;
             }
 
             await upsertDocPage(filepath, content);
+            changed = true;
         }
+    }
+
+    if (changed) {
+        Docs.clearCache();
     }
 }
 
@@ -315,7 +325,16 @@ export async function syncDocsFromFilesystem() {
         throw error;
     }
 
+    const existingHashes = new Map(
+        (
+            await prisma.docPage.findMany({
+                select: { filepath: true, contentHash: true }
+            })
+        ).map((page) => [page.filepath, page.contentHash])
+    );
+
     const syncedFilepaths = new Set<string>();
+    let updatedCount = 0;
 
     for (const folderName of folderNames) {
         const folderStat = await fs.stat(path.join(DOCS_DIR, folderName));
@@ -334,18 +353,14 @@ export async function syncDocsFromFilesystem() {
             const content = await fs.readFile(path.join(DOCS_DIR, filepath), "utf-8");
             const contentHash = hashContent(content);
 
-            const existing = await prisma.docPage.findUnique({
-                where: { filepath },
-                select: { contentHash: true }
-            });
-
-            if (existing?.contentHash === contentHash) {
+            if (existingHashes.get(filepath) === contentHash) {
                 syncedFilepaths.add(filepath);
                 continue;
             }
 
             await upsertDocPage(filepath, content);
             syncedFilepaths.add(filepath);
+            updatedCount++;
         }
     }
 
@@ -390,6 +405,10 @@ export async function syncDocsFromFilesystem() {
         });
     }
 
+    Docs.clearCache();
+
     const duration = (performance.now() - start).toFixed(0);
-    Logger.success(`Docs synced to database (${syncedFilepaths.size} pages, ${duration}ms)`);
+    Logger.success(
+        `Docs synced to database (${syncedFilepaths.size} pages, ${updatedCount} updated, ${duration}ms)`
+    );
 }

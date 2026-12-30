@@ -12,3 +12,4 @@ website/dump.rdb
 .env
 panda
 apps/*-init-test
+benchmarks/results

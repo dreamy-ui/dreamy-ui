@@ -16,6 +16,16 @@ export function filenameToSlug(filename: string) {
 	);
 }
 
+export function slugifyHeading(text: string) {
+	return text
+		.trim()
+		.replaceAll(" ", "-")
+		.replaceAll(".", "")
+		.replaceAll("/", "")
+		.replaceAll("?", "")
+		.toLowerCase();
+}
+
 const DOCS_LABEL_MAP: Record<string, string> = {
 	guide: "Getting Started",
 	"ai agents": "AI Agents",

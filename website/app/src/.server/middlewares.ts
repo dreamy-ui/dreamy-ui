@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createRequestLogger } from "evlog";
 import { type MiddlewareFunction, createContext, redirect } from "react-router";
 import redirects from "~/redirects";
-import { getTimings, requestStorage } from "~/src/.server/als";
+import { getTimings, log, requestStorage } from "~/src/.server/als";
 import { resolveSiteOrigin } from "~/src/functions/seo";
 import { Docs, type Sections } from "./docs";
 import {
@@ -93,8 +93,11 @@ export const prefetchCacheControlHeaderMiddleware: MiddlewareFunction = async (
 ) => {
     const response = (await next()) as Response;
 
-    if (request.headers.get("sec-purpose") === "prefetch") {
-        response.headers.append("Cache-Control", "private, max-age=10");
+    if (
+        request.headers.get("sec-purpose") === "prefetch" &&
+        !response.headers.has("Cache-Control")
+    ) {
+        response.headers.set("Cache-Control", "private, max-age=10");
     }
 
     return response;
@@ -105,8 +108,9 @@ export const sectionsContext = createContext<Sections | null>(null);
 export const sectionsMiddleware: MiddlewareFunction = async ({ context }, _next) => {
     const start = performance.now();
     const sections = await Docs.getSections();
-    const end = performance.now();
-    getTimings().set("sections", end - start);
+    const duration = performance.now() - start;
+    getTimings().set("sections", duration);
+    log().set({ sections: duration.toFixed(2) + "ms" });
     context.set(sectionsContext, sections);
 };
 

@@ -172,7 +172,7 @@ function SectionHeading({
             scrollMarginTop="96px"
         >
             <Heading
-                render={<h2 />}
+                as="h2"
                 color="fg.max"
                 letterSpacing="tight"
                 lineHeight="1.2"
@@ -340,7 +340,7 @@ function InteractiveV3Demo() {
 export default function V3ReleaseArticle({ codes }: V3ReleaseArticleProps) {
     return (
         <Flex
-            render={<article />}
+            as="article"
             col
             gap={7}
             minW={0}

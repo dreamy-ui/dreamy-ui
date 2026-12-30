@@ -57,12 +57,12 @@ Box is the most fundamental layout component that provides basic styling capabil
 
 ### Polymorphism
 
-Use `render` (or `asChild`) to render a semantic HTML element such as `section`, `article`, or `main` instead of the default `div`.
+Use `as` (or `asChild`) to render a semantic HTML element such as `section`, `article`, or `main` instead of the default `div`.
 
 <Wrapper>
 	<Box
 		aria-label="Summary section"
-		render={<section />}
+		as="section"
 		bg="bg.subtle"
 		border="1px solid"
 		borderColor="border"
@@ -77,7 +77,7 @@ Use `render` (or `asChild`) to render a semantic HTML element such as `section`,
 ```tsx
 <Box
   aria-label="Summary section"
-  render={<section />}
+  as="section"
   bg="bg.subtle"
   border="1px solid"
   borderColor="border"

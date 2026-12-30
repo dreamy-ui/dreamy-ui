@@ -61,7 +61,7 @@ export default function BlogIndexRoute() {
 
     return (
         <Flex
-            render={<main />}
+            as="main"
             col
             flex={1}
             gap={{ base: 10, md: 14 }}
@@ -105,7 +105,7 @@ export default function BlogIndexRoute() {
                             gap={3}
                         >
                             <Heading
-                                render={<h1 />}
+                                as="h1"
                                 color="fg.max"
                                 letterSpacing="tight"
                                 lineHeight="1.1"
@@ -234,7 +234,7 @@ export default function BlogIndexRoute() {
                                     </HStack>
 
                                     <Heading
-                                        render={<h2 />}
+                                        as="h2"
                                         color="fg.max"
                                         letterSpacing="tight"
                                         lineHeight="1.15"
@@ -342,7 +342,7 @@ export default function BlogIndexRoute() {
                     gap={5}
                 >
                     <Heading
-                        render={<h2 />}
+                        as="h2"
                         color="fg.max"
                         size="xl"
                     >
@@ -397,7 +397,7 @@ export default function BlogIndexRoute() {
                                         </HStack>
 
                                         <Heading
-                                            render={<h3 />}
+                                            as="h3"
                                             color="fg.max"
                                             size="lg"
                                         >
@@ -466,7 +466,7 @@ export default function BlogIndexRoute() {
                     maxW="xl"
                 >
                     <Heading
-                        render={<h3 />}
+                        as="h3"
                         color="fg.max"
                         size="lg"
                     >

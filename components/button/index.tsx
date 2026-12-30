@@ -203,6 +203,10 @@ export function Button({
     asChild,
     onClick,
     onPointerDown: onPointerDownProp,
+    onPointerUp: onPointerUpProp,
+    onPointerCancel: onPointerCancelProp,
+    onPointerLeave: onPointerLeaveProp,
+    onBlur: onBlurProp,
     scheme,
     ...rest
 }: ButtonProps) {
@@ -220,6 +224,10 @@ export function Button({
         ripples,
         currentRipple,
         onPointerDown: onPointerDownRipple,
+        onPointerUp: onPointerUpRipple,
+        onPointerCancel: onPointerCancelRipple,
+        onPointerLeave: onPointerLeaveRipple,
+        onBlur: onBlurRipple,
         isDisabled: isDisabledRipple
     } = useRipple();
 
@@ -249,22 +257,29 @@ export function Button({
 
     const handleClick = useCallback(
         (event: React.MouseEvent<HTMLElement>, details: ButtonActionDetails) => {
-            const result = onClick?.(event, details);
-            if (disableRipple || isDisabled || isDisabledRipple || isLoading) return result;
+            const shouldTriggerRipple =
+                !disableRipple && !isDisabled && !isDisabledRipple && !isLoading;
 
-            if (isMobile()) {
-                onPointerDownRipple(event as unknown as React.PointerEvent<HTMLButtonElement>);
-                nextTick(() => {
-                    nextTick(() => {
+            try {
+                return onClick?.(event, details);
+            } finally {
+                if (shouldTriggerRipple) {
+                    if (isMobile()) {
+                        onPointerDownRipple(
+                            event as unknown as React.PointerEvent<HTMLButtonElement>
+                        );
+                        nextTick(() => {
+                            onRippleClickHandler(
+                                event as unknown as React.MouseEvent<HTMLButtonElement>
+                            );
+                        });
+                    } else {
                         onRippleClickHandler(
                             event as unknown as React.MouseEvent<HTMLButtonElement>
                         );
-                    });
-                });
-            } else {
-                onRippleClickHandler(event as unknown as React.MouseEvent<HTMLButtonElement>);
+                    }
+                }
             }
-            return result;
         },
         [
             disableRipple,
@@ -282,7 +297,18 @@ export function Button({
             (onPointerDownProp as React.PointerEventHandler<HTMLButtonElement> | undefined)?.(
                 event
             );
-            if (disableRipple || isDisabled || isDisabledRipple || isMobile() || isLoading) return;
+            if (
+                disableRipple ||
+                isDisabled ||
+                isDisabledRipple ||
+                isMobile() ||
+                isLoading ||
+                event.currentTarget.hasAttribute("data-pending") ||
+                event.currentTarget.hasAttribute("data-disabled") ||
+                event.currentTarget.getAttribute("aria-disabled") === "true"
+            ) {
+                return;
+            }
             onPointerDownRipple(event);
         },
         [
@@ -293,6 +319,42 @@ export function Button({
             onPointerDownProp,
             isLoading
         ]
+    );
+
+    const onPointerUp = useCallback(
+        (event: React.PointerEvent<HTMLButtonElement>) => {
+            (onPointerUpProp as React.PointerEventHandler<HTMLButtonElement> | undefined)?.(event);
+            onPointerUpRipple(event);
+        },
+        [onPointerUpProp, onPointerUpRipple]
+    );
+
+    const onPointerCancel = useCallback(
+        (event: React.PointerEvent<HTMLButtonElement>) => {
+            (onPointerCancelProp as React.PointerEventHandler<HTMLButtonElement> | undefined)?.(
+                event
+            );
+            onPointerCancelRipple(event);
+        },
+        [onPointerCancelProp, onPointerCancelRipple]
+    );
+
+    const onPointerLeave = useCallback(
+        (event: React.PointerEvent<HTMLButtonElement>) => {
+            (onPointerLeaveProp as React.PointerEventHandler<HTMLButtonElement> | undefined)?.(
+                event
+            );
+            onPointerLeaveRipple(event);
+        },
+        [onPointerLeaveProp, onPointerLeaveRipple]
+    );
+
+    const onBlur = useCallback(
+        (event: React.FocusEvent<HTMLButtonElement>) => {
+            (onBlurProp as React.FocusEventHandler<HTMLButtonElement> | undefined)?.(event);
+            onBlurRipple(event);
+        },
+        [onBlurProp, onBlurRipple]
     );
 
     const LeftIcon = leftIcon ? <ButtonIcon data-part="icon-left">{leftIcon}</ButtonIcon> : null;
@@ -333,10 +395,9 @@ export function Button({
 
         // Fast path: skip Motion hooks, AnimatePresence, and status-stack DOM
         // for static buttons that never opt into loading/success/error states.
+        // Always return the same Fragment shape so starting/clearing a ripple
+        // never unmounts and remounts the button's children.
         if (!hasStatusCapability) {
-            if (!LeftIcon && !RightIcon && !rippleNode) {
-                return content;
-            }
             return (
                 <>
                     {LeftIcon}
@@ -390,7 +451,11 @@ export function Button({
             // Scheme compound styles would override the status colors
             scheme={showSuccess || showError ? undefined : scheme}
             onClick={handleClick}
+            onBlur={onBlur}
+            onPointerCancel={onPointerCancel}
             onPointerDown={onPointerDown}
+            onPointerLeave={onPointerLeave}
+            onPointerUp={onPointerUp}
             type={type ?? "button"}
         >
             {childrenProp}

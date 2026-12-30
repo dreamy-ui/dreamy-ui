@@ -545,7 +545,7 @@ export function Title(props: PopoverTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        render={<h2 />}
+                        as="h2"
                         size="md"
                         variant="heading"
                     />
@@ -594,7 +594,7 @@ export function Description(props: PopoverDescriptionProps) {
         <UiSdkPopoverDescription
             {...(domProps as unknown as UiSdkPopoverDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text render={<p />} />}
+            render={render ?? <Text />}
             style={style as React.CSSProperties | undefined}
         >
             {children}

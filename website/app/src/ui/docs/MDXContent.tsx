@@ -138,6 +138,7 @@ import { SiApple, SiReactrouter } from "react-icons/si";
 import { Link as RemixLink, useLocation } from "react-router";
 import { jsx } from "react/jsx-runtime";
 import type { MdxContent } from "~/src/.server/docs";
+import { slugifyHeading } from "~/src/functions/string";
 import { Link, ReactRouterLink } from "~/src/ui/global/Link";
 import {
     ApiTable,
@@ -1722,13 +1723,7 @@ export default function MDXContent({ mdxContent }: Props) {
 }
 
 export function createHId(text: ReactNode) {
-    return extractReactText(text)
-        .trim()
-        .replaceAll(" ", "-")
-        .replaceAll(".", "")
-        .replaceAll("/", "")
-        .replaceAll("?", "")
-        .toLowerCase();
+    return slugifyHeading(extractReactText(text));
 }
 
 const DreamComponents = {
@@ -2419,7 +2414,7 @@ const components: any = {
     },
     em: (props: any) => (
         <Text
-            render={<em />}
+            as="em"
             // color={"fg.medium"}
             fontStyle="italic"
             {...props}
@@ -2432,7 +2427,7 @@ const components: any = {
         return (
             <Flex
                 alignItems={"center"}
-                render={<span />}
+                as="span"
                 col
                 display={"inline-flex"}
                 maxW={isFullWidth ? "3xl" : "lg"}
@@ -2447,7 +2442,7 @@ const components: any = {
                 {alt && (
                     <Text
                         aria-hidden="true"
-                        render={<span />}
+                        as="span"
                         bottom={1}
                         color={"fg.disabled"}
                         fontSize={"sm"}
@@ -2487,7 +2482,7 @@ const components: any = {
     ),
     strong: (props: any) => (
         <Text
-            render={<strong />}
+            as="strong"
             color={"fg.medium"}
             fontWeight={600}
             {...props}

@@ -184,7 +184,7 @@ export default function Communities() {
                         >
                             Ready to build something{" "}
                             <Box
-                                render={<span />}
+                                as="span"
                                 gradientFrom={"primary"}
                                 gradientTo={"secondary"}
                                 textGradient={"to-r"}

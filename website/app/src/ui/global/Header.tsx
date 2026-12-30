@@ -75,7 +75,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
             _motionReduce={{
                 transition: "none"
             }}
-            render={<header />}
+            as="header"
             backdropBlur={hasScrolled ? "sm" : "none"}
             backdropFilter={"auto"}
             bg={
@@ -123,7 +123,7 @@ export default function Header({ isMenuOpen, setIsMenuOpen }: Props) {
                 >
                     <HStack
                         aria-label="Primary navigation"
-                        render={<nav />}
+                        as="nav"
                         display={{
                             base: "none",
                             md: "flex"

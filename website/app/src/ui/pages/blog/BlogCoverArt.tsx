@@ -145,7 +145,7 @@ export default function BlogCoverArt({ variant, compact = false }: BlogCoverArtP
                     >
                         v3
                         <Box
-                            render={<span />}
+                            as="span"
                             color="primary"
                         >
                             .0

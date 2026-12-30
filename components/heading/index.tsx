@@ -4,7 +4,7 @@ import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type HeadingProperties, heading } from "styled-system/patterns";
 
-export interface HeadingProps extends HTMLDreamyProps<"h3">, HeadingProperties {}
+export interface HeadingProps extends Omit<HTMLDreamyProps<"h3">, "render">, HeadingProperties {}
 
 /**
  * Heading component — semantic heading with typographic styles.

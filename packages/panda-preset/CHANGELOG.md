@@ -1,5 +1,11 @@
 # @dreamy-ui/panda-preset
 
+## 3.0.1
+
+### Patch Changes
+
+-   **Factory `as` prop support:** Added `as?: ElementType` to `AsProps` and updated `styledFn` in `src/plugin/factory.ts` to render the requested element for intrinsic styled elements without forwarding `as` to the DOM.
+
 ## 3.0.0
 
 ### Major Changes

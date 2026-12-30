@@ -1,5 +1,11 @@
 # @dreamy-ui/cli
 
+## 3.0.1
+
+### Patch Changes
+
+-   **Windows command resolution fix:** Updated `resolveExecTarget` to invoke `bun` and other package managers through `cmd.exe` without forcing `.cmd`, allowing both `.exe` and `.cmd`/`.bat` shims to resolve via `PATHEXT`. Exported `resolveExecTarget` and added regression tests.
+
 ## 3.0.0
 
 ### Major Changes

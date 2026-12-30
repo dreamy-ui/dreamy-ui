@@ -58,7 +58,7 @@ const socialLinks = [
 export default function Footer() {
     return (
         <Box
-            render={<footer />}
+            as="footer"
             maxW="8xl"
             mb={{ base: 4, md: 6 }}
             mt={{ base: 16, md: 28 }}
@@ -151,7 +151,7 @@ export default function Footer() {
                             {footerColumns.map((column) => (
                                 <Flex
                                     aria-label={column.title}
-                                    render={<nav />}
+                                    as="nav"
                                     col
                                     gap={3}
                                     key={column.title}

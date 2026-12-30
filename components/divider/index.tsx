@@ -5,7 +5,7 @@ import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type DividerProperties, divider } from "styled-system/patterns";
 
 export interface DividerProps
-    extends Omit<HTMLDreamyProps<"hr">, keyof DividerProperties>,
+    extends Omit<HTMLDreamyProps<"hr">, keyof DividerProperties | "render">,
         DividerProperties {}
 
 /**

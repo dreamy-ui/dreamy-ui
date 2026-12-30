@@ -63,12 +63,12 @@ export default function Main() {
                             variant={"subtle"}
                         >
                             <Box
-                                render={<LuSparkles />}
+                                as={LuSparkles}
                                 boxSize={"3.5"}
                             />
                             v{version} - Built for humans and AI agents
                             <Box
-                                render={<LuArrowRight />}
+                                as={LuArrowRight}
                                 boxSize={"3.5"}
                             />
                         </Badge>
@@ -99,7 +99,7 @@ export default function Main() {
                             <br />
                             for humans{" "}
                             <Box
-                                render={<span />}
+                                as="span"
                                 bgClip={"text"}
                                 color={"transparent"}
                                 style={{

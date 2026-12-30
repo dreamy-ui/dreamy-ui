@@ -510,7 +510,7 @@ export const Header = withContext(function ModalHeader(props: ModalHeaderProps) 
         >
             {typeof children === "string" ? (
                 <Heading
-                    render={<span />}
+                    as="span"
                     size="lg"
                     variant="heading"
                 >
@@ -544,7 +544,7 @@ export function Title(props: ModalTitleProps) {
             render={
                 render ?? (
                     <Heading
-                        render={<h2 />}
+                        as="h2"
                         size="lg"
                         variant="heading"
                     />
@@ -605,7 +605,7 @@ export function Description(props: ModalDescriptionProps) {
         <UiSdkDialogDescription
             {...(domProps as unknown as UiSdkDialogDescriptionComponentProps)}
             className={cx(className as string | undefined, css(cssProps))}
-            render={render ?? <Text render={<p />} />}
+            render={render ?? <Text />}
             style={style as CSSProperties | undefined}
         >
             {children}

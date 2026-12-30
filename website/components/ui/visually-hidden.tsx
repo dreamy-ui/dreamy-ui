@@ -4,7 +4,7 @@ import { cx } from "styled-system/css";
 import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { visuallyHidden } from "styled-system/patterns";
 
-export interface VisuallyHiddenProps extends HTMLDreamyProps<"span"> {}
+export interface VisuallyHiddenProps extends Omit<HTMLDreamyProps<"span">, "render"> {}
 
 /**
  * VisuallyHidden component — hides content visually while keeping it accessible.
@@ -27,7 +27,7 @@ export function VisuallyHidden(props: VisuallyHiddenProps) {
     );
 }
 
-export interface VisuallyHiddenInputProps extends HTMLDreamyProps<"input"> {}
+export interface VisuallyHiddenInputProps extends Omit<HTMLDreamyProps<"input">, "render"> {}
 
 /**
  * VisuallyHiddenInput component — visually hidden form input for a11y/forms.

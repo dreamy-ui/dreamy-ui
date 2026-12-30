@@ -76,17 +76,17 @@ Dreamy UI supports changing the rendered element or merging props with a child c
 		}
 		```
 	</DocTabs.Tab>
-	<DocTabs.Tab label="Layout Primitives (render)">
-		Panda layout primitives (`Box`, `Flex`, `Text`, `Heading`, `Grid`) accept `render` to swap the underlying HTML element:
+	<DocTabs.Tab label="Layout Primitives (as)">
+		Panda layout and typography pattern primitives (`Box`, `Flex`, `Stack`, `HStack`, `VStack`, `Grid`, `GridItem`, `Divider`, `Wrap`, `Text`, `Heading`, `VisuallyHidden`) accept Panda's native `as` prop (`ElementType`, such as `"section"` or a component identifier like `Link`) so Panda's build-time transformer can swap the element directly:
 
 		<Wrapper>
-			<Box render={<section />} bg="bg.surface" border="1px solid" borderColor="border" p={4} rounded="l2" w="full">
+			<Box as="section" bg="bg.surface" border="1px solid" borderColor="border" p={4} rounded="l2" w="full">
 				<Text size="sm">Rendered as a semantic &lt;section&gt; element.</Text>
 			</Box>
 		</Wrapper>
 
 		```tsx
-		<Box render={<section />} p={4} rounded="l2" bg="bg.surface" border="1px solid" borderColor="border">
+		<Box as="section" p={4} rounded="l2" bg="bg.surface" border="1px solid" borderColor="border">
 			Rendered as a semantic &lt;section&gt; element.
 		</Box>
 		```

@@ -5,7 +5,7 @@ import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type WrapProperties, wrap } from "styled-system/patterns";
 
 export interface WrapProps
-    extends Omit<HTMLDreamyProps<"div">, keyof WrapProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof WrapProperties | "render">,
         WrapProperties {}
 
 /**

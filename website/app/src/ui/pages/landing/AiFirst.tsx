@@ -292,9 +292,9 @@ export default function AiFirst() {
                 <Flex
                     backdropBlur={"md"}
                     backdropFilter={"auto"}
-                    bg={"bg.panel/70"}
-                    border={"1px solid"}
-                    borderColor={"border"}
+                    // bg={"bg.panel/70"}
+                    // border={"1px solid"}
+                    // borderColor={"border"}
                     col
                     gap={5}
                     gridColumn={{ base: "span 1", xl: "span 7" }}

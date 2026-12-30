@@ -29,7 +29,7 @@ const _styleProps: _HasStyleProps = true;
 void (_patternProps && _styleProps && _size);
 
 assertType<TextProps>({
-    render: <span />,
+    as: "span",
     size: "lg",
     children: "Body copy",
     className: "custom-text",
@@ -39,6 +39,16 @@ assertType<TextProps>({
     m: 1,
     w: "full",
     h: "auto"
+});
+
+assertType<TextProps>({
+    // @ts-expect-error as accepts ElementType, not a JSX element
+    as: <span />
+});
+
+assertType<TextProps>({
+    // @ts-expect-error pattern components use as instead of render
+    render: <span />
 });
 
 assertType<TextProps>({ size: "5xl" });

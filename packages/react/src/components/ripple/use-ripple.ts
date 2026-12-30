@@ -41,8 +41,12 @@ export function useRipple(props: UseRippleProps = {}) {
 
             const isKeyboardClick =
                 event.detail === 0 && event.clientX === 0 && event.clientY === 0;
-            const x = isKeyboardClick ? rect.width / 2 - size / 2 : event.clientX - rect.left - size / 2;
-            const y = isKeyboardClick ? rect.height / 2 - size / 2 : event.clientY - rect.top - size / 2;
+            const x = isKeyboardClick
+                ? trigger.clientWidth / 2 - size / 2
+                : event.clientX - rect.left - size / 2;
+            const y = isKeyboardClick
+                ? trigger.clientHeight / 2 - size / 2
+                : event.clientY - rect.top - size / 2;
 
             const key = getId();
 
@@ -96,7 +100,11 @@ export function useRipple(props: UseRippleProps = {}) {
     );
 
     const onClear = useCallback((key: React.Key) => {
-        setRipples((prevState) => prevState.filter((ripple) => ripple.key !== key));
+        setRipples((prevState) => {
+            if (!prevState.some((ripple) => ripple.key === key)) return prevState;
+            return prevState.filter((ripple) => ripple.key !== key);
+        });
+        setCurrentRipple((prev) => (prev === key ? null : prev));
     }, []);
 
     return {

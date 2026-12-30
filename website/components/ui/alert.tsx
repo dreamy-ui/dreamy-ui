@@ -54,7 +54,7 @@ export function Alert(props: AlertProps) {
         >
             {(hasTitle || hasIcon) && (
                 <Text
-                    render={<div />}
+                    as="div"
                     data-part={"title"}
                 >
                     {icon !== undefined ? icon : <StatusIcon status={status} />}

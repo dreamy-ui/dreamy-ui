@@ -197,7 +197,7 @@ export default function ThemeBuilderPage() {
         >
             {/* Full-Height Docked Left Editor Sidebar (Desktop) */}
             <Box
-                render={<aside />}
+                as="aside"
                 bg="bg"
                 borderRight="default"
                 display={{ base: "none", lg: "flex" }}
@@ -221,7 +221,7 @@ export default function ThemeBuilderPage() {
                         gap={0.5}
                     >
                         <Heading
-                            render={<h1 />}
+                            as="h1"
                             color="fg.max"
                             size="md"
                         >
@@ -403,7 +403,7 @@ export default function ThemeBuilderPage() {
                         px={5}
                     >
                         <Heading
-                            render={<h2 />}
+                            as="h2"
                             size="md"
                         >
                             Theme Builder

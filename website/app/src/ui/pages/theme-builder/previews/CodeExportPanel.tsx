@@ -123,7 +123,7 @@ export function CodeExportPanel() {
                                 your app entry:
                             </Text>
                             <Box
-                                render={<code />}
+                                as="code"
                                 bg="alpha.100"
                                 fontFamily="mono"
                                 fontSize="xs"
@@ -134,7 +134,7 @@ export function CodeExportPanel() {
                                 bun add {fontInstructions.packages.join(" ")}
                             </Box>
                             <Box
-                                render={<pre />}
+                                as="pre"
                                 bg="alpha.100"
                                 fontFamily="mono"
                                 fontSize="xs"
@@ -184,7 +184,7 @@ export function CodeExportPanel() {
                     </Text>
                 </HStack>
                 <Box
-                    render={<pre />}
+                    as="pre"
                     color="fg"
                     fontFamily="mono"
                     fontSize="xs"

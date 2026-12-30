@@ -13,11 +13,11 @@ describe("Text", () => {
         expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     });
 
-    it("supports polymorphic render for inline text", () => {
+    it("supports polymorphic as for inline text", () => {
         render(
             <Text
+                as="span"
                 data-testid="text"
-                render={<span />}
                 size="sm"
             >
                 Inline note
@@ -27,6 +27,7 @@ describe("Text", () => {
         const text = screen.getByTestId("text");
 
         expect(text.tagName).toBe("SPAN");
+        expect(text).not.toHaveAttribute("as");
         expect(text).toHaveTextContent("Inline note");
     });
 

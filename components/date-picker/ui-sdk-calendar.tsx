@@ -114,7 +114,7 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
                             <UiSdkCalendarHeading
                                 render={
                                     <Box
-                                        render={<h2 />}
+                                        as="h2"
                                         srOnly
                                         {...titleProps}
                                     />
@@ -131,7 +131,7 @@ export function UiSdkPickerHeader(props: UiSdkPickerHeaderProps) {
                         <UiSdkCalendarHeading
                             render={
                                 <Box
-                                    render={<h2 />}
+                                    as="h2"
                                     {...titleProps}
                                 />
                             }

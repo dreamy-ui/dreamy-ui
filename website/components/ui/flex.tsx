@@ -5,7 +5,7 @@ import { type HTMLDreamyProps, dreamy } from "styled-system/jsx";
 import { type FlexProperties, flex } from "styled-system/patterns";
 
 export interface FlexProps
-    extends Omit<HTMLDreamyProps<"div">, keyof FlexProperties>,
+    extends Omit<HTMLDreamyProps<"div">, keyof FlexProperties | "render">,
         FlexProperties {}
 
 /**
